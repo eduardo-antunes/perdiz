@@ -4,7 +4,8 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/tokens.cpp' ,
+  'src/ast.cpp'    ,
+  'src/enums.cpp'  ,
   'src/scanner.cpp',
   'src/main.cpp'   ,
 )

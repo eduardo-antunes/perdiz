@@ -42,7 +42,7 @@ typedef enum {
     NUM_TOKENS,
 } Token;
 
-// Representações textuais dos tokens, definidas no arquivo src/tokens.cpp. Ao
+// Representações textuais dos tokens, definidas no arquivo src/enums.cpp. Ao
 // modificar a enumeração acima,seja responsável e atualize esse vetor também
 extern const char *const token_text [NUM_TOKENS];
 

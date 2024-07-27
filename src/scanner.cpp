@@ -182,7 +182,7 @@ Token Scanner::word_token(ch32 start_c) {
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
-        case 'f': integral = 0; return check_res("also", TOK_LOGICO);
+        case 'f': integral = 0; return check_res("also", TOK_LOGICO); // danielmb64
         case 'v': integral = 1; return check_res("erdadeiro", TOK_LOGICO);
 
         // 3 possibilidades: se, seja, senão
