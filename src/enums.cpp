@@ -55,23 +55,23 @@ const char *const token_text [NUM_TOKENS] = {
 
 // Representações textuais dos operadores unários na AST
 const char *const unary_text [NUM_UNOPS] {
-    "neg"   ,
-    "minus" ,
+    "não"   ,
+    "menos" ,
 };
 
 // Representações textuais dos operadores na AST
 const char *const operator_text [NUM_OPERATORS] = {
-    "sub"        ,
-    "add"        ,
-    "mul"        ,
-    "div"        ,
-    "idiv"       ,
-    "less"       ,
-    "greater"    ,
-    "less_eq"    ,
-    "greater_eq" ,
-    "equal"      ,
-    "not_equal"  ,
-    "disj"       ,
-    "conj"       ,
+    "subtração"       ,
+    "adição"          ,
+    "produto"         ,
+    "divisão"         ,
+    "divisão-inteira" ,
+    "menor-que"       ,
+    "maior-que"       ,
+    "menor-igual"     ,
+    "maior-igual"     ,
+    "igual"           ,
+    "diferente"       ,
+    "disjunção"       ,
+    "conjunção"       ,
 };

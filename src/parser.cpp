@@ -1,0 +1,193 @@
+#include <memory>
+#include <cstdio>
+
+#include "ast.h"
+#include "tokens.h"
+#include "scanner.h"
+#include "parser.h"
+
+using std::unique_ptr, std::make_unique;
+
+// Informações para um operador binário: precedência e representação
+typedef struct {
+    Operator op;
+    int precedence;
+} OperatorInfo;
+
+// Fornece as informações de operador para tokens que correspondem a operadores,
+// ou um valor inválido para os que não correspondem
+static OperatorInfo operator_info(Token tok) {
+#   define R(tok, op, prec) case tok: return {op, prec}
+    switch(tok) {
+        R ( TOK_DISJ       , OP_DISJ       , 0 );
+        R ( TOK_CONJ       , OP_CONJ       , 1 );
+        R ( TOK_EQUAL_EQ   , OP_EQUAL      , 2 );
+        R ( TOK_BANG_EQ    , OP_NOT_EQUAL  , 2 );
+        R ( TOK_LESS       , OP_LESS       , 3 );
+        R ( TOK_LESS_EQ    , OP_LESS_EQ    , 3 );
+        R ( TOK_GREATER    , OP_GREATER    , 3 );
+        R ( TOK_GREATER_EQ , OP_GREATER_EQ , 3 );
+        R ( TOK_PLUS       , OP_ADD        , 4 );
+        R ( TOK_MINUS      , OP_SUB        , 4 );
+        R ( TOK_STAR       , OP_MUL        , 5 );
+        R ( TOK_SLASH      , OP_DIV        , 5 );
+        R ( TOK_DSLASH     , OP_IDIV       , 5 );
+        default: return { static_cast<Operator>(-1), -1 }; // inválido
+    }
+#   undef R
+}
+
+// Analisador sintático
+class Parser {
+public:
+    bool had_error = false;
+    Parser(const char *source_code)
+        : scan(source_code), current_token(scan.get_token())
+        , panic(false) {}
+
+    // Transforma programa completo em uma AST
+    unique_ptr<AST_node> program();
+
+private:
+    Scanner scan;
+    Token current_token;
+    bool panic;
+
+    // Avança para o próximo token, retornando o atual
+    Token advance_token() {
+        Token tok = current_token;
+        current_token = scan.get_token();
+        return tok;
+    }
+
+    // Reporta um erro no token atual. NOTA essa é uma estratégia temporária; a
+    // ideia é tornar o tratamento de erros bem mais sofisticado
+    void report_error(const char *error_msg) {
+        if (panic) return; // modo de pânico; ignoramos erros
+        panic = true;
+        had_error = true;
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", scan.line,
+                scan.col, error_msg);
+    }
+
+    // Reporta um erro de token inesperado genérico
+    void report_unexpected() {
+        if (panic) return; // modo de pânico
+        panic = true;
+        had_error = true;
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: ",
+                scan.line, scan.col);
+        if(current_token == TOK_END) {
+            fprintf(stderr, "final inesperado do código-fonte\n");
+            return;
+        }
+        fprintf(stderr, "símbolo inesperado '%.*s'\n", scan.length, scan.start);
+    }
+
+    // Processa uma expressão completa
+    unique_ptr<Expr> expression();
+
+    // Expressões primárias: literais, identificadores e parênteses
+    unique_ptr<Expr> primary_expr() {
+        unique_ptr<Expr> node = nullptr;
+        switch(current_token) {
+            case TOK_INTEIRO:
+                node = make_unique<IntExpr>(scan.integral);
+                break;
+            case TOK_REAL:
+                node = make_unique<RealExpr>(scan.real);
+                break;
+            case TOK_LOGICO:
+                node = make_unique<LogExpr>(scan.integral != 0);
+                break;
+            case TOK_OPEN_PAREN:
+                advance_token();
+                // A expressão entre parênteses pode ser vazia
+                if(current_token == TOK_CLOSE_PAREN)
+                    break;
+                node = expression();
+                if(current_token != TOK_CLOSE_PAREN) {
+                    report_error("esperava um ')'");
+                    return nullptr;
+                }
+                break;
+            default:
+                report_unexpected();
+        }
+        // Sempre avançamos pelo menos um token nesse método, a fim de evitar
+        // que o parser trave
+        advance_token();
+        return node;
+    }
+
+    // Expressões unárias: negação lógica e aritmética
+    unique_ptr<Expr> unary_expr() {
+        UnaryOp op;
+        switch(current_token) {
+            case TOK_MINUS:
+                op = UNOP_MINUS;
+                break;
+            case TOK_NEG:
+                op = UNOP_NEG;
+                break;
+            default:
+                return primary_expr();
+        }
+        advance_token();
+        auto rhs = unary_expr(); // recursivo: associatividade pela direita
+        if(rhs == nullptr) return nullptr;
+        return make_unique<UnaryExpr>(op, std::move(rhs));
+    }
+
+    // Lado direito de expressões binárias com uma certa precedência
+    unique_ptr<Expr> binary_rhs(int min_precedence, unique_ptr<Expr> lhs) {
+        // Série de pares (t, u), onde t é um operador binário e u é uma
+        // expressão unária; consome apenas operadores com precedência acima
+        // do mínimo fornecido
+        while(true) {
+            auto [op, prec] = operator_info(current_token);
+            if(prec < min_precedence) return lhs; // acabamos
+            advance_token();
+            auto rhs = unary_expr();
+            if(rhs == nullptr) return nullptr;
+
+            // Devemos agora observar a precedência do próximo operador para
+            // saber onde a expressão unária que acabamos de processar se encaixa
+            auto [_, next_prec] = operator_info(current_token);
+            if(prec < next_prec) {
+                rhs = binary_rhs(prec + 1, std::move(rhs));
+                if(rhs == nullptr) return nullptr;
+            }
+            lhs = make_unique<BinExpr>(op, std::move(lhs), std::move(rhs));
+        }
+    }
+
+    // Expressões binárias
+    unique_ptr<Expr> binary_expr() {
+        auto lhs = unary_expr();
+        if(lhs == nullptr) return nullptr;
+        // Precedência mínima nesse ponto é a mais baixa possível
+        return binary_rhs(0, std::move(lhs));
+    }
+};
+
+unique_ptr<Expr> Parser::expression() {
+    return binary_expr();
+}
+
+unique_ptr<AST_node> Parser::program() {
+    auto node = expression();
+    if(current_token != TOK_END) {
+        report_unexpected();
+        return nullptr;
+    }
+    return node;
+}
+
+// Realiza a análise sintática do código-fonte fornecido, produzindo uma AST
+// (árvore sintática abstrata) como resultado de sua operação
+unique_ptr<AST_node> parse(const char *source_code) {
+    Parser parse(source_code);
+    auto ast = parse.program();
+    return parse.had_error ? nullptr : std::move(ast);
+}

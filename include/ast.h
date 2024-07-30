@@ -5,7 +5,6 @@
 #include <memory>
 
 // Define a representação de árvore sintática abstrata (AST) para o código
-// NOTA: suporte apenas para expressões por enquanto
 
 // Operadores unários na linguagem rascunho
 typedef enum {
@@ -54,15 +53,18 @@ struct BinExpr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
-    virtual void visit(IntExpr &node) = 0;
-    virtual void visit(RealExpr &node) = 0;
-    virtual void visit(LogExpr &node) = 0;
+    virtual void visit(IntExpr &node)   = 0;
+    virtual void visit(RealExpr &node)  = 0;
+    virtual void visit(LogExpr &node)   = 0;
     virtual void visit(UnaryExpr &node) = 0;
-    virtual void visit(BinExpr &node) = 0;
+    virtual void visit(BinExpr &node)   = 0;
 };
 
+// Nó genérico da AST
+struct AST_node { virtual void accept(AST_visitor &v) = 0; };
+
 // Expressão genérica na AST; classe abstrata
-struct Expr { virtual void accept(AST_visitor &v) = 0; };
+struct Expr : AST_node {};
 
 // Inteiros literais na AST
 struct IntExpr : Expr {
@@ -91,7 +93,7 @@ struct UnaryExpr : Expr {
     std::unique_ptr<Expr> rhs;
     UnaryExpr(UnaryOp op, std::unique_ptr<Expr> rhs)
         : op(op), rhs(std::move(rhs)) {}
-    ACCEPT()
+    ACCEPT();
 };
 
 // Expressão binária; todos os operadores (exceto 'não') permitidos
@@ -100,20 +102,10 @@ struct BinExpr : Expr {
     std::unique_ptr<Expr> lhs, rhs;
     BinExpr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
         : op(op), lhs(std::move(lhs)), rhs(std::move(rhs)) {}
-    ACCEPT()
+    ACCEPT();
 };
 
-// Visitante concreto que imprime a AST de forma legível
-class Printer : public AST_visitor {
-    int indent_level = 0; // nível de indentação atual
-    void print_indent() const;
-
-    void visit(IntExpr &node) override;
-    void visit(RealExpr &node) override;
-    void visit(LogExpr &node) override;
-    void visit(UnaryExpr &node) override;
-    void visit(BinExpr &node) override;
-};
+void ast_print(AST_node &node); // impressão legível da AST
 
 #undef ACCEPT
 #endif // RASCUNHO_AST_H

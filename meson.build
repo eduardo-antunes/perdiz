@@ -7,6 +7,7 @@ sources = files(
   'src/ast.cpp'    ,
   'src/enums.cpp'  ,
   'src/scanner.cpp',
+  'src/parser.cpp' ,
   'src/main.cpp'   ,
 )
 
