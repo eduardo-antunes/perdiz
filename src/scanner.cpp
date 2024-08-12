@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cctype>
 
+#include "symbols.h"
 #include "tokens.h"
 #include "scanner.h"
 #include <utf8proc.h>
@@ -105,7 +106,7 @@ static bool is_ident(ch32 c) {
 }
 
 // Retorna o codepoint atual
-inline ch32 Scanner::peek32() {
+inline ch32 Scanner::peek32() const {
     return get_ch32(&start[length]);
 }
 
@@ -258,6 +259,9 @@ Token Scanner::identifier_token(bool upper) {
         if(utf8proc_islower(c)) upper = false;
         advance();
     }
+    // O texto do identificador deve ser internalizado e seu símbolo
+    // (representação numérica) deve ser passado adiante
+    integral = identifiers.get_symbol(peek_text());
     return upper ? TOK_CONST : TOK_IDENT;
 }
 

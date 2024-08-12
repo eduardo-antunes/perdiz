@@ -1,37 +1,33 @@
 #include <cstdio>
-#include <iostream>
-#include "symbols.h"
-/*
 #include <memory>
 #include "parser.h"
 
 #include "scanner.h"
+#include "symbols.h"
 #include "ast.h"
-*/
+
+void section(const char *title) {
+    printf("%s\n----------------------------------\n", title);
+}
 
 int main() {
-    /*
-    const char *source = "verdadeiro ou falso e 3.15 >= (2 + 3) / 5 == 4";
-    printf("Código-fonte\n----------------------------------\n%s\n\n", source);
+    const char *source = "verdadeiro ou x e precisão >= (2 + precisão) / 5 == PI";
+    section("Código-fonte");
+    printf("%s\n", source);
 
-    Scanner scan(source);
-    puts("Tokens\n----------------------------------");
+    StringInterner intern;
+    Scanner scan(source, intern);
+    section("Tokens");
     scan.tokenize_all();
+
+    section("\nSímbolos");
+    intern.pretty_print();
+    printf("\n");
 
     auto ast = parse(source);
     if(ast == nullptr) return 1;
-    puts("\nÁrvore sintática abstrata (AST)\n----------------------------------");
+    section("Árvore sintática abstrata (AST)");
     ast_print(*ast);
-    printf("\n");
-    */
-
-    StringIntern intern;
-    Symbol x = intern.get_symbol("Olá");
-
-    std::string coiso;
-    printf("Símbolo %d => string %s\n", x, intern.get_string(x).data());
-    std::cin >> coiso;
-    Symbol y = intern.get_symbol(coiso);
-    printf("Símbolo %d => string %s\n", y, intern.get_string(y).data());
+    printf("\n\n");
     return 0;
 }

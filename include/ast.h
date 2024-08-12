@@ -1,6 +1,7 @@
 #ifndef RASCUNHO_AST_H
 #define RASCUNHO_AST_H
 
+#include "symbols.h"
 #include <cstdint>
 #include <memory>
 
@@ -45,6 +46,7 @@ extern const char *const operator_text [NUM_OPERATORS];
 
 #define ACCEPT() void accept(AST_visitor &v) override { v.visit(*this); }
 
+struct SymbolExpr;
 struct IntExpr;
 struct RealExpr;
 struct LogExpr;
@@ -53,11 +55,12 @@ struct BinExpr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
-    virtual void visit(IntExpr &node)   = 0;
-    virtual void visit(RealExpr &node)  = 0;
-    virtual void visit(LogExpr &node)   = 0;
-    virtual void visit(UnaryExpr &node) = 0;
-    virtual void visit(BinExpr &node)   = 0;
+    virtual void visit(SymbolExpr &node) = 0;
+    virtual void visit(IntExpr &node)    = 0;
+    virtual void visit(RealExpr &node)   = 0;
+    virtual void visit(LogExpr &node)    = 0;
+    virtual void visit(UnaryExpr &node)  = 0;
+    virtual void visit(BinExpr &node)    = 0;
 };
 
 // Nó genérico da AST
@@ -66,21 +69,28 @@ struct AST_node { virtual void accept(AST_visitor &v) = 0; };
 // Expressão genérica na AST; classe abstrata
 struct Expr : AST_node {};
 
-// Inteiros literais na AST
+// Acesso a símbolo (variável ou constante)
+struct SymbolExpr : Expr {
+    symbol_t sym;
+    SymbolExpr(symbol_t sym): sym(sym) {}
+    ACCEPT();
+};
+
+// Inteiros literais
 struct IntExpr : Expr {
     uint32_t integral;
     IntExpr(uint32_t integral): integral(integral) {}
     ACCEPT();
 };
 
-// Reais literais na AST
+// Reais literais
 struct RealExpr : Expr {
     double real;
     RealExpr(double real): real(real) {}
     ACCEPT();
 };
 
-// Lógicos literais (verdadeiro e falso) na AST
+// Lógicos literais (verdadeiro e falso)
 struct LogExpr : Expr {
     bool logic;
     LogExpr(bool logic): logic(logic) {}

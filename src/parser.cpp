@@ -2,6 +2,7 @@
 #include <cstdio>
 
 #include "ast.h"
+#include "symbols.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
@@ -36,8 +37,9 @@ constexpr static std::pair<Operator, int> operator_info(Token tok) {
 class Parser {
 public:
     bool had_error = false;
+    StringInterner identifiers;
     Parser(const char *source_code)
-        : scan(source_code), current_token(scan.get_token())
+        : scan(source_code, identifiers), current_token(scan.get_token())
         , panic(false) {}
 
     unique_ptr<AST_node> program(); // processa programa completo
@@ -83,6 +85,10 @@ private:
     unique_ptr<Expr> primary_expr() {
         unique_ptr<Expr> node = nullptr;
         switch(current_token) {
+            case TOK_IDENT:
+            case TOK_CONST:
+                node = make_unique<SymbolExpr>(scan.integral);
+                break;
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan.integral);
                 break;

@@ -11,6 +11,10 @@ class AST_printer : public AST_visitor {
             printf("    ");
     }
 
+    void visit(SymbolExpr &node) {
+        printf("(símbolo %02d)", node.sym);
+    }
+
     void visit(IntExpr &node) {
         printf("%d", node.integral);
     }

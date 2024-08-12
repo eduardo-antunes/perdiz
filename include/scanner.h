@@ -1,28 +1,30 @@
 #ifndef RASCUNHO_SCANNER_H
 #define RASCUNHO_SCANNER_H
 
-#include <cstdint>
+#include <utf8proc.h>
+#include <string_view>
+
 #include "tokens.h"
-#include "utf8proc.h"
+#include "symbols.h"
 
 // 32 bits são usados para representar code points de Unicode. Para a língua
 // portuguesa, eles fornecem uma abstração quase 100% adequada para caracteres.
 // O tipo ch32 é fornecido pela utf8proc e armazena um codepoint
-typedef utf8proc_int32_t ch32;
+using ch32 = utf8proc_int32_t;
 
 // Analisador léxico
 class Scanner {
 public:
     const char *start; // referência ao caractere atual no código
-    double real;       // double correspondente ao último token real
-    uint32_t integral; // inteiro correspondente ao último token inteiro/lógico
+    double real;       // valor numérico do último token real
+    int integral;      // valor numérico do último token inteiro
     int length;        // tamanho do texto do último token, em bytes
-    int col, end_col;  // colunas de início e de final do último token
-    int line;          // linha atual
+    int col, end_col;  // colunas de início e final do último token
+    int line;          // linha do último token
 
-    Scanner(const char *source_code)
+    Scanner(const char *source_code, StringInterner &identifiers)
         : start(source_code), real(0), integral(0), length(0),
-        col(1), end_col(1), line(1) {}
+        col(1), end_col(1), line(1), identifiers(identifiers) {}
 
     // Analisa o código a partir da última posição e gera um único token,
     // avançando o scanner no processo
@@ -33,9 +35,16 @@ public:
     void tokenize_all();
 
 private:
-    char peek() { return start[length]; } // retorna caractere atual
+    StringInterner &identifiers;
 
-    ch32 peek32();
+    char peek() const { return start[length]; } // retorna caractere atual
+
+    // Retorna texto do último token como um string view
+    std::string_view peek_text() const {
+        return std::string_view(start, length);
+    };
+
+    ch32 peek32() const;
     char advance();
     Token accept2(Token a, char ch, Token b);
 
