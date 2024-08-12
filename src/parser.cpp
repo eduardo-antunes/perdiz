@@ -6,33 +6,28 @@
 #include "scanner.h"
 #include "parser.h"
 
-using std::unique_ptr, std::make_unique;
+using std::unique_ptr;
+using std::make_unique;
 
-// Informações para um operador binário: precedência e representação
-typedef struct {
-    Operator op;
-    int precedence;
-} OperatorInfo;
-
-// Fornece as informações de operador para tokens que correspondem a operadores,
-// ou um valor inválido para os que não correspondem
-static OperatorInfo operator_info(Token tok) {
+// Fornece um par operador-precedência para tokens que correspondem a operadores
+constexpr static std::pair<Operator, int> operator_info(Token tok) {
 #   define R(tok, op, prec) case tok: return {op, prec}
     switch(tok) {
-        R ( TOK_DISJ       , OP_DISJ       , 0 );
-        R ( TOK_CONJ       , OP_CONJ       , 1 );
-        R ( TOK_EQUAL_EQ   , OP_EQUAL      , 2 );
-        R ( TOK_BANG_EQ    , OP_NOT_EQUAL  , 2 );
-        R ( TOK_LESS       , OP_LESS       , 3 );
-        R ( TOK_LESS_EQ    , OP_LESS_EQ    , 3 );
-        R ( TOK_GREATER    , OP_GREATER    , 3 );
-        R ( TOK_GREATER_EQ , OP_GREATER_EQ , 3 );
-        R ( TOK_PLUS       , OP_ADD        , 4 );
-        R ( TOK_MINUS      , OP_SUB        , 4 );
-        R ( TOK_STAR       , OP_MUL        , 5 );
-        R ( TOK_SLASH      , OP_DIV        , 5 );
-        R ( TOK_DSLASH     , OP_IDIV       , 5 );
-        default: return { static_cast<Operator>(-1), -1 }; // inválido
+        //  TOKEN            OPERADOR        PRECEDÊNCIA
+        R ( TOK_DISJ       , OP_DISJ       ,           0 );
+        R ( TOK_CONJ       , OP_CONJ       ,           1 );
+        R ( TOK_EQUAL_EQ   , OP_EQUAL      ,           2 );
+        R ( TOK_BANG_EQ    , OP_NOT_EQUAL  ,           2 );
+        R ( TOK_LESS       , OP_LESS       ,           3 );
+        R ( TOK_LESS_EQ    , OP_LESS_EQ    ,           3 );
+        R ( TOK_GREATER    , OP_GREATER    ,           3 );
+        R ( TOK_GREATER_EQ , OP_GREATER_EQ ,           3 );
+        R ( TOK_PLUS       , OP_ADD        ,           4 );
+        R ( TOK_MINUS      , OP_SUB        ,           4 );
+        R ( TOK_STAR       , OP_MUL        ,           5 );
+        R ( TOK_SLASH      , OP_DIV        ,           5 );
+        R ( TOK_DSLASH     , OP_IDIV       ,           5 );
+        default: return { static_cast<Operator> (-1), -1 }; // inválido
     }
 #   undef R
 }
@@ -45,8 +40,7 @@ public:
         : scan(source_code), current_token(scan.get_token())
         , panic(false) {}
 
-    // Transforma programa completo em uma AST
-    unique_ptr<AST_node> program();
+    unique_ptr<AST_node> program(); // processa programa completo
 
 private:
     Scanner scan;
@@ -63,20 +57,18 @@ private:
     // Reporta um erro no token atual. NOTA essa é uma estratégia temporária; a
     // ideia é tornar o tratamento de erros bem mais sofisticado
     void report_error(const char *error_msg) {
-        if (panic) return; // modo de pânico; ignoramos erros
-        panic = true;
+        if(panic) return; // modo de pânico
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", scan.line, scan.col, error_msg);
         had_error = true;
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", scan.line,
-                scan.col, error_msg);
+        panic = true;
     }
 
     // Reporta um erro de token inesperado genérico
     void report_unexpected() {
-        if (panic) return; // modo de pânico
+        if(panic) return; // modo de pânico
         panic = true;
         had_error = true;
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: ",
-                scan.line, scan.col);
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: ", scan.line, scan.col);
         if(current_token == TOK_END) {
             fprintf(stderr, "final inesperado do código-fonte\n");
             return;
@@ -189,5 +181,7 @@ unique_ptr<AST_node> Parser::program() {
 unique_ptr<AST_node> parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
-    return parse.had_error ? nullptr : std::move(ast);
+    if(parse.had_error)
+        return nullptr;
+    return ast;
 }

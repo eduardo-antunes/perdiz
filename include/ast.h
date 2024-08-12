@@ -91,8 +91,10 @@ struct LogExpr : Expr {
 struct UnaryExpr : Expr {
     UnaryOp op;
     std::unique_ptr<Expr> rhs;
+
     UnaryExpr(UnaryOp op, std::unique_ptr<Expr> rhs)
         : op(op), rhs(std::move(rhs)) {}
+
     ACCEPT();
 };
 
@@ -100,8 +102,10 @@ struct UnaryExpr : Expr {
 struct BinExpr : Expr {
     Operator op;
     std::unique_ptr<Expr> lhs, rhs;
+
     BinExpr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
         : op(op), lhs(std::move(lhs)), rhs(std::move(rhs)) {}
+
     ACCEPT();
 };
 

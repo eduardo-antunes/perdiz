@@ -1,8 +1,8 @@
 #ifndef RASCUNHO_PARSER_H
 #define RASCUNHO_PARSER_H
 
-#include <memory>
 #include "ast.h"
+#include <memory>
 
 // Realiza a análise sintática do código-fonte fornecido, produzindo uma AST
 // (árvore sintática abstrata) como resultado de sua operação
