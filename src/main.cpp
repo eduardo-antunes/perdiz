@@ -11,23 +11,22 @@ void section(const char *title) {
 }
 
 int main() {
-    const char *source = "verdadeiro ou x e precisão >= (2 + precisão) / 5 == PI";
+    const char *source = "seja x = verdadeiro ou y e precisão >= (2 + precisão) / 5 == PI";
     section("Código-fonte");
-    printf("%s\n", source);
+    printf("%s\n\n", source);
 
     StringInterner intern;
     Scanner scan(source, intern);
     section("Tokens");
     scan.tokenize_all();
 
-    section("\nSímbolos");
-    intern.pretty_print();
-    printf("\n");
-
     auto ast = parse(source);
     if(ast == nullptr) return 1;
-    section("Árvore sintática abstrata (AST)");
-    ast_print(*ast);
+    section("\nÁrvore sintática abstrata (AST)");
+    ast_print(*ast, intern);
     printf("\n\n");
+
+    section("Símbolos");
+    intern.pretty_print();
     return 0;
 }

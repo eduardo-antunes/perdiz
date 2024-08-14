@@ -1,9 +1,10 @@
 #ifndef RASCUNHO_AST_H
 #define RASCUNHO_AST_H
 
-#include "symbols.h"
 #include <cstdint>
 #include <memory>
+
+#include "symbols.h"
 
 // Define a representação de árvore sintática abstrata (AST) para o código
 
@@ -46,6 +47,8 @@ extern const char *const operator_text [NUM_OPERATORS];
 
 #define ACCEPT() void accept(AST_visitor &v) override { v.visit(*this); }
 
+struct SejaDecl;
+
 struct SymbolExpr;
 struct IntExpr;
 struct RealExpr;
@@ -55,6 +58,8 @@ struct BinExpr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
+    virtual void visit(SejaDecl &node) = 0;
+
     virtual void visit(SymbolExpr &node) = 0;
     virtual void visit(IntExpr &node)    = 0;
     virtual void visit(RealExpr &node)   = 0;
@@ -66,8 +71,22 @@ struct AST_visitor {
 // Nó genérico da AST
 struct AST_node { virtual void accept(AST_visitor &v) = 0; };
 
-// Expressão genérica na AST; classe abstrata
+// Instrução genérica
+struct Stmt : AST_node {};
+
+// Expressão genérica
 struct Expr : AST_node {};
+
+// Declaração de variável ('seja')
+struct SejaDecl : Stmt {
+    symbol_t identifier_sym;
+    std::unique_ptr<Expr> initializer_expr;
+
+    SejaDecl(symbol_t id, std::unique_ptr<Expr> init_expr)
+        : identifier_sym(id), initializer_expr(std::move(init_expr)) {}
+
+    ACCEPT();
+};
 
 // Acesso a símbolo (variável ou constante)
 struct SymbolExpr : Expr {
@@ -119,7 +138,8 @@ struct BinExpr : Expr {
     ACCEPT();
 };
 
-void ast_print(AST_node &node); // impressão legível da AST
+// Impressão legível da AST
+void ast_print(AST_node &node, const StringInterner &identifiers);
 
 #undef ACCEPT
 #endif // RASCUNHO_AST_H

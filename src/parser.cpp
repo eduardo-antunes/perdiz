@@ -1,5 +1,6 @@
 #include <memory>
 #include <cstdio>
+#include <format>
 
 #include "ast.h"
 #include "symbols.h"
@@ -42,8 +43,6 @@ public:
         : scan(source_code, identifiers), current_token(scan.get_token())
         , panic(false) {}
 
-    unique_ptr<AST_node> program(); // processa programa completo
-
 private:
     Scanner scan;
     Token current_token;
@@ -56,26 +55,59 @@ private:
         return tok;
     }
 
-    // Reporta um erro no token atual. NOTA essa é uma estratégia temporária; a
-    // ideia é tornar o tratamento de erros bem mais sofisticado
-    void report_error(const char *error_msg) {
+    // Reporta um erro em uma posição específica
+    void report_error(const char *message, int line, int col) {
         if(panic) return; // modo de pânico
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", scan.line, scan.col, error_msg);
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", line, col, message);
         had_error = true;
         panic = true;
     }
 
-    // Reporta um erro de token inesperado genérico
+    // Reporta um erro no token atual (último emitido)
+    void report_error(const char *message) {
+        report_error(message, scan.line, scan.col);
+    }
+
+    // Reporta um erro de token inesperado referente ao token atual
     void report_unexpected() {
-        if(panic) return; // modo de pânico
-        panic = true;
-        had_error = true;
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: ", scan.line, scan.col);
-        if(current_token == TOK_END) {
-            fprintf(stderr, "final inesperado do código-fonte\n");
-            return;
+        std::string text;
+        switch(current_token) {
+            case TOK_END:
+                text = "final inesperado do código-fonte";
+                break;
+            default:
+                text = std::format("símbolo '{}' inesperado", scan.peek_text());
         }
-        fprintf(stderr, "símbolo inesperado '%.*s'\n", scan.length, scan.start);
+        report_error(text.data());
+    }
+
+    // Processa uma declaração de variável; sem anotação de tipo por enquanto
+    unique_ptr<SejaDecl> seja_declaration() {
+        if(current_token != TOK_SEJA) {
+            report_unexpected();
+            return nullptr;
+        }
+        advance_token(); // consome 'seja'
+        switch(current_token) {
+            case TOK_IDENT:
+            case TOK_CONST:
+                break;
+            default:
+                report_unexpected();
+                return nullptr;
+        }
+        symbol_t identifier_sym = scan.integral;
+        advance_token();
+        if(current_token != TOK_EQUAL) {
+            report_unexpected();
+            return nullptr;
+        }
+        advance_token(); // consome '='
+        auto expr = expression();
+        if(expr == nullptr) return nullptr;
+        while(current_token == TOK_SEMI)
+            advance_token();
+        return make_unique<SejaDecl>(identifier_sym, std::move(expr));
     }
 
     // Processa uma expressão completa
@@ -83,6 +115,7 @@ private:
 
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr() {
+        int line, col;
         unique_ptr<Expr> node = nullptr;
         switch(current_token) {
             case TOK_IDENT:
@@ -99,15 +132,14 @@ private:
                 node = make_unique<LogExpr>(scan.integral != 0);
                 break;
             case TOK_OPEN_PAREN:
+                line = scan.line, col = scan.col;
                 advance_token();
                 // A expressão entre parênteses pode ser vazia
                 if(current_token == TOK_CLOSE_PAREN)
                     break;
                 node = expression();
-                if(current_token != TOK_CLOSE_PAREN) {
-                    report_error("esperava um ')'");
-                    return nullptr;
-                }
+                if(current_token != TOK_CLOSE_PAREN)
+                    report_error("parêntese aberto não foi fechado", line, col);
                 break;
             default:
                 report_unexpected();
@@ -167,19 +199,21 @@ private:
         // Precedência mínima nesse ponto é a mais baixa possível
         return binary_rhs(0, std::move(lhs));
     }
+
+public:
+    // Processa programa completo
+    unique_ptr<AST_node> program() {
+        auto node = seja_declaration();
+        if(current_token != TOK_END) {
+            report_unexpected();
+            return nullptr;
+        }
+        return node;
+    }
 };
 
 unique_ptr<Expr> Parser::expression() {
     return binary_expr();
-}
-
-unique_ptr<AST_node> Parser::program() {
-    auto node = expression();
-    if(current_token != TOK_END) {
-        report_unexpected();
-        return nullptr;
-    }
-    return node;
 }
 
 // Realiza a análise sintática do código-fonte fornecido, produzindo uma AST

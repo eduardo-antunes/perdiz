@@ -30,5 +30,5 @@ std::string_view StringInterner::get_string(symbol_t sym) const {
 // Exibe os símbolos na tabela de forma legível, para fins de debugging
 void StringInterner::pretty_print() const {
     for(symbol_t sym = 0; sym < strings.size(); ++sym)
-        printf("%02d '%s'\n", sym, strings[sym].data());
+        printf("%3d | %s\n", sym, strings[sym].data());
 }

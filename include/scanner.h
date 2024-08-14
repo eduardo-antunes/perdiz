@@ -30,6 +30,11 @@ public:
     // avançando o scanner no processo
     Token get_token();
 
+    // Retorna texto do último token como um string view
+    std::string_view peek_text() const {
+        return std::string_view(start, length);
+    };
+
     // Analisa todo o código restante a partir da última posição, imprimindo
     // os tokens gerados de forma legível
     void tokenize_all();
@@ -38,11 +43,6 @@ private:
     StringInterner &identifiers;
 
     char peek() const { return start[length]; } // retorna caractere atual
-
-    // Retorna texto do último token como um string view
-    std::string_view peek_text() const {
-        return std::string_view(start, length);
-    };
 
     ch32 peek32() const;
     char advance();
