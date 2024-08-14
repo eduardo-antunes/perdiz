@@ -4,70 +4,70 @@
 
 // Visitante para impressão legível da AST
 struct AST_printer : public AST_visitor {
-    StringInterner identifiers;
-    int indent_level;
+    StringInterner intern_;
+    int indent_level_;
 
-    AST_printer(const StringInterner &identifiers)
-        : identifiers(identifiers), indent_level(0) {}
+    AST_printer(const StringInterner &intern)
+        : intern_(intern), indent_level_(0) {}
 
     // Imprime espaços para expressar o nível atual de indentação
     void print_indent() const {
-        if(indent_level != 0) printf("\n");
-        for(int i = 0; i < indent_level; ++i)
+        if(indent_level_ != 0) printf("\n");
+        for(int i = 0; i < indent_level_; ++i)
             printf("    ");
     }
 
     void visit(SejaDecl &node) {
         print_indent();
-        auto id = identifiers.get_string(node.identifier_sym);
+        auto id = intern_.get_string(node.id_sym_);
         printf("(seja %s :igual-a", id.data());
-        ++indent_level;
-        node.initializer_expr->accept(*this);
-        --indent_level;
+        ++indent_level_;
+        node.init_expr_->accept(*this);
+        --indent_level_;
     }
 
     void visit(SymbolExpr &node) {
-        printf("%s", identifiers.get_string(node.sym).data());
+        printf("%s", intern_.get_string(node.id_sym_).data());
     }
 
     void visit(IntExpr &node) {
-        printf("%d", node.integral);
+        printf("%d", node.val_);
     }
 
     void visit(RealExpr &node) {
-        printf("%g", node.real);
+        printf("%g", node.val_);
     }
 
     void visit(LogExpr &node) {
-        const char *text = node.logic ? "verdadeiro" : "falso";
+        const char *text = node.val_ ? "verdadeiro" : "falso";
         printf("%s", text);
     }
 
     void visit(UnaryExpr &node) {
         print_indent();
-        printf("(%s ", unary_text[node.op]);
+        printf("(%s ", unary_text[node.op_]);
 
-        ++indent_level;
-        node.rhs->accept(*this);
-        --indent_level;
+        ++indent_level_;
+        node.rhs_->accept(*this);
+        --indent_level_;
         printf(")");
     }
 
     void visit(BinExpr &node) {
         print_indent();
-        printf("(%s ", operator_text[node.op]);
+        printf("(%s ", operator_text[node.op_]);
 
-        ++indent_level;
-        node.lhs->accept(*this);
+        ++indent_level_;
+        node.lhs_->accept(*this);
         printf(" ");
-        node.rhs->accept(*this);
-        --indent_level;
+        node.rhs_->accept(*this);
+        --indent_level_;
         printf(")");
     }
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const StringInterner &identifiers) {
-    AST_printer p(identifiers);
+void ast_print(AST_node &node, const StringInterner &intern) {
+    AST_printer p(intern);
     node.accept(p);
 }

@@ -1,6 +1,7 @@
 #ifndef RASCUNHO_SCANNER_H
 #define RASCUNHO_SCANNER_H
 
+#include <cstdint>
 #include <utf8proc.h>
 #include <string_view>
 
@@ -15,16 +16,14 @@ using ch32 = utf8proc_int32_t;
 // Analisador léxico
 class Scanner {
 public:
-    const char *start; // referência ao caractere atual no código
-    double real;       // valor numérico do último token real
-    int integral;      // valor numérico do último token inteiro
-    int length;        // tamanho do texto do último token, em bytes
-    int col, end_col;  // colunas de início e final do último token
-    int line;          // linha do último token
+    const char *start_; // referência ao caractere atual no código
+    int length_;        // tamanho do texto do último token, em bytes
+    int col_, end_col_; // colunas de início e final do último token
+    int line_;          // linha do último token
 
-    Scanner(const char *source_code, StringInterner &identifiers)
-        : start(source_code), real(0), integral(0), length(0),
-        col(1), end_col(1), line(1), identifiers(identifiers) {}
+    Scanner(const char *source_code, StringInterner &intern)
+        : start_(source_code), length_(0), col_(1), end_col_(1),
+        line_(1), real_(0), integral_(0), intern_(intern) {}
 
     // Analisa o código a partir da última posição e gera um único token,
     // avançando o scanner no processo
@@ -32,17 +31,27 @@ public:
 
     // Retorna texto do último token como um string view
     std::string_view peek_text() const {
-        return std::string_view(start, length);
+        return std::string_view(start_, length_);
     };
+
+    // Métodos que retornam o valor associado ao último token, de acordo com
+    // seu tipo. Usados para tokens inteiros, lógicos, identificadores
+    // (símbolos) e reais
+    int last_int()      const { return integral_; }
+    bool last_bool()    const { return integral_ != 0; }
+    symbol_t last_sym() const { return integral_; }
+    double last_real()  const { return real_; }
 
     // Analisa todo o código restante a partir da última posição, imprimindo
     // os tokens gerados de forma legível
-    void tokenize_all();
+    void tokenize_debug();
 
 private:
-    StringInterner &identifiers;
+    double real_;
+    uint32_t integral_;
+    StringInterner &intern_;
 
-    char peek() const { return start[length]; } // retorna caractere atual
+    char peek() const { return start_[length_]; } // retorna caractere atual
 
     ch32 peek32() const;
     char advance();

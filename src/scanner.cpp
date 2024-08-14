@@ -21,9 +21,9 @@ static bool isalpha32(ch32 c) {
 // avançando o scanner no processo
 Token Scanner::get_token() {
     skip_useless();
-    start = &start[length];
-    col = end_col;
-    length = 0;
+    start_ = &start_[length_];
+    col_ = end_col_;
+    length_ = 0;
 
     ch32 c = peek32();
     switch(c) {
@@ -53,29 +53,29 @@ Token Scanner::get_token() {
 
 // Analisa todo o código restante a partir da última posição, imprimindo
 // os tokens gerados de forma legível
-void Scanner::tokenize_all() {
-    int prev_line = line;
+void Scanner::tokenize_debug() {
+    int prev_line = line_;
     const char blanks[] = "           ";
     while(peek() != END) {
         Token token = get_token();
-        if(line != prev_line) {
-            prev_line = line;
+        if(line_ != prev_line) {
+            prev_line = line_;
             printf("\n");
         }
-        printf("%02d:%02d '%.*s'", line, col, length, start);
+        printf("%02d:%02d '%.*s'", line_, col_, length_, start_);
         // A ideia é exibir as informações de cada token em colunas. Porém, o
         // texto original (a segunda coluna) tem um tamanho variável. Por isso,
         // deve-se inserir uma quantidade n variável de espaços em branco após
         // o texto para manter um estilo de colunas
-        int n = (int) sizeof(blanks) - (end_col - col);
+        int n = (int) sizeof(blanks) - (end_col_ - col_);
         if(n > 0) printf("%.*s", n, blanks);
         else printf(" ");
 
         printf("%s", token_text[token]);
         switch(token) {
-            case TOK_INTEIRO: printf("(%u)", integral); break;
-            case TOK_LOGICO: printf("(%u)", integral); break;
-            case TOK_REAL: printf("(%g)", real); break;
+            case TOK_INTEIRO: printf("(%u)", integral_); break;
+            case TOK_LOGICO: printf("(%u)", integral_); break;
+            case TOK_REAL: printf("(%g)", real_); break;
             default: break;
         }
         printf("\n");
@@ -93,7 +93,7 @@ static ch32 get_ch32(const char *text) {
     return c;
 }
 
-// Retorna cada um dos codepoints de uma string, usando um contador externo
+// Retorna o próximo codepoint de uma string, usando um contador externo
 static ch32 next_ch32(const char *text, int &i) {
     ch32 c = get_ch32(&text[i]);
     i += LEN_UTF8(text[i]);
@@ -107,7 +107,7 @@ static bool is_ident(ch32 c) {
 
 // Retorna o codepoint atual
 inline ch32 Scanner::peek32() const {
-    return get_ch32(&start[length]);
+    return get_ch32(&start_[length_]);
 }
 
 // Avança o scanner para o próximo codepoint, retornando o seu primeiro byte
@@ -116,8 +116,8 @@ char Scanner::advance() {
     if(peek() == END)
         return END;
     char ch = peek();
-    length += LEN_UTF8(start[length]);
-    end_col += 1;
+    length_ += LEN_UTF8(start_[length_]);
+    end_col_ += 1;
     return ch;
 }
 
@@ -141,7 +141,7 @@ Token Scanner::number_token() {
         switch(ch) {
             case '.':
                 advance();
-                real = (double) num + decimal_part();
+                real_ = (double) num + decimal_part();
                 return TOK_REAL;
             case '_':
                 // Underlines são permitidos e ignorados aqui
@@ -152,7 +152,7 @@ Token Scanner::number_token() {
         }
         if(ok) advance();
     }
-    integral = num;
+    integral_ = num;
     return TOK_INTEIRO;
 }
 
@@ -172,7 +172,6 @@ double Scanner::decimal_part() {
         advance();
     }
     return dec / div;
-
 }
 
 // Processa tokens identificadores (regulares e constantes), bem como palavras
@@ -183,8 +182,8 @@ Token Scanner::word_token(ch32 start_c) {
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
-        case 'f': integral = 0; return check_res("also", TOK_LOGICO); // danielmb64
-        case 'v': integral = 1; return check_res("erdadeiro", TOK_LOGICO);
+        case 'f': integral_ = 0; return check_res("also", TOK_LOGICO); // danielmb64
+        case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
 
         // 3 possibilidades: se, seja, senão
         case 's':
@@ -261,7 +260,7 @@ Token Scanner::identifier_token(bool upper) {
     }
     // O texto do identificador deve ser internalizado e seu símbolo
     // (representação numérica) deve ser passado adiante
-    integral = identifiers.get_symbol(peek_text());
+    integral_ = intern_.get_symbol(peek_text());
     return upper ? TOK_CONST : TOK_IDENT;
 }
 
@@ -273,15 +272,15 @@ void Scanner::skip_useless() {
         switch(ch) {
             case '\n':
                 // Quebra de linha (UNIX) ou sufixo (DOS)
-                if(!dos) line += 1;
-                end_col = 0;
+                if(!dos) line_ += 1;
+                end_col_ = 0;
                 comment = false;
                 dos = false;
                 break;
             case '\r':
                 // Quebra de linha (MAC) ou prefixo (DOS)
-                line += 1;
-                end_col = 0;
+                line_ += 1;
+                end_col_ = 0;
                 comment = false;
                 dos = true;
                 break;

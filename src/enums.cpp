@@ -53,6 +53,47 @@ const char *const token_text [NUM_TOKENS] = {
     "???"        ,
 };
 
+// Representações textuais dos tokens para fins de mensagens de erro e não de
+// depuração; portanto, as representações devem ser claras e intuitivas
+extern const char *const token_user_text [NUM_TOKENS] = {
+    "final do código-fonte"                 ,
+    "um inteiro"                            ,
+    "um número real"                        ,
+    "um valor lógico (verdadeiro ou falso)" ,
+    "um identificador"                      ,
+    "uma constante"                         ,
+
+    "'('" ,
+    "')'" ,
+    "'{'" ,
+    "'}'" ,
+    "';'" ,
+
+    "'+'"   ,
+    "'-'"   ,
+    "'*'"   ,
+    "'/'"   ,
+    "'//'"  ,
+    "'<'"   ,
+    "'>'"   ,
+    "'='"   ,
+    "'<='"  ,
+    "'>='"  ,
+    "'=='"  ,
+    "'!='"  ,
+    "'e'"   ,
+    "'não'" ,
+    "'ou'"  ,
+
+    "a palavra-chave 'se'"        ,
+    "a palavra-chave 'seja'"      ,
+    "a palavra-chave 'senão'"     ,
+    "a palavra-chave 'escolha'"   ,
+    "a palavra-chave 'enquanto'"  ,
+    "a palavra-chave 'estrutura'" ,
+    "???",
+};
+
 // Representações textuais dos operadores unários na AST
 const char *const unary_text [NUM_UNOPS] {
     "não"   ,

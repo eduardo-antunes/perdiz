@@ -37,75 +37,90 @@ constexpr static std::pair<Operator, int> operator_info(Token tok) {
 // Analisador sintático
 class Parser {
 public:
-    bool had_error = false;
-    StringInterner identifiers;
+    bool had_error_ = false;
     Parser(const char *source_code)
-        : scan(source_code, identifiers), current_token(scan.get_token())
-        , panic(false) {}
+        : scan_(source_code, intern_), current_tok_(scan_.get_token())
+        , panic_(false) {}
 
 private:
-    Scanner scan;
-    Token current_token;
-    bool panic;
+    StringInterner intern_;
+    Scanner scan_;
+    Token current_tok_;
+    bool panic_;
 
     // Avança para o próximo token, retornando o atual
     Token advance_token() {
-        Token tok = current_token;
-        current_token = scan.get_token();
+        Token tok = current_tok_;
+        current_tok_ = scan_.get_token();
         return tok;
     }
 
-    // Reporta um erro em uma posição específica
+    // Método principal para a comunicação de erros ao usuário. Reporta um erro
+    // em uma posição específica com uma mensagem
     void report_error(const char *message, int line, int col) {
-        if(panic) return; // modo de pânico
+        if(panic_) return; // em modo de pânico, erros são ignorados
         fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", line, col, message);
-        had_error = true;
-        panic = true;
+        // Modo de pânico é ativado quando um erro ocorre. Isso previne o
+        // problema da cascata de erros quando o estado do parser é indefinido
+        panic_ = true;
+        had_error_ = true;
     }
 
-    // Reporta um erro no token atual (último emitido)
+    // Reporta um erro relativo ao token atual
     void report_error(const char *message) {
-        report_error(message, scan.line, scan.col);
+        report_error(message, scan_.line_, scan_.col_);
     }
 
-    // Reporta um erro de token inesperado referente ao token atual
+    // Reporta um erro de token inesperado relativo ao token atual. Esse é um
+    // tipo de erro bastante frequente
     void report_unexpected() {
-        std::string text;
-        switch(current_token) {
-            case TOK_END:
-                text = "final inesperado do código-fonte";
-                break;
-            default:
-                text = std::format("símbolo '{}' inesperado", scan.peek_text());
+        if(current_tok_ == TOK_END) {
+            report_error("final inesperado do código-fonte");
+            return;
         }
-        report_error(text.data());
+        std::string message;
+        message = std::format("símbolo inesperado '{}'", scan_.peek_text());
+        report_error(message.c_str());
+    }
+
+    // Reporta um erro de token inesperado relativo ao token atual em situações
+    // onde esperava-se uma certa categoria de token, descrita na mensagem
+    void report_unexpected(const char *message) {
+        report_unexpected();
+        fprintf(stderr, "[?] Esperava %s nessa posição\n", message);
+    }
+
+    // Reporta um erro de token inesperado relativo ao token atual em situações
+    // onde esperava-se um token específico
+    inline void report_unexpected(Token expected) {
+        report_unexpected(token_user_text[expected]);
     }
 
     // Processa uma declaração de variável; sem anotação de tipo por enquanto
     unique_ptr<SejaDecl> seja_declaration() {
-        if(current_token != TOK_SEJA) {
-            report_unexpected();
+        if(current_tok_ != TOK_SEJA) {
+            report_unexpected(TOK_SEJA);
             return nullptr;
         }
         advance_token(); // consome 'seja'
-        switch(current_token) {
+        switch(current_tok_) {
             case TOK_IDENT:
             case TOK_CONST:
                 break;
             default:
-                report_unexpected();
+                report_unexpected("um identificador");
                 return nullptr;
         }
-        symbol_t identifier_sym = scan.integral;
+        symbol_t identifier_sym = scan_.last_sym();
         advance_token();
-        if(current_token != TOK_EQUAL) {
-            report_unexpected();
+        if(current_tok_ != TOK_EQUAL) {
+            report_unexpected(TOK_EQUAL);
             return nullptr;
         }
         advance_token(); // consome '='
         auto expr = expression();
         if(expr == nullptr) return nullptr;
-        while(current_token == TOK_SEMI)
+        while(current_tok_ == TOK_SEMI)
             advance_token();
         return make_unique<SejaDecl>(identifier_sym, std::move(expr));
     }
@@ -117,32 +132,32 @@ private:
     unique_ptr<Expr> primary_expr() {
         int line, col;
         unique_ptr<Expr> node = nullptr;
-        switch(current_token) {
+        switch(current_tok_) {
             case TOK_IDENT:
             case TOK_CONST:
-                node = make_unique<SymbolExpr>(scan.integral);
+                node = make_unique<SymbolExpr>(scan_.last_sym());
                 break;
             case TOK_INTEIRO:
-                node = make_unique<IntExpr>(scan.integral);
+                node = make_unique<IntExpr>(scan_.last_int());
                 break;
             case TOK_REAL:
-                node = make_unique<RealExpr>(scan.real);
+                node = make_unique<RealExpr>(scan_.last_real());
                 break;
             case TOK_LOGICO:
-                node = make_unique<LogExpr>(scan.integral != 0);
+                node = make_unique<LogExpr>(scan_.last_bool());
                 break;
             case TOK_OPEN_PAREN:
-                line = scan.line, col = scan.col;
+                line = scan_.line_, col = scan_.col_;
                 advance_token();
                 // A expressão entre parênteses pode ser vazia
-                if(current_token == TOK_CLOSE_PAREN)
+                if(current_tok_ == TOK_CLOSE_PAREN)
                     break;
                 node = expression();
-                if(current_token != TOK_CLOSE_PAREN)
+                if(current_tok_ != TOK_CLOSE_PAREN)
                     report_error("parêntese aberto não foi fechado", line, col);
                 break;
             default:
-                report_unexpected();
+                report_unexpected("um valor qualquer ou expressão entre parênteses");
         }
         // Sempre avançamos pelo menos um token nesse método, a fim de evitar
         // que o parser trave
@@ -153,7 +168,7 @@ private:
     // Expressões unárias: negação lógica e aritmética
     unique_ptr<Expr> unary_expr() {
         UnaryOp op;
-        switch(current_token) {
+        switch(current_tok_) {
             case TOK_MINUS:
                 op = UNOP_MINUS;
                 break;
@@ -175,7 +190,13 @@ private:
         // expressão unária; consome apenas operadores com precedência acima
         // do mínimo fornecido
         while(true) {
-            auto [op, prec] = operator_info(current_token);
+            auto [op, prec] = operator_info(current_tok_);
+            if(prec < 0 && is_literal_token(current_tok_)) {
+                // Usuário certamente esqueceu o operador binário
+                report_unexpected("um operador binário");
+                return nullptr;
+            }
+
             if(prec < min_precedence) return lhs; // acabamos
             advance_token();
             auto rhs = unary_expr();
@@ -183,7 +204,7 @@ private:
 
             // Devemos agora observar a precedência do próximo operador para
             // saber onde a expressão unária que acabamos de processar se encaixa
-            auto [_, next_prec] = operator_info(current_token);
+            auto [_, next_prec] = operator_info(current_tok_);
             if(prec < next_prec) {
                 rhs = binary_rhs(prec + 1, std::move(rhs));
                 if(rhs == nullptr) return nullptr;
@@ -204,8 +225,8 @@ public:
     // Processa programa completo
     unique_ptr<AST_node> program() {
         auto node = seja_declaration();
-        if(current_token != TOK_END) {
-            report_unexpected();
+        if(current_tok_ != TOK_END) {
+            report_unexpected(TOK_END);
             return nullptr;
         }
         return node;
@@ -221,7 +242,7 @@ unique_ptr<Expr> Parser::expression() {
 unique_ptr<AST_node> parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
-    if(parse.had_error)
+    if(parse.had_error_)
         return nullptr;
     return ast;
 }

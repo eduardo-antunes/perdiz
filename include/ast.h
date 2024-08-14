@@ -79,62 +79,59 @@ struct Expr : AST_node {};
 
 // Declaração de variável ('seja')
 struct SejaDecl : Stmt {
-    symbol_t identifier_sym;
-    std::unique_ptr<Expr> initializer_expr;
+    symbol_t id_sym_;
+    std::unique_ptr<Expr> init_expr_;
 
     SejaDecl(symbol_t id, std::unique_ptr<Expr> init_expr)
-        : identifier_sym(id), initializer_expr(std::move(init_expr)) {}
-
+        : id_sym_(id), init_expr_(std::move(init_expr)) {}
     ACCEPT();
 };
 
 // Acesso a símbolo (variável ou constante)
 struct SymbolExpr : Expr {
-    symbol_t sym;
-    SymbolExpr(symbol_t sym): sym(sym) {}
+    symbol_t id_sym_;
+    SymbolExpr(symbol_t sym): id_sym_(sym) {}
     ACCEPT();
 };
 
 // Inteiros literais
 struct IntExpr : Expr {
-    uint32_t integral;
-    IntExpr(uint32_t integral): integral(integral) {}
+    uint32_t val_;
+    IntExpr(uint32_t val): val_(val) {}
     ACCEPT();
 };
 
 // Reais literais
 struct RealExpr : Expr {
-    double real;
-    RealExpr(double real): real(real) {}
+    double val_;
+    RealExpr(double val): val_(val) {}
     ACCEPT();
 };
 
 // Lógicos literais (verdadeiro e falso)
 struct LogExpr : Expr {
-    bool logic;
-    LogExpr(bool logic): logic(logic) {}
+    bool val_;
+    LogExpr(bool val): val_(val) {}
     ACCEPT();
 };
 
 // Expressão unária; negação aritmética e lógica apenas
 struct UnaryExpr : Expr {
-    UnaryOp op;
-    std::unique_ptr<Expr> rhs;
+    UnaryOp op_;
+    std::unique_ptr<Expr> rhs_;
 
     UnaryExpr(UnaryOp op, std::unique_ptr<Expr> rhs)
-        : op(op), rhs(std::move(rhs)) {}
-
+        : op_(op), rhs_(std::move(rhs)) {}
     ACCEPT();
 };
 
 // Expressão binária; todos os operadores (exceto 'não') permitidos
 struct BinExpr : Expr {
-    Operator op;
-    std::unique_ptr<Expr> lhs, rhs;
+    Operator op_;
+    std::unique_ptr<Expr> lhs_, rhs_;
 
     BinExpr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
-        : op(op), lhs(std::move(lhs)), rhs(std::move(rhs)) {}
-
+        : op_(op), lhs_(std::move(lhs)), rhs_(std::move(rhs)) {}
     ACCEPT();
 };
 

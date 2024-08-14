@@ -12,13 +12,11 @@ void section(const char *title) {
 
 int main() {
     const char *source = "seja x = verdadeiro ou y e precisão >= (2 + precisão) / 5 == PI";
-    section("Código-fonte");
-    printf("%s\n\n", source);
 
     StringInterner intern;
     Scanner scan(source, intern);
     section("Tokens");
-    scan.tokenize_all();
+    scan.tokenize_debug();
 
     auto ast = parse(source);
     if(ast == nullptr) return 1;
@@ -26,7 +24,6 @@ int main() {
     ast_print(*ast, intern);
     printf("\n\n");
 
-    section("Símbolos");
+    section("Tabela de símbolos");
     intern.pretty_print();
-    return 0;
 }

@@ -42,8 +42,17 @@ typedef enum {
     NUM_TOKENS,
 } Token;
 
+// Testa se o token é um literal ou identificador
+inline bool is_literal_token(Token tok) {
+    return tok >= TOK_INTEIRO && tok <= TOK_CONST;
+}
+
 // Representações textuais dos tokens, definidas no arquivo src/enums.cpp. Ao
 // modificar a enumeração acima,seja responsável e atualize esse vetor também
 extern const char *const token_text [NUM_TOKENS];
+
+// Representações textuais dos tokens para fins de mensagens de erro e não de
+// depuração; portanto, as representações devem ser claras e intuitivas
+extern const char *const token_user_text [NUM_TOKENS];
 
 #endif // RASCUNHO_TOKENS_H
