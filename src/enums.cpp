@@ -1,3 +1,4 @@
+#include "tipos.h"
 #include "tokens.h"
 #include "ast.h"
 
@@ -117,4 +118,14 @@ const char *const operator_text [NUM_OPERATORS] = {
     "diferente"       ,
     "disjunção"       ,
     "conjunção"       ,
+};
+
+// Representações textuais dos tipos
+extern const char *const tipo_text [NUM_TIPOS] = {
+    "inteiro"   ,
+    "real"      ,
+    "lógico"    ,
+    "caractere" ,
+    "texto"     ,
+    "???"       ,
 };

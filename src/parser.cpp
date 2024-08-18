@@ -1,10 +1,12 @@
 #include <memory>
 #include <cstdio>
 #include <string_view>
-/*#include <format>*/
+// #include <format> ubuntu
 
 #include "ast.h"
 #include "symbols.h"
+#include "table.h"
+#include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
@@ -47,7 +49,9 @@ public:
 
 private:
     StringInterner intern_;
+    SymbolTable table_;
     Scanner scan_;
+
     Token current_tok_;
     bool panic_;
 
@@ -101,7 +105,8 @@ private:
         report_unexpected(token_user_text[expected]);
     }
 
-    // Processa uma declaração de variável; sem anotação de tipo por enquanto
+    // Processa uma declaração de variável ou constante. Introduz um novo
+    // símbolo no escopo atual, o que se reflete na tabela
     unique_ptr<SejaDecl> seja_declaration() {
         if(current_tok_ != TOK_SEJA) {
             report_unexpected(TOK_SEJA);
@@ -118,10 +123,12 @@ private:
         }
         symbol_t identifier_sym = scan_.last_sym();
         advance_token();
+
+        Tipo tipo = TIPO_DESCONHECIDO;
         if(current_tok_ == TOK_TIPO) {
+            tipo = static_cast<Tipo>(scan_.last_int());
             advance_token(); // consome a anotação de tipo
         }
-
         if(current_tok_ != TOK_EQUAL) {
             report_unexpected(TOK_EQUAL);
             return nullptr;
@@ -131,6 +138,8 @@ private:
         if(expr == nullptr) return nullptr;
         while(current_tok_ == TOK_SEMI)
             advance_token();
+
+        table_[identifier_sym] = { .tipo = tipo };
         return make_unique<SejaDecl>(identifier_sym, std::move(expr));
     }
 
@@ -240,6 +249,8 @@ public:
         }
         return node;
     }
+
+    SymbolTable get_table() { return table_; }
 };
 
 unique_ptr<Expr> Parser::expression() {
@@ -248,10 +259,10 @@ unique_ptr<Expr> Parser::expression() {
 
 // Realiza a análise sintática do código-fonte fornecido, produzindo uma AST
 // (árvore sintática abstrata) como resultado de sua operação
-unique_ptr<AST_node> parse(const char *source_code) {
+std::pair<std::unique_ptr<AST_node>, SymbolTable> parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
     if(parse.had_error_)
-        return nullptr;
-    return ast;
+        return {nullptr, SymbolTable()};
+    return { std::move(ast), parse.get_table() };
 }

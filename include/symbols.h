@@ -21,9 +21,6 @@ public:
     // com o uso do método get_symbol e é portanto válido
     std::string_view get_string(symbol_t sym) const;
 
-    // Exibe os símbolos na tabela de forma legível, para fins de debugging
-    void pretty_print() const;
-
 private:
     // O lookup bidirecional é alcançado com um vetor e um hash map
     std::vector<std::string> strings;
