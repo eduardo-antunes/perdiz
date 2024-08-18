@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cctype>
 
+#include "tipos.h"
 #include "symbols.h"
 #include "tokens.h"
 #include "scanner.h"
@@ -179,6 +180,25 @@ double Scanner::decimal_part() {
 Token Scanner::word_token(ch32 start_c) {
     advance();
     switch(start_c) {
+        // Palavras-chave de tipos nativos. Esse é um esquema temporário;
+        // posteriormente tipos seriam representados por identificadores comuns,
+        // definidos em uma tabela específica
+        case 'i':
+            integral_ = TIPO_INTEIRO;
+            return check_res("nteiro", TOK_TIPO);
+        case 'r':
+            integral_ = TIPO_REAL;
+            return check_res("eal", TOK_TIPO);
+        case 'l':
+            integral_ = TIPO_LOGICO;
+            return check_res("ógico", TOK_TIPO);
+        case 'c':
+            integral_ = TIPO_CARACTERE;
+            return check_res("aractere", TOK_TIPO);
+        case 't':
+            integral_ = TIPO_TEXTO;
+            return check_res("exto", TOK_TIPO);
+
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);

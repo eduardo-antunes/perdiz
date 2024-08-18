@@ -1,6 +1,7 @@
 #include <memory>
 #include <cstdio>
-#include <format>
+#include <string_view>
+/*#include <format>*/
 
 #include "ast.h"
 #include "symbols.h"
@@ -10,6 +11,7 @@
 
 using std::unique_ptr;
 using std::make_unique;
+using std::string_view;
 
 // Fornece um par operador-precedência para tokens que correspondem a operadores
 constexpr static std::pair<Operator, int> operator_info(Token tok) {
@@ -39,8 +41,9 @@ class Parser {
 public:
     bool had_error_ = false;
     Parser(const char *source_code)
-        : scan_(source_code, intern_), current_tok_(scan_.get_token())
-        , panic_(false) {}
+        : scan_(source_code, intern_), panic_(false) {
+            current_tok_ = scan_.get_token();
+        }
 
 private:
     StringInterner intern_;
@@ -57,9 +60,10 @@ private:
 
     // Método principal para a comunicação de erros ao usuário. Reporta um erro
     // em uma posição específica com uma mensagem
-    void report_error(const char *message, int line, int col) {
+    void report_error(string_view message, int line, int col) {
         if(panic_) return; // em modo de pânico, erros são ignorados
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %s\n", line, col, message);
+        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %.*s\n", line, col,
+                static_cast<int>(message.size()), message.data());
         // Modo de pânico é ativado quando um erro ocorre. Isso previne o
         // problema da cascata de erros quando o estado do parser é indefinido
         panic_ = true;
@@ -67,7 +71,7 @@ private:
     }
 
     // Reporta um erro relativo ao token atual
-    void report_error(const char *message) {
+    void report_error(string_view message) {
         report_error(message, scan_.line_, scan_.col_);
     }
 
@@ -78,16 +82,17 @@ private:
             report_error("final inesperado do código-fonte");
             return;
         }
-        std::string message;
-        message = std::format("símbolo inesperado '{}'", scan_.peek_text());
-        report_error(message.c_str());
+        /*std::string message;*/
+        /*message = std::format("símbolo inesperado '{}'", scan_.peek_text());*/
+        report_error(scan_.peek_text()); // ubuntu
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações
     // onde esperava-se uma certa categoria de token, descrita na mensagem
-    void report_unexpected(const char *message) {
+    void report_unexpected(string_view message) {
         report_unexpected();
-        fprintf(stderr, "[?] Esperava %s nessa posição\n", message);
+        if(!panic_) fprintf(stderr, "[?] Esperava %s nessa posição\n",
+                message.data());
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações
@@ -113,6 +118,10 @@ private:
         }
         symbol_t identifier_sym = scan_.last_sym();
         advance_token();
+        if(current_tok_ == TOK_TIPO) {
+            advance_token(); // consome a anotação de tipo
+        }
+
         if(current_tok_ != TOK_EQUAL) {
             report_unexpected(TOK_EQUAL);
             return nullptr;

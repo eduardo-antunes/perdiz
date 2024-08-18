@@ -11,7 +11,7 @@ void section(const char *title) {
 }
 
 int main() {
-    const char *source = "seja x = verdadeiro ou y e precisão >= (2 + precisão) / 5 == PI";
+    const char *source = "seja PI real = 3.14";
 
     StringInterner intern;
     Scanner scan(source, intern);

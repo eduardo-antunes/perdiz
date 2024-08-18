@@ -20,10 +20,11 @@ struct AST_printer : public AST_visitor {
     void visit(SejaDecl &node) {
         print_indent();
         auto id = intern_.get_string(node.id_sym_);
-        printf("(seja %s :igual-a", id.data());
+        printf("(seja %s :igual-a ", id.data());
         ++indent_level_;
         node.init_expr_->accept(*this);
         --indent_level_;
+        printf(")");
     }
 
     void visit(SymbolExpr &node) {

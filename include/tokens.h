@@ -9,6 +9,7 @@ typedef enum {
     TOK_LOGICO,      // valores lógicos (verdadeiro e falso)
     TOK_IDENT,       // identificadores
     TOK_CONST,       // identificadores de constantes
+    TOK_TIPO,        // identificadores de tipo (temporário)
 
     TOK_OPEN_PAREN,  // '('
     TOK_CLOSE_PAREN, // '('

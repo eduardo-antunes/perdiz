@@ -21,6 +21,7 @@ const char *const token_text [NUM_TOKENS] = {
     "LOGICO"     ,
     "IDENT"      ,
     "CONST"      ,
+    "TIPO"       ,
 
     "OPEN_PAREN" ,
     "CLOSE_PAREN",
@@ -62,6 +63,7 @@ extern const char *const token_user_text [NUM_TOKENS] = {
     "um valor lógico (verdadeiro ou falso)" ,
     "um identificador"                      ,
     "uma constante"                         ,
+    "um identificador de tipo"              ,
 
     "'('" ,
     "')'" ,

@@ -58,6 +58,7 @@ struct BinExpr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
+    virtual ~AST_visitor() = default;
     virtual void visit(SejaDecl &node) = 0;
 
     virtual void visit(SymbolExpr &node) = 0;
@@ -69,7 +70,10 @@ struct AST_visitor {
 };
 
 // Nó genérico da AST
-struct AST_node { virtual void accept(AST_visitor &v) = 0; };
+struct AST_node {
+    virtual ~AST_node() = default;
+    virtual void accept(AST_visitor &v) = 0;
+};
 
 // Instrução genérica
 struct Stmt : AST_node {};
