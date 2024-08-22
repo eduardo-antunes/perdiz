@@ -1,4 +1,4 @@
-#include <cstdio>
+#include <fmt/core.h>
 #include "ast.h"
 #include "symbols.h"
 
@@ -12,58 +12,58 @@ struct AST_printer : public AST_visitor {
 
     // Imprime espaços para expressar o nível atual de indentação
     void print_indent() const {
-        if(indent_level_ != 0) printf("\n");
+        if(indent_level_ != 0) fmt::print("\n");
         for(int i = 0; i < indent_level_; ++i)
-            printf("    ");
+            fmt::print("    ");
     }
 
     void visit(SejaDecl &node) {
         print_indent();
         auto id = intern_.get_string(node.id_sym_);
-        printf("(seja %s :igual-a ", id.data());
+        fmt::print("(seja {} :igual-a ", id);
         ++indent_level_;
         node.init_expr_->accept(*this);
         --indent_level_;
-        printf(")");
+        fmt::print(")");
     }
 
     void visit(SymbolExpr &node) {
-        printf("%s", intern_.get_string(node.id_sym_).data());
+        fmt::print("{}", intern_.get_string(node.id_sym_));
     }
 
     void visit(IntExpr &node) {
-        printf("%d", node.val_);
+        fmt::print("{}", node.val_);
     }
 
     void visit(RealExpr &node) {
-        printf("%g", node.val_);
+        fmt::print("{:g}", node.val_);
     }
 
     void visit(LogExpr &node) {
         const char *text = node.val_ ? "verdadeiro" : "falso";
-        printf("%s", text);
+        fmt::print("{}", text);
     }
 
     void visit(UnaryExpr &node) {
         print_indent();
-        printf("(%s ", unary_text[node.op_]);
+        fmt::print("({} ", unary_text[node.op_]);
 
         ++indent_level_;
         node.rhs_->accept(*this);
         --indent_level_;
-        printf(")");
+        fmt::print(")");
     }
 
     void visit(BinExpr &node) {
         print_indent();
-        printf("(%s ", operator_text[node.op_]);
+        fmt::print("({} ", operator_text[node.op_]);
 
         ++indent_level_;
         node.lhs_->accept(*this);
-        printf(" ");
+        fmt::print(" ");
         node.rhs_->accept(*this);
         --indent_level_;
-        printf(")");
+        fmt::print(")");
     }
 };
 

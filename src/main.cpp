@@ -1,14 +1,13 @@
-#include <cstdio>
-#include <memory>
-#include "parser.h"
+#include <fmt/core.h>
 
 #include "table.h"
+#include "parser.h"
 #include "scanner.h"
 #include "symbols.h"
 #include "ast.h"
 
 void section(const char *title) {
-    printf("%s\n----------------------------------\n", title);
+    fmt::print("{}\n----------------------------------\n", title);
 }
 
 int main() {
@@ -23,7 +22,7 @@ int main() {
     if(ast == nullptr) return 1;
     section("\nÁrvore sintática abstrata (AST)");
     ast_print(*ast, intern);
-    printf("\n\n");
+    puts("\n");
 
     section("Tabela de símbolos");
     table_print(table, intern);

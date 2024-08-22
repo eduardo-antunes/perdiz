@@ -1,7 +1,6 @@
 #include <memory>
-#include <cstdio>
 #include <string_view>
-// #include <format> ubuntu
+#include <fmt/format.h>
 
 #include "ast.h"
 #include "symbols.h"
@@ -66,8 +65,7 @@ private:
     // em uma posição específica com uma mensagem
     void report_error(string_view message, int line, int col) {
         if(panic_) return; // em modo de pânico, erros são ignorados
-        fprintf(stderr, "[!] Erro na linha %d, coluna %d: %.*s\n", line, col,
-                static_cast<int>(message.size()), message.data());
+        fmt::print(stderr, "[!] Erro na linha {}, coluna {}: {}\n", line, col, message);
         // Modo de pânico é ativado quando um erro ocorre. Isso previne o
         // problema da cascata de erros quando o estado do parser é indefinido
         panic_ = true;
@@ -86,17 +84,17 @@ private:
             report_error("final inesperado do código-fonte");
             return;
         }
-        /*std::string message;*/
-        /*message = std::format("símbolo inesperado '{}'", scan_.peek_text());*/
-        report_error(scan_.peek_text()); // ubuntu
+        std::string message;
+        message = fmt::format("símbolo inesperado '{}'", scan_.peek_text());
+        report_error(message);
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações
     // onde esperava-se uma certa categoria de token, descrita na mensagem
     void report_unexpected(string_view message) {
+        if (panic_) return;
         report_unexpected();
-        if(!panic_) fprintf(stderr, "[?] Esperava %s nessa posição\n",
-                message.data());
+        fmt::print(stderr, "[?] Esperava {} nessa posição\n", message);
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações

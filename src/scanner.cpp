@@ -1,11 +1,11 @@
-#include <cstdio>
+#include <utf8proc.h>
+#include <fmt/format.h>
 #include <cctype>
 
 #include "tipos.h"
 #include "symbols.h"
 #include "tokens.h"
 #include "scanner.h"
-#include <utf8proc.h>
 
 #define END '\0'
 
@@ -61,25 +61,25 @@ void Scanner::tokenize_debug() {
         Token token = get_token();
         if(line_ != prev_line) {
             prev_line = line_;
-            printf("\n");
+            puts("");
         }
-        printf("%02d:%02d '%.*s'", line_, col_, length_, start_);
+        fmt::print("{:02d}{:02d} '{:.{}s}'", line_, col_, start_, length_);
         // A ideia é exibir as informações de cada token em colunas. Porém, o
         // texto original (a segunda coluna) tem um tamanho variável. Por isso,
         // deve-se inserir uma quantidade n variável de espaços em branco após
         // o texto para manter um estilo de colunas
         int n = (int) sizeof(blanks) - (end_col_ - col_);
-        if(n > 0) printf("%.*s", n, blanks);
+        if(n > 0) fmt::print("{:.{}s}", blanks, n);
         else printf(" ");
 
-        printf("%s", token_text[token]);
+        fmt::print("{}", token_text[token]);
         switch(token) {
-            case TOK_INTEIRO: printf("(%u)", integral_); break;
-            case TOK_LOGICO: printf("(%u)", integral_); break;
-            case TOK_REAL: printf("(%g)", real_); break;
+            case TOK_INTEIRO: fmt::print("({})", integral_); break;
+            case TOK_LOGICO: fmt::print("({})", integral_); break;
+            case TOK_REAL: fmt::print("({:g})", real_); break;
             default: break;
         }
-        printf("\n");
+        puts("");
     }
 }
 
@@ -88,7 +88,7 @@ static ch32 get_ch32(const char *text) {
     utf8proc_ssize_t err; ch32 c;
     if((err = utf8proc_iterate((utf8proc_uint8_t*)text, -1, &c)) < 0) {
         // Erro de codificação utf-8, raro na prática eu espero
-        fprintf(stderr, "%s\n", utf8proc_errmsg(err));
+        fmt::print(stderr, "{}\n", utf8proc_errmsg(err));
         exit(1);
     }
     return c;

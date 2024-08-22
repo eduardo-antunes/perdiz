@@ -13,8 +13,9 @@ sources = files(
   'src/main.cpp'    ,
 )
 
+fmt = dependency('fmt')
 utf8proc = dependency('libutf8proc')
 executable('rasc', sources,
   include_directories : inc_dir,
-  dependencies : utf8proc,
+  dependencies : [utf8proc, fmt],
   )
