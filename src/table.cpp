@@ -1,27 +1,28 @@
-#include <fmt/core.h>
 #include <string>
 #include <string_view>
+#include <fmt/core.h>
 
 #include "tipos.h"
 #include "table.h"
 
+using fmt::print;
 using std::string;
 using std::string_view;
 
 // Fornece o símbolo correspondente a um nome caso este já tenha sido
 // declarado; do contrário, retorna -1
-int SymbolTable::symbol(string_view name) const {
-    auto e = symbols_.find(name);
-    if(e == symbols_.end()) return -1;
-    return e->second;
+int SymTable::symbol(string_view name) const {
+    auto entrada = symbols_.find(name);
+    if(entrada == symbols_.end()) return -1;
+    return entrada->second;
 }
 
 // Declara uma nova variável/constante
-int SymbolTable::insert(string_view name, Tipo t) {
+int SymTable::insert(string_view name, Tipo t) {
     // Uma cópia interna da string é feita e explicitamente referenciada
     // pelas chaves do hash map. Isso garante que as chaves do mapa
     // continuarão válidas durante a vida da tabela
-    SymbolInfo info = {.name = string(name), .tipo = t};
+    SymData info = { string(name), t };
     int sym = contents_.size();
     contents_.push_back(info);
     symbols_[name] = sym;
@@ -29,6 +30,15 @@ int SymbolTable::insert(string_view name, Tipo t) {
 }
 
 // Fornece o nome para o símbolo dado
-string_view SymbolTable::name(int sym) const {
+string_view SymTable::name(int sym) const {
     return contents_.at(sym).name;
+}
+
+// Imprime os conteúdos da tabela de forma legível, para fins de depuração
+void SymTable::debug_print() const {
+    decltype(contents_.size()) sym;
+    for(sym = 0; sym < contents_.size(); ++sym) {
+        auto &[name, tipo] = contents_[sym];
+        print("{:3d} | {:10s} | {}\n", sym, name, tipo_text[tipo]);
+    }
 }

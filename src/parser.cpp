@@ -45,12 +45,12 @@ public:
     bool had_error_ = false;
     Parser(const char *source_code): scan_(source_code) {
             current_tok_ = scan_.get_token();
-            table_ = make_unique<SymbolTable>();
+            table_ = make_unique<SymTable>();
         }
 
 private:
     Scanner scan_;
-    unique_ptr<SymbolTable> table_;
+    unique_ptr<SymTable> table_;
     Token current_tok_;
 
     // Avança para o próximo token, retornando o atual
@@ -63,7 +63,7 @@ private:
     // Método principal para a comunicação de erros ao usuário. Reporta um erro
     // em uma posição específica com uma mensagem
     void report_error(string_view message, int line, int col) {
-        if(panic_) return; // em modo de pânico, erros são ignorados
+        if (panic_) return; // em modo de pânico, erros são ignorados
         print(stderr, "[!] Erro na linha {}, coluna {}: {}\n", line, col, message);
         // Modo de pânico é ativado quando um erro ocorre. Isso previne o
         // problema da cascata de erros quando o estado do parser é indefinido
@@ -120,8 +120,10 @@ private:
         // Checar erros de redeclaração antes de adicionar o símbolo à tabela
         string_view name = scan_.peek_text();
         if(table_->symbol(name) >= 0) {
-            auto msg = format("símbolo {} já havia sido declarado", name);
-            report_error(name);
+            const char *kind = (current_tok_ == TOK_IDENT) ?
+                "variável" : "constante";
+            auto msg = format("{} '{}' já havia sido declarada", kind, name);
+            report_error(msg);
         }
         advance_token(); // consome identificador
 
@@ -149,10 +151,10 @@ private:
 
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr() {
-        int line, col;
         int sym;
         string_view name;
         unique_ptr<Expr> node = nullptr;
+        int line, col;
         switch(current_tok_) {
             case TOK_IDENT:
             case TOK_CONST:
@@ -160,10 +162,13 @@ private:
                 name = scan_.peek_text();
                 sym = table_->symbol(name);
                 if(sym < 0) {
-                    auto msg = format("símbolo {} desconhecido", name);
+                    const char *kind = (current_tok_ == TOK_IDENT) ?
+                        "variável" : "constante";
+                    auto msg = format("{} desconhecida '{}'", kind, name);
                     report_error(msg);
-                } else
-                    node = make_unique<SymbolExpr>(sym);
+                } else {
+                    node = make_unique<SymExpr>(sym);
+                }
                 break;
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan_.last_int());
@@ -252,15 +257,27 @@ private:
 public:
     // Processa programa completo
     unique_ptr<AST_node> program() {
-        auto node = seja_declaration();
+        std::vector<unique_ptr<Stmt>> stmts;
+        while(current_tok_ != TOK_END) {
+            auto node = seja_declaration();
+            if(node == nullptr) {
+                // Sincronização simples em caso de pânico
+                do
+                    advance_token();
+                while(current_tok_ != TOK_SEJA && current_tok_ != TOK_END);
+                panic_ = false;
+                continue;
+            }
+            stmts.push_back(std::move(node));
+        }
         if(current_tok_ != TOK_END) {
             report_unexpected(TOK_END);
             return nullptr;
         }
-        return node;
+        return make_unique<Program>(std::move(stmts));
     }
 
-    unique_ptr<SymbolTable> table() { return std::move(table_); }
+    unique_ptr<SymTable> table() { return std::move(table_); }
 };
 
 unique_ptr<Expr> Parser::expression() {

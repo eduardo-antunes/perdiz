@@ -1,10 +1,8 @@
 #ifndef RASCUNHO_AST_H
 #define RASCUNHO_AST_H
 
-#include <cstdint>
-#include <memory>
-
 #include "table.h"
+#include <memory>
 
 // Define a representação de árvore sintática abstrata (AST) para o código
 
@@ -47,9 +45,10 @@ extern const char *const operator_text [NUM_OPERATORS];
 
 #define ACCEPT() void accept(AST_visitor &v) override { v.visit(*this); }
 
+struct Program;
 struct SejaDecl;
 
-struct SymbolExpr;
+struct SymExpr;
 struct IntExpr;
 struct RealExpr;
 struct LogExpr;
@@ -59,14 +58,15 @@ struct BinExpr;
 // Visitante abstrato da AST
 struct AST_visitor {
     virtual ~AST_visitor() = default;
+    virtual void visit(Program &node)  = 0;
     virtual void visit(SejaDecl &node) = 0;
 
-    virtual void visit(SymbolExpr &node) = 0;
-    virtual void visit(IntExpr &node)    = 0;
-    virtual void visit(RealExpr &node)   = 0;
-    virtual void visit(LogExpr &node)    = 0;
-    virtual void visit(UnaryExpr &node)  = 0;
-    virtual void visit(BinExpr &node)    = 0;
+    virtual void visit(SymExpr &node)   = 0;
+    virtual void visit(IntExpr &node)   = 0;
+    virtual void visit(RealExpr &node)  = 0;
+    virtual void visit(LogExpr &node)   = 0;
+    virtual void visit(UnaryExpr &node) = 0;
+    virtual void visit(BinExpr &node)   = 0;
 };
 
 // Nó genérico da AST
@@ -75,11 +75,17 @@ struct AST_node {
     virtual void accept(AST_visitor &v) = 0;
 };
 
-// Instrução genérica
-struct Stmt : AST_node {};
+struct Stmt : AST_node {}; // instrução genérica
+struct Expr : AST_node {}; // expressão genérica
 
-// Expressão genérica
-struct Expr : AST_node {};
+// Programa completo
+struct Program : Stmt {
+    std::vector<std::unique_ptr<Stmt>> statements;
+
+    Program(std::vector<std::unique_ptr<Stmt>> &&stmts)
+        : statements(std::move(stmts)) {}
+    ACCEPT();
+};
 
 // Declaração de variável ('seja')
 struct SejaDecl : Stmt {
@@ -92,9 +98,9 @@ struct SejaDecl : Stmt {
 };
 
 // Acesso a símbolo (variável ou constante)
-struct SymbolExpr : Expr {
+struct SymExpr : Expr {
     int id_sym_;
-    SymbolExpr(int sym): id_sym_(sym) {}
+    SymExpr(int sym): id_sym_(sym) {}
     ACCEPT();
 };
 
@@ -140,7 +146,7 @@ struct BinExpr : Expr {
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const SymbolTable &table);
+void ast_print(AST_node &node, const SymTable &table);
 
 #undef ACCEPT
 #endif // RASCUNHO_AST_H

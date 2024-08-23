@@ -1,17 +1,16 @@
-#include <fmt/core.h>
-
 #include "ast.h"
 #include "parser.h"
 #include "scanner.h"
+#include <fmt/core.h>
 
 using fmt::print;
 
-void section(const char *title) {
+inline void section(const char *title) {
     print("{}\n----------------------------------\n", title);
 }
 
 int main() {
-    const char *source = "seja PI real = 3.14";
+    const char *source = "seja PI real = 3.14 seja precisão inteiro = x + 5";
 
     Scanner scan(source);
     section("Tokens");
@@ -21,8 +20,7 @@ int main() {
     if(ast == nullptr) return 1;
     section("\nÁrvore sintática abstrata (AST)");
     ast_print(*ast, *table);
-    puts("\n");
 
-    section("Tabela de símbolos");
-    print("{}", *table);
+    section("\nTabela de símbolos");
+    table->debug_print();
 }

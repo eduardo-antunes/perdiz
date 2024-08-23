@@ -7,7 +7,7 @@
 
 struct ParseResult {
     std::unique_ptr<AST_node> ast;
-    std::unique_ptr<SymbolTable> symbols;
+    std::unique_ptr<SymTable> symbols;
 };
 
 // Realiza a análise sintática do código-fonte fornecido

@@ -64,7 +64,7 @@ void Scanner::tokenize_debug() {
             prev_line = line_;
             print("\n");
         }
-        print("{:02d}{:02d} '{:.{}s}'", line_, col_, start_, length_);
+        print("{:02d}:{:02d} '{:.{}s}'", line_, col_, start_, length_);
         // A ideia é exibir as informações de cada token em colunas. Porém, o
         // texto original (a segunda coluna) tem um tamanho variável. Por isso,
         // deve-se inserir uma quantidade n variável de espaços em branco após

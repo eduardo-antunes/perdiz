@@ -1,25 +1,22 @@
 #ifndef RASCUNHO_TABLE_H
 #define RASCUNHO_TABLE_H
 
-// A tabela de símbolos é uma estrutura que descreve cada uma das variáveis e
-// constantes (genericamente chamados de símbolos) em um programa
-
-#include <fmt/core.h>
-#include <fmt/format.h>
-#include <unordered_map>
-#include <string_view>
+#include "tipos.h"
 #include <vector>
 #include <string>
-
-#include "tipos.h"
+#include <string_view>
+#include <unordered_map>
 
 // Metadados associados a cada símbolo
-struct SymbolInfo {
+struct SymData {
     std::string name;
     Tipo tipo;
 };
 
-class SymbolTable {
+// A tabela de símbolos é uma estrutura que descreve cada uma das variáveis e
+// constantes (genericamente chamados de símbolos) em um programa. Implementa
+// internalização de strings
+class SymTable {
 public:
     // Fornece o símbolo correspondente a um nome caso este já tenha sido
     // declarado; do contrário, retorna -1
@@ -31,28 +28,13 @@ public:
     // Declara uma nova variável/constante
     int insert(std::string_view name, Tipo t);
 
-    friend class fmt::formatter<SymbolTable>;
+    // Imprime os conteúdos da tabela de forma legível, para fins de depuração
+    void debug_print() const;
 
 private:
-    std::vector<SymbolInfo> contents_;
-
+    std::vector<SymData> contents_;
     // Lookup de símbolos (índices) pelo nome
     std::unordered_map<std::string_view, int> symbols_;
-};
-
-// Impressão com fmt
-template <> struct fmt::formatter<SymbolTable> {
-    constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
-    template <typename Context>
-        constexpr auto format(SymbolTable const& table, Context &ctx) const {
-            decltype(table.contents_.size()) sym;
-            for(sym = 0; sym < table.contents_.size(); ++sym) {
-                auto &[name, tipo] = table.contents_[sym];
-                fmt::format_to(ctx.out(), "{:3d} | {} | {}\n", sym,
-                        name, tipo_text[tipo]);
-            }
-            return ctx.out();
-        }
 };
 
 #endif // RASCUNHO_TABLE_H
