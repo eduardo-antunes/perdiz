@@ -1,14 +1,14 @@
-#include <fmt/core.h>
 #include "ast.h"
-#include "symbols.h"
+#include "table.h"
+#include <fmt/format.h>
 
 // Visitante para impressão legível da AST
 struct AST_printer : public AST_visitor {
-    StringInterner intern_;
+    SymbolTable table_;
     int indent_level_;
 
-    AST_printer(const StringInterner &intern)
-        : intern_(intern), indent_level_(0) {}
+    AST_printer(const SymbolTable &table)
+        : table_(table), indent_level_(0) {}
 
     // Imprime espaços para expressar o nível atual de indentação
     void print_indent() const {
@@ -19,7 +19,7 @@ struct AST_printer : public AST_visitor {
 
     void visit(SejaDecl &node) {
         print_indent();
-        auto id = intern_.get_string(node.id_sym_);
+        auto id = table_.name(node.id_sym_);
         fmt::print("(seja {} :igual-a ", id);
         ++indent_level_;
         node.init_expr_->accept(*this);
@@ -28,7 +28,7 @@ struct AST_printer : public AST_visitor {
     }
 
     void visit(SymbolExpr &node) {
-        fmt::print("{}", intern_.get_string(node.id_sym_));
+        fmt::print("{}", table_.name(node.id_sym_));
     }
 
     void visit(IntExpr &node) {
@@ -68,7 +68,7 @@ struct AST_printer : public AST_visitor {
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const StringInterner &intern) {
-    AST_printer p(intern);
+void ast_print(AST_node &node, const SymbolTable &table) {
+    AST_printer p(table);
     node.accept(p);
 }

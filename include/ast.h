@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "symbols.h"
+#include "table.h"
 
 // Define a representação de árvore sintática abstrata (AST) para o código
 
@@ -83,18 +83,18 @@ struct Expr : AST_node {};
 
 // Declaração de variável ('seja')
 struct SejaDecl : Stmt {
-    symbol_t id_sym_;
+    int id_sym_;
     std::unique_ptr<Expr> init_expr_;
 
-    SejaDecl(symbol_t id, std::unique_ptr<Expr> init_expr)
+    SejaDecl(int id, std::unique_ptr<Expr> init_expr)
         : id_sym_(id), init_expr_(std::move(init_expr)) {}
     ACCEPT();
 };
 
 // Acesso a símbolo (variável ou constante)
 struct SymbolExpr : Expr {
-    symbol_t id_sym_;
-    SymbolExpr(symbol_t sym): id_sym_(sym) {}
+    int id_sym_;
+    SymbolExpr(int sym): id_sym_(sym) {}
     ACCEPT();
 };
 
@@ -140,7 +140,7 @@ struct BinExpr : Expr {
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const StringInterner &identifiers);
+void ast_print(AST_node &node, const SymbolTable &table);
 
 #undef ACCEPT
 #endif // RASCUNHO_AST_H

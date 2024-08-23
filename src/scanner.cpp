@@ -2,8 +2,9 @@
 #include <fmt/format.h>
 #include <cctype>
 
+using fmt::print;
+
 #include "tipos.h"
-#include "symbols.h"
 #include "tokens.h"
 #include "scanner.h"
 
@@ -61,25 +62,25 @@ void Scanner::tokenize_debug() {
         Token token = get_token();
         if(line_ != prev_line) {
             prev_line = line_;
-            puts("");
+            print("\n");
         }
-        fmt::print("{:02d}{:02d} '{:.{}s}'", line_, col_, start_, length_);
+        print("{:02d}{:02d} '{:.{}s}'", line_, col_, start_, length_);
         // A ideia é exibir as informações de cada token em colunas. Porém, o
         // texto original (a segunda coluna) tem um tamanho variável. Por isso,
         // deve-se inserir uma quantidade n variável de espaços em branco após
         // o texto para manter um estilo de colunas
         int n = (int) sizeof(blanks) - (end_col_ - col_);
-        if(n > 0) fmt::print("{:.{}s}", blanks, n);
-        else printf(" ");
+        if(n > 0) print("{:.{}s}", blanks, n);
+        else print(" ");
 
-        fmt::print("{}", token_text[token]);
+        print("{}", token_text[token]);
         switch(token) {
-            case TOK_INTEIRO: fmt::print("({})", integral_); break;
-            case TOK_LOGICO: fmt::print("({})", integral_); break;
-            case TOK_REAL: fmt::print("({:g})", real_); break;
+            case TOK_INTEIRO: print("({})", integral_); break;
+            case TOK_LOGICO: print("({})", integral_); break;
+            case TOK_REAL: print("({:g})", real_); break;
             default: break;
         }
-        puts("");
+        print("\n");
     }
 }
 
@@ -88,7 +89,7 @@ static ch32 get_ch32(const char *text) {
     utf8proc_ssize_t err; ch32 c;
     if((err = utf8proc_iterate((utf8proc_uint8_t*)text, -1, &c)) < 0) {
         // Erro de codificação utf-8, raro na prática eu espero
-        fmt::print(stderr, "{}\n", utf8proc_errmsg(err));
+        print(stderr, "{}\n", utf8proc_errmsg(err));
         exit(1);
     }
     return c;
@@ -202,7 +203,7 @@ Token Scanner::word_token(ch32 start_c) {
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
-        case 'f': integral_ = 0; return check_res("also", TOK_LOGICO); // danielmb64
+        case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
         case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
 
         // 3 possibilidades: se, seja, senão
@@ -278,9 +279,6 @@ Token Scanner::identifier_token(bool upper) {
         if(utf8proc_islower(c)) upper = false;
         advance();
     }
-    // O texto do identificador deve ser internalizado e seu símbolo
-    // (representação numérica) deve ser passado adiante
-    integral_ = intern_.get_symbol(peek_text());
     return upper ? TOK_CONST : TOK_IDENT;
 }
 

@@ -3,7 +3,6 @@
 #include <fmt/format.h>
 
 #include "ast.h"
-#include "symbols.h"
 #include "table.h"
 #include "tipos.h"
 #include "tokens.h"
@@ -13,6 +12,8 @@
 using std::unique_ptr;
 using std::make_unique;
 using std::string_view;
+using fmt::format;
+using fmt::print;
 
 // Fornece um par operador-precedência para tokens que correspondem a operadores
 constexpr static std::pair<Operator, int> operator_info(Token tok) {
@@ -40,19 +41,17 @@ constexpr static std::pair<Operator, int> operator_info(Token tok) {
 // Analisador sintático
 class Parser {
 public:
+    bool panic_ = false;
     bool had_error_ = false;
-    Parser(const char *source_code)
-        : scan_(source_code, intern_), panic_(false) {
+    Parser(const char *source_code): scan_(source_code) {
             current_tok_ = scan_.get_token();
+            table_ = make_unique<SymbolTable>();
         }
 
 private:
-    StringInterner intern_;
-    SymbolTable table_;
     Scanner scan_;
-
+    unique_ptr<SymbolTable> table_;
     Token current_tok_;
-    bool panic_;
 
     // Avança para o próximo token, retornando o atual
     Token advance_token() {
@@ -65,7 +64,7 @@ private:
     // em uma posição específica com uma mensagem
     void report_error(string_view message, int line, int col) {
         if(panic_) return; // em modo de pânico, erros são ignorados
-        fmt::print(stderr, "[!] Erro na linha {}, coluna {}: {}\n", line, col, message);
+        print(stderr, "[!] Erro na linha {}, coluna {}: {}\n", line, col, message);
         // Modo de pânico é ativado quando um erro ocorre. Isso previne o
         // problema da cascata de erros quando o estado do parser é indefinido
         panic_ = true;
@@ -84,9 +83,8 @@ private:
             report_error("final inesperado do código-fonte");
             return;
         }
-        std::string message;
-        message = fmt::format("símbolo inesperado '{}'", scan_.peek_text());
-        report_error(message);
+        auto msg = format("símbolo inesperado '{}'", scan_.peek_text());
+        report_error(msg);
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações
@@ -94,7 +92,7 @@ private:
     void report_unexpected(string_view message) {
         if (panic_) return;
         report_unexpected();
-        fmt::print(stderr, "[?] Esperava {} nessa posição\n", message);
+        print(stderr, "[?] Esperava {} nessa posição\n", message);
     }
 
     // Reporta um erro de token inesperado relativo ao token atual em situações
@@ -119,8 +117,13 @@ private:
                 report_unexpected("um identificador");
                 return nullptr;
         }
-        symbol_t identifier_sym = scan_.last_sym();
-        advance_token();
+        // Checar erros de redeclaração antes de adicionar o símbolo à tabela
+        string_view name = scan_.peek_text();
+        if(table_->symbol(name) >= 0) {
+            auto msg = format("símbolo {} já havia sido declarado", name);
+            report_error(name);
+        }
+        advance_token(); // consome identificador
 
         Tipo tipo = TIPO_DESCONHECIDO;
         if(current_tok_ == TOK_TIPO) {
@@ -137,8 +140,8 @@ private:
         while(current_tok_ == TOK_SEMI)
             advance_token();
 
-        table_[identifier_sym] = { .tipo = tipo };
-        return make_unique<SejaDecl>(identifier_sym, std::move(expr));
+        int sym = table_->insert(name, tipo);
+        return make_unique<SejaDecl>(sym, std::move(expr));
     }
 
     // Processa uma expressão completa
@@ -147,11 +150,20 @@ private:
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr() {
         int line, col;
+        int sym;
+        string_view name;
         unique_ptr<Expr> node = nullptr;
         switch(current_tok_) {
             case TOK_IDENT:
             case TOK_CONST:
-                node = make_unique<SymbolExpr>(scan_.last_sym());
+                // Checa se o símbolo havia sido declarado antes
+                name = scan_.peek_text();
+                sym = table_->symbol(name);
+                if(sym < 0) {
+                    auto msg = format("símbolo {} desconhecido", name);
+                    report_error(msg);
+                } else
+                    node = make_unique<SymbolExpr>(sym);
                 break;
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan_.last_int());
@@ -248,7 +260,7 @@ public:
         return node;
     }
 
-    SymbolTable get_table() { return table_; }
+    unique_ptr<SymbolTable> table() { return std::move(table_); }
 };
 
 unique_ptr<Expr> Parser::expression() {
@@ -257,10 +269,10 @@ unique_ptr<Expr> Parser::expression() {
 
 // Realiza a análise sintática do código-fonte fornecido, produzindo uma AST
 // (árvore sintática abstrata) como resultado de sua operação
-std::pair<std::unique_ptr<AST_node>, SymbolTable> parse(const char *source_code) {
+ParseResult parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
     if(parse.had_error_)
-        return {nullptr, SymbolTable()};
-    return { std::move(ast), parse.get_table() };
+        return { nullptr, nullptr };
+    return { std::move(ast), parse.table() };
 }

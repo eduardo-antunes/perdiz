@@ -6,7 +6,6 @@
 #include <string_view>
 
 #include "tokens.h"
-#include "symbols.h"
 
 // 32 bits são usados para representar code points de Unicode. Para a língua
 // portuguesa, eles fornecem uma abstração quase 100% adequada para caracteres.
@@ -21,9 +20,9 @@ public:
     int col_, end_col_; // colunas de início e final do último token
     int line_;          // linha do último token
 
-    Scanner(const char *source_code, StringInterner &intern)
+    Scanner(const char *source_code)
         : start_(source_code), length_(0), col_(1), end_col_(1),
-        line_(1), real_(0), integral_(0), intern_(intern) {}
+        line_(1), real_(0), integral_(0) {}
 
     // Analisa o código a partir da última posição e gera um único token,
     // avançando o scanner no processo
@@ -34,12 +33,9 @@ public:
         return std::string_view(start_, length_);
     };
 
-    // Métodos que retornam o valor associado ao último token, de acordo com
-    // seu tipo. Usados para tokens inteiros, lógicos, identificadores
-    // (símbolos) e reais
+    // Métodos que retornam o valor associado ao último token
     int last_int()      const { return integral_; }
     bool last_bool()    const { return integral_ != 0; }
-    symbol_t last_sym() const { return integral_; }
     double last_real()  const { return real_; }
 
     // Analisa todo o código restante a partir da última posição, imprimindo
@@ -49,7 +45,6 @@ public:
 private:
     double real_;
     uint32_t integral_;
-    StringInterner &intern_;
 
     char peek() const { return start_[length_]; } // retorna caractere atual
 
