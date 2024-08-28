@@ -101,6 +101,27 @@ private:
         report_unexpected(token_user_text[expected]);
     }
 
+    // Processa uma instrução qualquer
+    unique_ptr<Stmt> statement() {
+        unique_ptr<Stmt> ret = nullptr;
+        switch(current_tok_) {
+            case TOK_SEJA:
+                // Se esse for o único ponto de onde se processam declarações
+                // seja, o check do token no começo da mesma é desnecessário
+                ret = seja_declaration();
+                break;
+            case TOK_IDENT:
+            case TOK_CONST:
+                ret = atrib();
+                break;
+            default:
+                report_unexpected();
+        }
+        while(current_tok_ == TOK_SEMI)
+            advance_token();
+        return ret;
+    }
+
     // Processa uma declaração de variável ou constante. Introduz um novo
     // símbolo no escopo atual, o que se reflete na tabela
     unique_ptr<SejaDecl> seja_declaration() {
@@ -124,6 +145,7 @@ private:
                 "variável" : "constante";
             auto msg = format("{} '{}' já havia sido declarada", kind, name);
             report_error(msg);
+            return nullptr;
         }
         advance_token(); // consome identificador
 
@@ -139,11 +161,34 @@ private:
         advance_token(); // consome '='
         auto expr = expression();
         if(expr == nullptr) return nullptr;
-        while(current_tok_ == TOK_SEMI)
-            advance_token();
 
-        int sym = table_->insert(name, tipo);
+        Symbol sym = table_->insert(name, tipo);
         return make_unique<SejaDecl>(sym, std::move(expr));
+    }
+
+    // Processa uma atribuição simples
+    unique_ptr<Atrib> atrib() {
+        string_view name = scan_.peek_text();
+        if(current_tok_ == TOK_CONST) {
+            auto msg = format("não é possível alterar o valor da constante '{}'", name);
+            report_error(msg);
+            return nullptr;
+        }
+        Symbol sym;
+        advance_token(); // consome identificador
+        if((sym = table_->symbol(name)) < 0) {
+            auto msg = format("variável '{}' não foi declarada", name);
+            report_error(msg);
+            return nullptr;
+        }
+        if(current_tok_ != TOK_EQUAL) {
+            report_unexpected(TOK_EQUAL);
+            return nullptr;
+        }
+        advance_token(); // consome '='
+        auto expr = expression();
+        if(expr == nullptr) return nullptr;
+        return make_unique<Atrib>(sym, std::move(expr));
     }
 
     // Processa uma expressão completa
@@ -151,7 +196,7 @@ private:
 
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr() {
-        int sym;
+        Symbol sym;
         string_view name;
         unique_ptr<Expr> node = nullptr;
         int line, col;
@@ -224,12 +269,6 @@ private:
         // do mínimo fornecido
         while(true) {
             auto [op, prec] = operator_info(current_tok_);
-            if(prec < 0 && is_literal_token(current_tok_)) {
-                // Usuário certamente esqueceu o operador binário
-                report_unexpected("um operador binário");
-                return nullptr;
-            }
-
             if(prec < min_precedence) return lhs; // acabamos
             advance_token();
             auto rhs = unary_expr();
@@ -259,11 +298,10 @@ public:
     unique_ptr<AST_node> program() {
         std::vector<unique_ptr<Stmt>> stmts;
         while(current_tok_ != TOK_END) {
-            auto node = seja_declaration();
+            auto node = statement();
             if(node == nullptr) {
                 // Sincronização simples em caso de pânico
-                do
-                    advance_token();
+                do advance_token();
                 while(current_tok_ != TOK_SEJA && current_tok_ != TOK_END);
                 panic_ = false;
                 continue;
@@ -290,6 +328,6 @@ ParseResult parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
     if(parse.had_error_)
-        return { nullptr, nullptr };
+        return { nullptr, parse.table() };
     return { std::move(ast), parse.table() };
 }

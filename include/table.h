@@ -7,6 +7,9 @@
 #include <string_view>
 #include <unordered_map>
 
+// Representação de um símbolo declarado
+using Symbol = int32_t;
+
 // Metadados associados a cada símbolo
 struct SymData {
     std::string name;
@@ -20,13 +23,13 @@ class SymTable {
 public:
     // Fornece o símbolo correspondente a um nome caso este já tenha sido
     // declarado; do contrário, retorna -1
-    int symbol(std::string_view name) const;
+    Symbol symbol(std::string_view name) const;
 
     // Fornece o nome para o símbolo dado
-    std::string_view name(int sym) const;
+    std::string_view name(Symbol sym) const;
 
     // Declara uma nova variável/constante
-    int insert(std::string_view name, Tipo t);
+    Symbol insert(std::string_view name, Tipo t);
 
     // Imprime os conteúdos da tabela de forma legível, para fins de depuração
     void debug_print() const;

@@ -11,14 +11,14 @@ using std::string_view;
 
 // Fornece o símbolo correspondente a um nome caso este já tenha sido
 // declarado; do contrário, retorna -1
-int SymTable::symbol(string_view name) const {
+Symbol SymTable::symbol(string_view name) const {
     auto entrada = symbols_.find(name);
     if(entrada == symbols_.end()) return -1;
     return entrada->second;
 }
 
 // Declara uma nova variável/constante
-int SymTable::insert(string_view name, Tipo t) {
+Symbol SymTable::insert(string_view name, Tipo t) {
     // Uma cópia interna da string é feita e explicitamente referenciada
     // pelas chaves do hash map. Isso garante que as chaves do mapa
     // continuarão válidas durante a vida da tabela
@@ -30,7 +30,7 @@ int SymTable::insert(string_view name, Tipo t) {
 }
 
 // Fornece o nome para o símbolo dado
-string_view SymTable::name(int sym) const {
+string_view SymTable::name(Symbol sym) const {
     return contents_.at(sym).name;
 }
 

@@ -60,6 +60,7 @@ void Scanner::tokenize_debug() {
     const char blanks[] = "           ";
     while(peek() != END) {
         Token token = get_token();
+        if(token == TOK_END) break;
         if(line_ != prev_line) {
             prev_line = line_;
             print("\n");

@@ -28,7 +28,7 @@ struct AST_printer : public AST_visitor {
 
     void visit(SejaDecl &node) {
         print_indent();
-        auto id = table_.name(node.id_sym_);
+        auto id = table_.name(node.identifier_);
         print("(seja {} :igual-a ", id);
         ++indent_level_;
         node.init_expr_->accept(*this);
@@ -36,8 +36,18 @@ struct AST_printer : public AST_visitor {
         print(")");
     }
 
+    void visit(Atrib &node) {
+        print_indent();
+        auto id = table_.name(node.identifier_);
+        print("(atribui {} :igual-a ", id);
+        ++indent_level_;
+        node.expr_->accept(*this);
+        --indent_level_;
+        print(")");
+    }
+
     void visit(SymExpr &node) {
-        print("{}", table_.name(node.id_sym_));
+        print("{}", table_.name(node.identifier));
     }
 
     void visit(IntExpr &node) {

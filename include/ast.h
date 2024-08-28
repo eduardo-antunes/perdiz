@@ -47,6 +47,7 @@ extern const char *const operator_text [NUM_OPERATORS];
 
 struct Program;
 struct SejaDecl;
+struct Atrib;
 
 struct SymExpr;
 struct IntExpr;
@@ -60,6 +61,7 @@ struct AST_visitor {
     virtual ~AST_visitor() = default;
     virtual void visit(Program &node)  = 0;
     virtual void visit(SejaDecl &node) = 0;
+    virtual void visit(Atrib &node)    = 0;
 
     virtual void visit(SymExpr &node)   = 0;
     virtual void visit(IntExpr &node)   = 0;
@@ -89,18 +91,28 @@ struct Program : Stmt {
 
 // Declaração de variável ('seja')
 struct SejaDecl : Stmt {
-    int id_sym_;
+    Symbol identifier_;
     std::unique_ptr<Expr> init_expr_;
 
-    SejaDecl(int id, std::unique_ptr<Expr> init_expr)
-        : id_sym_(id), init_expr_(std::move(init_expr)) {}
+    SejaDecl(Symbol id, std::unique_ptr<Expr> init_expr)
+        : identifier_(id), init_expr_(std::move(init_expr)) {}
+    ACCEPT();
+};
+
+// Atribuição de variável
+struct Atrib : Stmt {
+    Symbol identifier_;
+    std::unique_ptr<Expr> expr_;
+
+    Atrib(Symbol id, std::unique_ptr<Expr> expr)
+        : identifier_(id), expr_(std::move(expr)) {}
     ACCEPT();
 };
 
 // Acesso a símbolo (variável ou constante)
 struct SymExpr : Expr {
-    int id_sym_;
-    SymExpr(int sym): id_sym_(sym) {}
+    Symbol identifier;
+    SymExpr(int sym): identifier(sym) {}
     ACCEPT();
 };
 
