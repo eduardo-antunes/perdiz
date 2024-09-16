@@ -1,16 +1,11 @@
 #include "ast.h"
-#include "table.h"
 #include <fmt/format.h>
 
 using fmt::print;
 
 // Visitante para impressão legível da AST
-struct AST_printer : public AST_visitor {
-    SymTable table_;
-    int indent_level_;
-
-    AST_printer(const SymTable &table)
-        : table_(table), indent_level_(0) {}
+class AST_printer : public AST_visitor {
+    int indent_level_{0};
 
     // Imprime espaços para expressar o nível atual de indentação
     void print_indent() const {
@@ -19,7 +14,7 @@ struct AST_printer : public AST_visitor {
             print("    ");
     }
 
-    void visit(Program &node) {
+    void visit(Block &node) {
         for(auto &stmt : node.statements) {
             stmt->accept(*this);
             print("\n");
@@ -28,66 +23,64 @@ struct AST_printer : public AST_visitor {
 
     void visit(SejaDecl &node) {
         print_indent();
-        auto id = table_.name(node.identifier_);
-        print("(seja {} :igual-a ", id);
+        print("(seja %{} :igual-a ", node.identifier);
         ++indent_level_;
-        node.init_expr_->accept(*this);
+        node.init_expr->accept(*this);
         --indent_level_;
         print(")");
     }
 
     void visit(Atrib &node) {
         print_indent();
-        auto id = table_.name(node.identifier_);
-        print("(atribui {} :igual-a ", id);
+        print("(torna %{} :igual-a ", node.identifier);
         ++indent_level_;
-        node.expr_->accept(*this);
+        node.expr->accept(*this);
         --indent_level_;
         print(")");
     }
 
     void visit(SymExpr &node) {
-        print("{}", table_.name(node.identifier));
+        print("{}", node.identifier);
     }
 
     void visit(IntExpr &node) {
-        print("{}", node.val_);
+        print("{}", node.val);
     }
 
     void visit(RealExpr &node) {
-        print("{:g}", node.val_);
+        print("{:g}", node.val);
     }
 
     void visit(LogExpr &node) {
-        const char *text = node.val_ ? "verdadeiro" : "falso";
+        const char *text = node.val ? "verdadeiro" : "falso";
         print("{}", text);
     }
 
     void visit(UnaryExpr &node) {
         print_indent();
-        print("({} ", unary_text[node.op_]);
+        print("({} ", unary_text[node.op]);
 
         ++indent_level_;
-        node.rhs_->accept(*this);
+        node.rhs->accept(*this);
         --indent_level_;
         print(")");
     }
 
     void visit(BinExpr &node) {
         print_indent();
-        print("({} ", operator_text[node.op_]);
+        print("({} ", operator_text[node.op]);
 
         ++indent_level_;
-        node.lhs_->accept(*this);
+        node.lhs->accept(*this);
         print(" ");
-        node.rhs_->accept(*this);
+        node.rhs->accept(*this);
         --indent_level_;
         print(")");
     }
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const SymTable &table) {
-    AST_printer p(table);
+void ast_print(AST_node &node) {
+    AST_printer p;
     node.accept(p);
 }

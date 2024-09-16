@@ -1,16 +1,29 @@
 #ifndef RASCUNHO_PARSER_H
 #define RASCUNHO_PARSER_H
 
-#include "ast.h"
-#include "table.h"
 #include <memory>
+#include <vector>
 
-struct ParseResult {
-    std::unique_ptr<AST_node> ast;
-    std::unique_ptr<SymTable> symbols;
+#include "ast.h"
+#include "tipos.h"
+
+// Informação armazenada para cada símbolo no programa
+struct SymInfo {
+    Tipo t;
+    SymInfo(Tipo t) : t(t) {}
 };
 
-// Realiza a análise sintática do código-fonte fornecido
+// Informação sobre símbolos é armazenada usando um mapa plano de memória,
+// pois cada símbolo (índice) se refere a uma entidade distinta no programa
+using SymTable = std::vector<SymInfo>;
+
+// Representação de um programa após análise
+struct ParseResult {
+    std::unique_ptr<AST_node> ast;
+    std::unique_ptr<SymTable> table;
+};
+
+// Realiza a análise sintática/semântica do código-fonte fornecido
 ParseResult parse(const char *source_code);
 
 #endif // RASCUNHO_PARSER_H

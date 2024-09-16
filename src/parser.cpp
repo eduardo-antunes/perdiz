@@ -3,17 +3,14 @@
 #include <fmt/format.h>
 
 #include "ast.h"
-#include "table.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
 
-using std::unique_ptr;
-using std::make_unique;
-using std::string_view;
-using fmt::format;
-using fmt::print;
+using std::vector;
+using std::unique_ptr, std::make_unique, std::string_view;
+using fmt::format, fmt::print;
 
 // Fornece um par operador-precedência para tokens que correspondem a operadores
 constexpr static std::pair<Operator, int> operator_info(Token tok) {
@@ -38,19 +35,20 @@ constexpr static std::pair<Operator, int> operator_info(Token tok) {
 #   undef R
 }
 
-// Analisador sintático
+// Analisador sintático/semântico
 class Parser {
 public:
     bool panic_ = false;
     bool had_error_ = false;
+    unique_ptr<SymTable> table_;
+
     Parser(const char *source_code): scan_(source_code) {
-            current_tok_ = scan_.get_token();
-            table_ = make_unique<SymTable>();
-        }
+        current_tok_ = scan_.get_token();
+        table_ = make_unique<SymTable>();
+    }
 
 private:
     Scanner scan_;
-    unique_ptr<SymTable> table_;
     Token current_tok_;
 
     // Avança para o próximo token, retornando o atual
@@ -101,13 +99,61 @@ private:
         report_unexpected(token_user_text[expected]);
     }
 
+    // Descarta tokens até encontrar um ponto de sincronização, caso esteja
+    // em modo de pânico
+    void sync() {
+        if(!panic_) return;
+        bool at_sync = false;
+        while(!at_sync) {
+            advance_token();
+            switch(current_tok_) {
+                case TOK_SEJA:
+                case TOK_END:
+                    at_sync = true;
+                    break;
+                default: break;
+            }
+        }
+        panic_ = false;
+    }
+
+    // Processa um bloco de instruções quaisquer
+    unique_ptr<Block> block(Token final_token) {
+        vector<unique_ptr<Stmt>> statements;
+        while(current_tok_ != final_token
+                && current_tok_ != TOK_END) {
+            auto node = statement();
+            if(node != nullptr)
+                statements.push_back(std::move(node));
+            sync();
+        }
+        return make_unique<Block>(std::move(statements));
+    }
+
+    // Processa um escopo aninhado (local)
+    unique_ptr<Block> local_scope() {
+        // TODO operações com ambientes!
+        // Salva localização da chave aberta
+        int line = scan_.line_, col = scan_.col_;
+        advance_token(); // consome '{'
+        auto contents = block(TOK_CLOSE_CURLY);
+        if(current_tok_ != TOK_CLOSE_CURLY) {
+            report_error("chave aberta não foi fechada", line, col);
+            return nullptr;
+        }
+        advance_token(); // consome '}'
+        return contents;
+    }
+
     // Processa uma instrução qualquer
     unique_ptr<Stmt> statement() {
         unique_ptr<Stmt> ret = nullptr;
         switch(current_tok_) {
+            case TOK_OPEN_CURLY:
+                // Escopos locais são delimitados por chaves ("curly braces")
+                ret = local_scope();
+                break;
             case TOK_SEJA:
-                // Se esse for o único ponto de onde se processam declarações
-                // seja, o check do token no começo da mesma é desnecessário
                 ret = seja_declaration();
                 break;
             case TOK_IDENT:
@@ -125,10 +171,6 @@ private:
     // Processa uma declaração de variável ou constante. Introduz um novo
     // símbolo no escopo atual, o que se reflete na tabela
     unique_ptr<SejaDecl> seja_declaration() {
-        if(current_tok_ != TOK_SEJA) {
-            report_unexpected(TOK_SEJA);
-            return nullptr;
-        }
         advance_token(); // consome 'seja'
         switch(current_tok_) {
             case TOK_IDENT:
@@ -138,15 +180,7 @@ private:
                 report_unexpected("um identificador");
                 return nullptr;
         }
-        // Checar erros de redeclaração antes de adicionar o símbolo à tabela
-        string_view name = scan_.peek_text();
-        if(table_->symbol(name) >= 0) {
-            const char *kind = (current_tok_ == TOK_IDENT) ?
-                "variável" : "constante";
-            auto msg = format("{} '{}' já havia sido declarada", kind, name);
-            report_error(msg);
-            return nullptr;
-        }
+        // TODO checar erro de redeclaração
         advance_token(); // consome identificador
 
         Tipo tipo = TIPO_DESCONHECIDO;
@@ -162,8 +196,8 @@ private:
         auto expr = expression();
         if(expr == nullptr) return nullptr;
 
-        Symbol sym = table_->insert(name, tipo);
-        return make_unique<SejaDecl>(sym, std::move(expr));
+        // TODO inserir novo símbolo na tabela
+        return make_unique<SejaDecl>(0, std::move(expr));
     }
 
     // Processa uma atribuição simples
@@ -176,11 +210,7 @@ private:
         }
         Symbol sym;
         advance_token(); // consome identificador
-        if((sym = table_->symbol(name)) < 0) {
-            auto msg = format("variável '{}' não foi declarada", name);
-            report_error(msg);
-            return nullptr;
-        }
+        // TODO checar erro de uso sem declaração prévia
         if(current_tok_ != TOK_EQUAL) {
             report_unexpected(TOK_EQUAL);
             return nullptr;
@@ -205,10 +235,10 @@ private:
             case TOK_CONST:
                 // Checa se o símbolo havia sido declarado antes
                 name = scan_.peek_text();
-                sym = table_->symbol(name);
+                sym = -1;
+                /*sym = table_->symbol(name);*/
                 if(sym < 0) {
-                    const char *kind = (current_tok_ == TOK_IDENT) ?
-                        "variável" : "constante";
+                    const char *kind = (current_tok_ == TOK_IDENT) ? "variável" : "constante";
                     auto msg = format("{} desconhecida '{}'", kind, name);
                     report_error(msg);
                 } else {
@@ -228,8 +258,7 @@ private:
                 line = scan_.line_, col = scan_.col_;
                 advance_token();
                 // A expressão entre parênteses pode ser vazia
-                if(current_tok_ == TOK_CLOSE_PAREN)
-                    break;
+                if(current_tok_ == TOK_CLOSE_PAREN) break;
                 node = expression();
                 if(current_tok_ != TOK_CLOSE_PAREN)
                     report_error("parêntese aberto não foi fechado", line, col);
@@ -296,38 +325,24 @@ private:
 public:
     // Processa programa completo
     unique_ptr<AST_node> program() {
-        std::vector<unique_ptr<Stmt>> stmts;
-        while(current_tok_ != TOK_END) {
-            auto node = statement();
-            if(node == nullptr) {
-                // Sincronização simples em caso de pânico
-                do advance_token();
-                while(current_tok_ != TOK_SEJA && current_tok_ != TOK_END);
-                panic_ = false;
-                continue;
-            }
-            stmts.push_back(std::move(node));
-        }
+        auto prog = block(TOK_END);
         if(current_tok_ != TOK_END) {
             report_unexpected(TOK_END);
             return nullptr;
         }
-        return make_unique<Program>(std::move(stmts));
+        return prog;
     }
-
-    unique_ptr<SymTable> table() { return std::move(table_); }
 };
 
 unique_ptr<Expr> Parser::expression() {
     return binary_expr();
 }
 
-// Realiza a análise sintática do código-fonte fornecido, produzindo uma AST
-// (árvore sintática abstrata) como resultado de sua operação
+// Realiza a análise sintática/semântica do código-fonte fornecido
 ParseResult parse(const char *source_code) {
     Parser parse(source_code);
     auto ast = parse.program();
     if(parse.had_error_)
-        return { nullptr, parse.table() };
-    return { std::move(ast), parse.table() };
+        return { nullptr, std::move(parse.table_) };
+    return { std::move(ast), std::move(parse.table_) };
 }

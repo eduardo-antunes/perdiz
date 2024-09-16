@@ -1,10 +1,13 @@
 #ifndef RASCUNHO_AST_H
 #define RASCUNHO_AST_H
 
-#include "table.h"
+#include <cstdint>
 #include <memory>
+#include <vector>
 
 // Define a representação de árvore sintática abstrata (AST) para o código
+
+using Symbol = uint32_t;
 
 // Operadores unários na linguagem rascunho
 typedef enum {
@@ -45,7 +48,7 @@ extern const char *const operator_text [NUM_OPERATORS];
 
 #define ACCEPT() void accept(AST_visitor &v) override { v.visit(*this); }
 
-struct Program;
+struct Block;
 struct SejaDecl;
 struct Atrib;
 
@@ -59,7 +62,7 @@ struct BinExpr;
 // Visitante abstrato da AST
 struct AST_visitor {
     virtual ~AST_visitor() = default;
-    virtual void visit(Program &node)  = 0;
+    virtual void visit(Block &node)    = 0;
     virtual void visit(SejaDecl &node) = 0;
     virtual void visit(Atrib &node)    = 0;
 
@@ -80,32 +83,32 @@ struct AST_node {
 struct Stmt : AST_node {}; // instrução genérica
 struct Expr : AST_node {}; // expressão genérica
 
-// Programa completo
-struct Program : Stmt {
+// Bloco de instruções
+struct Block : Stmt {
     std::vector<std::unique_ptr<Stmt>> statements;
 
-    Program(std::vector<std::unique_ptr<Stmt>> &&stmts)
+    Block(std::vector<std::unique_ptr<Stmt>> &&stmts)
         : statements(std::move(stmts)) {}
     ACCEPT();
 };
 
 // Declaração de variável ('seja')
 struct SejaDecl : Stmt {
-    Symbol identifier_;
-    std::unique_ptr<Expr> init_expr_;
+    Symbol identifier;
+    std::unique_ptr<Expr> init_expr;
 
     SejaDecl(Symbol id, std::unique_ptr<Expr> init_expr)
-        : identifier_(id), init_expr_(std::move(init_expr)) {}
+        : identifier(id), init_expr(std::move(init_expr)) {}
     ACCEPT();
 };
 
 // Atribuição de variável
 struct Atrib : Stmt {
-    Symbol identifier_;
-    std::unique_ptr<Expr> expr_;
+    Symbol identifier;
+    std::unique_ptr<Expr> expr;
 
     Atrib(Symbol id, std::unique_ptr<Expr> expr)
-        : identifier_(id), expr_(std::move(expr)) {}
+        : identifier(id), expr(std::move(expr)) {}
     ACCEPT();
 };
 
@@ -118,47 +121,47 @@ struct SymExpr : Expr {
 
 // Inteiros literais
 struct IntExpr : Expr {
-    uint32_t val_;
-    IntExpr(uint32_t val): val_(val) {}
+    uint32_t val;
+    IntExpr(uint32_t val): val(val) {}
     ACCEPT();
 };
 
 // Reais literais
 struct RealExpr : Expr {
-    double val_;
-    RealExpr(double val): val_(val) {}
+    double val;
+    RealExpr(double val): val(val) {}
     ACCEPT();
 };
 
 // Lógicos literais (verdadeiro e falso)
 struct LogExpr : Expr {
-    bool val_;
-    LogExpr(bool val): val_(val) {}
+    bool val;
+    LogExpr(bool val): val(val) {}
     ACCEPT();
 };
 
 // Expressão unária; negação aritmética e lógica apenas
 struct UnaryExpr : Expr {
-    UnaryOp op_;
-    std::unique_ptr<Expr> rhs_;
+    UnaryOp op;
+    std::unique_ptr<Expr> rhs;
 
     UnaryExpr(UnaryOp op, std::unique_ptr<Expr> rhs)
-        : op_(op), rhs_(std::move(rhs)) {}
+        : op(op), rhs(std::move(rhs)) {}
     ACCEPT();
 };
 
 // Expressão binária; todos os operadores (exceto 'não') permitidos
 struct BinExpr : Expr {
-    Operator op_;
-    std::unique_ptr<Expr> lhs_, rhs_;
+    Operator op;
+    std::unique_ptr<Expr> lhs, rhs;
 
     BinExpr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
-        : op_(op), lhs_(std::move(lhs)), rhs_(std::move(rhs)) {}
+        : op(op), lhs(std::move(lhs)), rhs(std::move(rhs)) {}
     ACCEPT();
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node, const SymTable &table);
+void ast_print(AST_node &node);
 
 #undef ACCEPT
 #endif // RASCUNHO_AST_H

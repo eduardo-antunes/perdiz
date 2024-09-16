@@ -4,7 +4,6 @@
 
 #include <cstdio>
 #include <fmt/core.h>
-
 using fmt::print;
 
 // Bom e velho método C para ler o arquivo em uma string
@@ -39,14 +38,11 @@ int main() {
     section("Tokens");
     scan.tokenize_debug();
 
-    auto [ast, table] = parse(source);
+    auto [ast, _] = parse(source);
     if(ast != nullptr) {
         section("\nÁrvore sintática abstrata (AST)");
-        ast_print(*ast, *table);
+        ast_print(*ast);
     }
 
-    section("\nTabela de símbolos");
-    table->debug_print();
-    delete[] source;
     return (ast != nullptr) ? 0 : 1;
 }

@@ -1,3 +1,4 @@
-seja PI real = 3.14
-seja precisão inteiro = 8 + 5
-precisão = verdadeiro ou falso == 5
+{
+    seja x inteiro = 2
+    x = x + 5
+}
