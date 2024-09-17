@@ -1,13 +1,11 @@
 #ifndef RASCUNHO_AST_H
 #define RASCUNHO_AST_H
 
-#include <cstdint>
 #include <memory>
 #include <vector>
+#include "symbols.h"
 
 // Define a representação de árvore sintática abstrata (AST) para o código
-
-using Symbol = uint32_t;
 
 // Operadores unários na linguagem rascunho
 typedef enum {
@@ -92,36 +90,36 @@ struct Block : Stmt {
     ACCEPT();
 };
 
-// Declaração de variável ('seja')
+// Declaração de variável ou constante ('seja')
 struct SejaDecl : Stmt {
-    Symbol identifier;
+    SymbolId sym;
     std::unique_ptr<Expr> init_expr;
 
-    SejaDecl(Symbol id, std::unique_ptr<Expr> init_expr)
-        : identifier(id), init_expr(std::move(init_expr)) {}
+    SejaDecl(SymbolId id, std::unique_ptr<Expr> init_expr)
+        : sym(id), init_expr(std::move(init_expr)) {}
     ACCEPT();
 };
 
 // Atribuição de variável
 struct Atrib : Stmt {
-    Symbol identifier;
+    SymbolId sym;
     std::unique_ptr<Expr> expr;
 
-    Atrib(Symbol id, std::unique_ptr<Expr> expr)
-        : identifier(id), expr(std::move(expr)) {}
+    Atrib(SymbolId id, std::unique_ptr<Expr> expr)
+        : sym(id), expr(std::move(expr)) {}
     ACCEPT();
 };
 
-// Acesso a símbolo (variável ou constante)
+// Acesso a variável ou constante
 struct SymExpr : Expr {
-    Symbol identifier;
-    SymExpr(int sym): identifier(sym) {}
+    SymbolId sym;
+    SymExpr(SymbolId id): sym(id) {}
     ACCEPT();
 };
 
 // Inteiros literais
 struct IntExpr : Expr {
-    uint32_t val;
+    int val;
     IntExpr(uint32_t val): val(val) {}
     ACCEPT();
 };

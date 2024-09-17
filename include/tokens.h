@@ -2,7 +2,7 @@
 #define RASCUNHO_TOKENS_H
 
 // Tokens reconhecidos na linguagem rascunho
-typedef enum {
+enum Token {
     TOK_END = 0,     // final do código-fonte
     TOK_INTEIRO,     // números inteiros
     TOK_REAL,        // números reais
@@ -41,7 +41,7 @@ typedef enum {
     TOK_ESTRUTURA,   // 'estrutura'
     TOK_ERROR,       // erro léxico genérico
     NUM_TOKENS,
-} Token;
+};
 
 // Testa se o token é um literal ou identificador
 inline bool is_literal_token(Token tok) {

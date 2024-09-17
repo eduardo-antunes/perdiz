@@ -1,16 +1,23 @@
 #include <memory>
 #include <string_view>
-#include <fmt/format.h>
+#include <fmt/core.h>
+#include <unordered_map>
+#include <vector>
 
 #include "ast.h"
+#include "str.h"
+#include "symbols.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
 
 using std::vector;
-using std::unique_ptr, std::make_unique, std::string_view;
-using fmt::format, fmt::print;
+using std::unique_ptr;
+using std::make_unique;
+using std::string_view;
+using fmt::format;
+using fmt::print;
 
 // Fornece um par operador-precedência para tokens que correspondem a operadores
 constexpr static std::pair<Operator, int> operator_info(Token tok) {
@@ -40,16 +47,18 @@ class Parser {
 public:
     bool panic_ = false;
     bool had_error_ = false;
-    unique_ptr<SymTable> table_;
+    unique_ptr<SymbolTable> table_;
 
     Parser(const char *source_code): scan_(source_code) {
         current_tok_ = scan_.get_token();
-        table_ = make_unique<SymTable>();
+        table_ = make_unique<SymbolTable>();
     }
 
 private:
-    Scanner scan_;
-    Token current_tok_;
+    Scanner scan_;      // analisador léxico
+    Token current_tok_; // token atual (para lookahead)
+    StringRepo names_;  // repositório de nomes internalizados
+    NameSpace ns_;      // associação entre nomes e símbolos
 
     // Avança para o próximo token, retornando o atual
     Token advance_token() {
@@ -99,6 +108,23 @@ private:
         report_unexpected(token_user_text[expected]);
     }
 
+    // Reporta um erro relativo a um símbolo (variável/constante)
+    void report_sym(string_view why) {
+        const char *h;
+        switch(current_tok_) {
+            case TOK_IDENT: h = "variável"; break;
+            case TOK_CONST: h = "constante"; break;
+            default: h = "???";
+        }
+        auto message = format("{} '{}' {}", h, scan_.peek_text(), why);
+        report_error(message);
+    }
+
+    // Internaliza o texto do token atual
+    inline StringId intern_tok() {
+        return names_.get(scan_.peek_text());
+    }
+
     // Descarta tokens até encontrar um ponto de sincronização, caso esteja
     // em modo de pânico
     void sync() {
@@ -108,6 +134,8 @@ private:
             advance_token();
             switch(current_tok_) {
                 case TOK_SEJA:
+                case TOK_OPEN_CURLY:
+                case TOK_CLOSE_CURLY:
                 case TOK_END:
                     at_sync = true;
                     break;
@@ -117,41 +145,13 @@ private:
         panic_ = false;
     }
 
-    // Processa um bloco de instruções quaisquer
-    unique_ptr<Block> block(Token final_token) {
-        vector<unique_ptr<Stmt>> statements;
-        while(current_tok_ != final_token
-                && current_tok_ != TOK_END) {
-            auto node = statement();
-            if(node != nullptr)
-                statements.push_back(std::move(node));
-            sync();
-        }
-        return make_unique<Block>(std::move(statements));
-    }
-
-    // Processa um escopo aninhado (local)
-    unique_ptr<Block> local_scope() {
-        // TODO operações com ambientes!
-        // Salva localização da chave aberta
-        int line = scan_.line_, col = scan_.col_;
-        advance_token(); // consome '{'
-        auto contents = block(TOK_CLOSE_CURLY);
-        if(current_tok_ != TOK_CLOSE_CURLY) {
-            report_error("chave aberta não foi fechada", line, col);
-            return nullptr;
-        }
-        advance_token(); // consome '}'
-        return contents;
-    }
-
     // Processa uma instrução qualquer
     unique_ptr<Stmt> statement() {
         unique_ptr<Stmt> ret = nullptr;
         switch(current_tok_) {
             case TOK_OPEN_CURLY:
-                // Escopos locais são delimitados por chaves ("curly braces")
-                ret = local_scope();
+                // Blocos de instruções se iniciam com '}'
+                ret = block();
                 break;
             case TOK_SEJA:
                 ret = seja_declaration();
@@ -163,9 +163,42 @@ private:
             default:
                 report_unexpected();
         }
+        // Ponto-e-vírgula é opcional e ignorado ao final de toda instrução
         while(current_tok_ == TOK_SEMI)
             advance_token();
         return ret;
+    }
+
+    // Processa uma sequência de instruções. Para caso encontre uma chave
+    // fechada (para blocos delimitadas por {}) ou o final do arquivo
+    unique_ptr<Block> statements() {
+        vector<unique_ptr<Stmt>> statements;
+        while(current_tok_ != TOK_CLOSE_CURLY
+                && current_tok_ != TOK_END) {
+            auto node = statement();
+            if(node != nullptr)
+                statements.push_back(std::move(node));
+            sync();
+        }
+        return make_unique<Block>(std::move(statements));
+    }
+
+    // Processa um bloco de instruções, delimitado por {}
+    unique_ptr<Block> block() {
+        // Salva localização da chave aberta, para mensagens de erro
+        int line = scan_.line_, col = scan_.col_;
+        advance_token(); // consome '{'
+        // Um bloco de instruções define um escopo local
+        ns_.init_scope();
+        auto contents = statements();
+        ns_.del_scope();
+
+        if(current_tok_ != TOK_CLOSE_CURLY) {
+            report_error("chave aberta não foi fechada", line, col);
+            return nullptr;
+        }
+        advance_token(); // consome '}'
+        return contents;
     }
 
     // Processa uma declaração de variável ou constante. Introduz um novo
@@ -180,7 +213,12 @@ private:
                 report_unexpected("um identificador");
                 return nullptr;
         }
-        // TODO checar erro de redeclaração
+        StringId name = intern_tok();
+        SymbolId sym = ns_.resolve_local(name);
+        if(sym != BAD_SYMBOL) {
+            report_sym("já havia sido declarada nesse escopo");
+            return nullptr;
+        }
         advance_token(); // consome identificador
 
         Tipo tipo = TIPO_DESCONHECIDO;
@@ -196,21 +234,29 @@ private:
         auto expr = expression();
         if(expr == nullptr) return nullptr;
 
-        // TODO inserir novo símbolo na tabela
-        return make_unique<SejaDecl>(0, std::move(expr));
+        // O símbolo declarado deve ser inserido no namespace e na tabela. NOTA:
+        // há aqui a suposição de que o símbolo dessa declaração é o sucessor do
+        // da última declaração. Cabe à implementação do namespace manter esse
+        // padrão sempre
+        sym = ns_.declare_name(name);
+        table_->push_back({ name, tipo });
+        return make_unique<SejaDecl>(sym, std::move(expr));
     }
 
     // Processa uma atribuição simples
     unique_ptr<Atrib> atrib() {
-        string_view name = scan_.peek_text();
+        StringId name = intern_tok();
         if(current_tok_ == TOK_CONST) {
-            auto msg = format("não é possível alterar o valor da constante '{}'", name);
-            report_error(msg);
+            report_sym("não pode ter seu valor alterado");
             return nullptr;
         }
-        Symbol sym;
+        SymbolId sym = ns_.resolve(name);
+        if(sym == BAD_SYMBOL) {
+            report_sym("desconhecida");
+            return nullptr;
+        }
+
         advance_token(); // consome identificador
-        // TODO checar erro de uso sem declaração prévia
         if(current_tok_ != TOK_EQUAL) {
             report_unexpected(TOK_EQUAL);
             return nullptr;
@@ -226,24 +272,19 @@ private:
 
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr() {
-        Symbol sym;
-        string_view name;
-        unique_ptr<Expr> node = nullptr;
+        SymbolId sym;
+        StringId name;
         int line, col;
+
+        unique_ptr<Expr> node = nullptr;
         switch(current_tok_) {
             case TOK_IDENT:
             case TOK_CONST:
-                // Checa se o símbolo havia sido declarado antes
-                name = scan_.peek_text();
-                sym = -1;
-                /*sym = table_->symbol(name);*/
-                if(sym < 0) {
-                    const char *kind = (current_tok_ == TOK_IDENT) ? "variável" : "constante";
-                    auto msg = format("{} desconhecida '{}'", kind, name);
-                    report_error(msg);
-                } else {
-                    node = make_unique<SymExpr>(sym);
-                }
+                // Checa se essa não é uma referência inválida
+                name = intern_tok();
+                sym = ns_.resolve(name);
+                if(sym == BAD_SYMBOL) report_sym("desconhecida");
+                else node = make_unique<SymExpr>(sym);
                 break;
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan_.last_int());
@@ -325,7 +366,7 @@ private:
 public:
     // Processa programa completo
     unique_ptr<AST_node> program() {
-        auto prog = block(TOK_END);
+        auto prog = statements();
         if(current_tok_ != TOK_END) {
             report_unexpected(TOK_END);
             return nullptr;

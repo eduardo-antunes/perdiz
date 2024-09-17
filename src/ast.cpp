@@ -23,7 +23,7 @@ class AST_printer : public AST_visitor {
 
     void visit(SejaDecl &node) {
         print_indent();
-        print("(seja %{} :igual-a ", node.identifier);
+        print("(seja ${} :igual-a ", node.sym);
         ++indent_level_;
         node.init_expr->accept(*this);
         --indent_level_;
@@ -32,7 +32,7 @@ class AST_printer : public AST_visitor {
 
     void visit(Atrib &node) {
         print_indent();
-        print("(torna %{} :igual-a ", node.identifier);
+        print("(torna ${} :igual-a ", node.sym);
         ++indent_level_;
         node.expr->accept(*this);
         --indent_level_;
@@ -40,7 +40,7 @@ class AST_printer : public AST_visitor {
     }
 
     void visit(SymExpr &node) {
-        print("{}", node.identifier);
+        print("${}", node.sym);
     }
 
     void visit(IntExpr &node) {
