@@ -5,12 +5,14 @@
 #include <vector>
 
 #include "ast.h"
+#include "str.h"
 #include "symbols.h"
 
 // Representação de um programa após análise
 struct ParseResult {
     std::unique_ptr<AST_node> ast;
     std::unique_ptr<SymbolTable> table;
+    std::unique_ptr<StringRepo> names;
 };
 
 // Realiza a análise sintática/semântica do código-fonte fornecido

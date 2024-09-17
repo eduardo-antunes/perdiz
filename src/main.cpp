@@ -1,6 +1,7 @@
 #include "ast.h"
 #include "parser.h"
 #include "scanner.h"
+#include "symbols.h"
 
 #include <cstdio>
 #include <fmt/core.h>
@@ -38,11 +39,12 @@ int main() {
     section("Tokens");
     scan.tokenize_debug();
 
-    auto [ast, _] = parse(source);
+    auto [ast, table, names] = parse(source);
     if(ast != nullptr) {
         section("\nÁrvore sintática abstrata (AST)");
         ast_print(*ast);
     }
-
+    section("\nTabela de símbolos");
+    table_print(*table, *names);
     return (ast != nullptr) ? 0 : 1;
 }

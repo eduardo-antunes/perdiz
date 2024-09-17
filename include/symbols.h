@@ -27,6 +27,9 @@ struct SymbolData {
 // Tabela de símbolos
 using SymbolTable = std::vector<SymbolData>;
 
+// Imprime a tabela de símbolos de maneira legível
+void table_print(const SymbolTable &table, const StringRepo &names);
+
 // O espaço de identificação (namespace) representa todas as associações entre
 // nomes e símbolos presentes no programa em um dado ponto. Ele consiste em uma
 // pilha de escopos, cada um com um conjunto independente de tais associações.

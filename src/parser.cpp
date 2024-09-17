@@ -47,17 +47,18 @@ class Parser {
 public:
     bool panic_ = false;
     bool had_error_ = false;
-    unique_ptr<SymbolTable> table_;
+    unique_ptr<SymbolTable> table_; // tabela de símbolos
+    unique_ptr<StringRepo> names_;  // repositório de nomes internalizados
 
     Parser(const char *source_code): scan_(source_code) {
         current_tok_ = scan_.get_token();
         table_ = make_unique<SymbolTable>();
+        names_ = make_unique<StringRepo>();
     }
 
 private:
     Scanner scan_;      // analisador léxico
     Token current_tok_; // token atual (para lookahead)
-    StringRepo names_;  // repositório de nomes internalizados
     NameSpace ns_;      // associação entre nomes e símbolos
 
     // Avança para o próximo token, retornando o atual
@@ -121,9 +122,7 @@ private:
     }
 
     // Internaliza o texto do token atual
-    inline StringId intern_tok() {
-        return names_.get(scan_.peek_text());
-    }
+    inline StringId intern_tok() { return names_->get(scan_.peek_text()); }
 
     // Descarta tokens até encontrar um ponto de sincronização, caso esteja
     // em modo de pânico
@@ -381,9 +380,10 @@ unique_ptr<Expr> Parser::expression() {
 
 // Realiza a análise sintática/semântica do código-fonte fornecido
 ParseResult parse(const char *source_code) {
+    ParseResult res;
     Parser parse(source_code);
-    auto ast = parse.program();
-    if(parse.had_error_)
-        return { nullptr, std::move(parse.table_) };
-    return { std::move(ast), std::move(parse.table_) };
+    res.ast = parse.program();
+    res.table = std::move(parse.table_);
+    res.names = std::move(parse.names_);
+    return res;
 }

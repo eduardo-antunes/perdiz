@@ -15,9 +15,11 @@ class AST_printer : public AST_visitor {
     }
 
     void visit(Block &node) {
+        bool first = true;
         for(auto &stmt : node.statements) {
+            if(!first) print("\n");
+            else first = false;
             stmt->accept(*this);
-            print("\n");
         }
     }
 
@@ -32,7 +34,7 @@ class AST_printer : public AST_visitor {
 
     void visit(Atrib &node) {
         print_indent();
-        print("(torna ${} :igual-a ", node.sym);
+        print("(atribui ${} ", node.sym);
         ++indent_level_;
         node.expr->accept(*this);
         --indent_level_;
@@ -83,4 +85,5 @@ class AST_printer : public AST_visitor {
 void ast_print(AST_node &node) {
     AST_printer p;
     node.accept(p);
+    print("\n");
 }

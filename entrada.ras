@@ -4,11 +4,11 @@ seja x inteiro = 1
     {
         seja x = 2
         x = (x + z) * 3
-        seja y = 10
+        seja precisão = 10
     }
     {
         seja x real = 2.1 - z
     }
 }
 x = 2
-seja y = 11
+seja precisão = 11

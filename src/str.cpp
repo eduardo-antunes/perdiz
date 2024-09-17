@@ -17,3 +17,8 @@ StringId StringRepo::get(std::string_view str) {
     ids_[str] = n;
     return n;
 }
+
+// Fornece uma string dado seu ID
+std::string_view StringRepo::show(StringId id) const {
+    return string_view(strings_[id]);
+}

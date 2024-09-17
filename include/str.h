@@ -7,10 +7,10 @@
 // comparando seus IDs. O compilador utilize essa estratégia para
 // identificadores.
 
-#include <cstdint>
-#include <unordered_map>
-#include <string_view>
 #include <vector>
+#include <cstdint>
+#include <string_view>
+#include <unordered_map>
 
 // Identificador numérico de cada string
 using StringId = uint32_t;
@@ -18,9 +18,8 @@ using StringId = uint32_t;
 // Repositório de strings internalizadas
 class StringRepo {
 public:
-    // Obtém um índice que representa a string dada unicamente,internalizando-a
-    // no repositório caso isso já não tenha ocorrido
-    StringId get(std::string_view str);
+    StringId get(std::string_view str);       // fornece um ID para a string dada
+    std::string_view show(StringId id) const; // fornece uma string dado seu ID
 
 private:
     std::unordered_map<std::string_view, StringId> ids_;
