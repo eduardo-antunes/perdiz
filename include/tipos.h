@@ -9,7 +9,7 @@ typedef enum : int {
     TIPO_CARACTERE,
     TIPO_TEXTO,
 
-    TIPO_DESCONHECIDO,
+    TIPO_AUSENTE,
     NUM_TIPOS,
 } Tipo;
 

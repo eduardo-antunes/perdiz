@@ -1,7 +1,6 @@
 #include <memory>
 #include <string_view>
 #include <fmt/core.h>
-#include <unordered_map>
 #include <vector>
 
 #include "ast.h"
@@ -130,7 +129,6 @@ private:
         if(!panic_) return;
         bool at_sync = false;
         while(!at_sync) {
-            advance_token();
             switch(current_tok_) {
                 case TOK_SEJA:
                 case TOK_OPEN_CURLY:
@@ -138,7 +136,7 @@ private:
                 case TOK_END:
                     at_sync = true;
                     break;
-                default: break;
+                default: advance_token();
             }
         }
         panic_ = false;
@@ -220,9 +218,9 @@ private:
         }
         advance_token(); // consome identificador
 
-        Tipo tipo = TIPO_DESCONHECIDO;
+        Tipo tipo_anotado = TIPO_AUSENTE;
         if(current_tok_ == TOK_TIPO) {
-            tipo = static_cast<Tipo>(scan_.last_int());
+            tipo_anotado = static_cast<Tipo>(scan_.last_int());
             advance_token(); // consome a anotação de tipo
         }
         if(current_tok_ != TOK_EQUAL) {
@@ -230,15 +228,24 @@ private:
             return nullptr;
         }
         advance_token(); // consome '='
-        auto expr = expression();
+
+        Tipo t;
+        auto expr = expression(t);
         if(expr == nullptr) return nullptr;
+        if(tipo_anotado != TIPO_AUSENTE && t != tipo_anotado) {
+            // Erro de tipo: anotação não bate com o tipo real
+            auto msg = format("esperava tipo {}, obtive {}",
+                    tipo_text[tipo_anotado], tipo_text[t]);
+            report_error(msg);
+            return nullptr;
+        }
 
         // O símbolo declarado deve ser inserido no namespace e na tabela. NOTA:
         // há aqui a suposição de que o símbolo dessa declaração é o sucessor do
         // da última declaração. Cabe à implementação do namespace manter esse
         // padrão sempre
         sym = ns_.declare_name(name);
-        table_->push_back({ name, tipo });
+        table_->push_back({ name, t });
         return make_unique<SejaDecl>(sym, std::move(expr));
     }
 
@@ -254,6 +261,7 @@ private:
             report_sym("desconhecida");
             return nullptr;
         }
+        Tipo tipo = (*table_)[sym].tipo;
 
         advance_token(); // consome identificador
         if(current_tok_ != TOK_EQUAL) {
@@ -261,20 +269,30 @@ private:
             return nullptr;
         }
         advance_token(); // consome '='
-        auto expr = expression();
+
+        Tipo t;
+        auto expr = expression(t);
         if(expr == nullptr) return nullptr;
+        if(t != tipo) {
+            auto msg = format("esperava tipo {} na atribuição, obtive {}",
+                    tipo_text[tipo], tipo_text[t]);
+            report_error(msg);
+            return nullptr;
+        }
+
         return make_unique<Atrib>(sym, std::move(expr));
     }
 
     // Processa uma expressão completa
-    unique_ptr<Expr> expression();
+    unique_ptr<Expr> expression(Tipo &res);
 
     // Expressões primárias: literais, identificadores e parênteses
-    unique_ptr<Expr> primary_expr() {
+    unique_ptr<Expr> primary_expr(Tipo &res) {
         SymbolId sym;
         StringId name;
         int line, col;
 
+        res = TIPO_AUSENTE;
         unique_ptr<Expr> node = nullptr;
         switch(current_tok_) {
             case TOK_IDENT:
@@ -282,24 +300,31 @@ private:
                 // Checa se essa não é uma referência inválida
                 name = intern_tok();
                 sym = ns_.resolve(name);
-                if(sym == BAD_SYMBOL) report_sym("desconhecida");
-                else node = make_unique<SymExpr>(sym);
+                if(sym == BAD_SYMBOL) {
+                    report_sym("desconhecida");
+                } else {
+                    node = make_unique<SymExpr>(sym);
+                    res = (*table_)[sym].tipo;
+                }
                 break;
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan_.last_int());
+                res = TIPO_INTEIRO;
                 break;
             case TOK_REAL:
                 node = make_unique<RealExpr>(scan_.last_real());
+                res = TIPO_REAL;
                 break;
             case TOK_LOGICO:
                 node = make_unique<LogExpr>(scan_.last_bool());
+                res = TIPO_LOGICO;
                 break;
             case TOK_OPEN_PAREN:
                 line = scan_.line_, col = scan_.col_;
                 advance_token();
                 // A expressão entre parênteses pode ser vazia
                 if(current_tok_ == TOK_CLOSE_PAREN) break;
-                node = expression();
+                node = expression(res);
                 if(current_tok_ != TOK_CLOSE_PAREN)
                     report_error("parêntese aberto não foi fechado", line, col);
                 break;
@@ -313,7 +338,7 @@ private:
     }
 
     // Expressões unárias: negação lógica e aritmética
-    unique_ptr<Expr> unary_expr() {
+    unique_ptr<Expr> unary_expr(Tipo &res) {
         UnaryOp op;
         switch(current_tok_) {
             case TOK_MINUS:
@@ -323,43 +348,148 @@ private:
                 op = UNOP_NEG;
                 break;
             default:
-                return primary_expr();
+                return primary_expr(res);
         }
         advance_token();
-        auto rhs = unary_expr(); // recursivo: associatividade pela direita
+        auto rhs = unary_expr(res); // recursivo: associatividade pela direita
+        // Verificações de tipo
+        if(op == UNOP_MINUS && res != TIPO_INTEIRO && res != TIPO_REAL) {
+            auto msg = format("esperava tipo real ou inteiro, obtive {}", tipo_text[res]);
+            report_error(msg);
+            return nullptr;
+        } else if(op == UNOP_NEG && res != TIPO_LOGICO) {
+            auto msg = format("esperava tipo lógico, obtive {}", tipo_text[res]);
+            report_error(msg);
+            return nullptr;
+        }
+
         if(rhs == nullptr) return nullptr;
         return make_unique<UnaryExpr>(op, std::move(rhs));
     }
 
     // Lado direito de expressões binárias com uma certa precedência
-    unique_ptr<Expr> binary_rhs(int min_precedence, unique_ptr<Expr> lhs) {
-        // Série de pares (t, u), onde t é um operador binário e u é uma
+    unique_ptr<Expr> binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
+            Tipo lhs_t, Tipo &res) {
+        // Série de pares (op, expr), onde op é um operador binário e expr é uma
         // expressão unária; consome apenas operadores com precedência acima
         // do mínimo fornecido
+        Tipo rhs_t;
+        res = lhs_t;
         while(true) {
+            bool err = false;
             auto [op, prec] = operator_info(current_tok_);
             if(prec < min_precedence) return lhs; // acabamos
             advance_token();
-            auto rhs = unary_expr();
+            auto rhs = unary_expr(rhs_t);
             if(rhs == nullptr) return nullptr;
 
             // Devemos agora observar a precedência do próximo operador para
             // saber onde a expressão unária que acabamos de processar se encaixa
             auto [_, next_prec] = operator_info(current_tok_);
             if(prec < next_prec) {
-                rhs = binary_rhs(prec + 1, std::move(rhs));
+                rhs = binary_rhs(prec + 1, std::move(rhs), rhs_t, rhs_t);
                 if(rhs == nullptr) return nullptr;
             }
+            // Verificamos se os tipos lhs_t e rhs_t estão corretos
+            switch(op) {
+                case OP_SUB:
+                case OP_ADD:
+                case OP_MUL:
+                    // Operadores aritméticos. Aceitam operandos reais ou
+                    // inteiros. Caso pelo menos um deles seja real, o resultado
+                    // será real. Do contrário,será inteiro
+                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
+                                tipo_text[lhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
+                                tipo_text[rhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(err) return nullptr;
+                    res = TIPO_INTEIRO;
+                    if(lhs_t == TIPO_REAL || rhs_t == TIPO_REAL)
+                        res = TIPO_REAL;
+                    break;
+                case OP_DIV:
+                case OP_IDIV:
+                    // Divisão real e inteira
+                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
+                                tipo_text[lhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
+                                tipo_text[rhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(err) return nullptr;
+                    res = (op == OP_DIV) ? TIPO_REAL : TIPO_INTEIRO;
+                    break;
+                case OP_LESS:
+                case OP_GREATER:
+                case OP_LESS_EQ:
+                case OP_GREATER_EQ:
+                case OP_EQUAL:
+                case OP_NOT_EQUAL:
+                    // Operadores relacionais
+                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
+                                tipo_text[lhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
+                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
+                                tipo_text[rhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(err) return nullptr;
+                    res = TIPO_LOGICO;
+                    break;
+                case OP_DISJ:
+                case OP_CONJ:
+                    // Operadores lógicos
+                    if(lhs_t != TIPO_LOGICO) {
+                        auto msg = format("esperava tipo lógico como operando esquerdo, obtive {}",
+                                tipo_text[lhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(rhs_t != TIPO_LOGICO) {
+                        auto msg = format("esperava tipo lógico como operando direito, obtive {}",
+                                tipo_text[rhs_t]);
+                        report_error(msg);
+                        err = true;
+                    }
+                    if(err) return nullptr;
+                    res = TIPO_LOGICO;
+                    break;
+                default:
+                    // Não deveria acontecer
+                    print(stderr, "eita");
+                    return nullptr;
+            }
             lhs = make_unique<BinExpr>(op, std::move(lhs), std::move(rhs));
+            lhs_t = res;
         }
     }
 
     // Expressões binárias
-    unique_ptr<Expr> binary_expr() {
-        auto lhs = unary_expr();
+    unique_ptr<Expr> binary_expr(Tipo &res) {
+        Tipo t;
+        auto lhs = unary_expr(t);
         if(lhs == nullptr) return nullptr;
         // Precedência mínima nesse ponto é a mais baixa possível
-        return binary_rhs(0, std::move(lhs));
+        return binary_rhs(0, std::move(lhs), t, res);
     }
 
 public:
@@ -374,8 +504,8 @@ public:
     }
 };
 
-unique_ptr<Expr> Parser::expression() {
-    return binary_expr();
+unique_ptr<Expr> Parser::expression(Tipo &res) {
+    return binary_expr(res);
 }
 
 // Realiza a análise sintática/semântica do código-fonte fornecido

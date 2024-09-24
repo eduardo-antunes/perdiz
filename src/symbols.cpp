@@ -1,5 +1,4 @@
 #include <cassert>
-#include <string_view>
 #include <fmt/core.h>
 
 #include "symbols.h"
@@ -18,7 +17,7 @@ void table_print(const SymbolTable &table, const StringRepo &names) {
     for(sym = 0; sym < table.size(); ++sym) {
         StringId name = table[sym].name;
         auto actual_name = names.show(name);
-        const char *tipo = tipo_text[table[sym].t];
+        const char *tipo = tipo_text[table[sym].tipo];
         print("| {:3d} | {:12.12s} | {:9s} |\n", sym, actual_name, tipo);
     }
     print("+-----+--------------+-----------+\n");

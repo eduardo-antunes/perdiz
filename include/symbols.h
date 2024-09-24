@@ -21,7 +21,7 @@ constexpr SymbolId BAD_SYMBOL = static_cast<SymbolId>(-1);
 // Metadados de cada símbolo na tabela
 struct SymbolData {
     StringId name;
-    Tipo t;
+    Tipo tipo;
 };
 
 // Tabela de símbolos

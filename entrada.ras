@@ -1,14 +1,6 @@
-seja x inteiro = 1
+seja x = não ((3 + 5.1) < -7)
 {
-    seja z = 0
-    {
-        seja x = 2
-        x = (x + z) * 3
-        seja precisão = 10
-    }
-    {
-        seja x real = 2.1 - z
-    }
+    seja x = 3.15 // 2
+    x = 14.7
 }
-x = 2
-seja precisão = 11
+seja y = falso e 5 * 6.5 < 0
