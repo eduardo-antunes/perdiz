@@ -1,4 +1,4 @@
-seja x = não ((3 + 5.1) < -7)
+seja x inteiro = não ((3 + 5.1) < -7)
 {
     seja x = 3.15 // 2
     x = 14.7

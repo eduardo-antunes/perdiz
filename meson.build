@@ -9,6 +9,7 @@ sources = files(
   'src/scanner.cpp' ,
   'src/parser.cpp'  ,
   'src/symbols.cpp' ,
+  'src/op.cpp'      ,
   'src/str.cpp'     ,
   'src/main.cpp'    ,
 )

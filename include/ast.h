@@ -4,40 +4,9 @@
 #include <memory>
 #include <vector>
 #include "symbols.h"
+#include "op.h"
 
 // Define a representação de árvore sintática abstrata (AST) para o código
-
-// Operadores unários na linguagem rascunho
-typedef enum {
-    UNOP_NEG,   // 'não'
-    UNOP_MINUS, // '-'
-    NUM_UNOPS,
-} UnaryOp;
-
-// Representações textuais dos operadores unários
-extern const char *const unary_text [NUM_UNOPS];
-
-// Operadores (binários) na linguagem rascunho
-typedef enum {
-    OP_SUB = 0,    // '-'
-    OP_ADD,        // '+'
-    OP_MUL,        // '*'
-    OP_DIV,        // '/'
-    OP_IDIV,       // '//'
-    OP_LESS,       // '<'
-    OP_GREATER,    // '>'
-    OP_LESS_EQ,    // '<='
-    OP_GREATER_EQ, // '>='
-    OP_EQUAL,      // '=='
-    OP_NOT_EQUAL,  // '!='
-    OP_DISJ,       // 'ou'
-    OP_CONJ,       // 'e'
-    NUM_OPERATORS,
-} Operator;
-
-// Representações textuais dos operadores, definidas no arquivo src/enums.cpp.
-// Ao modificar a enumeração acima, seja responsável e atualize esse vetor também
-extern const char *const operator_text [NUM_OPERATORS];
 
 // O padrão "Visitor" ou visitante permite desacoplar as classes da AST dos
 // sistemas que operam sobre elas. Em um estilo OO tradicional, esses sistemas

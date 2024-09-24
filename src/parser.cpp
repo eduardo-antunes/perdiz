@@ -3,6 +3,7 @@
 #include <fmt/core.h>
 #include <vector>
 
+#include "op.h"
 #include "ast.h"
 #include "str.h"
 #include "symbols.h"
@@ -17,29 +18,6 @@ using std::make_unique;
 using std::string_view;
 using fmt::format;
 using fmt::print;
-
-// Fornece um par operador-precedência para tokens que correspondem a operadores
-constexpr static std::pair<Operator, int> operator_info(Token tok) {
-#   define R(tok, op, prec) case tok: return {op, prec}
-    switch(tok) {
-        //  TOKEN            OPERADOR        PRECEDÊNCIA
-        R ( TOK_DISJ       , OP_DISJ       ,           0 );
-        R ( TOK_CONJ       , OP_CONJ       ,           1 );
-        R ( TOK_EQUAL_EQ   , OP_EQUAL      ,           2 );
-        R ( TOK_BANG_EQ    , OP_NOT_EQUAL  ,           2 );
-        R ( TOK_LESS       , OP_LESS       ,           3 );
-        R ( TOK_LESS_EQ    , OP_LESS_EQ    ,           3 );
-        R ( TOK_GREATER    , OP_GREATER    ,           3 );
-        R ( TOK_GREATER_EQ , OP_GREATER_EQ ,           3 );
-        R ( TOK_PLUS       , OP_ADD        ,           4 );
-        R ( TOK_MINUS      , OP_SUB        ,           4 );
-        R ( TOK_STAR       , OP_MUL        ,           5 );
-        R ( TOK_SLASH      , OP_DIV        ,           5 );
-        R ( TOK_DSLASH     , OP_IDIV       ,           5 );
-        default: return { static_cast<Operator> (-1), -1 }; // inválido
-    }
-#   undef R
-}
 
 // Analisador sintático/semântico
 class Parser {
@@ -353,11 +331,13 @@ private:
         advance_token();
         auto rhs = unary_expr(res); // recursivo: associatividade pela direita
         // Verificações de tipo
-        if(op == UNOP_MINUS && res != TIPO_INTEIRO && res != TIPO_REAL) {
+        if(op == UNOP_MINUS
+                && res != TIPO_INTEIRO && res != TIPO_REAL) {
             auto msg = format("esperava tipo real ou inteiro, obtive {}", tipo_text[res]);
             report_error(msg);
             return nullptr;
-        } else if(op == UNOP_NEG && res != TIPO_LOGICO) {
+        } else if(op == UNOP_NEG
+                && res != TIPO_LOGICO) {
             auto msg = format("esperava tipo lógico, obtive {}", tipo_text[res]);
             report_error(msg);
             return nullptr;
@@ -365,6 +345,74 @@ private:
 
         if(rhs == nullptr) return nullptr;
         return make_unique<UnaryExpr>(op, std::move(rhs));
+    }
+
+    // Checa se ambos os tipos dados são iguais ao esperado
+    bool check_types(Tipo lhs, Tipo rhs, Tipo esp) {
+        bool ok = true;
+        if(lhs != esp) {
+            auto msg = format("esperava tipo {} como operando esquerdo, obtive {}",
+                    tipo_text[esp], tipo_text[lhs]);
+            report_error(msg);
+            ok = false;
+        }
+        if(rhs != esp) {
+            auto msg = format("esperava tipo {} como operando direito, obtive {}",
+                    tipo_text[esp], tipo_text[rhs]);
+            report_error(msg);
+            ok = false;
+        }
+        return ok;
+    }
+
+    // Checa se ambos os tipos dados são numéricos
+    bool check_num(Tipo lhs, Tipo rhs) {
+        bool ok = true;
+        if(lhs != TIPO_INTEIRO && lhs != TIPO_REAL) {
+            auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
+                    tipo_text[lhs]);
+            report_error(msg);
+            ok = false;
+        }
+        if(rhs != TIPO_INTEIRO && rhs != TIPO_REAL) {
+            auto msg = format("esperava tipo numérico como operando direito, obtive {}",
+                    tipo_text[rhs]);
+            report_error(msg);
+            ok = false;
+        }
+        return ok;
+    }
+
+    // Checa se os tipos dos operandos em uma operação binária estão corretos
+    // e determina qual deve ser o tipo do resultado, caso estejam
+    bool check_operands(Operator op, Tipo lhs, Tipo rhs, Tipo &res) {
+        OperatorKind k = kind_of(op);
+        switch(k) {
+            case KIND_ARIT:
+                // Operandos devem ser numéricos. Resultado é real se um
+                // dos operandos for real. Do contrário, é inteiro
+                if(!check_num(lhs, rhs)) return false;
+                res = (lhs == TIPO_REAL || rhs == TIPO_REAL) ?
+                    TIPO_REAL : TIPO_INTEIRO;
+                break;
+            case KIND_DIV:
+                // Operandos devem ser numéricos. O tipo do resultado
+                // depende do tipo de divisão, real ou inteira
+                if(!check_num(lhs, rhs)) return false;
+                res = (op == OP_DIV) ? TIPO_REAL : TIPO_INTEIRO;
+                break;
+            case KIND_REL:
+                // Operandos devem ser numéricos. O resultado é lógico
+                if(!check_num(lhs, rhs)) return false;
+                res = TIPO_LOGICO;
+                break;
+            case KIND_LOGIC:
+                // Operandos e resultado lógicos
+                if(!check_types(lhs, rhs, TIPO_LOGICO)) return false;
+                res = TIPO_LOGICO;
+                break;
+        }
+        return true;
     }
 
     // Lado direito de expressões binárias com uma certa precedência
@@ -376,8 +424,7 @@ private:
         Tipo rhs_t;
         res = lhs_t;
         while(true) {
-            bool err = false;
-            auto [op, prec] = operator_info(current_tok_);
+            auto [op, prec] = binop(current_tok_);
             if(prec < min_precedence) return lhs; // acabamos
             advance_token();
             auto rhs = unary_expr(rhs_t);
@@ -385,99 +432,14 @@ private:
 
             // Devemos agora observar a precedência do próximo operador para
             // saber onde a expressão unária que acabamos de processar se encaixa
-            auto [_, next_prec] = operator_info(current_tok_);
+            auto [_, next_prec] = binop(current_tok_);
             if(prec < next_prec) {
                 rhs = binary_rhs(prec + 1, std::move(rhs), rhs_t, rhs_t);
                 if(rhs == nullptr) return nullptr;
             }
-            // Verificamos se os tipos lhs_t e rhs_t estão corretos
-            switch(op) {
-                case OP_SUB:
-                case OP_ADD:
-                case OP_MUL:
-                    // Operadores aritméticos. Aceitam operandos reais ou
-                    // inteiros. Caso pelo menos um deles seja real, o resultado
-                    // será real. Do contrário,será inteiro
-                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
-                                tipo_text[lhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
-                                tipo_text[rhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(err) return nullptr;
-                    res = TIPO_INTEIRO;
-                    if(lhs_t == TIPO_REAL || rhs_t == TIPO_REAL)
-                        res = TIPO_REAL;
-                    break;
-                case OP_DIV:
-                case OP_IDIV:
-                    // Divisão real e inteira
-                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
-                                tipo_text[lhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
-                                tipo_text[rhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(err) return nullptr;
-                    res = (op == OP_DIV) ? TIPO_REAL : TIPO_INTEIRO;
-                    break;
-                case OP_LESS:
-                case OP_GREATER:
-                case OP_LESS_EQ:
-                case OP_GREATER_EQ:
-                case OP_EQUAL:
-                case OP_NOT_EQUAL:
-                    // Operadores relacionais
-                    if(lhs_t != TIPO_INTEIRO && lhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
-                                tipo_text[lhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(rhs_t != TIPO_INTEIRO && rhs_t != TIPO_REAL) {
-                        auto msg = format("esperava tipo numérico como operando direito, obtive {}",
-                                tipo_text[rhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(err) return nullptr;
-                    res = TIPO_LOGICO;
-                    break;
-                case OP_DISJ:
-                case OP_CONJ:
-                    // Operadores lógicos
-                    if(lhs_t != TIPO_LOGICO) {
-                        auto msg = format("esperava tipo lógico como operando esquerdo, obtive {}",
-                                tipo_text[lhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(rhs_t != TIPO_LOGICO) {
-                        auto msg = format("esperava tipo lógico como operando direito, obtive {}",
-                                tipo_text[rhs_t]);
-                        report_error(msg);
-                        err = true;
-                    }
-                    if(err) return nullptr;
-                    res = TIPO_LOGICO;
-                    break;
-                default:
-                    // Não deveria acontecer
-                    print(stderr, "eita");
-                    return nullptr;
-            }
+            // Verificamos se os tipos estão corretos
+            if(!check_operands(op, lhs_t, rhs_t, res)) return nullptr;
+
             lhs = make_unique<BinExpr>(op, std::move(lhs), std::move(rhs));
             lhs_t = res;
         }

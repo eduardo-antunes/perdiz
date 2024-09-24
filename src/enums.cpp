@@ -1,6 +1,6 @@
 #include "tipos.h"
 #include "tokens.h"
-#include "ast.h"
+#include "op.h"
 
 // Enumerações em C/C++ são muito úteis, mas difíceis de depurar sem recorrer a
 // uma ferramenta como o GDB. Isso porque elas são representadas como inteiros
@@ -104,7 +104,7 @@ const char *const unary_text [NUM_UNOPS] {
 };
 
 // Representações textuais dos operadores na AST
-const char *const operator_text [NUM_OPERATORS] = {
+const char *const operator_text [NUM_OPS] = {
     "subtração"       ,
     "adição"          ,
     "produto"         ,
