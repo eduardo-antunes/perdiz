@@ -261,23 +261,24 @@ private:
         return make_unique<Atrib>(sym, std::move(expr));
     }
 
+    // É no processamento de expressões que precisamos lidar mais intensamente
+    // com a questão dos tipos. Cada função relacionada a essa lógica tem um
+    // parâmetro de saída, res, que fornece o tipo da expressão processada.
+
     // Processa uma expressão completa
     unique_ptr<Expr> expression(Tipo &res);
 
     // Expressões primárias: literais, identificadores e parênteses
     unique_ptr<Expr> primary_expr(Tipo &res) {
-        SymbolId sym;
-        StringId name;
-        int line, col;
-
         res = TIPO_AUSENTE;
         unique_ptr<Expr> node = nullptr;
+
         switch(current_tok_) {
             case TOK_IDENT:
-            case TOK_CONST:
+            case TOK_CONST: {
                 // Checa se essa não é uma referência inválida
-                name = intern_tok();
-                sym = ns_.resolve(name);
+                StringId name = intern_tok();
+                SymbolId sym = ns_.resolve(name);
                 if(sym == BAD_SYMBOL) {
                     report_sym("desconhecida");
                 } else {
@@ -285,6 +286,7 @@ private:
                     res = (*table_)[sym].tipo;
                 }
                 break;
+            }
             case TOK_INTEIRO:
                 node = make_unique<IntExpr>(scan_.last_int());
                 res = TIPO_INTEIRO;
@@ -297,8 +299,8 @@ private:
                 node = make_unique<LogExpr>(scan_.last_bool());
                 res = TIPO_LOGICO;
                 break;
-            case TOK_OPEN_PAREN:
-                line = scan_.line_, col = scan_.col_;
+            case TOK_OPEN_PAREN: {
+                int line = scan_.line_, col = scan_.col_;
                 advance_token();
                 // A expressão entre parênteses pode ser vazia
                 if(current_tok_ == TOK_CLOSE_PAREN) break;
@@ -306,11 +308,12 @@ private:
                 if(current_tok_ != TOK_CLOSE_PAREN)
                     report_error("parêntese aberto não foi fechado", line, col);
                 break;
+            }
             default:
                 report_unexpected("um valor qualquer ou expressão entre parênteses");
         }
         // Sempre avançamos pelo menos um token nesse método, a fim de evitar
-        // que o parser trave
+        // que o parser trave em casos de erro
         advance_token();
         return node;
     }
@@ -318,128 +321,87 @@ private:
     // Expressões unárias: negação lógica e aritmética
     unique_ptr<Expr> unary_expr(Tipo &res) {
         UnaryOp op;
+        Tipo esperado;
         switch(current_tok_) {
             case TOK_MINUS:
                 op = UNOP_MINUS;
+                esperado = TIPO_NUMERICO;
                 break;
             case TOK_NEG:
                 op = UNOP_NEG;
+                esperado = TIPO_LOGICO;
                 break;
             default:
                 return primary_expr(res);
         }
         advance_token();
-        auto rhs = unary_expr(res); // recursivo: associatividade pela direita
-        // Verificações de tipo
-        if(op == UNOP_MINUS
-                && res != TIPO_INTEIRO && res != TIPO_REAL) {
-            auto msg = format("esperava tipo real ou inteiro, obtive {}", tipo_text[res]);
-            report_error(msg);
-            return nullptr;
-        } else if(op == UNOP_NEG
-                && res != TIPO_LOGICO) {
-            auto msg = format("esperava tipo lógico, obtive {}", tipo_text[res]);
-            report_error(msg);
-            return nullptr;
-        }
-
+        int line = scan_.line_, col = scan_.col_;
+        // Os operadores unários são associativos pela direita. A implicação
+        // disso no código é que esse método deve chamar a si mesmo
+        auto rhs = unary_expr(res);
         if(rhs == nullptr) return nullptr;
+
+        // Verificação de tipo
+        if(!TIPO_ACEITO(esperado, res)) {
+            auto msg = format("esperava operando do tipo {}, obtive {}",
+                    tipo_text[esperado], tipo_text[res]);
+            report_error(msg, line, col);
+            return nullptr;
+        }
         return make_unique<UnaryExpr>(op, std::move(rhs));
-    }
-
-    // Checa se ambos os tipos dados são iguais ao esperado
-    bool check_types(Tipo lhs, Tipo rhs, Tipo esp) {
-        bool ok = true;
-        if(lhs != esp) {
-            auto msg = format("esperava tipo {} como operando esquerdo, obtive {}",
-                    tipo_text[esp], tipo_text[lhs]);
-            report_error(msg);
-            ok = false;
-        }
-        if(rhs != esp) {
-            auto msg = format("esperava tipo {} como operando direito, obtive {}",
-                    tipo_text[esp], tipo_text[rhs]);
-            report_error(msg);
-            ok = false;
-        }
-        return ok;
-    }
-
-    // Checa se ambos os tipos dados são numéricos
-    bool check_num(Tipo lhs, Tipo rhs) {
-        bool ok = true;
-        if(lhs != TIPO_INTEIRO && lhs != TIPO_REAL) {
-            auto msg = format("esperava tipo numérico como operando esquerdo, obtive {}",
-                    tipo_text[lhs]);
-            report_error(msg);
-            ok = false;
-        }
-        if(rhs != TIPO_INTEIRO && rhs != TIPO_REAL) {
-            auto msg = format("esperava tipo numérico como operando direito, obtive {}",
-                    tipo_text[rhs]);
-            report_error(msg);
-            ok = false;
-        }
-        return ok;
-    }
-
-    // Checa se os tipos dos operandos em uma operação binária estão corretos
-    // e determina qual deve ser o tipo do resultado, caso estejam
-    bool check_operands(Operator op, Tipo lhs, Tipo rhs, Tipo &res) {
-        OperatorKind k = kind_of(op);
-        switch(k) {
-            case KIND_ARIT:
-                // Operandos devem ser numéricos. Resultado é real se um
-                // dos operandos for real. Do contrário, é inteiro
-                if(!check_num(lhs, rhs)) return false;
-                res = (lhs == TIPO_REAL || rhs == TIPO_REAL) ?
-                    TIPO_REAL : TIPO_INTEIRO;
-                break;
-            case KIND_DIV:
-                // Operandos devem ser numéricos. O tipo do resultado
-                // depende do tipo de divisão, real ou inteira
-                if(!check_num(lhs, rhs)) return false;
-                res = (op == OP_DIV) ? TIPO_REAL : TIPO_INTEIRO;
-                break;
-            case KIND_REL:
-                // Operandos devem ser numéricos. O resultado é lógico
-                if(!check_num(lhs, rhs)) return false;
-                res = TIPO_LOGICO;
-                break;
-            case KIND_LOGIC:
-                // Operandos e resultado lógicos
-                if(!check_types(lhs, rhs, TIPO_LOGICO)) return false;
-                res = TIPO_LOGICO;
-                break;
-        }
-        return true;
     }
 
     // Lado direito de expressões binárias com uma certa precedência
     unique_ptr<Expr> binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
-            Tipo lhs_t, Tipo &res) {
+            int lhs_line, int lhs_col, Tipo &res) {
         // Série de pares (op, expr), onde op é um operador binário e expr é uma
         // expressão unária; consome apenas operadores com precedência acima
         // do mínimo fornecido
-        Tipo rhs_t;
-        res = lhs_t;
+        Tipo lhs_t = res, rhs_t;
         while(true) {
             auto [op, prec] = binop(current_tok_);
             if(prec < min_precedence) return lhs; // acabamos
             advance_token();
+
+            int rhs_line = scan_.line_, rhs_col = scan_.col_;
             auto rhs = unary_expr(rhs_t);
             if(rhs == nullptr) return nullptr;
 
             // Devemos agora observar a precedência do próximo operador para
-            // saber onde a expressão unária que acabamos de processar se encaixa
+            // saber onde a expressão unária que acabamos de processar se
+            // encaixa. Esse é o coração do algoritmo
             auto [_, next_prec] = binop(current_tok_);
             if(prec < next_prec) {
-                rhs = binary_rhs(prec + 1, std::move(rhs), rhs_t, rhs_t);
+                rhs = binary_rhs(prec + 1, std::move(rhs),
+                        rhs_line, rhs_col, rhs_t);
                 if(rhs == nullptr) return nullptr;
             }
-            // Verificamos se os tipos estão corretos
-            if(!check_operands(op, lhs_t, rhs_t, res)) return nullptr;
 
+            // Verificação de tipos
+            bool erro = false;
+            auto [esperado, resultado] = binop_tipos(op);
+            if(!TIPO_ACEITO(esperado, lhs_t)) {
+                auto msg = format("esperava operando esquerdo do tipo {}, obtive {}",
+                        tipo_text[esperado], tipo_text[lhs_t]);
+                report_error(msg, lhs_line, lhs_col);
+                erro = true;
+            }
+            if(!TIPO_ACEITO(esperado, rhs_t)) {
+                if(erro) panic_ = false; // reporta ambos os erros
+                auto msg = format("esperava operando direito do tipo {}, obtive {}",
+                        tipo_text[esperado], tipo_text[rhs_t]);
+                report_error(msg, rhs_line, rhs_col);
+                erro = true;
+            }
+            if(erro) return nullptr;
+            res = resultado;
+            if(res == TIPO_NUMERICO) {
+                // O tipo numérico é uma ficção. Ele indica que o resultado será
+                // real se ao menos um dos operandos for real; do contrário, o
+                // resultado deverá ser inteiro
+                res = (lhs_t == TIPO_REAL || rhs_t == TIPO_REAL) ?
+                    TIPO_REAL : TIPO_INTEIRO;
+            }
             lhs = make_unique<BinExpr>(op, std::move(lhs), std::move(rhs));
             lhs_t = res;
         }
@@ -447,11 +409,11 @@ private:
 
     // Expressões binárias
     unique_ptr<Expr> binary_expr(Tipo &res) {
-        Tipo t;
-        auto lhs = unary_expr(t);
+        int line = scan_.line_, col = scan_.col_;
+        auto lhs = unary_expr(res);
         if(lhs == nullptr) return nullptr;
         // Precedência mínima nesse ponto é a mais baixa possível
-        return binary_rhs(0, std::move(lhs), t, res);
+        return binary_rhs(0, std::move(lhs), line, col, res);
     }
 
 public:
@@ -462,6 +424,7 @@ public:
             report_unexpected(TOK_END);
             return nullptr;
         }
+        if(prog->statements.size() == 0) return nullptr;
         return prog;
     }
 };

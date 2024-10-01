@@ -3,6 +3,7 @@
 
 #include <utility>
 #include "tokens.h"
+#include "tipos.h"
 
 // Operadores unários na linguagem rascunho
 enum UnaryOp {
@@ -31,26 +32,16 @@ enum Operator {
     OP_CONJ,       // 'e'
     NUM_OPS,
 };
-#define BAD_OP static_cast<Operator>(-1)
 
 // Representações textuais dos operadores, definidas no arquivo src/enums.cpp.
 // Ao modificar a enumeração acima, seja responsável e atualize esse vetor também
 extern const char *const operator_text [NUM_OPS];
 
-// Categorias de operadores binários. Útil para verificação de tipos
-enum OperatorKind {
-    KIND_ARIT,  // '+', '-', '*'
-    KIND_REL,   // '<', '>', '<=', '>=', '==', '!='
-    KIND_LOGIC, // 'e', 'ou'
-    KIND_DIV,   // '/', '//'
-};
-#define BAD_KIND static_cast<OperatorKind>(-1)
-
 // Fornece um par (operador, precedência) correspondente ao token dado. Se o
-// token não puder ser um operador, retorna (BAD_OP, -1)
+// token não puder ser um operador, retorna (-1, -1)
 std::pair<Operator, int> binop(Token tok);
 
-// Fornece a categoria para o operador dado
-OperatorKind kind_of(Operator op);
+// Fornece um par (tipo_esperado, tipo_resultado) correspondente ao operador dado
+std::pair<Tipo, Tipo> binop_tipos(Operator op);
 
 #endif // RASCUNHO_OP_H

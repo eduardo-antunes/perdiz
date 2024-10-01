@@ -122,10 +122,11 @@ const char *const operator_text [NUM_OPS] = {
 
 // Representações textuais dos tipos
 extern const char *const tipo_text [NUM_TIPOS] = {
-    "inteiro"   ,
-    "real"      ,
-    "lógico"    ,
-    "caractere" ,
-    "texto"     ,
-    "???"       ,
+    "<ausente>"       ,
+    "inteiro"         ,
+    "real"            ,
+    "inteiro ou real" ,
+    "lógico"          ,
+    "caractere"       ,
+    "texto"           ,
 };

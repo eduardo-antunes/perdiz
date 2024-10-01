@@ -44,7 +44,9 @@ int main() {
         section("\nÁrvore sintática abstrata (AST)");
         ast_print(*ast);
     }
-    section("\nTabela de símbolos");
-    table_print(*table, *names);
+    if(table->size() != 0) {
+        section("\nTabela de símbolos");
+        table_print(*table, *names);
+    }
     return (ast != nullptr) ? 0 : 1;
 }
