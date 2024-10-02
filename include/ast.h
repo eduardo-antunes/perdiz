@@ -15,6 +15,7 @@
 
 #define ACCEPT() void accept(AST_visitor &v) override { v.visit(*this); }
 
+struct Enquanto;
 struct Block;
 struct SejaDecl;
 struct Atrib;
@@ -29,6 +30,7 @@ struct BinExpr;
 // Visitante abstrato da AST
 struct AST_visitor {
     virtual ~AST_visitor() = default;
+    virtual void visit(Enquanto &node) = 0;
     virtual void visit(Block &node)    = 0;
     virtual void visit(SejaDecl &node) = 0;
     virtual void visit(Atrib &node)    = 0;
@@ -49,6 +51,16 @@ struct AST_node {
 
 struct Stmt : AST_node {}; // instrução genérica
 struct Expr : AST_node {}; // expressão genérica
+
+// Estrutura de repetição enquanto
+struct Enquanto : Stmt {
+    std::unique_ptr<Expr> condition;
+    std::unique_ptr<Block> body;
+
+    Enquanto(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body)
+        : condition(std::move(condition)), body(std::move(body)) {}
+    ACCEPT();
+};
 
 // Bloco de instruções
 struct Block : Stmt {

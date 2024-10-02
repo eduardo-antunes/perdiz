@@ -1,4 +1,4 @@
 seja x lógico = (3 * 4 == 5) ou (3 - 5 // 4 * 12 <= 13)
-{
+enquanto 0 {
     seja x = x e verdadeiro
 }

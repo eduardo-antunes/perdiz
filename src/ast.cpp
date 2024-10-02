@@ -14,6 +14,15 @@ class AST_printer : public AST_visitor {
             print("    ");
     }
 
+    void visit(Enquanto &node) {
+        print("(enquanto ");
+        node.condition->accept(*this);
+        ++indent_level_;
+        node.body->accept(*this);
+        --indent_level_;
+        print(")");
+    }
+
     void visit(Block &node) {
         bool first = true;
         for(auto &stmt : node.statements) {

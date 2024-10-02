@@ -124,6 +124,9 @@ private:
     unique_ptr<Stmt> statement() {
         unique_ptr<Stmt> ret = nullptr;
         switch(current_tok_) {
+            case TOK_ENQUANTO:
+                ret = enquanto();
+                break;
             case TOK_OPEN_CURLY:
                 // Blocos de instruções se iniciam com '}'
                 ret = block();
@@ -156,6 +159,25 @@ private:
             sync();
         }
         return make_unique<Block>(std::move(statements));
+    }
+
+    // Processa uma estrutura de repetição 'enquanto'
+    unique_ptr<Enquanto> enquanto() {
+        Tipo cond_t;
+        advance_token(); // consome palavra-chave 'enquanto'
+        int line = scan_.line_, col = scan_.col_;
+        auto cond = expression(cond_t);
+        if(cond == nullptr) return nullptr;
+        // O tipo da condição deve sempre ser lógico
+        if(cond_t != TIPO_LOGICO) {
+            auto msg = format("condição da estrutura enquanto deve ser do tipo lógico;"
+                    " obtive {}", tipo_text[cond_t]);
+            report_error(msg, line, col);
+            return nullptr;
+        }
+        auto body = block();
+        if(body == nullptr) return nullptr;
+        return make_unique<Enquanto>(std::move(cond), std::move(body));
     }
 
     // Processa um bloco de instruções, delimitado por {}
