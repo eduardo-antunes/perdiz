@@ -218,6 +218,7 @@ private:
         }
         advance_token(); // consome identificador
 
+        int line = scan_.line_, col = scan_.col_;
         Tipo tipo_anotado = TIPO_AUSENTE;
         if(current_tok_ == TOK_TIPO) {
             tipo_anotado = static_cast<Tipo>(scan_.last_int());
@@ -236,7 +237,7 @@ private:
             // Erro de tipo: anotação não bate com o tipo real
             auto msg = format("esperava tipo {}, obtive {}",
                     tipo_text[tipo_anotado], tipo_text[t]);
-            report_error(msg);
+            report_error(msg, line, col);
             return nullptr;
         }
 

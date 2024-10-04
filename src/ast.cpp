@@ -1,3 +1,4 @@
+#include "op.h"
 #include "ast.h"
 #include <fmt/format.h>
 
@@ -5,87 +6,112 @@ using fmt::print;
 
 // Visitante para impressão legível da AST
 class AST_printer : public AST_visitor {
-    int indent_level_{0};
+    int level_ = 0;          // nível de aninhamento atual
+    bool first_ = true;      // indica se a instrução atual é a primeira da AST
+    bool new_level_ = false; // diz se o nível atual acabou de se iniciar
 
-    // Imprime espaços para expressar o nível atual de indentação
-    void print_indent() const {
-        if(indent_level_ != 0) print("\n");
-        for(int i = 0; i < indent_level_; ++i)
-            print("    ");
+    // Métodos auxiliares ----------------------------------
+
+    // Imprime o necessário para encaixar o nó sendo visitado no nível de
+    // aninhamento atual, sendo cada nível indicado por uma quebra de linha
+    // inicial e uma certa quantidade de indentação. Chamado em métodos que
+    // correspondem a instruções ou 'expressões compostas'
+    void print_nesting() {
+        if(new_level_) {
+            print("\n");
+            new_level_ = false;
+        }
+        for(int i = 0; i < level_; ++i)
+            print("  ");
     }
 
-    void visit(Enquanto &node) {
+    // Começa um novo nível de aninhamento
+    void start_nesting() { ++level_; new_level_ = true; }
+
+    // Termina um nível de aninhamento
+    void end_nesting() { --level_; new_level_ = false; }
+
+    // Instruções ------------------------------------------
+
+    void visit(Enquanto &node) override {
+        print_nesting();
         print("(enquanto ");
+
+        start_nesting();
         node.condition->accept(*this);
-        ++indent_level_;
         node.body->accept(*this);
-        --indent_level_;
+        end_nesting();
         print(")");
     }
 
-    void visit(Block &node) {
-        bool first = true;
+    void visit(Block &node) override {
+        print_nesting();
         for(auto &stmt : node.statements) {
-            if(!first) print("\n");
-            else first = false;
+            if(!first_) print("\n");
+            else first_ = false;
             stmt->accept(*this);
         }
     }
 
-    void visit(SejaDecl &node) {
-        print_indent();
-        print("(seja ${} :igual-a ", node.sym);
-        ++indent_level_;
+    void visit(SejaDecl &node) override {
+        print_nesting();
+        print("(seja ${} ", node.sym);
+
+        start_nesting();
         node.init_expr->accept(*this);
-        --indent_level_;
+        end_nesting();
         print(")");
     }
 
-    void visit(Atrib &node) {
-        print_indent();
-        print("(atribui ${} ", node.sym);
-        ++indent_level_;
+    void visit(Atrib &node) override {
+        print_nesting();
+        print("(atrib ${} ", node.sym);
+
+        start_nesting();
         node.expr->accept(*this);
-        --indent_level_;
+        end_nesting();
         print(")");
     }
 
-    void visit(SymExpr &node) {
+    // Expressões primárias --------------------------------
+
+    void visit(SymExpr &node) override {
         print("${}", node.sym);
     }
 
-    void visit(IntExpr &node) {
-        print("{}", node.val);
+    void visit(IntExpr &node) override {
+        print("{}", node.num);
     }
 
-    void visit(RealExpr &node) {
-        print("{:g}", node.val);
+    void visit(RealExpr &node) override {
+        print("{}", node.num);
     }
 
-    void visit(LogExpr &node) {
-        const char *text = node.val ? "verdadeiro" : "falso";
-        print("{}", text);
+    void visit(LogExpr &node) override {
+        print("{}", node.val ? "verdadeiro" : "falso");
     }
 
-    void visit(UnaryExpr &node) {
-        print_indent();
+    // Expressões compostas --------------------------------
+
+    void visit(UnaryExpr &node) override {
+        print_nesting();
         print("({} ", unary_text[node.op]);
 
-        ++indent_level_;
+        start_nesting();
         node.rhs->accept(*this);
-        --indent_level_;
+        end_nesting();
         print(")");
     }
 
-    void visit(BinExpr &node) {
-        print_indent();
+    void visit(BinExpr &node) override {
+        print_nesting();
         print("({} ", operator_text[node.op]);
 
-        ++indent_level_;
+        start_nesting();
         node.lhs->accept(*this);
         print(" ");
         node.rhs->accept(*this);
-        --indent_level_;
+        end_nesting();
         print(")");
     }
 };

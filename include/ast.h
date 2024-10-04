@@ -100,15 +100,15 @@ struct SymExpr : Expr {
 
 // Inteiros literais
 struct IntExpr : Expr {
-    int val;
-    IntExpr(uint32_t val): val(val) {}
+    int num;
+    IntExpr(int num): num(num) {}
     ACCEPT();
 };
 
 // Reais literais
 struct RealExpr : Expr {
-    double val;
-    RealExpr(double val): val(val) {}
+    double num;
+    RealExpr(double num): num(num) {}
     ACCEPT();
 };
 

@@ -1,4 +1,6 @@
-seja x lógico = (3 * 4 == 5) ou (3 - 5 // 4 * 12 <= 13)
-enquanto 0 {
-    seja x = x e verdadeiro
+seja PI = 6.28 + 2
+seja precisão = 0.03
+enquanto precisão >= 0 {
+    seja PI = 2
+    precisão = precisão - PI
 }

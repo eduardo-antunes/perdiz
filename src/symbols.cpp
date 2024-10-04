@@ -9,18 +9,12 @@ using fmt::print;
 
 // Imprime a tabela de símbolos de maneira legível
 void table_print(const SymbolTable &table, const StringRepo &names) {
-    decltype(table.size()) sym; // ah, C++. Como não te amar
-
-    print("\n+-----+--------------+-----------+\n");
-    print("|  Id | Nome         | Tipo      |\n");
-    print("+-----+--------------+-----------+\n");
+    decltype(table.size()) sym;
     for(sym = 0; sym < table.size(); ++sym) {
-        StringId name = table[sym].name;
-        auto actual_name = names.show(name);
-        const char *tipo = tipo_text[table[sym].tipo];
-        print("| {:3d} | {:12.12s} | {:9s} |\n", sym, actual_name, tipo);
+        auto name = names.show(table[sym].name);
+        auto tipo = tipo_text[table[sym].tipo];
+        print("{:2d} -> {:11s} {}\n", sym, name, tipo);
     }
-    print("+-----+--------------+-----------+\n");
 }
 
 NameSpace::NameSpace() : depth_(0), next_(0) {
