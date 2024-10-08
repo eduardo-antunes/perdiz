@@ -13,16 +13,16 @@
 #include <unordered_map>
 
 // Identificador numérico de cada string
-using StringId = uint32_t;
+using Str = uint32_t;
 
 // Repositório de strings internalizadas
-class StringRepo {
+class String_repo {
 public:
-    StringId get(std::string_view str);       // fornece um ID para a string dada
-    std::string_view show(StringId id) const; // fornece uma string dado seu ID
+    Str get(std::string_view str); // fornece um ID para a string dada
+    std::string_view show(Str id) const; // fornece uma string dado seu ID
 
 private:
-    std::unordered_map<std::string_view, StringId> ids_;
+    std::unordered_map<std::string_view, Str> ids_;
     std::vector<std::string> strings_;
 };
 

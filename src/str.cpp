@@ -7,7 +7,7 @@ using std::string_view;
 
 // Obtém um índice que representa a string dada unicamente,internalizando-a
 // no repositório caso isso já não tenha ocorrido
-StringId StringRepo::get(std::string_view str) {
+Str String_repo::get(std::string_view str) {
     auto entry = ids_.find(str);
     // Se a internalização já foi feita, basta retornar o ID
     if(entry != ids_.end()) return entry->second;
@@ -19,6 +19,6 @@ StringId StringRepo::get(std::string_view str) {
 }
 
 // Fornece uma string dado seu ID
-std::string_view StringRepo::show(StringId id) const {
+std::string_view String_repo::show(Str id) const {
     return string_view(strings_[id]);
 }

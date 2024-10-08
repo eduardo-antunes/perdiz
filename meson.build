@@ -4,14 +4,18 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/ast.cpp'     ,
-  'src/enums.cpp'   ,
-  'src/scanner.cpp' ,
-  'src/parser.cpp'  ,
-  'src/symbols.cpp' ,
-  'src/op.cpp'      ,
-  'src/str.cpp'     ,
-  'src/main.cpp'    ,
+  'src/ast.cpp'            ,
+  'src/scanner.cpp'        ,
+  'src/parser/main.cpp'    ,
+  'src/parser/errors.cpp'  ,
+  'src/parser/stmt.cpp'    ,
+  'src/parser/expr.cpp'    ,
+
+  'src/enums.cpp'          ,
+  'src/symbols.cpp'        ,
+  'src/op.cpp'             ,
+  'src/str.cpp'            ,
+  'src/main.cpp'           ,
 )
 
 fmt = dependency('fmt')

@@ -1,7 +1,7 @@
 #include "op.h"
 #include "ast.h"
-#include <fmt/format.h>
 
+#include <fmt/core.h>
 using fmt::print;
 
 // Visitante para impressão legível da AST
@@ -25,15 +25,13 @@ class AST_printer : public AST_visitor {
             print("  ");
     }
 
-    // Começa um novo nível de aninhamento
+    // Começa ou termina um nível de aninhamento
     void start_nesting() { ++level_; new_level_ = true; }
-
-    // Termina um nível de aninhamento
-    void end_nesting() { --level_; new_level_ = false; }
+    void end_nesting()   { --level_; new_level_ = false; }
 
     // Instruções ------------------------------------------
 
-    void visit(Enquanto &node) override {
+    void visit(const Enquanto &node) override {
         print_nesting();
         print("(enquanto ");
 
@@ -44,7 +42,7 @@ class AST_printer : public AST_visitor {
         print(")");
     }
 
-    void visit(Block &node) override {
+    void visit(const Block &node) override {
         print_nesting();
         for(auto &stmt : node.statements) {
             if(!first_) print("\n");
@@ -53,7 +51,7 @@ class AST_printer : public AST_visitor {
         }
     }
 
-    void visit(SejaDecl &node) override {
+    void visit(const SejaDecl &node) override {
         print_nesting();
         print("(seja ${} ", node.sym);
 
@@ -63,7 +61,7 @@ class AST_printer : public AST_visitor {
         print(")");
     }
 
-    void visit(Atrib &node) override {
+    void visit(const Atrib &node) override {
         print_nesting();
         print("(atrib ${} ", node.sym);
 
@@ -75,25 +73,25 @@ class AST_printer : public AST_visitor {
 
     // Expressões primárias --------------------------------
 
-    void visit(SymExpr &node) override {
+    void visit(const SymExpr &node) override {
         print("${}", node.sym);
     }
 
-    void visit(IntExpr &node) override {
+    void visit(const IntExpr &node) override {
         print("{}", node.num);
     }
 
-    void visit(RealExpr &node) override {
+    void visit(const RealExpr &node) override {
         print("{}", node.num);
     }
 
-    void visit(LogExpr &node) override {
+    void visit(const LogExpr &node) override {
         print("{}", node.val ? "verdadeiro" : "falso");
     }
 
     // Expressões compostas --------------------------------
 
-    void visit(UnaryExpr &node) override {
+    void visit(const UnaryExpr &node) override {
         print_nesting();
         print("({} ", unary_text[node.op]);
 
@@ -103,7 +101,7 @@ class AST_printer : public AST_visitor {
         print(")");
     }
 
-    void visit(BinExpr &node) override {
+    void visit(const BinExpr &node) override {
         print_nesting();
         print("({} ", operator_text[node.op]);
 
@@ -117,7 +115,7 @@ class AST_printer : public AST_visitor {
 };
 
 // Impressão legível da AST
-void ast_print(AST_node &node) {
+void ast_print(const AST_node &node) {
     AST_printer p;
     node.accept(p);
     print("\n");
