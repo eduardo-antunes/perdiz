@@ -1,6 +1,9 @@
 #include "op.h"
 #include "ast.h"
 
+#include <string_view>
+using std::string_view;
+
 #include <fmt/core.h>
 using fmt::print;
 
@@ -10,7 +13,7 @@ class AST_printer : public AST_visitor {
     bool first_ = true;      // indica se a instrução atual é a primeira da AST
     bool new_level_ = false; // diz se o nível atual acabou de se iniciar
 
-    // Métodos auxiliares ----------------------------------
+    // Métodos auxiliares ------------------------------------------------------
 
     // Imprime o necessário para encaixar o nó sendo visitado no nível de
     // aninhamento atual, sendo cada nível indicado por uma quebra de linha
@@ -29,7 +32,19 @@ class AST_printer : public AST_visitor {
     void start_nesting() { ++level_; new_level_ = true; }
     void end_nesting()   { --level_; new_level_ = false; }
 
-    // Instruções ------------------------------------------
+    // Imprime com indentação apropriada (caso necessário)
+    void print_ind(string_view title = "") {
+        if(title == "") {
+            print("\n");
+            return;
+        }
+        print("\n");
+        for(int i = 0; i < level_; ++i)
+            print("  ");
+        print(":{}\n", title);
+    }
+
+    // Instruções --------------------------------------------------------------
 
     void visit(const Enquanto &node) override {
         print_nesting();
@@ -37,21 +52,49 @@ class AST_printer : public AST_visitor {
 
         start_nesting();
         node.condition->accept(*this);
+        print_ind();
         node.body->accept(*this);
+        end_nesting();
+        print(")");
+    }
+
+    void visit(const Cond_se &node) override {
+        print_nesting();
+        print("(se ");
+
+        start_nesting();
+        node.condition->accept(*this);
+        print_ind("caso-verdadeiro");
+        node.body->accept(*this);
+        if(node.not_body != nullptr) {
+            print_ind("caso-falso");
+            node.not_body->accept(*this);
+        }
         end_nesting();
         print(")");
     }
 
     void visit(const Block &node) override {
         print_nesting();
+        bool not_first = false;
+        if(!first_) {
+            not_first = true;
+            print("(faça ");
+            start_nesting();
+        } else {
+            first_ = false;
+        }
+
+        bool f = true;
         for(auto &stmt : node.statements) {
-            if(!first_) print("\n");
-            else first_ = false;
+            if(!f) print("\n");
+            else f = false;
             stmt->accept(*this);
         }
+        if(not_first) end_nesting();
     }
 
-    void visit(const SejaDecl &node) override {
+    void visit(const Seja_decl &node) override {
         print_nesting();
         print("(seja ${} ", node.sym);
 
@@ -73,25 +116,25 @@ class AST_printer : public AST_visitor {
 
     // Expressões primárias --------------------------------
 
-    void visit(const SymExpr &node) override {
+    void visit(const Sym_expr &node) override {
         print("${}", node.sym);
     }
 
-    void visit(const IntExpr &node) override {
+    void visit(const Int_expr &node) override {
         print("{}", node.num);
     }
 
-    void visit(const RealExpr &node) override {
+    void visit(const Real_expr &node) override {
         print("{}", node.num);
     }
 
-    void visit(const LogExpr &node) override {
+    void visit(const Log_expr &node) override {
         print("{}", node.val ? "verdadeiro" : "falso");
     }
 
     // Expressões compostas --------------------------------
 
-    void visit(const UnaryExpr &node) override {
+    void visit(const Unary_expr &node) override {
         print_nesting();
         print("({} ", unary_text[node.op]);
 
@@ -101,7 +144,7 @@ class AST_printer : public AST_visitor {
         print(")");
     }
 
-    void visit(const BinExpr &node) override {
+    void visit(const Bin_expr &node) override {
         print_nesting();
         print("({} ", operator_text[node.op]);
 

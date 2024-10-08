@@ -28,21 +28,21 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &res) {
             if(sym == BAD_SYMBOL) {
                 report_sym("desconhecida");
             } else {
-                node = make_unique<SymExpr>(sym);
+                node = make_unique<Sym_expr>(sym);
                 res = (*table_)[sym].tipo;
             }
             break;
         }
         case TOK_INTEIRO:
-            node = make_unique<IntExpr>(scan_.last_int());
+            node = make_unique<Int_expr>(scan_.last_int());
             res = TIPO_INTEIRO;
             break;
         case TOK_REAL:
-            node = make_unique<RealExpr>(scan_.last_real());
+            node = make_unique<Real_expr>(scan_.last_real());
             res = TIPO_REAL;
             break;
         case TOK_LOGICO:
-            node = make_unique<LogExpr>(scan_.last_bool());
+            node = make_unique<Log_expr>(scan_.last_bool());
             res = TIPO_LOGICO;
             break;
         case TOK_OPEN_PAREN: {
@@ -94,7 +94,7 @@ unique_ptr<Expr> Parser::unary_expr(Tipo &res) {
         report_error(msg, loc);
         return nullptr;
     }
-    return make_unique<UnaryExpr>(op, std::move(rhs));
+    return make_unique<Unary_expr>(op, std::move(rhs));
 }
 
 // Expressões binárias
@@ -156,7 +156,7 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
             res = (lhs_t == TIPO_REAL || rhs_t == TIPO_REAL) ?
                 TIPO_REAL : TIPO_INTEIRO;
         }
-        lhs = make_unique<BinExpr>(op, std::move(lhs), std::move(rhs));
+        lhs = make_unique<Bin_expr>(op, std::move(lhs), std::move(rhs));
         lhs_t = res;
     }
 }

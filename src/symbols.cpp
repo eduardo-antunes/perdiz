@@ -1,8 +1,8 @@
 #include <cassert>
 #include <fmt/core.h>
 
-#include "symbols.h"
 #include "str.h"
+#include "symbols.h"
 #include "tipos.h"
 
 using fmt::print;
@@ -13,7 +13,7 @@ void table_print(const Sym_table &table, const String_repo &names) {
     for(sym = 0; sym < table.size(); ++sym) {
         auto name = names.show(table[sym].name);
         auto tipo = tipo_text[table[sym].tipo];
-        print("{:2d} -> {:11s} {}\n", sym, name, tipo);
+        print("{:2d}: {:11s} | {}\n", sym, name, tipo);
     }
 }
 

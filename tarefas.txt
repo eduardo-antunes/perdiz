@@ -1,0 +1,4 @@
+[X] Refatorar o parser, modularizando-o;
+* Adicionar se, senão-se e senão;
+* Adicionar escolha-caso;
+* Adicionar strings, com sequências de escape e etc.. (semana que vem?)

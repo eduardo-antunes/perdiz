@@ -15,31 +15,33 @@
 // como geração de código ficariam embarcadas na AST. Esse padrão retifica isso.
 
 struct Enquanto;
+struct Cond_se;
 struct Block;
-struct SejaDecl;
+struct Seja_decl;
 struct Atrib;
 
-struct SymExpr;
-struct IntExpr;
-struct RealExpr;
-struct LogExpr;
-struct UnaryExpr;
-struct BinExpr;
+struct Sym_expr;
+struct Int_expr;
+struct Real_expr;
+struct Log_expr;
+struct Unary_expr;
+struct Bin_expr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
     virtual ~AST_visitor() = default;
     virtual void visit(const Enquanto &node) = 0;
+    virtual void visit(const Cond_se &node) = 0;
     virtual void visit(const Block &node)    = 0;
-    virtual void visit(const SejaDecl &node) = 0;
+    virtual void visit(const Seja_decl &node) = 0;
     virtual void visit(const Atrib &node)    = 0;
 
-    virtual void visit(const SymExpr &node)   = 0;
-    virtual void visit(const IntExpr &node)   = 0;
-    virtual void visit(const RealExpr &node)  = 0;
-    virtual void visit(const LogExpr &node)   = 0;
-    virtual void visit(const UnaryExpr &node) = 0;
-    virtual void visit(const BinExpr &node)   = 0;
+    virtual void visit(const Sym_expr &node)   = 0;
+    virtual void visit(const Int_expr &node)   = 0;
+    virtual void visit(const Real_expr &node)  = 0;
+    virtual void visit(const Log_expr &node)   = 0;
+    virtual void visit(const Unary_expr &node) = 0;
+    virtual void visit(const Bin_expr &node)   = 0;
 };
 
 // Nó genérico da AST
@@ -54,10 +56,26 @@ struct Expr : AST_node {}; // expressão genérica
 // Estrutura de repetição enquanto
 struct Enquanto : Stmt {
     std::unique_ptr<Expr> condition;
-    std::unique_ptr<Stmt> body;
+    std::unique_ptr<Block> body;
 
-    Enquanto(std::unique_ptr<Expr> condition, std::unique_ptr<Stmt> body)
+    Enquanto(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body)
         : condition(std::move(condition)), body(std::move(body)) {}
+
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Estrutura condicional se-senão
+struct Cond_se : Stmt {
+    std::unique_ptr<Expr> condition;
+    std::unique_ptr<Block> body;
+    // NOTA o atributo not_body pode ser nulo, caso o se não possua uma
+    // cláusula senão. É o único atributo aqui que pode ser nulo!
+    std::unique_ptr<Stmt> not_body;
+
+    Cond_se(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body,
+            std::unique_ptr<Stmt> not_body = nullptr)
+        : condition(std::move(condition)), body(std::move(body)),
+        not_body(std::move(not_body)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
@@ -73,11 +91,11 @@ struct Block : Stmt {
 };
 
 // Declaração de variável ou constante ('seja')
-struct SejaDecl : Stmt {
+struct Seja_decl : Stmt {
     Symbol_id sym;
     std::unique_ptr<Expr> init_expr;
 
-    SejaDecl(Symbol_id id, std::unique_ptr<Expr> init_expr)
+    Seja_decl(Symbol_id id, std::unique_ptr<Expr> init_expr)
         : sym(id), init_expr(std::move(init_expr)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
@@ -95,50 +113,50 @@ struct Atrib : Stmt {
 };
 
 // Acesso a variável ou constante
-struct SymExpr : Expr {
+struct Sym_expr : Expr {
     Symbol_id sym;
-    SymExpr(Symbol_id id): sym(id) {}
+    Sym_expr(Symbol_id id): sym(id) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
 // Inteiros literais
-struct IntExpr : Expr {
+struct Int_expr : Expr {
     int num;
-    IntExpr(int num): num(num) {}
+    Int_expr(int num): num(num) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
 // Reais literais
-struct RealExpr : Expr {
+struct Real_expr : Expr {
     double num;
-    RealExpr(double num): num(num) {}
+    Real_expr(double num): num(num) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
 // Lógicos literais (verdadeiro e falso)
-struct LogExpr : Expr {
+struct Log_expr : Expr {
     bool val;
-    LogExpr(bool val): val(val) {}
+    Log_expr(bool val): val(val) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
 // Expressão unária; negação aritmética e lógica apenas
-struct UnaryExpr : Expr {
+struct Unary_expr : Expr {
     UnaryOp op;
     std::unique_ptr<Expr> rhs;
 
-    UnaryExpr(UnaryOp op, std::unique_ptr<Expr> rhs)
+    Unary_expr(UnaryOp op, std::unique_ptr<Expr> rhs)
         : op(op), rhs(std::move(rhs)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
 // Expressão binária; todos os operadores (exceto 'não') permitidos
-struct BinExpr : Expr {
+struct Bin_expr : Expr {
     Operator op;
     std::unique_ptr<Expr> lhs, rhs;
 
-    BinExpr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
+    Bin_expr(Operator op, std::unique_ptr<Expr> lhs, std::unique_ptr<Expr> rhs)
         : op(op), lhs(std::move(lhs)), rhs(std::move(rhs)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }

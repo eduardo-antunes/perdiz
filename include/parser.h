@@ -45,6 +45,7 @@ private:
     // Processamento de instruções (stmt.cpp) ----------------------------------
 
     std::unique_ptr<Stmt> enquanto();
+    std::unique_ptr<Stmt> se();
     std::unique_ptr<Stmt> seja();
     std::unique_ptr<Stmt> atrib();
 
