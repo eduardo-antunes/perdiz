@@ -68,14 +68,15 @@ struct Enquanto : Stmt {
 struct Cond_se : Stmt {
     std::unique_ptr<Expr> condition;
     std::unique_ptr<Block> body;
-    // NOTA o atributo not_body pode ser nulo, caso o se não possua uma
-    // cláusula senão. É o único atributo aqui que pode ser nulo!
-    std::unique_ptr<Stmt> not_body;
+
+    // NOTA o atributo else_body pode ser nulo, caso o 'se' não possua uma
+    // cláusula 'senão'. Isso é uma situação bastante comum
+    std::unique_ptr<Stmt> else_body;
 
     Cond_se(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body,
             std::unique_ptr<Stmt> not_body = nullptr)
         : condition(std::move(condition)), body(std::move(body)),
-        not_body(std::move(not_body)) {}
+        else_body(std::move(not_body)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };

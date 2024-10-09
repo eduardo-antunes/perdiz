@@ -39,17 +39,9 @@ void Parser::sync() {
             case TOK_SEJA:
             case TOK_ENQUANTO:
             case TOK_OPEN_CURLY:
+            case TOK_CLOSE_CURLY:
             case TOK_END:
                 ok = true;
-                break;
-
-            case TOK_SENAO:
-            case TOK_CLOSE_CURLY:
-                ok = true;
-                advance_token();
-                // Ajuda a evitar castata de erros em estruturas condicionais
-                if(current_tok_ == TOK_SENAO)
-                    advance_token();
                 break;
             default: advance_token();
         }

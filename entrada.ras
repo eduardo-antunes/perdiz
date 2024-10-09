@@ -1,11 +1,5 @@
-seja PI = 6.28 + 2
-seja precisão = 0.03
-se precisão {
-    seja PI = 2
-    precisão = precisão - PI
-} senão se PI > 0 {
-    seja y = 32.76
-} senão {
-    seja precisão = verdadeiro
+se 0 {
+    seja x = 5.12
+senão se {
+    seja pontuação = 0
 }
-seja y lógico = falso

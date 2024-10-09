@@ -66,9 +66,9 @@ class AST_printer : public AST_visitor {
         node.condition->accept(*this);
         print_ind("caso-verdadeiro");
         node.body->accept(*this);
-        if(node.not_body != nullptr) {
+        if(node.else_body != nullptr) {
             print_ind("caso-falso");
-            node.not_body->accept(*this);
+            node.else_body->accept(*this);
         }
         end_nesting();
         print(")");

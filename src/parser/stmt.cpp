@@ -33,42 +33,49 @@ unique_ptr<Stmt> Parser::enquanto() {
 }
 
 // Processa uma estrutura condicional 'se-senão se-senão'
+// Essa estrutura apresenta para o compilador um desafio único: se um erro
+// ocorre em um ponto da cadeia de condicionais, isso não pode provocar uma
+// cascata. Algumas sincronizações são necessárias
 std::unique_ptr<Stmt> Parser::se() {
     Tipo cond_t;
+    bool err = false;
     advance_token(); // consome palavra-chave 'se'
     Loc loc = scan_.loc();
-    auto cond = expression(cond_t);
-    if(cond == nullptr) return nullptr;
 
+    auto cond = expression(cond_t);
+    if(cond == nullptr) err = true;
     // O tipo da condição deve sempre ser lógico
     if(cond_t != TIPO_LOGICO) {
         auto msg = format("condição do 'se' deve ser do tipo lógico;"
                 " obtive {}", tipo_text[cond_t]);
         report_error(msg, loc);
-        return nullptr;
+        err = true;
     }
+    sync();
+
     auto body = block();
-    if(body == nullptr) return nullptr;
+    if(body == nullptr) err = true;
     // Se não houver uma cláusula senão, esse é o fim
+    sync();
     if(current_tok_ != TOK_SENAO)
-        return make_unique<Cond_se>(std::move(cond), std::move(body), nullptr);
+        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+                std::move(body), nullptr);
+    advance_token(); // consome 'senão'
 
     // A presença de um 'senão' pode ser seguida por um bloco (cláusula senão)
     // ou por uma nova estrutura condicional se (cláusula senão se)
-    advance_token();
     if(current_tok_ == TOK_OPEN_CURLY) {
-        auto not_body = block();
-        if(not_body == nullptr) return nullptr;
-        return make_unique<Cond_se>(std::move(cond), std::move(body),
-                std::move(not_body));
+        auto else_body = block();
+        if(else_body == nullptr) return nullptr;
+        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+                std::move(body), std::move(else_body));
     }
     if(current_tok_ == TOK_SE) {
-        auto not_body = se();
-        if(not_body == nullptr) return nullptr;
-        return make_unique<Cond_se>(std::move(cond), std::move(body),
-                std::move(not_body));
+        auto else_body = se();
+        if(else_body == nullptr) return nullptr;
+        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+                std::move(body), std::move(else_body));
     }
-
     // Erro: palavra-chave 'senão' seguida por algo inválido
     report_unexpected("um bloco ou condicional");
     return nullptr;

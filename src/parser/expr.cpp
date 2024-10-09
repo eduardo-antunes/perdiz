@@ -58,9 +58,12 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &res) {
         default:
             report_unexpected("um valor qualquer ou expressão entre parênteses");
     }
-    // Sempre avançamos pelo menos um token nesse método, a fim de evitar
-    // que o parser trave em casos de erro
-    advance_token();
+    // Em geral avançamos um token aqui, para previnir travamentos do parser.
+    // No entanto, caso o próximo token seja uma chave, isso sugere que uma
+    // expressão quebrada foi passada como parâmetro para uma estrutura de
+    // controle - e, nesse caso, não devemos consumir a chave
+    if(current_tok_ != TOK_OPEN_CURLY)
+        advance_token();
     return node;
 }
 
