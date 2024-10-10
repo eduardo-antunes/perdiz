@@ -22,6 +22,7 @@ enum Token {
     TOK_STAR,        // '*'
     TOK_SLASH,       // '/'
     TOK_DSLASH,      // '//'
+    TOK_PERCENT,     // '%'
     TOK_LESS,        // '<'
     TOK_GREATER,     // '>'
     TOK_EQUAL,       // '='

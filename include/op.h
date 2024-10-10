@@ -22,6 +22,7 @@ enum Operator {
     OP_MUL,        // '*'
     OP_DIV,        // '/'
     OP_IDIV,       // '//'
+    OP_MOD,        // '%'
     OP_LESS,       // '<'
     OP_GREATER,    // '>'
     OP_LESS_EQ,    // '<='

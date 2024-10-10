@@ -23,6 +23,7 @@ std::pair<Operator, int> binop(Token tok) {
         P ( TOK_STAR       , OP_MUL        ,           5 );
         P ( TOK_SLASH      , OP_DIV        ,           5 );
         P ( TOK_DSLASH     , OP_IDIV       ,           5 );
+        P ( TOK_PERCENT    , OP_MOD        ,           5 );
         default: return { static_cast<Operator> (-1), -1 }; // inválido
     }
 }
@@ -36,6 +37,7 @@ std::pair<Tipo, Tipo> binop_tipos(Operator op) {
         P ( OP_MUL        , TIPO_NUMERICO , TIPO_NUMERICO );
         P ( OP_DIV        , TIPO_NUMERICO , TIPO_REAL     );
         P ( OP_IDIV       , TIPO_NUMERICO , TIPO_INTEIRO  );
+        P ( OP_MOD        , TIPO_INTEIRO  , TIPO_INTEIRO  );
         P ( OP_LESS       , TIPO_NUMERICO , TIPO_LOGICO   );
         P ( OP_GREATER    , TIPO_NUMERICO , TIPO_LOGICO   );
         P ( OP_LESS_EQ    , TIPO_NUMERICO , TIPO_LOGICO   );

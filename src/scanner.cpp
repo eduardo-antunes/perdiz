@@ -36,6 +36,7 @@ Token Scanner::get_token() {
         case '+': advance(); return TOK_PLUS;
         case '-': advance(); return TOK_MINUS;
         case '*': advance(); return TOK_STAR;
+        case '%': advance(); return TOK_PERCENT;
 
         case '/': return accept2(TOK_SLASH,   '/', TOK_DSLASH);
         case '<': return accept2(TOK_LESS,    '=', TOK_LESS_EQ);

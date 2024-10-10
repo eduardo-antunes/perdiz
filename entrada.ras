@@ -1,5 +1,12 @@
-se 0 {
-    seja x = 5.12
-senão se {
-    seja pontuação = 0
+seja i = 0
+enquanto i < 18 {
+    se i / 2 == 0 {
+        seja precisão real = 1.13
+    } senão se i % 3 == 0 {
+        seja precisão lógico = verdadeiro
+        precisão = falso
+    } senão {
+        seja PI = 3.14
+    }
 }
+seja precisão inteiro = 8
