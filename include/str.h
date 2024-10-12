@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <string_view>
 #include <unordered_map>
+#include <memory>
 
 // Identificador numérico de cada string
 using Str = uint32_t;
@@ -23,7 +24,7 @@ public:
 
 private:
     std::unordered_map<std::string_view, Str> ids_;
-    std::vector<std::string> strings_;
+    std::vector<std::unique_ptr<std::string>> strings_;
 };
 
 #endif // RASCUNHO_STR_H

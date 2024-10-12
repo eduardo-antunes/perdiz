@@ -50,5 +50,6 @@ int main() {
         section("\nTabela de símbolos");
         table_print(*table, *names);
     }
+    delete[] source;
     return 0;
 }
