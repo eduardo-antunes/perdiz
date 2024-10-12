@@ -45,6 +45,10 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &res) {
             node = make_unique<Log_expr>(scan_.last_bool());
             res = TIPO_LOGICO;
             break;
+        case TOK_TEXTO:
+            node = make_unique<Str_expr>(scan_.last_texto());
+            res = TIPO_TEXTO;
+            break;
         case TOK_OPEN_PAREN: {
             Loc loc = scan_.loc();
             advance_token();
@@ -93,7 +97,7 @@ unique_ptr<Expr> Parser::unary_expr(Tipo &res) {
     // Verificação de tipo
     if(!TIPO_ACEITO(esperado, res)) {
         auto msg = format("esperava operando do tipo {}, obtive {}",
-                tipo_text[esperado], tipo_text[res]);
+                tipo_text(esperado), tipo_text(res));
         report_error(msg, loc);
         return nullptr;
     }
@@ -139,14 +143,14 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
         auto [esperado, resultado] = binop_tipos(op);
         if(!TIPO_ACEITO(esperado, lhs_t)) {
             auto msg = format("esperava operando esquerdo do tipo {}, obtive {}",
-                    tipo_text[esperado], tipo_text[lhs_t]);
+                    tipo_text(esperado), tipo_text(lhs_t));
             report_error(msg, lhs_loc);
             erro = true;
         }
         if(!TIPO_ACEITO(esperado, rhs_t)) {
             if(erro) panic_ = false; // reporta ambos os erros
             auto msg = format("esperava operando direito do tipo {}, obtive {}",
-                    tipo_text[esperado], tipo_text[rhs_t]);
+                    tipo_text(esperado), tipo_text(rhs_t));
             report_error(msg, rhs_loc);
             erro = true;
         }

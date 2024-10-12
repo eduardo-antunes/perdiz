@@ -23,7 +23,7 @@ unique_ptr<Stmt> Parser::enquanto() {
     // O tipo da condição deve sempre ser lógico
     if(cond_t != TIPO_LOGICO) {
         auto msg = format("condição da estrutura enquanto deve ser do tipo lógico;"
-                " obtive {}", tipo_text[cond_t]);
+                " obtive {}", tipo_text(cond_t));
         report_error(msg, loc);
         return nullptr;
     }
@@ -47,7 +47,7 @@ std::unique_ptr<Stmt> Parser::se() {
     // O tipo da condição deve sempre ser lógico
     if(cond_t != TIPO_LOGICO) {
         auto msg = format("condição do 'se' deve ser do tipo lógico;"
-                " obtive {}", tipo_text[cond_t]);
+                " obtive {}", tipo_text(cond_t));
         report_error(msg, loc);
         err = true;
     }
@@ -58,7 +58,7 @@ std::unique_ptr<Stmt> Parser::se() {
     // Se não houver uma cláusula senão, esse é o fim
     sync();
     if(current_tok_ != TOK_SENAO)
-        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+        return err ? nullptr : make_unique<Se>(std::move(cond),
                 std::move(body), nullptr);
     advance_token(); // consome 'senão'
 
@@ -67,13 +67,13 @@ std::unique_ptr<Stmt> Parser::se() {
     if(current_tok_ == TOK_OPEN_CURLY) {
         auto else_body = block();
         if(else_body == nullptr) return nullptr;
-        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+        return err ? nullptr : make_unique<Se>(std::move(cond),
                 std::move(body), std::move(else_body));
     }
     if(current_tok_ == TOK_SE) {
         auto else_body = se();
         if(else_body == nullptr) return nullptr;
-        return err ? nullptr : make_unique<Cond_se>(std::move(cond),
+        return err ? nullptr : make_unique<Se>(std::move(cond),
                 std::move(body), std::move(else_body));
     }
     // Erro: palavra-chave 'senão' seguida por algo inválido
@@ -119,7 +119,7 @@ unique_ptr<Stmt> Parser::seja() {
     if(tipo_anotado != TIPO_AUSENTE && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
         auto msg = format("esperava tipo {}, obtive {}",
-                tipo_text[tipo_anotado], tipo_text[t]);
+                tipo_text(tipo_anotado), tipo_text(t));
         report_error(msg, loc);
         return nullptr;
     }
@@ -159,7 +159,7 @@ unique_ptr<Stmt> Parser::atrib() {
     if(expr == nullptr) return nullptr;
     if(t != tipo) {
         auto msg = format("esperava tipo {} na atribuição, obtive {}",
-                tipo_text[tipo], tipo_text[t]);
+                tipo_text(tipo), tipo_text(t));
         report_error(msg);
         return nullptr;
     }

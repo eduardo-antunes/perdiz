@@ -12,7 +12,7 @@ void table_print(const Sym_table &table, const String_repo &names) {
     decltype(table.size()) sym;
     for(sym = 0; sym < table.size(); ++sym) {
         auto name = names.show(table[sym].name);
-        auto tipo = tipo_text[table[sym].tipo];
+        auto tipo = tipo_text(table[sym].tipo);
         print("{:2d}: {:11s} | {}\n", sym, name, tipo);
     }
 }

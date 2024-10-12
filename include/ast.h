@@ -15,7 +15,7 @@
 // como geração de código ficariam embarcadas na AST. Esse padrão retifica isso.
 
 struct Enquanto;
-struct Cond_se;
+struct Se;
 struct Block;
 struct Seja_decl;
 struct Atrib;
@@ -24,22 +24,24 @@ struct Sym_expr;
 struct Int_expr;
 struct Real_expr;
 struct Log_expr;
+struct Str_expr;
 struct Unary_expr;
 struct Bin_expr;
 
 // Visitante abstrato da AST
 struct AST_visitor {
     virtual ~AST_visitor() = default;
-    virtual void visit(const Enquanto &node) = 0;
-    virtual void visit(const Cond_se &node) = 0;
-    virtual void visit(const Block &node)    = 0;
+    virtual void visit(const Enquanto &node)  = 0;
+    virtual void visit(const Se &node)        = 0;
+    virtual void visit(const Block &node)     = 0;
     virtual void visit(const Seja_decl &node) = 0;
-    virtual void visit(const Atrib &node)    = 0;
+    virtual void visit(const Atrib &node)     = 0;
 
     virtual void visit(const Sym_expr &node)   = 0;
     virtual void visit(const Int_expr &node)   = 0;
     virtual void visit(const Real_expr &node)  = 0;
     virtual void visit(const Log_expr &node)   = 0;
+    virtual void visit(const Str_expr &node)   = 0;
     virtual void visit(const Unary_expr &node) = 0;
     virtual void visit(const Bin_expr &node)   = 0;
 };
@@ -65,7 +67,7 @@ struct Enquanto : Stmt {
 };
 
 // Estrutura condicional se-senão
-struct Cond_se : Stmt {
+struct Se : Stmt {
     std::unique_ptr<Expr> condition;
     std::unique_ptr<Block> body;
 
@@ -73,7 +75,7 @@ struct Cond_se : Stmt {
     // cláusula 'senão'. Isso é uma situação bastante comum
     std::unique_ptr<Stmt> else_body;
 
-    Cond_se(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body,
+    Se(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body,
             std::unique_ptr<Stmt> not_body = nullptr)
         : condition(std::move(condition)), body(std::move(body)),
         else_body(std::move(not_body)) {}
@@ -138,6 +140,14 @@ struct Real_expr : Expr {
 struct Log_expr : Expr {
     bool val;
     Log_expr(bool val): val(val) {}
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Strings literais. O objeto de string não está diretamente contido em nós
+// desse tipo; em vez disso, o ID da string internalizada é utilizado.
+struct Str_expr : Expr {
+    Str texto;
+    Str_expr(Str texto): texto(texto) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 

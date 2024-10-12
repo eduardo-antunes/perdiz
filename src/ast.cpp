@@ -58,7 +58,7 @@ class AST_printer : public AST_visitor {
         print(")");
     }
 
-    void visit(const Cond_se &node) override {
+    void visit(const Se &node) override {
         print_nesting();
         print("(se ");
 
@@ -130,6 +130,10 @@ class AST_printer : public AST_visitor {
 
     void visit(const Log_expr &node) override {
         print("{}", node.val ? "verdadeiro" : "falso");
+    }
+
+    void visit(const Str_expr &node) override {
+        print("@{}", node.texto);
     }
 
     // Expressões compostas --------------------------------

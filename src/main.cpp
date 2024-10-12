@@ -1,6 +1,7 @@
 #include "ast.h"
 #include "parser.h"
 #include "scanner.h"
+#include "str.h"
 #include "symbols.h"
 
 #include <cstdio>
@@ -33,9 +34,10 @@ static inline void section(const char *title) {
 }
 
 int main() {
+    String_repo repo;
     const char *source = read_file("entrada.ras");
 
-    Scanner scan(source);
+    Scanner scan(source, repo);
     section("Tokens");
     scan.tokenize_debug();
 
@@ -48,5 +50,5 @@ int main() {
         section("\nTabela de símbolos");
         table_print(*table, *names);
     }
-    return (ast != nullptr) ? 0 : 1;
+    return 0;
 }

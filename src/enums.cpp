@@ -20,6 +20,7 @@ const char *const token_text [NUM_TOKENS] = {
     "INTEIRO"    ,
     "REAL"       ,
     "LOGICO"     ,
+    "TEXTO"      ,
     "IDENT"      ,
     "CONST"      ,
     "TIPO"       ,
@@ -51,9 +52,12 @@ const char *const token_text [NUM_TOKENS] = {
     "SEJA"       ,
     "SENÃO"      ,
     "ESCOLHA"    ,
+    "CASO"       ,
+    "PADRÃO"     ,
     "ENQUANTO"   ,
     "ESTRUTURA"  ,
     "???"        ,
+    "TEXTO_RUIM" ,
 };
 
 // Representações textuais dos tokens para fins de mensagens de erro e não de
@@ -123,12 +127,15 @@ const char *const operator_text [NUM_OPS] = {
 };
 
 // Representações textuais dos tipos
-extern const char *const tipo_text [NUM_TIPOS] = {
-    "<ausente>"       ,
-    "inteiro"         ,
-    "real"            ,
-    "inteiro ou real" ,
-    "lógico"          ,
-    "caractere"       ,
-    "texto"           ,
-};
+const char *tipo_text(Tipo t) {
+    switch(t) {
+        case TIPO_AUSENTE:   return "<ausente>";
+        case TIPO_INTEIRO:   return "inteiro";
+        case TIPO_REAL:      return "real";
+        case TIPO_NUMERICO:  return "inteiro";
+        case TIPO_LOGICO:    return "lógico";
+        case TIPO_CARACTERE: return "caractere";
+        case TIPO_TEXTO:     return "texto";
+    }
+    return "???";
+}

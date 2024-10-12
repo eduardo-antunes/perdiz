@@ -1,3 +1,4 @@
+#include <sstream>
 #include <utf8proc.h>
 #include <fmt/format.h>
 #include <cctype>
@@ -8,10 +9,6 @@
 
 using fmt::print;
 #define END '\0'
-
-// Dado o primeiro byte de um codepoint, determina quantos bytes ele ocupa no
-// total segundo as regras da codificação utf-8
-#define LEN_UTF8(ch) utf8proc_utf8class[(utf8proc_uint8_t) ch]
 
 // Checa se o codepoint é alfabético
 static bool isalpha32(ch32 c) {
@@ -37,6 +34,7 @@ Token Scanner::get_token() {
         case '-': advance(); return TOK_MINUS;
         case '*': advance(); return TOK_STAR;
         case '%': advance(); return TOK_PERCENT;
+        case '"': return str_token();
 
         case '/': return accept2(TOK_SLASH,   '/', TOK_DSLASH);
         case '<': return accept2(TOK_LESS,    '=', TOK_LESS_EQ);
@@ -56,15 +54,10 @@ Token Scanner::get_token() {
 // Analisa todo o código restante a partir da última posição, imprimindo
 // os tokens gerados de forma legível
 void Scanner::tokenize_debug() {
-    int prev_line = line_;
-    const char blanks[] = "           ";
+    const char blanks[] = "              ";
     while(peek() != END) {
         Token token = get_token();
         if(token == TOK_END) break;
-        if(line_ != prev_line) {
-            prev_line = line_;
-            print("\n");
-        }
         print("{:02d}:{:02d} '{}'", line_, col_, peek_text());
         // A ideia é exibir as informações de cada token em colunas. Porém, o
         // texto original (a segunda coluna) tem um tamanho variável. Por isso,
@@ -96,16 +89,9 @@ static ch32 get_ch32(const char *text) {
     return c;
 }
 
-// Retorna o próximo codepoint de uma string, usando um contador externo
-static ch32 next_ch32(const char *text, int &i) {
-    ch32 c = get_ch32(&text[i]);
-    i += LEN_UTF8(text[i]);
-    return c;
-}
-
-// Checa se o codepoint pode fazer parte de um identificador
-static bool is_ident(ch32 c) {
-    return c == '_' || isdigit(c) || isalpha32(c);
+// Retorna o tamanho do codepoint que se inicia com ch, em bytes
+static inline auto len_utf8(char ch) {
+    return utf8proc_utf8class[(utf8proc_uint8_t) ch];
 }
 
 // Retorna o codepoint atual
@@ -119,7 +105,7 @@ char Scanner::advance() {
     if(peek() == END)
         return END;
     char ch = peek();
-    length_ += LEN_UTF8(start_[length_]);
+    length_ += len_utf8(start_[length_]);
     end_col_ += 1;
     return ch;
 }
@@ -177,6 +163,32 @@ double Scanner::decimal_part() {
     return dec / div;
 }
 
+// Processa um token de texto literal (string)
+Token Scanner::str_token() {
+    std::ostringstream texto;
+    advance(); // consome "
+    int prev_length = length_;
+    while(peek() != '"') {
+        if(peek() == END || peek() == '\n')
+            return TOK_TEXTO_RUIM;
+        advance();
+        // A função advance avança de codepoint em codepoint, mas a string
+        // deve ser construída byte a byte incluindo todos os bytes. Para obter
+        // esse efeito, esse for itera sobre cada byte de cada codepoint
+        for(int i = prev_length; i < length_; ++i)
+            texto << start_[i];
+        prev_length = length_;
+    }
+    texto_ = repo_.get(texto.view());
+    advance(); // consome "
+    return TOK_TEXTO;
+}
+
+// Checa se o codepoint pode fazer parte de um identificador
+static inline bool is_ident(ch32 c) {
+    return c == '_' || isdigit(c) || isalpha32(c);
+}
+
 // Processa tokens identificadores (regulares e constantes), bem como palavras
 // reservadas (que apresentam a mesma estrutura léxica)
 Token Scanner::word_token(ch32 start_c) {
@@ -195,8 +207,18 @@ Token Scanner::word_token(ch32 start_c) {
             integral_ = TIPO_LOGICO;
             return check_res("ógico", TOK_TIPO);
         case 'c':
-            integral_ = TIPO_CARACTERE;
-            return check_res("aractere", TOK_TIPO);
+            if(peek() != 'a')
+                return identifier_token(false);
+            advance();
+            switch(peek()) {
+                case 'r':
+                    advance();
+                    integral_ = TIPO_CARACTERE;
+                    return check_res("actere", TOK_TIPO);
+                case 's':
+                    advance();
+                    return check_res("o", TOK_CASO);
+            }
         case 't':
             integral_ = TIPO_TEXTO;
             return check_res("exto", TOK_TIPO);
@@ -204,6 +226,7 @@ Token Scanner::word_token(ch32 start_c) {
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
+        case 'p': return check_res("adrão", TOK_PADRAO);
         case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
         case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
 
@@ -252,6 +275,13 @@ Token Scanner::word_token(ch32 start_c) {
     }
     // Nenhuma palavra reservada é possível; temos um identificador comum
     return identifier_token(utf8proc_isupper(start_c));
+}
+
+// Retorna o próximo codepoint de uma string, usando um contador externo
+static ch32 next_ch32(const char *text, int &i) {
+    ch32 c = get_ch32(&text[i]);
+    i += len_utf8(text[i]);
+    return c;
 }
 
 // Checa se o identificador à frente corresponde a uma palavra reservada específica

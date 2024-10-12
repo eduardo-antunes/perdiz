@@ -29,7 +29,7 @@ private:
     Str intern_token();
     void sync();
 
-    // Comunicação de erros (errors.cpp) ---------------------------------------
+    // Mensagens de erros (errors.cpp) -----------------------------------------
 
     void report_error(std::string_view message, Loc loc);
     void report_error(std::string_view message);
@@ -42,7 +42,7 @@ private:
     // Reporta um erro relativo a uma variável/constante
     void report_sym(std::string_view reason);
 
-    // Processamento de instruções (stmt.cpp) ----------------------------------
+    // Instruções (stmt.cpp) ---------------------------------------------------
 
     std::unique_ptr<Stmt> enquanto();
     std::unique_ptr<Stmt> se();
@@ -53,7 +53,7 @@ private:
     std::unique_ptr<Block> statements();
     std::unique_ptr<Block> block();
 
-    // Processamento de expressões (expr.cpp) ----------------------------------
+    // Expressões (expr.cpp) ---------------------------------------------------
 
     std::unique_ptr<Expr> expression(Tipo &res);
     std::unique_ptr<Expr> primary_expr(Tipo &res);

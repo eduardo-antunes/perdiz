@@ -1,3 +1,4 @@
+#include "scanner.h"
 #include "str.h"
 #include "symbols.h"
 #include "parser.h"
@@ -6,11 +7,11 @@
 #include <memory>
 using std::make_unique;
 
-Parser::Parser(const char *source_code): scan_(source_code) {
-    current_tok_ = scan_.get_token();
-    table_ = make_unique<Sym_table>();
-    names_ = make_unique<String_repo>();
-}
+Parser::Parser(const char *source_code)
+    : table_(make_unique<Sym_table>())
+    , names_(make_unique<String_repo>())
+    , scan_(source_code, *names_)
+    , current_tok_(scan_.get_token()) {}
 
 // Avança para o próximo token, retornando o atual
 Token Parser::advance_token() {

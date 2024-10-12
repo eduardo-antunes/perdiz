@@ -19,7 +19,7 @@ enum Tipo : int {
 #define NUM_TIPOS 7
 
 // Representações textuais dos tipos, definidas no arquivo src/enums.cpp. Ao
-// modificar a enumeração acima,seja responsável e atualize esse vetor também
-extern const char *const tipo_text [NUM_TIPOS];
+// modificar a enumeração acima,seja responsável e atualize essa função também
+const char *tipo_text(Tipo t);
 
 #endif // RASCUNHO_TIPOS_H

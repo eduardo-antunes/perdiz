@@ -7,6 +7,7 @@ enum Token {
     TOK_INTEIRO,     // números inteiros
     TOK_REAL,        // números reais
     TOK_LOGICO,      // valores lógicos (verdadeiro e falso)
+    TOK_TEXTO,       // strings literais
     TOK_IDENT,       // identificadores
     TOK_CONST,       // identificadores de constantes
     TOK_TIPO,        // identificadores de tipo (temporário)
@@ -38,9 +39,13 @@ enum Token {
     TOK_SEJA,        // 'seja'
     TOK_SENAO,       // 'senão'
     TOK_ESCOLHA,     // 'escolha'
+    TOK_CASO,        // 'caso'
+    TOK_PADRAO,      // 'padrão'
     TOK_ENQUANTO,    // 'enquanto'
     TOK_ESTRUTURA,   // 'estrutura'
+
     TOK_ERROR,       // erro léxico genérico
+    TOK_TEXTO_RUIM,  // erro de string não terminada
     NUM_TOKENS,
 };
 
