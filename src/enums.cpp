@@ -56,8 +56,8 @@ const char *const token_text [NUM_TOKENS] = {
     "PADRÃO"     ,
     "ENQUANTO"   ,
     "ESTRUTURA"  ,
-    "???"        ,
-    "TEXTO_RUIM" ,
+    "ERRO"       ,
+    "ERRO_TEXTO" ,
 };
 
 // Representações textuais dos tokens para fins de mensagens de erro e não de

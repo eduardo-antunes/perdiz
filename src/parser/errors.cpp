@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "tokens.h"
 
 #include <string_view>
 using std::string_view;
@@ -33,20 +34,23 @@ void Parser::report_unexpected(string_view message) {
 // Reporta um erro de token inesperado relativo ao token atual em situações
 // onde esperava-se um token específico
 void Parser::report_unexpected(Token expected) {
-    if (panic_) return;
-    report_unexpected();
-    print(stderr, "[?] Esperava {} nessa posição\n", token_user_text[expected]);
+    report_unexpected(token_text[expected]);
 }
 
 // Reporta um erro de token inesperado relativo ao token atual. Esse é um
 // tipo de erro bastante frequente
 void Parser::report_unexpected() {
-    if(current_tok_ == TOK_END) {
-        report_error("final inesperado do código-fonte");
-        return;
+    switch(current_tok_) {
+        case TOK_END:
+            report_error("final inesperado do código-fonte");
+            break;
+        case TOK_ERR_TEXTO_ABERTO:
+            report_error("texto aberto não foi fechado");
+            break;
+        default:
+            auto msg = format("símbolo inesperado '{}'", scan_.peek_text());
+            report_error(msg);
     }
-    auto msg = format("símbolo inesperado '{}'", scan_.peek_text());
-    report_error(msg);
 }
 
 // Reporta um erro relativo a um símbolo (variável/constante)

@@ -44,8 +44,8 @@ enum Token {
     TOK_ENQUANTO,    // 'enquanto'
     TOK_ESTRUTURA,   // 'estrutura'
 
-    TOK_ERROR,       // erro léxico genérico
-    TOK_TEXTO_RUIM,  // erro de string não terminada
+    TOK_ERR,              // erro léxico genérico
+    TOK_ERR_TEXTO_ABERTO, // erro de string não terminada
     NUM_TOKENS,
 };
 

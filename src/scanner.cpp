@@ -40,7 +40,7 @@ Token Scanner::get_token() {
         case '<': return accept2(TOK_LESS,    '=', TOK_LESS_EQ);
         case '>': return accept2(TOK_GREATER, '=', TOK_GREATER_EQ);
         case '=': return accept2(TOK_EQUAL,   '=', TOK_EQUAL_EQ);
-        case '!': return accept2(TOK_ERROR,   '=', TOK_BANG_EQ);
+        case '!': return accept2(TOK_ERR,   '=', TOK_BANG_EQ);
         case END: return TOK_END;
     }
     if(isdigit(c)) return number_token();
@@ -48,7 +48,7 @@ Token Scanner::get_token() {
         return word_token(c);
 
     advance();
-    return TOK_ERROR;
+    return TOK_ERR;
 }
 
 // Analisa todo o código restante a partir da última posição, imprimindo
@@ -172,7 +172,7 @@ Token Scanner::str_token() {
     while(peek() != '"') {
         char ch = peek();
         if(ch == END || ch == '\n')
-            return TOK_TEXTO_RUIM;
+            return TOK_ERR_TEXTO_ABERTO;
         advance();
         if(ch == '\\') {
             ch = interpret_escape(esc);
