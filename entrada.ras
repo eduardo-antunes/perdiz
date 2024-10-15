@@ -9,4 +9,4 @@ enquanto i < 18 {
         seja PI = 3.14
     }
 }
-seja mensagem texto = "Olá, mundo!"
+seja olá texto = "Ol\á, mundo!\n"

@@ -65,6 +65,7 @@ private:
     Token number_token();
     double decimal_part();
     Token str_token();
+    char interpret_escape(bool &esc);
 
     Token word_token(ch32 start_c);
     Token check_res(const char *res, Token tok);

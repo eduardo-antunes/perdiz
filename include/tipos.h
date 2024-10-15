@@ -12,14 +12,15 @@ enum Tipo : int {
     TIPO_TEXTO     = 16,
 };
 
-// Os valores da  enumeração acima foram deliberadamente selecionados para
-// permitir que essa macro funcione corretamente
-#define TIPO_ACEITO(t, v) ((t) & (v))
-
-#define NUM_TIPOS 7
+// Essa macro verifica se seus argumentos são tipos compatíveis entre si. Os
+// valores numéricos associados a cada elemento da enum tipo foram
+// deliberadamente selecionados para que essa lógica funcione
+#define TIPO_ACEITO(tipo0, tipo1) ((tipo0) & (tipo1))
 
 // Representações textuais dos tipos, definidas no arquivo src/enums.cpp. Ao
-// modificar a enumeração acima,seja responsável e atualize essa função também
+// modificar a enumeração acima, seja responsável e atualize essa função também.
+// NOTA: utiliza-se aqui uma função em vez de um vetor pois os valores não são
+// sequenciais.
 const char *tipo_text(Tipo t);
 
 #endif // RASCUNHO_TIPOS_H

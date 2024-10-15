@@ -54,7 +54,7 @@ Token Scanner::get_token() {
 // Analisa todo o código restante a partir da última posição, imprimindo
 // os tokens gerados de forma legível
 void Scanner::tokenize_debug() {
-    const char blanks[] = "              ";
+    const char blanks[] = "                      ";
     while(peek() != END) {
         Token token = get_token();
         if(token == TOK_END) break;
@@ -165,23 +165,51 @@ double Scanner::decimal_part() {
 
 // Processa um token de texto literal (string)
 Token Scanner::str_token() {
+    bool esc;
     std::ostringstream texto;
     advance(); // consome "
     int prev_length = length_;
     while(peek() != '"') {
-        if(peek() == END || peek() == '\n')
+        char ch = peek();
+        if(ch == END || ch == '\n')
             return TOK_TEXTO_RUIM;
         advance();
-        // A função advance avança de codepoint em codepoint, mas a string
-        // deve ser construída byte a byte incluindo todos os bytes. Para obter
-        // esse efeito, esse for itera sobre cada byte de cada codepoint
-        for(int i = prev_length; i < length_; ++i)
-            texto << start_[i];
+        if(ch == '\\') {
+            ch = interpret_escape(esc);
+            if(esc) texto << ch;
+        } else
+            // A função advance avança de codepoint em codepoint, mas a string
+            // deve ser construída byte a byte incluindo todos os bytes. Para
+            // obter esse efeito, esse for itera sobre cada byte
+            for(int i = prev_length; i < length_; ++i)
+                texto << start_[i];
         prev_length = length_;
     }
     texto_ = repo_.get(texto.view());
     advance(); // consome "
     return TOK_TEXTO;
+}
+
+// Interpreta uma sequência de escape em uma string
+char Scanner::interpret_escape(bool &esc) {
+    // No momento, todas as sequências suportadas são muito simples, e é bem
+    // possível que continuem dessa forma, a fim de manter a simplicidade da
+    // linguagem. Quando uma sequência não reconhecida é fornecida, o '\' é
+    // simplesmente ignorado
+    char ch = 0;
+    esc = true;
+    switch(peek()) {
+        case '0':  ch = '\0'; break;
+        case 'n':  ch = '\n'; break;
+        case 'r':  ch = '\r'; break;
+        case 't':  ch = '\t'; break;
+        case '\\': ch = '\\'; break;
+        case '\"': ch = '\"'; break;
+        case '\'': ch = '\''; break;
+        default: esc = false;
+    }
+    if(esc) advance(); // consome o caractere remanescente da sequência
+    return ch;
 }
 
 // Checa se o codepoint pode fazer parte de um identificador
