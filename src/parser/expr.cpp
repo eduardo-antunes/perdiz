@@ -1,3 +1,4 @@
+#include "op.h"
 #include "parser.h"
 #include "tokens.h"
 #include "tipos.h"
@@ -139,6 +140,14 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
         }
 
         // Verificação de tipos
+        if((op == OP_EQUAL || op == OP_NOT_EQUAL)
+                && lhs_t != rhs_t) {
+            auto msg = format("esperava operandos de mesmo tipo, obtive {} e {}",
+                    tipo_text(lhs_t), tipo_text(rhs_t));
+            report_error(msg, lhs_loc);
+            return nullptr;
+        }
+
         bool erro = false;
         auto [esperado, resultado] = binop_tipos(op);
         if(!TIPO_ACEITO(esperado, lhs_t)) {
