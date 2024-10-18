@@ -25,7 +25,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &res) {
             // Checa se essa não é uma referência inválida
             Str name = intern_token();
             Symbol_id sym = ns_.resolve(name);
-            if(sym == BAD_SYMBOL) {
+            if(sym == NO_SYMBOL) {
                 report_sym("desconhecida");
             } else {
                 node = make_unique<Sym_expr>(sym);

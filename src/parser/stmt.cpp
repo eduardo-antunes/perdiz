@@ -1,5 +1,6 @@
 #include "ast.h"
 #include "parser.h"
+#include "symbols.h"
 #include "tipos.h"
 #include "tokens.h"
 
@@ -81,6 +82,85 @@ std::unique_ptr<Stmt> Parser::se() {
     return nullptr;
 }
 
+// Processa um caso em uma estrutura de escolha-caso
+std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
+    Tipo t;
+    switch(current_tok_) {
+        case TOK_CASO: {
+            advance_token(); // consome 'caso'
+            Loc loc = scan_.loc();
+            auto cond = expression(t);
+            if(cond == nullptr) {
+                // Lida com o caso específico de um caso com uma condição vazia
+                if(current_tok_ == TOK_OPEN_PAREN) advance_token();
+                return nullptr;
+            }
+            if(t != control_t) {
+                auto msg = format("esperava condição do tipo {}, obtive {}",
+                        tipo_text(control_t), tipo_text(t));
+                report_error(msg, loc);
+                return nullptr;
+            }
+            if(current_tok_ != TOK_OPEN_CURLY)
+                // Caso vazio com fallthrough, como em C#
+                return make_unique<Caso>(std::move(cond), nullptr);
+            auto body = block();
+            if(body == nullptr) return nullptr;
+            return make_unique<Caso>(std::move(cond), std::move(body));
+        }
+        case TOK_PADRAO: {
+            advance_token();
+            if(current_tok_ != TOK_OPEN_CURLY)
+                // Não faz realmente sentido declarar um caso padrão vazio,
+                // mas eu não vejo porque reportar isso como um erro
+                return make_unique<Caso>(nullptr, nullptr);
+            auto body = block();
+            if(body == nullptr) return nullptr;
+            return make_unique<Caso>(nullptr, std::move(body));
+        }
+        default:
+            report_unexpected(TOK_CASO);
+    }
+    return nullptr;
+}
+
+// Processa uma estrutura escolha-caso
+std::unique_ptr<Stmt> Parser::escolha() {
+    advance_token(); // consome 'escolha'
+    // Sim, esse código foi repetido da expressão primária. Também não gostei,
+    // mas vai ser assim temporariamente
+    Symbol_id ctrl = NO_SYMBOL;
+    Tipo ctrl_t = TIPO_LOGICO;
+    if(current_tok_ == TOK_IDENT || current_tok_ == TOK_CONST) {
+        Str name = intern_token();
+        ctrl = ns_.resolve(name);
+        if(ctrl == NO_SYMBOL) {
+            report_sym("de controle desconhecida");
+            return nullptr;
+        }
+        ctrl_t = (*table_)[ctrl].tipo;
+        advance_token();
+    }
+    if(current_tok_ != TOK_OPEN_CURLY) {
+        report_unexpected(TOK_OPEN_CURLY);
+        return nullptr;
+    }
+    advance_token(); // consome '}'
+    vector<unique_ptr<Caso>> casos;
+    while(current_tok_ != TOK_CLOSE_CURLY && current_tok_ != TOK_END) {
+        sync();
+        auto c = caso(ctrl_t);
+        if(c == nullptr) continue;
+        casos.push_back(std::move(c));
+    }
+    if(current_tok_ != TOK_CLOSE_CURLY) {
+        report_unexpected(TOK_CLOSE_CURLY);
+        return nullptr;
+    }
+    advance_token(); // consome '}'
+    return make_unique<Escolha>(ctrl, std::move(casos));
+}
+
 // Processa uma declaração de variável ou constante. Introduz um novo
 // símbolo no escopo atual, o que se reflete na tabela
 unique_ptr<Stmt> Parser::seja() {
@@ -95,7 +175,7 @@ unique_ptr<Stmt> Parser::seja() {
     }
     Str name = intern_token();
     Symbol_id sym = ns_.resolve_local(name);
-    if(sym != BAD_SYMBOL) {
+    if(sym != NO_SYMBOL) {
         report_sym("já havia sido declarada nesse escopo");
         return nullptr;
     }
@@ -141,7 +221,7 @@ unique_ptr<Stmt> Parser::atrib() {
         return nullptr;
     }
     Symbol_id sym = ns_.resolve(name);
-    if(sym == BAD_SYMBOL) {
+    if(sym == NO_SYMBOL) {
         report_sym("desconhecida");
         return nullptr;
     }
@@ -172,6 +252,9 @@ unique_ptr<Stmt> Parser::stmt() {
     switch(current_tok_) {
         case TOK_ENQUANTO:
             ret = enquanto();
+            break;
+        case TOK_ESCOLHA:
+            ret = escolha();
             break;
         case TOK_SE:
             ret = se();

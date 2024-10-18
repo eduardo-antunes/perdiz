@@ -1,12 +1,12 @@
-seja i = 0
-enquanto i < 18 {
-    se i / 2 == 0 {
-        seja precisão real = 1.13
-    } senão se i % 3 == 0 {
-        seja precisão lógico = verdadeiro
-        precisão = falso
-    } senão {
-        seja PI = 3.14
+seja olá = 5
+escolha {
+    caso olá == 5 {
+        olá = olá * 2
+    }
+    caso 4 < 6 {
+        olá = olá * 3
+    }
+    padrão {
+        olá = 0
     }
 }
-seja olá = "Olá, mundo!\n

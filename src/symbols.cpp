@@ -44,7 +44,7 @@ Symbol_id Namespace::resolve(Str name) const {
         // Se o nome for encontrado, retorna-se o ID de símbolo
         if(p != scope->end()) return p->second;
     }
-    return BAD_SYMBOL; // nome não definido no namespace
+    return NO_SYMBOL; // nome não definido no namespace
 }
 
 // Resolve um nome considerando apenas o escopo atual (local)
@@ -53,7 +53,7 @@ Symbol_id Namespace::resolve_local(Str name) const {
     auto p = top.find(name);
     // Se o nome for encontrado, retorna-se seu ID de símbolo
     if(p != top.end()) return p->second;
-    return BAD_SYMBOL;
+    return NO_SYMBOL;
 }
 
 // Adiciona um nome ao escopo atual, retornando seu ID de símbolo

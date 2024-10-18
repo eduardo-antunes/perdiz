@@ -46,6 +46,8 @@ private:
 
     std::unique_ptr<Stmt> enquanto();
     std::unique_ptr<Stmt> se();
+    std::unique_ptr<Caso> caso(Tipo control_t);
+    std::unique_ptr<Stmt> escolha();
     std::unique_ptr<Stmt> seja();
     std::unique_ptr<Stmt> atrib();
 

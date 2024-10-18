@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "op.h"
+#include "str.h"
 #include "symbols.h"
 
 // Define a representação de árvore sintática abstrata (AST) para o código
@@ -16,6 +17,8 @@
 
 struct Enquanto;
 struct Se;
+struct Caso;
+struct Escolha;
 struct Block;
 struct Seja_decl;
 struct Atrib;
@@ -33,6 +36,8 @@ struct AST_visitor {
     virtual ~AST_visitor() = default;
     virtual void visit(const Enquanto &node)  = 0;
     virtual void visit(const Se &node)        = 0;
+    virtual void visit(const Caso &node)        = 0;
+    virtual void visit(const Escolha &node)        = 0;
     virtual void visit(const Block &node)     = 0;
     virtual void visit(const Seja_decl &node) = 0;
     virtual void visit(const Atrib &node)     = 0;
@@ -79,6 +84,36 @@ struct Se : Stmt {
             std::unique_ptr<Stmt> not_body = nullptr)
         : condition(std::move(condition)), body(std::move(body)),
         else_body(std::move(not_body)) {}
+
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Caso individual em escolha-caso
+struct Caso : Stmt {
+    // A condição pode ser um valor ao qual a variável de controle pode ser
+    // comparada ou uma expressão qualquer do tipo lógico. Pode também ser
+    // nula, o que indica um caso padrão
+    std::unique_ptr<Expr> condition;
+
+    // O bloco pode ser nulo, o que indica um caso vazio com comportamento de
+    // fallthrough. A lógica é parecida com a do case do C#
+    std::unique_ptr<Block> body;
+
+    Caso(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body)
+        : condition(std::move(condition)), body(std::move(body)) {}
+
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Estrutura condicional escolha-caso
+struct Escolha : Stmt {
+    // A variável de controle pode estar ausente, o que indica que a estrutura
+    // está sendo usada como uma cadeia se-senão, como em Golang
+    Symbol_id control;
+    std::vector<std::unique_ptr<Caso>> casos;
+
+    Escolha(Symbol_id control, std::vector<std::unique_ptr<Caso>> casos)
+        : control(control), casos(std::move(casos)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
@@ -176,6 +211,6 @@ struct Bin_expr : Expr {
 // Impressão legível da AST, para fins de depuração do compilador. A árvore é
 // impressa em um formato semelhante ao lisp, sem fontes de ambiguidade como
 // precedência ou associatividade
-void ast_print(const AST_node &node);
+void ast_print(const AST_node &node, const String_repo &strings);
 
 #endif // RASCUNHO_AST_H

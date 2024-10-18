@@ -54,24 +54,18 @@ Token Scanner::get_token() {
 // Analisa todo o código restante a partir da última posição, imprimindo
 // os tokens gerados de forma legível
 void Scanner::tokenize_debug() {
-    const char blanks[] = "                      ";
     while(peek() != END) {
         Token token = get_token();
         if(token == TOK_END) break;
-        print("{:02d}:{:02d} '{}'", line_, col_, peek_text());
-        // A ideia é exibir as informações de cada token em colunas. Porém, o
-        // texto original (a segunda coluna) tem um tamanho variável. Por isso,
-        // deve-se inserir uma quantidade n variável de espaços em branco após
-        // o texto para manter um estilo de colunas
-        int n = (int) sizeof(blanks) - (end_col_ - col_);
-        if(n > 0) print("{:.{}s}", blanks, n);
-        else print(" ");
+        auto texto_original = (token == TOK_TEXTO) ?
+            repo_.show(texto_) : peek_text();
+        print("{:02d}:{:02d} {:15s} '{}'", line_, col_,
+                token_text[token], texto_original);
 
-        print("{}", token_text[token]);
         switch(token) {
-            case TOK_INTEIRO: print("({})", integral_); break;
-            case TOK_LOGICO: print("({})", integral_); break;
-            case TOK_REAL: print("({:g})", real_); break;
+            case TOK_INTEIRO: print(" = {}", integral_); break;
+            case TOK_LOGICO: print(" = {}", integral_); break;
+            case TOK_REAL: print(" = {:g}", real_); break;
             default: break;
         }
         print("\n");
@@ -165,28 +159,35 @@ double Scanner::decimal_part() {
 
 // Processa um token de texto literal (string)
 Token Scanner::str_token() {
-    bool esc;
     std::ostringstream texto;
-    advance(); // consome "
-    int prev_length = length_;
-    while(peek() != '"') {
-        char ch = peek();
-        if(ch == END || ch == '\n')
-            return TOK_ERR_TEXTO_ABERTO;
-        advance();
-        if(ch == '\\') {
-            ch = interpret_escape(esc);
-            if(esc) texto << ch;
-        } else
-            // A função advance avança de codepoint em codepoint, mas a string
-            // deve ser construída byte a byte incluindo todos os bytes. Para
-            // obter esse efeito, esse for itera sobre cada byte
-            for(int i = prev_length; i < length_; ++i)
-                texto << start_[i];
-        prev_length = length_;
-    }
+    do {
+        bool esc;
+        advance(); // consome '"'
+        int prev_length = length_;
+        while(peek() != '"') {
+            char ch = peek();
+            if(ch == END || ch == '\n')
+                return TOK_ERR_TEXTO_ABERTO;
+            advance();
+            if(ch == '\\') {
+                ch = interpret_escape(esc);
+                if(esc) texto << ch;
+            } else
+                // A função advance avança de codepoint em codepoint, mas a string
+                // deve ser construída byte a byte incluindo todos os bytes. Para
+                // obter esse efeito, esse for itera sobre cada byte
+                for(int i = prev_length; i < length_; ++i)
+                    texto << start_[i];
+            prev_length = length_;
+        }
+        advance(); // consome '"'
+        // Na lógica de justaposição de strings, literais válidos que estejam
+        // separados apenas por espaço em branco ou comentários devem ser
+        // tratados como uma única string
+        skip_useless();
+    } while(peek() == '\"');
+
     texto_ = repo_.get(texto.view());
-    advance(); // consome "
     return TOK_TEXTO;
 }
 

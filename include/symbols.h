@@ -15,8 +15,8 @@
 // Identificador numérico único de cada símbolo
 using Symbol_id = int;
 
-// Constante que indica erros em operações do namespace
-constexpr Symbol_id BAD_SYMBOL = static_cast<Symbol_id>(-1);
+// Constante que indica um símbolo inválido ou ausente
+constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1);
 
 // Metadados de cada símbolo na tabela
 struct Sym_data {

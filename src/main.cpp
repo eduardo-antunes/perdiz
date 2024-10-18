@@ -44,7 +44,7 @@ int main() {
     auto [ast, table, names] = parse(source);
     if(ast != nullptr) {
         section("\nÁrvore sintática abstrata (AST)");
-        ast_print(*ast);
+        ast_print(*ast, *names);
     }
     if(table->size() != 0) {
         section("\nTabela de símbolos");
