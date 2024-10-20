@@ -1,13 +1,67 @@
+#include "errors.h"
 #include "op.h"
 #include "str.h"
-#include "symbols.h"
 #include "ast.h"
+#include "debug.h"
+#include "scanner.h"
+#include "tokens.h"
 
 #include <string_view>
 using std::string_view;
 
 #include <fmt/core.h>
 using fmt::print;
+
+// Produz e imprime os tokens correspondentes a um código
+void tokenize(const char *source_code) {
+    int prev_line = -1;
+    bool first_line = true;
+    String_repo strings;
+    Scanner scan(source_code, strings);
+    while(true) {
+        Token tok = scan.get_token();
+        if(tok == TOK_END) break;
+        Loc loc = scan.loc();
+        if(loc.line > prev_line) {
+            prev_line = loc.line;
+            if(!first_line) print("\n");
+            else first_line = false;
+            print("--> Na linha {}:\n", loc.line);
+        }
+        int length = loc.end_col - loc.col;
+        print("  {:02d} - {:02d}: {} ", loc.col, length, token_text[tok]);
+        switch(tok) {
+            case TOK_INTEIRO:
+                print("{}", scan.last_int());
+                break;
+            case TOK_REAL:
+                print("{:g}", scan.last_real());
+                break;
+            case TOK_LOGICO:
+                print("{}", scan.last_bool() ?
+                        "verdadeiro" : "falso");
+                break;
+            case TOK_TEXTO:
+                print("{:?}", strings.show(scan.last_texto()));
+                break;
+            default:
+                print("{}", scan.peek_text());
+                break;
+        }
+        print("\n");
+    }
+    // Erros léxicos
+    int erros = 0, avisos = 0;
+    while(true) {
+        auto err = scan.last_error();
+        if(err == nullptr) break;
+        switch(err->level_) {
+            case LEVEL_ERROR: ++erros; break;
+            case LEVEL_WARNING: ++avisos; break;
+        }
+    }
+    print("{} erros, {} avisos\n", erros, avisos);
+}
 
 // Visitante para impressão legível da AST
 class AST_printer : public AST_visitor {
@@ -199,9 +253,9 @@ private:
     }
 };
 
-// Impressão legível da AST
-void ast_print(const AST_node &node, const String_repo &strings) {
-    AST_printer p(strings);
-    node.accept(p);
+// Adotando o formato da linguagem lisp, imprime uma árvore sintática
+void lisp_print_ast(const AST_node &ast, const String_repo &strings) {
+    AST_printer printer {strings};
+    ast.accept(printer);
     print("\n");
 }

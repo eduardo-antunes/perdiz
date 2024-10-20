@@ -3,6 +3,7 @@
 
 #include <string>
 #include <string_view>
+#include <utf8proc.h>
 
 // Esse módulo define representações para todos os erros possíveis durante a
 // fase de análise do compilador. Isso inclui erros léxicos, sintáticos e
@@ -25,15 +26,14 @@ enum Error_level {
 // Representação genérica de um erro
 class Error {
 public:
+    Loc loc_;
+    Error_level level_;
     virtual ~Error() = default;
 
     // Imprime a mensagem de erro correspondente a esse objeto
     void print_msg(std::string_view filename);
 
 protected:
-    Loc loc_;
-    Error_level level_;
-
     Error(Loc loc, Error_level level = LEVEL_ERROR)
         : loc_(loc), level_(level) {}
 
@@ -41,6 +41,17 @@ protected:
     // explicação extra a seu próprio respeito: essa explicação é a mensagem
     // propriamente dita, retornada por esse método
     virtual std::string message() = 0;
+};
+
+// Erro léxico: codificação UTF-8 incorreta
+class Scan_bad_utf8 : public Error {
+public:
+    Scan_bad_utf8(Loc loc, utf8proc_ssize_t err)
+        : Error(loc, LEVEL_ERROR), err_(err) {}
+
+private:
+    utf8proc_ssize_t err_;
+    std::string message();
 };
 
 // Erro léxico: símbolo não reconhecido

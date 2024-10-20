@@ -1,8 +1,9 @@
-#include "ast.h"
-#include "parser.h"
-#include "scanner.h"
-#include "str.h"
-#include "symbols.h"
+/*#include "ast.h"*/
+#include "debug.h"
+/*#include "parser.h"*/
+/*#include "scanner.h"*/
+/*#include "str.h"*/
+/*#include "symbols.h"*/
 
 #include <cstdio>
 #include <fmt/core.h>
@@ -34,22 +35,10 @@ static inline void section(const char *title) {
 }
 
 int main() {
-    String_repo repo;
     const char *source = read_file("entrada.ras");
-
-    Scanner scan(source, repo);
     section("Tokens");
-    scan.tokenize_debug();
+    tokenize(source);
 
-    auto [ast, table, names] = parse(source);
-    if(ast != nullptr) {
-        section("\nÁrvore sintática abstrata (AST)");
-        ast_print(*ast, *names);
-    }
-    if(table->size() != 0) {
-        section("\nTabela de símbolos");
-        table_print(*table, *names);
-    }
     delete[] source;
     return 0;
 }

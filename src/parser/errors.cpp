@@ -44,9 +44,6 @@ void Parser::report_unexpected() {
         case TOK_END:
             report_error("final inesperado do código-fonte");
             break;
-        case TOK_ERR_TEXTO_ABERTO:
-            report_error("texto aberto não foi fechado");
-            break;
         default:
             auto msg = format("símbolo inesperado '{}'", scan_.peek_text());
             report_error(msg);

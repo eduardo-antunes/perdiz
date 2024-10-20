@@ -1,3 +1,4 @@
+#include <utf8proc.h>
 #include "errors.h"
 
 #include <string>
@@ -15,6 +16,7 @@ static const char *level_text(Error_level level) {
         case LEVEL_ERROR: return "Erro";
         case LEVEL_WARNING: return "Aviso";
     }
+    return "???";
 }
 
 // Imprime a mensagem de erro correspondente a esse objeto
@@ -22,6 +24,11 @@ void Error::print_msg(string_view filename) {
     print(stderr, "[!] {}: {}\n", level_text(level_), message());
     print("--> No arquivo {}, linha {}, coluna {}\n",
             filename, loc_.line, loc_.col);
+}
+
+string Scan_bad_utf8::message() {
+    // Essa mensagem pode melhorar um pouco ainda
+    return format("codificação UTF-8 incorreta. {}", utf8proc_errmsg(err_));
 }
 
 string Scan_unrecognized_error::message() {

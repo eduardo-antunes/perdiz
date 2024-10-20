@@ -44,8 +44,7 @@ enum Token {
     TOK_ENQUANTO,    // 'enquanto'
     TOK_ESTRUTURA,   // 'estrutura'
 
-    TOK_ERR,              // erro léxico genérico
-    TOK_ERR_TEXTO_ABERTO, // erro de string não terminada
+    TOK_ERROR,       // erro léxico genérico
     NUM_TOKENS,
 };
 
@@ -54,7 +53,7 @@ inline bool is_literal_token(Token tok) {
     return tok >= TOK_INTEIRO && tok <= TOK_CONST;
 }
 
-// Representações textuais dos tokens, definidas no arquivo src/enums.cpp. Ao
+// Representações textuais dos tokens, definidas no arquivo src/data.cpp. Ao
 // modificar a enumeração acima,seja responsável e atualize esse vetor também
 extern const char *const token_text [NUM_TOKENS];
 

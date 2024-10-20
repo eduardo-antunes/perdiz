@@ -4,14 +4,15 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/ast.cpp'            ,
+  'src/debug.cpp'          ,
   'src/scanner.cpp'        ,
   'src/parser/main.cpp'    ,
   'src/parser/errors.cpp'  ,
   'src/parser/stmt.cpp'    ,
   'src/parser/expr.cpp'    ,
 
-  'src/enums.cpp'          ,
+  'src/data.cpp'           ,
+  'src/errors.cpp'         ,
   'src/symbols.cpp'        ,
   'src/op.cpp'             ,
   'src/str.cpp'            ,

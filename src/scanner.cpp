@@ -1,13 +1,17 @@
-#include <sstream>
+#include "errors.h"
 #include <utf8proc.h>
-#include <fmt/format.h>
+
+#include <memory>
 #include <cctype>
+#include <sstream>
+#include <string_view>
+using std::make_unique;
+using std::string_view;
 
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 
-using fmt::print;
 #define END '\0'
 
 // Checa se o codepoint é alfabético
@@ -16,7 +20,7 @@ static bool isalpha32(ch32 c) {
 }
 
 // Analisa o código a partir da última posição e gera um único token,
-// avançando o scanner no processo
+// avançando o scanner no processo. É a função principal do Scanner
 Token Scanner::get_token() {
     skip_useless();
     start_ = &start_[length_];
@@ -40,47 +44,35 @@ Token Scanner::get_token() {
         case '<': return accept2(TOK_LESS,    '=', TOK_LESS_EQ);
         case '>': return accept2(TOK_GREATER, '=', TOK_GREATER_EQ);
         case '=': return accept2(TOK_EQUAL,   '=', TOK_EQUAL_EQ);
-        case '!': return accept2(TOK_ERR,   '=', TOK_BANG_EQ);
+        case '!': return accept2(TOK_ERROR,   '=', TOK_BANG_EQ);
         case END: return TOK_END;
     }
     if(isdigit(c)) return number_token();
     if(c == '_' || isalpha32(c))
         return word_token(c);
 
+    auto error = make_unique<Scan_unrecognized_error>(loc(), peek_text());
+    errors_.push_back(std::move(error));
     advance();
-    return TOK_ERR;
+    return TOK_ERROR;
 }
 
-// Analisa todo o código restante a partir da última posição, imprimindo
-// os tokens gerados de forma legível
-void Scanner::tokenize_debug() {
-    while(peek() != END) {
-        Token token = get_token();
-        if(token == TOK_END) break;
-        auto texto_original = (token == TOK_TEXTO) ?
-            repo_.show(texto_) : peek_text();
-        print("{:02d}:{:02d} {:15s} '{}'", line_, col_,
-                token_text[token], texto_original);
-
-        switch(token) {
-            case TOK_INTEIRO: print(" = {}", integral_); break;
-            case TOK_LOGICO: print(" = {}", integral_); break;
-            case TOK_REAL: print(" = {:g}", real_); break;
-            default: break;
-        }
-        print("\n");
-    }
+// Fornece o último erro identificado ou null, caso todos os erros já tenham
+// sido retornados anteriormente
+std::unique_ptr<Error> Scanner::last_error() {
+    if(errors_.empty()) return nullptr;
+    auto err = std::move(errors_.back());
+    errors_.pop_back();
+    return err;
 }
 
-// Retorna o primeiro codepoint da string utf-8 dada
-static ch32 get_ch32(const char *text) {
-    utf8proc_ssize_t err; ch32 c;
-    if((err = utf8proc_iterate((utf8proc_uint8_t*)text, -1, &c)) < 0) {
-        // Erro de codificação utf-8, raro na prática eu espero
-        print(stderr, "{}\n", utf8proc_errmsg(err));
-        exit(1);
-    }
-    return c;
+// Fornece o primeiro codepoint da string dada, a não ser que um erro de
+// codificação ocorra. Se for esse o caso, retorna o código de erro do utf8proc;
+// do contrário, retorna zero
+static utf8proc_ssize_t get_ch32(const char *text, ch32 *c) {
+    auto err = utf8proc_iterate((utf8proc_uint8_t*)text, -1, c);
+    if(err < 0) return err;
+    return 0;
 }
 
 // Retorna o tamanho do codepoint que se inicia com ch, em bytes
@@ -88,9 +80,25 @@ static inline auto len_utf8(char ch) {
     return utf8proc_utf8class[(utf8proc_uint8_t) ch];
 }
 
-// Retorna o codepoint atual
-inline ch32 Scanner::peek32() const {
-    return get_ch32(&start_[length_]);
+// Retorna o codepoint válido atual
+inline ch32 Scanner::peek32() {
+    ch32 c = END;
+    bool first = true;
+    utf8proc_ssize_t err;
+    while(peek() != END) {
+        // Caso haja um trecho do código-fonte incorretamente codificado,
+        // esse trecho é ignorado e um erro de codificação é produzido. Esse
+        // erro, até onde sei, é muito raro
+        err = get_ch32(&start_[length_], &c);
+        if(err >= 0) break;
+        if(first) {
+            first = false;
+            auto error = make_unique<Scan_bad_utf8>(loc(), err);
+            errors_.push_back(std::move(error));
+        }
+        length_ += 1;
+    }
+    return c;
 }
 
 // Avança o scanner para o próximo codepoint, retornando o seu primeiro byte
@@ -166,18 +174,22 @@ Token Scanner::str_token() {
         int prev_length = length_;
         while(peek() != '"') {
             char ch = peek();
-            if(ch == END || ch == '\n')
-                return TOK_ERR_TEXTO_ABERTO;
-            advance();
+            if(ch == END || ch == '\n') {
+                auto error = make_unique<Scan_bad_text_literal_error>(loc());
+                errors_.push_back(std::move(error));
+                return TOK_ERROR;
+            }
             if(ch == '\\') {
                 ch = interpret_escape(esc);
                 if(esc) texto << ch;
-            } else
+            } else {
+                advance();
                 // A função advance avança de codepoint em codepoint, mas a string
                 // deve ser construída byte a byte incluindo todos os bytes. Para
                 // obter esse efeito, esse for itera sobre cada byte
                 for(int i = prev_length; i < length_; ++i)
                     texto << start_[i];
+            }
             prev_length = length_;
         }
         advance(); // consome '"'
@@ -187,7 +199,7 @@ Token Scanner::str_token() {
         skip_useless();
     } while(peek() == '\"');
 
-    texto_ = repo_.get(texto.view());
+    texto_ = strings_.get(texto.view());
     return TOK_TEXTO;
 }
 
@@ -196,9 +208,11 @@ char Scanner::interpret_escape(bool &esc) {
     // No momento, todas as sequências suportadas são muito simples, e é bem
     // possível que continuem dessa forma, a fim de manter a simplicidade da
     // linguagem. Quando uma sequência não reconhecida é fornecida, o '\' é
-    // simplesmente ignorado
+    // simplesmente ignorado e um aviso é emitido
     char ch = 0;
     esc = true;
+    const char *start = &start_[length_];
+    advance(); // consome '\'
     switch(peek()) {
         case '0':  ch = '\0'; break;
         case 'n':  ch = '\n'; break;
@@ -210,6 +224,11 @@ char Scanner::interpret_escape(bool &esc) {
         default: esc = false;
     }
     if(esc) advance(); // consome o caractere remanescente da sequência
+    else {
+        string_view e = string_view(start, start + len_utf8(peek()));
+        auto error = make_unique<Scan_bad_escape_sequence>(loc(), e);
+        errors_.push_back(std::move(error));
+    }
     return ch;
 }
 
@@ -308,7 +327,11 @@ Token Scanner::word_token(ch32 start_c) {
 
 // Retorna o próximo codepoint de uma string, usando um contador externo
 static ch32 next_ch32(const char *text, int &i) {
-    ch32 c = get_ch32(&text[i]);
+    ch32 c;
+    // O caso de erro é ignorado aqui pois essa função é chamada apenas com
+    // strings estaticamente definidas no compilador, e todas elas estão
+    // corretamente codificadas
+    get_ch32(&text[i], &c);
     i += len_utf8(text[i]);
     return c;
 }

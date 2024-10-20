@@ -1,12 +1,1 @@
-seja olá = 5
-escolha {
-    caso olá == 5 {
-        olá = olá * 2
-    }
-    caso 4 < 6 {
-        olá = olá * 3
-    }
-    padrão {
-        olá = 0
-    }
-}
+"Olá, \mundo!

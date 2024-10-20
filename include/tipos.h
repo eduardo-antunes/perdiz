@@ -17,7 +17,7 @@ enum Tipo : int {
 // deliberadamente selecionados para que essa lógica funcione
 #define TIPO_ACEITO(tipo0, tipo1) ((tipo0) & (tipo1))
 
-// Representações textuais dos tipos, definidas no arquivo src/enums.cpp. Ao
+// Representações textuais dos tipos, definidas no arquivo src/data.cpp. Ao
 // modificar a enumeração acima, seja responsável e atualize essa função também.
 // NOTA: utiliza-se aqui uma função em vez de um vetor pois os valores não são
 // sequenciais.
