@@ -1,8 +1,10 @@
 #ifndef RASCUNHO_TOKENS_H
 #define RASCUNHO_TOKENS_H
 
-// Tokens reconhecidos na linguagem rascunho
-enum Token {
+#include "common.h"
+
+// Tipos de tokens reconhecidos na linguagem rascunho
+enum Token_t {
     TOK_END = 0,     // final do código-fonte
     TOK_INTEIRO,     // números inteiros
     TOK_REAL,        // números reais
@@ -44,21 +46,18 @@ enum Token {
     TOK_ENQUANTO,    // 'enquanto'
     TOK_ESTRUTURA,   // 'estrutura'
 
-    TOK_ERROR,       // erro léxico genérico
+    TOK_ERROR,       // sinaliza a ocorrência de um erro léxico
     NUM_TOKENS,
 };
 
-// Testa se o token é um literal ou identificador
-inline bool is_literal_token(Token tok) {
-    return tok >= TOK_INTEIRO && tok <= TOK_CONST;
-}
-
-// Representações textuais dos tokens, definidas no arquivo src/data.cpp. Ao
-// modificar a enumeração acima,seja responsável e atualize esse vetor também
+// Representações textuais dos tipos de tokens, definidas no arquivo src/data.cpp.
+// Ao modificar a enumeração acima,seja responsável e atualize esse vetor também
 extern const char *const token_text [NUM_TOKENS];
 
-// Representações textuais dos tokens para fins de mensagens de erro e não de
-// depuração; portanto, as representações devem ser claras e intuitivas
-extern const char *const token_user_text [NUM_TOKENS];
+// Um token é definido por seu tipo e sua localização
+struct Token {
+    Token_t tipo;
+    Loc loc;
+};
 
 #endif // RASCUNHO_TOKENS_H

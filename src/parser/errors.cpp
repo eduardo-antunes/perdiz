@@ -20,7 +20,7 @@ void Parser::report_error(string_view message, Loc loc) {
 
 // Reporta um erro relativo ao token atual
 void Parser::report_error(string_view message) {
-    report_error(message, scan_.loc());
+    report_error(message, current_tok_.loc);
 }
 
 // Reporta um erro de token inesperado relativo ao token atual em situações
@@ -34,7 +34,7 @@ void Parser::report_unexpected(string_view message) {
 // Reporta um erro de token inesperado relativo ao token atual em situações
 // onde esperava-se um token específico
 void Parser::report_unexpected(Token expected) {
-    report_unexpected(token_text[expected]);
+    report_unexpected(token_text[expected.tipo]);
 }
 
 // Reporta um erro de token inesperado relativo ao token atual. Esse é um

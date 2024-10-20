@@ -22,10 +22,10 @@ public:
 private:
     bool panic_ = false; // modo de pânico
     Scanner scan_;       // analisador léxico
-    Token current_tok_;  // token atual (lookahead)
+    Token_ current_tok_;  // token atual (lookahead)
     Namespace ns_;       // resolução de nomes
 
-    Token advance_token();
+    Token_ advance_token();
     Str intern_token();
     void sync();
 
@@ -36,7 +36,7 @@ private:
 
     // Erros de tokens inesperados ou ausência de tokens esperados
     void report_unexpected(std::string_view message);
-    void report_unexpected(Token expected);
+    void report_unexpected(Token_ expected);
     void report_unexpected();
 
     // Reporta um erro relativo a uma variável/constante

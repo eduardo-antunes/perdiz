@@ -6,10 +6,10 @@ inc_dir = include_directories('include')
 sources = files(
   'src/debug.cpp'          ,
   'src/scanner.cpp'        ,
-  'src/parser/main.cpp'    ,
-  'src/parser/errors.cpp'  ,
-  'src/parser/stmt.cpp'    ,
-  'src/parser/expr.cpp'    ,
+  # 'src/parser/main.cpp'    ,
+  # 'src/parser/errors.cpp'  ,
+  # 'src/parser/stmt.cpp'    ,
+  # 'src/parser/expr.cpp'    ,
 
   'src/data.cpp'           ,
   'src/errors.cpp'         ,

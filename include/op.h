@@ -40,7 +40,7 @@ extern const char *const operator_text [NUM_OPS];
 
 // Fornece um par (operador, precedência) correspondente ao token dado. Se o
 // token não puder ser um operador, retorna (-1, -1)
-std::pair<Operator, int> binop(Token tok);
+std::pair<Operator, int> binop(Token_t tok);
 
 // Fornece um par (tipo_esperado, tipo_resultado) correspondente ao operador dado
 std::pair<Tipo, Tipo> binop_tipos(Operator op);

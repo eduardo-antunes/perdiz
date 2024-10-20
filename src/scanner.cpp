@@ -1,4 +1,3 @@
-#include "errors.h"
 #include <utf8proc.h>
 
 #include <memory>
@@ -10,6 +9,7 @@ using std::string_view;
 
 #include "tipos.h"
 #include "tokens.h"
+#include "errors.h"
 #include "scanner.h"
 
 #define END '\0'
@@ -27,39 +27,49 @@ Token Scanner::get_token() {
     col_ = end_col_;
     length_ = 0;
 
+    Token_t tipo;
+    bool ok = true;
     ch32 c = peek32();
     switch(c) {
-        case '(': advance(); return TOK_OPEN_PAREN;
-        case ')': advance(); return TOK_CLOSE_PAREN;
-        case '{': advance(); return TOK_OPEN_CURLY;
-        case '}': advance(); return TOK_CLOSE_CURLY;
-        case ';': advance(); return TOK_SEMI;
-        case '+': advance(); return TOK_PLUS;
-        case '-': advance(); return TOK_MINUS;
-        case '*': advance(); return TOK_STAR;
-        case '%': advance(); return TOK_PERCENT;
+        case '(': advance(); tipo = TOK_OPEN_PAREN; break;
+        case ')': advance(); tipo = TOK_CLOSE_PAREN; break;
+        case '{': advance(); tipo = TOK_OPEN_CURLY; break;
+        case '}': advance(); tipo = TOK_CLOSE_CURLY; break;
+        case ';': advance(); tipo = TOK_SEMI; break;
+        case '+': advance(); tipo = TOK_PLUS; break;
+        case '-': advance(); tipo = TOK_MINUS; break;
+        case '*': advance(); tipo = TOK_STAR; break;
+        case '%': advance(); tipo = TOK_PERCENT; break;
+        case '_': tipo = word_token(c); break;
         case '"': return str_token();
 
-        case '/': return accept2(TOK_SLASH,   '/', TOK_DSLASH);
-        case '<': return accept2(TOK_LESS,    '=', TOK_LESS_EQ);
-        case '>': return accept2(TOK_GREATER, '=', TOK_GREATER_EQ);
-        case '=': return accept2(TOK_EQUAL,   '=', TOK_EQUAL_EQ);
-        case '!': return accept2(TOK_ERROR,   '=', TOK_BANG_EQ);
-        case END: return TOK_END;
+        case '/': tipo = accept2(TOK_SLASH,   '/', TOK_DSLASH); break;
+        case '<': tipo = accept2(TOK_LESS,    '=', TOK_LESS_EQ); break;
+        case '>': tipo = accept2(TOK_GREATER, '=', TOK_GREATER_EQ); break;
+        case '=': tipo = accept2(TOK_EQUAL,   '=', TOK_EQUAL_EQ); break;
+        case '!': tipo = accept2(TOK_ERROR,   '=', TOK_BANG_EQ); break;
+        case END: tipo = TOK_END; break;
+        default: ok = false;
     }
-    if(isdigit(c)) return number_token();
-    if(c == '_' || isalpha32(c))
-        return word_token(c);
+    if(ok) return make_token(tipo);
 
-    auto error = make_unique<Scan_unrecognized_error>(loc(), peek_text());
-    errors_.push_back(std::move(error));
+    if(isdigit(c)) {
+        tipo = number_token();
+        return make_token(tipo);
+    }
+    if(isalpha32(c)) {
+        tipo = word_token(c);
+        return make_token(tipo);
+    }
+
     advance();
-    return TOK_ERROR;
+    report_err<Scan_unrecognized_error>(loc(), peek_text());
+    return make_token(TOK_ERROR);
 }
 
 // Fornece o último erro identificado ou null, caso todos os erros já tenham
 // sido retornados anteriormente
-std::unique_ptr<Error> Scanner::last_error() {
+std::unique_ptr<Error> Scanner::err() {
     if(errors_.empty()) return nullptr;
     auto err = std::move(errors_.back());
     errors_.pop_back();
@@ -70,14 +80,14 @@ std::unique_ptr<Error> Scanner::last_error() {
 // codificação ocorra. Se for esse o caso, retorna o código de erro do utf8proc;
 // do contrário, retorna zero
 static utf8proc_ssize_t get_ch32(const char *text, ch32 *c) {
-    auto err = utf8proc_iterate((utf8proc_uint8_t*)text, -1, c);
+    auto err = utf8proc_iterate((utf8proc_uint8_t*) text, -1, c);
     if(err < 0) return err;
     return 0;
 }
 
 // Retorna o tamanho do codepoint que se inicia com ch, em bytes
-static inline auto len_utf8(char ch) {
-    return utf8proc_utf8class[(utf8proc_uint8_t) ch];
+static inline utf8proc_int8_t len_utf8(char ch) {
+    return utf8proc_utf8class[(utf8proc_uint8_t)ch];
 }
 
 // Retorna o codepoint válido atual
@@ -93,8 +103,7 @@ inline ch32 Scanner::peek32() {
         if(err >= 0) break;
         if(first) {
             first = false;
-            auto error = make_unique<Scan_bad_utf8>(loc(), err);
-            errors_.push_back(std::move(error));
+            report_err<Scan_bad_utf8>(loc(), err);
         }
         length_ += 1;
     }
@@ -114,7 +123,7 @@ char Scanner::advance() {
 
 // Caso o próximo caractere seja igual a ch, consome-o e emite um token do tipo
 // B; do contrário, emite um do tipo A ("padrão")
-Token Scanner::accept2(Token a, char ch, Token b) {
+Token_t Scanner::accept2(Token_t a, char ch, Token_t b) {
     advance();
     if(peek() == ch) {
         advance();
@@ -124,15 +133,15 @@ Token Scanner::accept2(Token a, char ch, Token b) {
 }
 
 // Processa um token numérico, inteiro ou real
-Token Scanner::number_token() {
+Token_t Scanner::number_token() {
+    int num = 0;
     bool ok = true;
-    uint32_t num = 0;
     while(ok && peek() != END) {
         char ch = peek();
         switch(ch) {
             case '.':
                 advance();
-                real_ = (double) num + decimal_part();
+                real_ = static_cast<double>(num) + decimal_part();
                 return TOK_REAL;
             case '_':
                 // Underlines são permitidos e ignorados aqui
@@ -167,6 +176,7 @@ double Scanner::decimal_part() {
 
 // Processa um token de texto literal (string)
 Token Scanner::str_token() {
+    Loc prev_loc;
     std::ostringstream texto;
     do {
         bool esc;
@@ -177,7 +187,7 @@ Token Scanner::str_token() {
             if(ch == END || ch == '\n') {
                 auto error = make_unique<Scan_bad_text_literal_error>(loc());
                 errors_.push_back(std::move(error));
-                return TOK_ERROR;
+                return make_token(TOK_ERROR);
             }
             if(ch == '\\') {
                 ch = interpret_escape(esc);
@@ -193,14 +203,16 @@ Token Scanner::str_token() {
             prev_length = length_;
         }
         advance(); // consome '"'
+
         // Na lógica de justaposição de strings, literais válidos que estejam
         // separados apenas por espaço em branco ou comentários devem ser
         // tratados como uma única string
+        prev_loc = loc();
         skip_useless();
     } while(peek() == '\"');
 
     texto_ = strings_.get(texto.view());
-    return TOK_TEXTO;
+    return { TOK_TEXTO, prev_loc };
 }
 
 // Interpreta uma sequência de escape em uma string
@@ -211,6 +223,7 @@ char Scanner::interpret_escape(bool &esc) {
     // simplesmente ignorado e um aviso é emitido
     char ch = 0;
     esc = true;
+    int start_col = end_col_;
     const char *start = &start_[length_];
     advance(); // consome '\'
     switch(peek()) {
@@ -225,9 +238,9 @@ char Scanner::interpret_escape(bool &esc) {
     }
     if(esc) advance(); // consome o caractere remanescente da sequência
     else {
+        Loc loc = { line_, start_col, end_col_ };
         string_view e = string_view(start, start + len_utf8(peek()));
-        auto error = make_unique<Scan_bad_escape_sequence>(loc(), e);
-        errors_.push_back(std::move(error));
+        report_err<Scan_bad_escape_sequence>(loc, e);
     }
     return ch;
 }
@@ -239,7 +252,7 @@ static inline bool is_ident(ch32 c) {
 
 // Processa tokens identificadores (regulares e constantes), bem como palavras
 // reservadas (que apresentam a mesma estrutura léxica)
-Token Scanner::word_token(ch32 start_c) {
+Token_t Scanner::word_token(ch32 start_c) {
     advance();
     switch(start_c) {
         // Palavras-chave de tipos nativos. Esse é um esquema temporário;
@@ -337,7 +350,7 @@ static ch32 next_ch32(const char *text, int &i) {
 }
 
 // Checa se o identificador à frente corresponde a uma palavra reservada específica
-Token Scanner::check_res(const char *res, Token tok) {
+Token_t Scanner::check_res(const char *res, Token_t tok) {
     int i = 0;
     bool reserved = true;
     while(peek() != END) {
@@ -355,7 +368,7 @@ Token Scanner::check_res(const char *res, Token tok) {
 }
 
 // Processa um token identificador (regular ou constante) incondicionalmente
-Token Scanner::identifier_token(bool upper) {
+Token_t Scanner::identifier_token(bool upper) {
     while(peek() != END) {
         ch32 c = peek32();
         if(!is_ident(c)) break;

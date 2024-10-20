@@ -5,6 +5,8 @@
 #include <string_view>
 #include <utf8proc.h>
 
+#include "common.h"
+
 // Esse módulo define representações para todos os erros possíveis durante a
 // fase de análise do compilador. Isso inclui erros léxicos, sintáticos e
 // semânticos. Formalmente, um erro pode ser pensado como uma tupla
@@ -13,9 +15,6 @@
 // - G: gravidade do erro (erro p.d., aviso, etc.)
 // - L: localização do erro no código-fonte
 // - S: sugestão de reparo (opcional)
-
-// Localização no código-fonte
-struct Loc { int line, col, end_col; };
 
 // Gravidades de erro possíveis
 enum Error_level {

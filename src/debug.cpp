@@ -1,10 +1,10 @@
-#include "errors.h"
 #include "op.h"
 #include "str.h"
 #include "ast.h"
 #include "debug.h"
 #include "scanner.h"
 #include "tokens.h"
+#include "errors.h"
 
 #include <string_view>
 using std::string_view;
@@ -20,8 +20,9 @@ void tokenize(const char *source_code) {
     Scanner scan(source_code, strings);
     while(true) {
         Token tok = scan.get_token();
-        if(tok == TOK_END) break;
-        Loc loc = scan.loc();
+        if(tok.tipo == TOK_END) break;
+
+        Loc loc = tok.loc;
         if(loc.line > prev_line) {
             prev_line = loc.line;
             if(!first_line) print("\n");
@@ -29,8 +30,8 @@ void tokenize(const char *source_code) {
             print("--> Na linha {}:\n", loc.line);
         }
         int length = loc.end_col - loc.col;
-        print("  {:02d} - {:02d}: {} ", loc.col, length, token_text[tok]);
-        switch(tok) {
+        print("  {:02d} - {:02d}: {} ", loc.col, length, token_text[tok.tipo]);
+        switch(tok.tipo) {
             case TOK_INTEIRO:
                 print("{}", scan.last_int());
                 break;
@@ -53,7 +54,7 @@ void tokenize(const char *source_code) {
     // Erros léxicos
     int erros = 0, avisos = 0;
     while(true) {
-        auto err = scan.last_error();
+        auto err = scan.err();
         if(err == nullptr) break;
         switch(err->level_) {
             case LEVEL_ERROR: ++erros; break;

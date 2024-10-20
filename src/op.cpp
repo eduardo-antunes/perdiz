@@ -7,7 +7,7 @@
 
 // Fornece um par (operador, precedência) correspondente ao token dado. Se o
 // token não puder ser um operador, retorna (-1, -1)
-std::pair<Operator, int> binop(Token tok) {
+std::pair<Operator, int> binop(Token_t tok) {
     switch(tok) {
         /*  TOKEN            OPERADOR        PRECEDÊNCIA */
         P ( TOK_DISJ       , OP_DISJ       ,           0 );

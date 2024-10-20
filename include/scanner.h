@@ -24,33 +24,28 @@ public:
     // avançando o scanner no processo. É a função principal do Scanner
     Token get_token();
 
-    // Retorna texto do último token como um string view. NOTA isso significa
-    // que o valor de retorno só será válido enquanto o código-fonte estiver na
-    // memória!
+    // Retorna texto do último token como um string view
     std::string_view peek_text() const {
         return std::string_view(start_, length_);
     };
 
-    // Retorna a localização do último token
-    Loc loc() const { return { line_, col_, end_col_ }; }
-
     // Métodos que fornecem o valor concreto para o último token literal
     // reconhecido, a depender de seu tipo
-    int last_int() const     { return integral_; }
-    bool last_bool() const   { return integral_ != 0; }
-    double last_real() const { return real_; }
-    Str last_texto() const   { return texto_; }
+    int    last_int()   const { return integral_; }
+    bool   last_bool()  const { return integral_ != 0; }
+    double last_real()  const { return real_; }
+    Str    last_texto() const { return texto_; }
 
     // Fornece o último erro identificado ou null, caso todos os erros já tenham
     // sido retornados anteriormente
-    std::unique_ptr<Error> last_error();
+    std::unique_ptr<Error> err();
 
 private:
-    String_repo &strings_;  // repositório de strings literais
-    const char *start_;     // referência ao caractere atual no código
-    int length_;            // tamanho do texto do último token, em bytes
-    int col_, end_col_;     // colunas de início e final do último token
-    int line_;              // linha do último token
+    String_repo &strings_; // repositório de strings literais
+    const char *start_;    // referência ao caractere atual no código
+    int length_;           // tamanho do texto do último token, em bytes
+    int col_, end_col_;    // colunas de início e final do último token
+    int line_;             // linha do último token
 
     double real_;  // valor do último literal real
     int integral_; // valor do último literal inteiro/lógico
@@ -59,21 +54,35 @@ private:
     // Conjunto de erros identificados até agora
     std::vector<std::unique_ptr<Error>> errors_;
 
-    char peek() const { return start_[length_]; } // retorna caractere atual
+    // Retorna o caractere atual no código
+    char peek() const { return start_[length_]; }
+
+    // Retorna a localização atual
+    Loc loc() const { return { line_, col_, end_col_ }; }
+
+    // Retorna um token a partir do seu tipo usando a localização atual
+    Token make_token(Token_t t) const { return { t, loc() }; }
+
+    // Constrói e acrescenta um erro à lista
+    template<typename T, typename... Args>
+    void report_err(Args... args) {
+        auto error = std::make_unique<T>(std::forward<Args>(args)...);
+        errors_.push_back(std::move(error));
+    }
 
     ch32 peek32();
     char advance();
-    Token accept2(Token a, char ch, Token b);
+    Token_t accept2(Token_t a, char ch, Token_t b);
 
-    Token number_token();
+    Token_t number_token();
     double decimal_part();
 
     Token str_token();
     char interpret_escape(bool &esc);
 
-    Token word_token(ch32 start_c);
-    Token check_res(const char *res, Token tok);
-    Token identifier_token(bool upper);
+    Token_t word_token(ch32 start_c);
+    Token_t check_res(const char *res, Token_t tok);
+    Token_t identifier_token(bool upper);
 
     void skip_useless();
 };
