@@ -1,13 +1,14 @@
 #ifndef RASCUNHO_SCANNER_H
 #define RASCUNHO_SCANNER_H
 
-#include <utf8proc.h>
-#include <string_view>
 #include <memory>
+#include <queue>
+#include <string_view>
+#include <utf8proc.h>
 
 #include "str.h"
 #include "tokens.h"
-#include "errors.h"
+#include "diagnostics.h"
 
 // Caractere de 32 bits, armazena um codepoint de Unicode. Um único codepoint
 // basta para representar qualquer letra na língua portuguesa
@@ -36,9 +37,9 @@ public:
     double last_real()  const { return real_; }
     Str    last_texto() const { return texto_; }
 
-    // Fornece o último erro identificado ou null, caso todos os erros já tenham
-    // sido retornados anteriormente
-    std::unique_ptr<Error> err();
+    // Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
+    // todos jáo tenham sido
+    std::unique_ptr<Diagnostic> diag();
 
 private:
     String_repo &strings_; // repositório de strings literais
@@ -51,8 +52,8 @@ private:
     int integral_; // valor do último literal inteiro/lógico
     Str texto_;    // identificador do último texto internalizado
 
-    // Conjunto de erros identificados até agora
-    std::vector<std::unique_ptr<Error>> errors_;
+    // Conjunto de diagnósticos gerados até agora
+    std::queue<std::unique_ptr<Diagnostic>> diags_;
 
     // Retorna o caractere atual no código
     char peek() const { return start_[length_]; }
@@ -63,11 +64,11 @@ private:
     // Retorna um token a partir do seu tipo usando a localização atual
     Token make_token(Token_t t) const { return { t, loc() }; }
 
-    // Constrói e acrescenta um erro à lista
+    // Constrói e acrescenta um diagnóstico à lista
     template<typename T, typename... Args>
-    void report_err(Args... args) {
-        auto error = std::make_unique<T>(std::forward<Args>(args)...);
-        errors_.push_back(std::move(error));
+    void report(Args... args) {
+        auto diag = std::make_unique<T>(std::forward<Args>(args)...);
+        diags_.push(std::move(diag));
     }
 
     ch32 peek32();
@@ -77,14 +78,61 @@ private:
     Token_t number_token();
     double decimal_part();
 
-    Token str_token();
-    char interpret_escape(bool &esc);
+    Token text_token();
+    char escape(bool &esc);
 
     Token_t word_token(ch32 start_c);
     Token_t check_res(const char *res, Token_t tok);
     Token_t identifier_token(bool upper);
 
     void skip_useless();
+};
+
+// Diagnósticos léxicos
+namespace scan_diag {
+
+    // Erro de codificação UTF-8. Provavelmente o erro mais irrecuperável
+    class bad_utf8 : public Error {
+    public:
+        bad_utf8(Loc loc, utf8proc_ssize_t error_code)
+            : Error(loc), error_code_(error_code) {}
+
+    private:
+        utf8proc_ssize_t error_code_;
+        std::string message() const;
+    };
+
+    // Caractere não reconhecido
+    class unrecognized : public Error {
+    public:
+        unrecognized(Loc loc, std::string_view unrecog)
+            : Error(loc), ch_(unrecog) {}
+
+    private:
+        std::string_view ch_;
+        std::string message() const;
+    };
+
+    // Literal de texto foi aberto, mas não fechado
+    class bad_text : public Error {
+    public:
+        bad_text(Loc loc): Error(loc) {}
+
+    private:
+        std::string message() const;
+    };
+
+    // Sequência de escape inexistente foi usada
+    class fake_escape_sequence : public Warning {
+    public:
+        fake_escape_sequence(Loc loc, std::string_view esc)
+            : Warning(loc), escape_(esc) {}
+
+    private:
+        std::string_view escape_;
+        std::string message() const;
+    };
+
 };
 
 #endif // RASCUNHO_SCANNER_H

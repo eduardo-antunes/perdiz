@@ -4,19 +4,19 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/debug.cpp'          ,
   'src/scanner.cpp'        ,
   # 'src/parser/main.cpp'    ,
   # 'src/parser/errors.cpp'  ,
   # 'src/parser/stmt.cpp'    ,
   # 'src/parser/expr.cpp'    ,
 
-  'src/data.cpp'           ,
-  'src/errors.cpp'         ,
-  'src/symbols.cpp'        ,
-  'src/op.cpp'             ,
-  'src/str.cpp'            ,
-  'src/main.cpp'           ,
+  'src/op.cpp'          ,
+  'src/str.cpp'         ,
+  'src/data.cpp'        ,
+  'src/main.cpp'        ,
+  'src/debug.cpp'       ,
+  'src/symbols.cpp'     ,
+  'src/diagnostics.cpp' ,
 )
 
 fmt = dependency('fmt')

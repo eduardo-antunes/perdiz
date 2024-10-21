@@ -4,7 +4,7 @@
 #include "debug.h"
 #include "scanner.h"
 #include "tokens.h"
-#include "errors.h"
+#include "diagnostics.h"
 
 #include <string_view>
 using std::string_view;
@@ -54,12 +54,14 @@ void tokenize(const char *source_code) {
     // Erros léxicos
     int erros = 0, avisos = 0;
     while(true) {
-        auto err = scan.err();
-        if(err == nullptr) break;
-        switch(err->level_) {
-            case LEVEL_ERROR: ++erros; break;
-            case LEVEL_WARNING: ++avisos; break;
+        auto diag = scan.diag();
+        if(diag == nullptr) break;
+        switch(diag->kind()) {
+            case DIAG_ERROR: ++erros; break;
+            case DIAG_WARNING: ++avisos; break;
+            case DIAG_HINT: break;
         }
+        diag->display("entrada.ras");
     }
     print("{} erros, {} avisos\n", erros, avisos);
 }

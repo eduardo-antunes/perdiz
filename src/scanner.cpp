@@ -4,13 +4,13 @@
 #include <cctype>
 #include <sstream>
 #include <string_view>
-using std::make_unique;
 using std::string_view;
 
 #include "tipos.h"
 #include "tokens.h"
-#include "errors.h"
 #include "scanner.h"
+#include "diagnostics.h"
+using namespace scan_diag;
 
 #define END '\0'
 
@@ -41,7 +41,7 @@ Token Scanner::get_token() {
         case '*': advance(); tipo = TOK_STAR; break;
         case '%': advance(); tipo = TOK_PERCENT; break;
         case '_': tipo = word_token(c); break;
-        case '"': return str_token();
+        case '"': return text_token();
 
         case '/': tipo = accept2(TOK_SLASH,   '/', TOK_DSLASH); break;
         case '<': tipo = accept2(TOK_LESS,    '=', TOK_LESS_EQ); break;
@@ -63,16 +63,16 @@ Token Scanner::get_token() {
     }
 
     advance();
-    report_err<Scan_unrecognized_error>(loc(), peek_text());
+    report<unrecognized>(loc(), peek_text());
     return make_token(TOK_ERROR);
 }
 
-// Fornece o último erro identificado ou null, caso todos os erros já tenham
-// sido retornados anteriormente
-std::unique_ptr<Error> Scanner::err() {
-    if(errors_.empty()) return nullptr;
-    auto err = std::move(errors_.back());
-    errors_.pop_back();
+// Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
+// todos jáo tenham sido
+std::unique_ptr<Diagnostic> Scanner::diag() {
+    if(diags_.empty()) return nullptr;
+    auto err = std::move(diags_.front());
+    diags_.pop();
     return err;
 }
 
@@ -103,7 +103,7 @@ inline ch32 Scanner::peek32() {
         if(err >= 0) break;
         if(first) {
             first = false;
-            report_err<Scan_bad_utf8>(loc(), err);
+            report<bad_utf8>(loc(), err);
         }
         length_ += 1;
     }
@@ -175,7 +175,7 @@ double Scanner::decimal_part() {
 }
 
 // Processa um token de texto literal (string)
-Token Scanner::str_token() {
+Token Scanner::text_token() {
     Loc prev_loc;
     std::ostringstream texto;
     do {
@@ -185,12 +185,11 @@ Token Scanner::str_token() {
         while(peek() != '"') {
             char ch = peek();
             if(ch == END || ch == '\n') {
-                auto error = make_unique<Scan_bad_text_literal_error>(loc());
-                errors_.push_back(std::move(error));
+                report<bad_text>(loc());
                 return make_token(TOK_ERROR);
             }
             if(ch == '\\') {
-                ch = interpret_escape(esc);
+                ch = escape(esc);
                 if(esc) texto << ch;
             } else {
                 advance();
@@ -216,7 +215,7 @@ Token Scanner::str_token() {
 }
 
 // Interpreta uma sequência de escape em uma string
-char Scanner::interpret_escape(bool &esc) {
+char Scanner::escape(bool &esc) {
     // No momento, todas as sequências suportadas são muito simples, e é bem
     // possível que continuem dessa forma, a fim de manter a simplicidade da
     // linguagem. Quando uma sequência não reconhecida é fornecida, o '\' é
@@ -239,8 +238,8 @@ char Scanner::interpret_escape(bool &esc) {
     if(esc) advance(); // consome o caractere remanescente da sequência
     else {
         Loc loc = { line_, start_col, end_col_ };
-        string_view e = string_view(start, start + len_utf8(peek()));
-        report_err<Scan_bad_escape_sequence>(loc, e);
+        string_view e = string_view(start, start + len_utf8(peek()) + 1);
+        report<fake_escape_sequence>(loc, e);
     }
     return ch;
 }
