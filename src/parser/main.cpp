@@ -1,16 +1,19 @@
-#include "scanner.h"
 #include "str.h"
-#include "symbols.h"
-#include "parser.h"
 #include "tokens.h"
+#include "symbols.h"
+#include "scanner.h"
 
 #include <memory>
+#include <cassert>
 using std::make_unique;
+
+#include "parser.h"
+using namespace parse_diag;
 
 Parser::Parser(const char *source_code)
     : table_(make_unique<Sym_table>())
-    , names_(make_unique<String_repo>())
-    , scan_(source_code, *names_)
+    , strings_(make_unique<String_repo>())
+    , scan_(source_code, *strings_)
     , current_tok_(scan_.get_token()) {}
 
 // Avança para o próximo token, retornando o atual
@@ -20,10 +23,12 @@ Token Parser::advance_token() {
     return tok;
 }
 
-// Internaliza o texto do token atual no repositório de strings. Muito útil
-// para o tratamento de identificadores
+// Internaliza o token do texto atual; utilizado no processo de resolução
 Str Parser::intern_token() {
-    return names_->get(scan_.peek_text());
+    assert((current_tok_.tipo == TOK_IDENT || current_tok_.tipo == TOK_CONST)
+            && "[?] Tentativa de internalizar algo que não é um identificador");
+    Str name = strings_->get(scan_.peek_text());
+    return name;
 }
 
 // Sincronizar o parser significa garantir que o seu estado estará consistente
@@ -35,7 +40,7 @@ void Parser::sync() {
     if(!panic_) return;
     bool ok = false;
     while(!ok) {
-        switch(current_tok_) {
+        switch(current_tok_.tipo) {
             case TOK_SE:
             case TOK_SEJA:
             case TOK_ENQUANTO:
@@ -51,13 +56,13 @@ void Parser::sync() {
 }
 
 // Processa um programa completo
-std::unique_ptr<AST_node> Parser::program() {
-    auto prog = statements();
-    if(current_tok_ != TOK_END) {
-        report_unexpected(TOK_END);
+std::unique_ptr<AST_node> Parser::parse_program() {
+    auto prog = nullptr; // temp
+    if(current_tok_.tipo != TOK_END) {
+        report<unexpected_token>(current_tok_, TOK_END);
         return nullptr;
     }
-    if(prog->statements.size() == 0) return nullptr;
+    /*if(prog->statements.size() == 0) return nullptr;*/
     return prog;
 }
 
@@ -65,8 +70,8 @@ std::unique_ptr<AST_node> Parser::program() {
 Parse_result parse(const char *source_code) {
     Parse_result res;
     Parser p {source_code};
-    res.ast = p.program();
+    res.ast = p.parse_program();
     res.table = std::move(p.table_);
-    res.names = std::move(p.names_);
+    res.strings = std::move(p.strings_);
     return res;
 }

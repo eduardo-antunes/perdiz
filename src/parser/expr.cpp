@@ -1,5 +1,4 @@
 #include "op.h"
-#include "parser.h"
 #include "tokens.h"
 #include "tipos.h"
 
@@ -9,6 +8,9 @@ using std::make_unique;
 
 #include <fmt/core.h>
 using fmt::format;
+
+#include "parser.h"
+using namespace parse_diag;
 
 // Processa uma expressão completa
 unique_ptr<Expr> Parser::expression(Tipo &res) {
@@ -20,12 +22,11 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &res) {
     res = TIPO_AUSENTE;
     unique_ptr<Expr> node = nullptr;
 
-    switch(current_tok_) {
+    switch(current_tok_.tipo) {
         case TOK_IDENT:
         case TOK_CONST: {
             // Checa se essa não é uma referência inválida
-            Str name = intern_token();
-            Symbol_id sym = ns_.resolve(name);
+            Symbol_id sym = resolve_id();
             if(sym == NO_SYMBOL) {
                 report_sym("desconhecida");
             } else {

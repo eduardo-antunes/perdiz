@@ -1,6 +1,5 @@
 #include <utf8proc.h>
 
-#include <memory>
 #include <cctype>
 #include <sstream>
 #include <string_view>
@@ -9,7 +8,6 @@ using std::string_view;
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
-#include "diagnostics.h"
 using namespace scan_diag;
 
 #define END '\0'
@@ -65,15 +63,6 @@ Token Scanner::get_token() {
     advance();
     report<unrecognized>(loc(), peek_text());
     return make_token(TOK_ERROR);
-}
-
-// Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
-// todos jáo tenham sido
-std::unique_ptr<Diagnostic> Scanner::diag() {
-    if(diags_.empty()) return nullptr;
-    auto err = std::move(diags_.front());
-    diags_.pop();
-    return err;
 }
 
 // Fornece o primeiro codepoint da string dada, a não ser que um erro de

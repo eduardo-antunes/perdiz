@@ -1,8 +1,6 @@
 #ifndef RASCUNHO_SCANNER_H
 #define RASCUNHO_SCANNER_H
 
-#include <memory>
-#include <queue>
 #include <string_view>
 #include <utf8proc.h>
 
@@ -15,7 +13,7 @@
 using ch32 = utf8proc_int32_t;
 
 // Analisador léxico
-class Scanner {
+class Scanner : public DiagGen {
 public:
     Scanner(const char *source_code, String_repo &strings)
         : strings_(strings), start_(source_code), length_(0)
@@ -37,10 +35,6 @@ public:
     double last_real()  const { return real_; }
     Str    last_texto() const { return texto_; }
 
-    // Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
-    // todos jáo tenham sido
-    std::unique_ptr<Diagnostic> diag();
-
 private:
     String_repo &strings_; // repositório de strings literais
     const char *start_;    // referência ao caractere atual no código
@@ -52,9 +46,6 @@ private:
     int integral_; // valor do último literal inteiro/lógico
     Str texto_;    // identificador do último texto internalizado
 
-    // Conjunto de diagnósticos gerados até agora
-    std::queue<std::unique_ptr<Diagnostic>> diags_;
-
     // Retorna o caractere atual no código
     char peek() const { return start_[length_]; }
 
@@ -63,13 +54,6 @@ private:
 
     // Retorna um token a partir do seu tipo usando a localização atual
     Token make_token(Token_t t) const { return { t, loc() }; }
-
-    // Constrói e acrescenta um diagnóstico à lista
-    template<typename T, typename... Args>
-    void report(Args... args) {
-        auto diag = std::make_unique<T>(std::forward<Args>(args)...);
-        diags_.push(std::move(diag));
-    }
 
     ch32 peek32();
     char advance();

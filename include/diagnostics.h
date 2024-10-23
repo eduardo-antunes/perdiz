@@ -1,9 +1,10 @@
 #ifndef RASCUNHO_DIAGNOSTICS_H
 #define RASCUNHO_DIAGNOSTICS_H
 
+#include <memory>
 #include <string>
+#include <vector>
 #include <string_view>
-#include <utf8proc.h>
 
 #include "common.h"
 
@@ -77,6 +78,30 @@ protected:
 
 private:
     const char *title() const { return "Dica"; }
+};
+
+// Classe base de geradores de diagnósticos
+class DiagGen {
+public:
+    // Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
+    // todos já o tenham sido
+    std::unique_ptr<Diagnostic> diag() {
+        if(diags_.empty()) return nullptr;
+        auto d = std::move(diags_.back());
+        diags_.pop_back();
+        return d;
+    }
+
+protected:
+    // Conjunto de diagnósticos gerados até agora
+    std::vector<std::unique_ptr<Diagnostic>> diags_;
+
+    // Constrói e acrescenta um diagnóstico à lista
+    template<typename T, typename... Args>
+    void report(Args... args) {
+        auto d = std::make_unique<T>(std::forward<Args>(args)...);
+        diags_.push_back(std::move(d));
+    }
 };
 
 #endif // RASCUNHO_DIAGNOSTICS_H
