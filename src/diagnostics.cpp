@@ -71,9 +71,14 @@ namespace parse_diag {
                     is_const_ ? "constante" : "variável", id_);
         }
 
+        string redeclaration::message() const {
+            return format("{} {} já havia sido declarada nesse escopo",
+                    is_const_ ? "constante" : "variável", id_);
+        }
+
         string incorrect_type::message() const {
             ostringstream s;
-            s << "esperava operando do tipo " << tipo_text[expected_[0]];
+            s << "esperava valor do tipo " << tipo_text[expected_[0]];
             if(expected_.size() > 1) {
                 for(auto it = expected_.begin() + 1;
                         it != expected_.end() - 1; ++it)
@@ -82,6 +87,10 @@ namespace parse_diag {
             }
             s << ". Em vez disso, obtive um valor do tipo " << tipo_text[tipo_];
             return s.str();
+        }
+
+        string change_const::message() const {
+            return format("tentativa de alterar o valor da constante {}", id_);
         }
 
 };

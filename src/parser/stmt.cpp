@@ -1,5 +1,4 @@
 #include "ast.h"
-#include "parser.h"
 #include "symbols.h"
 #include "tipos.h"
 #include "tokens.h"
@@ -10,78 +9,98 @@ using std::vector;
 using std::unique_ptr;
 using std::make_unique;
 
-#include <fmt/core.h>
-using fmt::format;
+#include "parser.h"
+using namespace parse_diag;
 
 // Processa uma estrutura de repetição 'enquanto'
 unique_ptr<Stmt> Parser::enquanto() {
     Tipo cond_t;
-    advance_token(); // consome palavra-chave 'enquanto'
-    Loc loc = scan_.loc();
-    auto cond = expression(cond_t);
-    if(cond == nullptr) return nullptr;
+    bool ok = true;
+    unique_ptr<Expr> cond = nullptr;
 
-    // O tipo da condição deve sempre ser lógico
-    if(cond_t != TIPO_LOGICO) {
-        auto msg = format("condição da estrutura enquanto deve ser do tipo lógico;"
-                " obtive {}", tipo_text(cond_t));
-        report_error(msg, loc);
-        return nullptr;
+    Loc loc = current_tok_.loc;
+    advance_token(); // consome 'enquanto'
+    // Produção de erro: condição ausente
+    if(current_tok_.tipo == TOK_OPEN_CURLY) {
+        loc.extend_to(current_tok_.loc);
+        report_error<unique_err>(loc, "condição ausente no 'enquanto'");
+        ok = false;
+    } else {
+        // Processa a condição
+        loc = current_tok_.loc;
+        cond = expression(cond_t);
+        if(cond == nullptr) ok = false;
+        loc.extend_to(current_tok_.loc);
+
+        // O tipo da condição deve sempre ser lógico
+        if(ok && cond_t != TIPO_LOGICO) {
+            report_error<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            ok = false;
+        }
     }
     auto body = block();
-    if(body == nullptr) return nullptr;
+    if(body == nullptr || !ok) return nullptr;
     return make_unique<Enquanto>(std::move(cond), std::move(body));
 }
 
-// Processa uma estrutura condicional 'se-senão se-senão'
-// Essa estrutura apresenta para o compilador um desafio único: se um erro
-// ocorre em um ponto da cadeia de condicionais, isso não pode provocar uma
-// cascata. Algumas sincronizações são necessárias
+// Processa uma estrutura condicional 'se-senão'
 std::unique_ptr<Stmt> Parser::se() {
     Tipo cond_t;
-    bool err = false;
+    bool ok = true;
+    unique_ptr<Expr> cond = nullptr;
+    unique_ptr<Stmt> else_body = nullptr;
+
+    Loc loc = current_tok_.loc;
     advance_token(); // consome palavra-chave 'se'
-    Loc loc = scan_.loc();
+    // Produção de erro: condição ausente
+    if(current_tok_.tipo == TOK_OPEN_CURLY) {
+        loc.extend_to(current_tok_.loc);
+        report_error<unique_err>(loc, "condição ausente no 'se'");
+        ok = false;
+    } else {
+        // Processa a condição
+        loc = current_tok_.loc;
+        cond = expression(cond_t);
+        if(cond == nullptr) ok = false;
+        loc.extend_to(current_tok_.loc);
 
-    auto cond = expression(cond_t);
-    if(cond == nullptr) err = true;
-    // O tipo da condição deve sempre ser lógico
-    if(cond_t != TIPO_LOGICO) {
-        auto msg = format("condição do 'se' deve ser do tipo lógico;"
-                " obtive {}", tipo_text(cond_t));
-        report_error(msg, loc);
-        err = true;
+        // O tipo da condição deve ser sempre lógico
+        if(ok && cond_t != TIPO_LOGICO) {
+            report_error<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            ok = false;
+        }
     }
-    sync();
-
     auto body = block();
-    if(body == nullptr) err = true;
+    if(body == nullptr) ok = false;
+    sync(); // pode ser que um erro tenha ocorrido no corpo
     // Se não houver uma cláusula senão, esse é o fim
-    sync();
-    if(current_tok_ != TOK_SENAO)
-        return err ? nullptr : make_unique<Se>(std::move(cond),
-                std::move(body), nullptr);
-    advance_token(); // consome 'senão'
+    if(current_tok_.tipo != TOK_SENAO) {
+        if(!ok) return nullptr;
+        return make_unique<Se>(std::move(cond), std::move(body), nullptr);
+    }
 
-    // A presença de um 'senão' pode ser seguida por um bloco (cláusula senão)
-    // ou por uma nova estrutura condicional se (cláusula senão se)
-    if(current_tok_ == TOK_OPEN_CURLY) {
-        auto else_body = block();
-        if(else_body == nullptr) return nullptr;
-        return err ? nullptr : make_unique<Se>(std::move(cond),
-                std::move(body), std::move(else_body));
+    advance_token(); // consome 'senão'
+    // Duas possibilidades: senão simples ou senão se
+    switch(current_tok_.tipo) {
+        case TOK_OPEN_CURLY:
+            // Senão simples, seguido por um bloco
+            else_body = block();
+            break;
+        case TOK_SE:
+            // Senão se (recursividade, yes!)
+            else_body = se();
+            break;
+        default:
+            report_error<unexpected_token2>(current_tok_,
+                    "um bloco ou um 'se' seguido por uma condição");
+            return nullptr;
     }
-    if(current_tok_ == TOK_SE) {
-        auto else_body = se();
-        if(else_body == nullptr) return nullptr;
-        return err ? nullptr : make_unique<Se>(std::move(cond),
-                std::move(body), std::move(else_body));
-    }
-    // Erro: palavra-chave 'senão' seguida por algo inválido
-    report_unexpected("um bloco ou condicional");
-    return nullptr;
+    if(else_body == nullptr || !ok) return nullptr;
+    return make_unique<Se>(std::move(cond), std::move(body),
+            std::move(else_body));
 }
 
+/*
 // Processa um caso em uma estrutura de escolha-caso
 std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
     Tipo t;
@@ -160,35 +179,39 @@ std::unique_ptr<Stmt> Parser::escolha() {
     advance_token(); // consome '}'
     return make_unique<Escolha>(ctrl, std::move(casos));
 }
+*/
 
 // Processa uma declaração de variável ou constante. Introduz um novo
 // símbolo no escopo atual, o que se reflete na tabela
 unique_ptr<Stmt> Parser::seja() {
+    bool is_const = false;
     advance_token(); // consome 'seja'
-    switch(current_tok_) {
-        case TOK_IDENT:
+    switch(current_tok_.tipo) {
         case TOK_CONST:
+            is_const = true;
+            break;
+        case TOK_IDENT:
             break;
         default:
-            report_unexpected(TOK_IDENT);
+            report_error<unexpected_token>(current_tok_,
+                    vector{ TOK_IDENT, TOK_CONST });
             return nullptr;
     }
     Str name = intern_token();
-    Symbol_id sym = ns_.resolve_local(name);
+    Symbol_id sym = names_.resolve_local(name);
     if(sym != NO_SYMBOL) {
-        report_sym("já havia sido declarada nesse escopo");
+        report_error<redeclaration>(current_tok_.loc, scan_.peek_text(), is_const);
         return nullptr;
     }
     advance_token(); // consome identificador
 
-    Loc loc = scan_.loc();
     Tipo tipo_anotado = TIPO_AUSENTE;
-    if(current_tok_ == TOK_TIPO) {
+    if(current_tok_.tipo == TOK_TIPO) {
         tipo_anotado = static_cast<Tipo>(scan_.last_int());
         advance_token(); // consome a anotação de tipo
     }
-    if(current_tok_ != TOK_EQUAL) {
-        report_unexpected(TOK_EQUAL);
+    if(current_tok_.tipo != TOK_EQUAL) {
+        report_error<unexpected_token>(current_tok_, TOK_EQUAL);
         return nullptr;
     }
     advance_token(); // consome '='
@@ -198,9 +221,7 @@ unique_ptr<Stmt> Parser::seja() {
     if(expr == nullptr) return nullptr;
     if(tipo_anotado != TIPO_AUSENTE && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
-        auto msg = format("esperava tipo {}, obtive {}",
-                tipo_text(tipo_anotado), tipo_text(t));
-        report_error(msg, loc);
+        report_error<incorrect_type>(current_tok_.loc, t, tipo_anotado);
         return nullptr;
     }
 
@@ -208,39 +229,40 @@ unique_ptr<Stmt> Parser::seja() {
     // há aqui a suposição de que o símbolo dessa declaração é o sucessor do
     // da última declaração. Cabe à implementação do namespace manter esse
     // padrão sempre
-    sym = ns_.declare_name(name);
-    table_->push_back({ name, t });
+    sym = names_.declare_name(name);
+    table_->add(name, t);
     return make_unique<Seja_decl>(sym, std::move(expr));
 }
 
 // Processa uma atribuição simples
 unique_ptr<Stmt> Parser::atrib() {
     Str name = intern_token();
-    if(current_tok_ == TOK_CONST) {
-        report_sym("não pode ter seu valor alterado");
+    if(current_tok_.tipo == TOK_CONST) {
+        report_error<change_const>(current_tok_.loc, scan_.peek_text());
         return nullptr;
     }
-    Symbol_id sym = ns_.resolve(name);
+    Symbol_id sym = names_.resolve(name);
     if(sym == NO_SYMBOL) {
-        report_sym("desconhecida");
+        report_error<undefined_ref>(current_tok_.loc, scan_.peek_text(), false);
         return nullptr;
     }
-    Tipo tipo = (*table_)[sym].tipo;
+    Tipo tipo = table_->get_tipo(sym);
 
     advance_token(); // consome identificador
-    if(current_tok_ != TOK_EQUAL) {
-        report_unexpected(TOK_EQUAL);
+    if(current_tok_.tipo != TOK_EQUAL) {
+        report_error<unexpected_token>(current_tok_, TOK_EQUAL);
         return nullptr;
     }
     advance_token(); // consome '='
 
     Tipo t;
+    Loc loc = current_tok_.loc;
     auto expr = expression(t);
     if(expr == nullptr) return nullptr;
+    loc.extend_to(current_tok_.loc);
+
     if(t != tipo) {
-        auto msg = format("esperava tipo {} na atribuição, obtive {}",
-                tipo_text(tipo), tipo_text(t));
-        report_error(msg);
+        report_error<incorrect_type>(loc, t, tipo);
         return nullptr;
     }
 
@@ -249,13 +271,15 @@ unique_ptr<Stmt> Parser::atrib() {
 // Processa uma instrução qualquer
 unique_ptr<Stmt> Parser::stmt() {
     unique_ptr<Stmt> ret = nullptr;
-    switch(current_tok_) {
+    switch(current_tok_.tipo) {
         case TOK_ENQUANTO:
             ret = enquanto();
             break;
+        /*
         case TOK_ESCOLHA:
             ret = escolha();
             break;
+        */
         case TOK_SE:
             ret = se();
             break;
@@ -271,11 +295,13 @@ unique_ptr<Stmt> Parser::stmt() {
             ret = atrib();
             break;
         default:
-            report_unexpected();
+            report_error<unexpected_token>(current_tok_,
+                    vector{ TOK_ENQUANTO, TOK_SE, TOK_OPEN_CURLY, TOK_SEJA,
+                        TOK_IDENT, TOK_CONST });
     }
     // Ponto-e-vírgula é opcional e ignorado ao final de toda instrução
-    while(current_tok_ == TOK_SEMI)
-        advance_token();
+    while(current_tok_.tipo == TOK_SEMI)
+        advance_token(); // consome ';'
     return ret;
 }
 
@@ -283,8 +309,8 @@ unique_ptr<Stmt> Parser::stmt() {
 // fechada (para blocos delimitadas por {}) ou o final do arquivo
 unique_ptr<Block> Parser::statements() {
     vector<unique_ptr<Stmt>> statements;
-    while(current_tok_ != TOK_CLOSE_CURLY
-            && current_tok_ != TOK_END) {
+    while(current_tok_.tipo != TOK_CLOSE_CURLY
+            && current_tok_.tipo != TOK_END) {
         auto node = stmt();
         if(node != nullptr)
             statements.push_back(std::move(node));
@@ -295,16 +321,16 @@ unique_ptr<Block> Parser::statements() {
 
 // Processa um bloco de instruções, delimitado por {}
 unique_ptr<Block> Parser::block() {
-    Loc loc = scan_.loc();
+    Loc open_curly = current_tok_.loc;
     advance_token(); // consome '{'
 
     // Um bloco de instruções define um escopo local
-    ns_.init_scope();
+    names_.init_scope();
     auto contents = statements();
-    ns_.del_scope();
+    names_.del_scope();
 
-    if(current_tok_ != TOK_CLOSE_CURLY) {
-        report_error("chave aberta não foi fechada", loc);
+    if(current_tok_.tipo != TOK_CLOSE_CURLY) {
+        report_error<unique_err>(open_curly, "chave aberta não foi fechada");
         return nullptr;
     }
     advance_token(); // consome '}'

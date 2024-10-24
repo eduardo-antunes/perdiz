@@ -7,7 +7,7 @@ sources = files(
   'src/scanner.cpp'        ,
   'src/parser/main.cpp'    ,
   'src/parser/expr.cpp'    ,
-  # 'src/parser/stmt.cpp'    ,
+  'src/parser/stmt.cpp'    ,
 
   'src/op.cpp'          ,
   'src/str.cpp'         ,

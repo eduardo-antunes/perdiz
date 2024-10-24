@@ -1,1 +1,15 @@
-verdadeiro ou falso e 3.15 >= 2 == 3
+seja olá = 5
+seja precisão real = 3.14
+enquanto precisão == 0 {
+    seja x = "Olá, mundo"
+}
+
+se olá <= 5 + 6 {
+    seja y = verdadeiro
+    y = falso
+} senão se precisão * 0 == 0 {
+    seja y = 2.0
+    y = y + 1
+} senão {
+    seja PI = 3.14
+}

@@ -18,8 +18,12 @@ Parser::Parser(const char *source_code)
 
 // Avança para o próximo token, retornando o atual
 Token Parser::advance_token() {
-    Token tok = current_tok_;
-    current_tok_ = scan_.get_token();
+    // Aqui é um bom lugar para ignorar tokens de erro léxico
+    Token tok;
+    do {
+        tok = current_tok_;
+        current_tok_ = scan_.get_token();
+    } while(tok.tipo == TOK_ERROR);
     return tok;
 }
 
@@ -57,13 +61,12 @@ void Parser::sync() {
 
 // Processa um programa completo
 std::unique_ptr<AST_node> Parser::parse_program() {
-    Tipo t;
-    auto prog = expression(t); // temp
+    auto prog = statements();
     if(current_tok_.tipo != TOK_END) {
         report<unexpected_token>(current_tok_, TOK_END);
         return nullptr;
     }
-    /*if(prog->statements.size() == 0) return nullptr;*/
+    if(prog->statements.size() == 0) return nullptr;
     return prog;
 }
 

@@ -11,9 +11,6 @@ using std::unique_ptr;
 using std::make_unique;
 using std::vector;
 
-#include <fmt/core.h>
-using fmt::format;
-
 #include "parser.h"
 using namespace parse_diag;
 
@@ -138,10 +135,34 @@ unique_ptr<Expr> Parser::unary_expr(Tipo &tipo) {
 unique_ptr<Expr> Parser::binary_expr(Tipo &tipo) {
     Loc loc = current_tok_.loc;
     auto lhs = unary_expr(tipo);
-    loc.extend_to(current_tok_.loc);
     if(lhs == nullptr) return nullptr;
+    loc.extend_to(current_tok_.loc);
+
     // Precedência mínima nesse ponto é a mais baixa possível
     return binary_rhs(0, std::move(lhs), loc, tipo);
+}
+
+// Determina o tipo do resultado de uma expressão binária
+static Tipo tipo_resultado(Tipo lhs, Operator op, Tipo rhs) {
+    Tipo tipo;
+    tipo::Result res = operator_res(op);
+    switch(res) {
+        case tipo::RES_NUMERICO:
+            // O tipo real tem "prioridade" sobre o inteiro
+            tipo = (lhs == TIPO_REAL || rhs == TIPO_REAL) ?
+                TIPO_REAL : TIPO_INTEIRO;
+            break;
+        case tipo::RES_INTEIRO:
+            tipo = TIPO_INTEIRO;
+            break;
+        case tipo::RES_REAL:
+            tipo = TIPO_REAL;
+            break;
+        case tipo::RES_LOGICO:
+            tipo = TIPO_LOGICO;
+            break;
+    }
+    return tipo;
 }
 
 // Lado direito de expressões binárias com uma certa precedência
@@ -158,8 +179,8 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
 
         Loc rhs_loc = current_tok_.loc;
         auto rhs = unary_expr(rhs_t);
-        rhs_loc.extend_to(current_tok_.loc);
         if(rhs == nullptr) return nullptr;
+        rhs_loc.extend_to(current_tok_.loc);
 
         // Devemos agora observar a precedência do próximo operador para
         // saber onde a expressão unária que acabamos de processar se
@@ -169,74 +190,63 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
             rhs = binary_rhs(prec + 1, std::move(rhs), rhs_loc, rhs_t);
             if(rhs == nullptr) return nullptr;
         }
-        // Verificação de tipos
+        // Verificação de tipos e determinação do tipo do resultado
         bool correct_typewise = check_tipos(lhs_t, lhs_loc, op,
-                rhs_t, rhs_loc, tipo);
+                rhs_t, rhs_loc);
         if(!correct_typewise) return nullptr;
+        tipo = tipo_resultado(lhs_t, op, rhs_t);
 
+        // Finalização do algoritmo
         lhs = make_unique<Bin_expr>(op, std::move(lhs), std::move(rhs));
         lhs_t = tipo;
     }
 }
 
-// Verifica os tipos dos operandos de uma expressão binária, determinando o tipo
-// do resultado caso tudo esteja correto
-bool Parser::check_tipos(Tipo a, Loc a_loc, Operator op,
-        Tipo b, Loc b_loc, Tipo &tipo) {
+// Verifica os tipos dos operandos de uma expressão binária
+bool Parser::check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
+        Tipo rhs, Loc rhs_loc) {
     bool ok = true;
     tipo::Checking c = operator_check(op);
     switch(c) {
         case tipo::CHECK_NUMERICO:
-            if(a != TIPO_INTEIRO && a != TIPO_REAL) {
-                report_error<incorrect_type>(a_loc, a,
+            if(lhs != TIPO_INTEIRO && lhs != TIPO_REAL) {
+                report_error<incorrect_type>(lhs_loc, lhs,
                         vector{ TIPO_INTEIRO, TIPO_REAL });
                 ok = false;
             }
-            if(b != TIPO_INTEIRO && b != TIPO_REAL) {
+            if(rhs != TIPO_INTEIRO && rhs != TIPO_REAL) {
                 if(!ok) panic_ = false; // esse erro também deve ser reportado
-                report_error<incorrect_type>(b_loc, b,
+                report_error<incorrect_type>(rhs_loc, rhs,
                         vector{ TIPO_INTEIRO, TIPO_REAL });
                 ok = false;
             }
             break;
         case tipo::CHECK_LOGICO:
-            if(a != TIPO_LOGICO) {
-                report_error<incorrect_type>(a_loc, a, TIPO_LOGICO);
+            if(lhs != TIPO_LOGICO) {
+                report_error<incorrect_type>(lhs_loc, lhs, TIPO_LOGICO);
                 ok = false;
             }
-            if(b != TIPO_LOGICO) {
+            if(rhs != TIPO_LOGICO) {
                 if(!ok) panic_ = false; // esse erro também deve ser reportado
-                report_error<incorrect_type>(b_loc, b, TIPO_LOGICO);
+                report_error<incorrect_type>(rhs_loc, rhs, TIPO_LOGICO);
                 ok = false;
             }
             break;
         case tipo::CHECK_EQUAL:
-            if(a != b) {
+            if(lhs != rhs) {
+                // Comparações de igualdade entre tipos numéricos são
+                // permitidas; uma conversão deve ser feita em tempo de execução
+                // do operando inteiro para o tipo real
+                if((lhs == TIPO_REAL && rhs == TIPO_INTEIRO)
+                        || (lhs == TIPO_INTEIRO && rhs == TIPO_REAL))
+                    break;
+
                 // O erro é reportado no segundo operando, informando que o
                 // tipo esperado é aquele do primeiro operando
-                report_error<incorrect_type>(b_loc, b, a);
+                report_error<incorrect_type>(rhs_loc, rhs, lhs);
                 ok = false;
             }
             break;
     }
-    if(!ok) return false; // erro de tipos
-
-    // Determinação do tipo do resultado
-    tipo::Result res = operator_res(op);
-    switch(res) {
-        case tipo::RES_NUMERICO:
-            tipo = (a == TIPO_REAL || b == TIPO_REAL) ?
-                TIPO_REAL : TIPO_INTEIRO;
-            break;
-        case tipo::RES_INTEIRO:
-            tipo = TIPO_INTEIRO;
-            break;
-        case tipo::RES_REAL:
-            tipo = TIPO_REAL;
-            break;
-        case tipo::RES_LOGICO:
-            tipo = TIPO_LOGICO;
-            break;
-    }
-    return true; // deu tudo certo ;)
+    return ok;
 }

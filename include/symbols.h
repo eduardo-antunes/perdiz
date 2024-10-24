@@ -22,10 +22,13 @@ constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1);
 // Tabela de símbolos. Contém dados relativos a todos os símbolos do programa
 class Sym_table {
 public:
-    Tipo get_tipo(Symbol_id sym) {
-        return symbols_[sym].tipo;
-    }
+    // Fornece o tipo de um símbolo
+    Tipo get_tipo(Symbol_id sym) { return symbols_[sym].tipo; }
 
+    // Adiciona um novo símbolo à tabela
+    void add(Str name, Tipo tipo) { symbols_.push_back({ name, tipo }); }
+
+    // Impressão legível da tabela
     void print_table(String_repo &strings) const;
 
 private:

@@ -66,8 +66,8 @@ private:
     std::unique_ptr<Expr> binary_rhs(int min_precedence,
             std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo &tipo);
 
-    bool check_tipos(Tipo a, Loc a_loc, Operator op,
-            Tipo b, Loc b_loc, Tipo &tipo);
+    bool check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
+            Tipo rhs, Loc rhs_loc);
 };
 
 // Diagnósticos sintáticos e semânticos
@@ -114,22 +114,6 @@ namespace parse_diag {
             const char *msg_;
     };
 
-    // Tipo incorreto
-    class incorrect_type : public Error {
-    public:
-        incorrect_type(Loc loc, Tipo tipo, Tipo expected)
-            : Error(loc), tipo_(tipo), expected_({expected}) {}
-
-        incorrect_type(Loc loc, Tipo tipo, std::vector<Tipo> expected_tipos)
-            : Error(loc), tipo_(tipo), expected_(expected_tipos) {}
-
-        std::string message() const;
-
-    private:
-        Tipo tipo_;
-        std::vector<Tipo> expected_;
-    };
-
     // Referência à um símbolo que não foi definido
     class undefined_ref : public Error {
     public:
@@ -140,6 +124,45 @@ namespace parse_diag {
     private:
         std::string_view id_;
         bool is_const_;
+    };
+
+    // Redeclaração de um símbolo em um escopo
+    class redeclaration : public Error {
+    public:
+        redeclaration(Loc loc, std::string_view identifier, bool is_const)
+            : Error(loc), id_(identifier), is_const_(is_const) {}
+        std::string message() const;
+
+    private:
+        std::string_view id_;
+        bool is_const_;
+    };
+
+    // Tipo incorreto em um operando
+    class incorrect_type : public Error {
+        public:
+            incorrect_type(Loc loc, Tipo tipo, Tipo expected)
+                : Error(loc), tipo_(tipo), expected_({expected}) {}
+
+            incorrect_type(Loc loc, Tipo tipo, std::vector<Tipo> expected_tipos)
+                : Error(loc), tipo_(tipo), expected_(expected_tipos) {}
+
+            std::string message() const;
+
+        private:
+            Tipo tipo_;
+            std::vector<Tipo> expected_;
+    };
+
+    // Tentativa de alterar uma constante
+    class change_const : public Error {
+    public:
+        change_const(Loc loc, std::string_view identifier)
+            : Error(loc), id_(identifier) {}
+        std::string message() const;
+
+    private:
+        std::string_view id_;
     };
 
 };

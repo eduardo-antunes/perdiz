@@ -1,10 +1,5 @@
-#include "ast.h"
-#include "ast.h"
 #include "debug.h"
 #include "parser.h"
-/*#include "scanner.h"*/
-/*#include "str.h"*/
-/*#include "symbols.h"*/
 
 #include <cstdio>
 #include <fmt/core.h>
@@ -45,6 +40,8 @@ int main() {
         section("\nÁrvore sintática");
         lisp_print_ast(*ast, *strings);
     }
+    section("\nTabela de símbolos");
+    table->print_table(*strings);
 
     delete[] source;
     return 0;
