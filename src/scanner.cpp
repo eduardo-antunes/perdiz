@@ -226,7 +226,7 @@ char Scanner::escape(bool &esc) {
     }
     if(esc) advance(); // consome o caractere remanescente da sequência
     else {
-        Loc loc = { line_, start_col, end_col_ };
+        Loc loc = { line_, start_col, end_col_ - start_col };
         string_view e = string_view(start, start + len_utf8(peek()) + 1);
         report<fake_escape_sequence>(loc, e);
     }

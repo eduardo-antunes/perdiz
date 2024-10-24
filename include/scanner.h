@@ -50,7 +50,7 @@ private:
     char peek() const { return start_[length_]; }
 
     // Retorna a localização atual
-    Loc loc() const { return { line_, col_, end_col_ }; }
+    Loc loc() const { return { line_, col_, (end_col_ - col_) }; }
 
     // Retorna um token a partir do seu tipo usando a localização atual
     Token make_token(Token_t t) const { return { t, loc() }; }

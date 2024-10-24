@@ -18,14 +18,25 @@ using Symbol_id = int;
 // Constante que indica um símbolo inválido ou ausente
 constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1);
 
-// Metadados de cada símbolo na tabela
-struct Sym_data {
-    Str name;
-    Tipo tipo;
-};
 
-// Tabela de símbolos
-using Sym_table = std::vector<Sym_data>;
+// Tabela de símbolos. Contém dados relativos a todos os símbolos do programa
+class Sym_table {
+public:
+    Tipo get_tipo(Symbol_id sym) {
+        return symbols_[sym].tipo;
+    }
+
+    void print_table(String_repo &strings) const;
+
+private:
+    // Metadados de cada símbolo na tabela
+    struct Sym_data {
+        Str name;
+        Tipo tipo;
+    };
+
+    std::vector<Sym_data> symbols_;
+};
 
 // Imprime a tabela de símbolos de maneira legível
 void table_print(const Sym_table &table, const String_repo &names);

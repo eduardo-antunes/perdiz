@@ -1,7 +1,7 @@
 #ifndef RASCUNHO_TOKENS_H
 #define RASCUNHO_TOKENS_H
 
-#include "common.h"
+#include "loc.h"
 
 // Tipos de tokens reconhecidos na linguagem rascunho
 enum Token_t {
@@ -50,8 +50,12 @@ enum Token_t {
     NUM_TOKENS,
 };
 
-// Representações textuais dos tipos de tokens, definidas no arquivo src/data.cpp.
-// Ao modificar a enumeração acima,seja responsável e atualize esse vetor também
+// Representações textuais dos tipos de tokens, definidas no arquivo src/data.cpp,
+// para fins de depuração apenas. Definidas em src/data.cpp
+extern const char *const token_debug_text [NUM_TOKENS];
+
+// Representações textuais dos tipos de tokens para fins de mensagens de erro.
+// Definidas em src/data.cpp
 extern const char *const token_text [NUM_TOKENS];
 
 // Um token é definido por seu tipo e sua localização

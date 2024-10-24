@@ -8,11 +8,11 @@
 using fmt::print;
 
 // Imprime a tabela de símbolos de maneira legível
-void table_print(const Sym_table &table, const String_repo &names) {
-    decltype(table.size()) sym;
-    for(sym = 0; sym < table.size(); ++sym) {
-        auto name = names.show(table[sym].name);
-        auto tipo = tipo_text(table[sym].tipo);
+void Sym_table::print_table(String_repo &strings) const {
+    decltype(symbols_.size()) sym;
+    for(sym = 0; sym < symbols_.size(); ++sym) {
+        auto name = strings.show(symbols_[sym].name);
+        auto tipo = tipo_text[symbols_[sym].tipo];
         print("{:2d}: {:11s} | {}\n", sym, name, tipo);
     }
 }

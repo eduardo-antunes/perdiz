@@ -14,8 +14,8 @@
 // fornece ao desenvolvedor uma visão muito mais imediata de quaisquer erros
 // cometidos em um desses componentes.
 
-// Representações textuais dos tokens
-const char *const token_text [NUM_TOKENS] = {
+// Representações textuais dos tokens para fins de depuração apenas
+const char *const token_debug_text [NUM_TOKENS] = {
     "END"        ,
     "INTEIRO"    ,
     "REAL"       ,
@@ -61,44 +61,45 @@ const char *const token_text [NUM_TOKENS] = {
 
 // Representações textuais dos tokens para fins de mensagens de erro e não de
 // depuração; portanto, as representações devem ser claras e intuitivas
-extern const char *const token_user_text [NUM_TOKENS] = {
-    "final do código-fonte"                 ,
-    "um inteiro"                            ,
-    "um número real"                        ,
-    "um valor lógico (verdadeiro ou falso)" ,
-    "um identificador"                      ,
-    "uma constante"                         ,
-    "um identificador de tipo"              ,
+extern const char *const token_text [NUM_TOKENS] = {
+    "final do código-fonte"    ,
+    "um inteiro"               ,
+    "um número real"           ,
+    "um valor lógico"          ,
+    "um identificador"         ,
+    "um constante"             ,
+    "um identificador de tipo" ,
 
-    "'('" ,
-    "')'" ,
-    "'{'" ,
-    "'}'" ,
-    "';'" ,
+    "'('"                      ,
+    "')'"                      ,
+    "'{'"                      ,
+    "'}'"                      ,
+    "';'"                      ,
+    "'+'"                      ,
+    "'-'"                      ,
+    "'*'"                      ,
+    "'/'"                      ,
+    "'//'"                     ,
+    "'<'"                      ,
+    "'>'"                      ,
+    "'='"                      ,
+    "'<='"                     ,
+    "'>='"                     ,
+    "'=='"                     ,
+    "'!='"                     ,
 
-    "'+'"   ,
-    "'-'"   ,
-    "'*'"   ,
-    "'/'"   ,
-    "'//'"  ,
-    "'<'"   ,
-    "'>'"   ,
-    "'='"   ,
-    "'<='"  ,
-    "'>='"  ,
-    "'=='"  ,
-    "'!='"  ,
-    "'e'"   ,
-    "'não'" ,
-    "'ou'"  ,
-
-    "a palavra-chave 'se'"        ,
-    "a palavra-chave 'seja'"      ,
-    "a palavra-chave 'senão'"     ,
-    "a palavra-chave 'escolha'"   ,
-    "a palavra-chave 'enquanto'"  ,
-    "a palavra-chave 'estrutura'" ,
-    "???",
+    "'e'"                      ,
+    "'não'"                    ,
+    "'ou'"                     ,
+    "'se'"                     ,
+    "'seja'"                   ,
+    "'senão'"                  ,
+    "'escolha'"                ,
+    "'caso'"                   ,
+    "'padrão'"                 ,
+    "'enquanto'"               ,
+    "'estrutura'"              ,
+    "???"                      ,
 };
 
 // Representações textuais dos operadores unários na AST
@@ -126,15 +127,11 @@ const char *const operator_text [NUM_OPS] = {
 };
 
 // Representações textuais dos tipos
-const char *tipo_text(Tipo t) {
-    switch(t) {
-        case TIPO_AUSENTE:   return "<ausente>";
-        case TIPO_INTEIRO:   return "inteiro";
-        case TIPO_REAL:      return "real";
-        case TIPO_NUMERICO:  return "inteiro";
-        case TIPO_LOGICO:    return "lógico";
-        case TIPO_CARACTERE: return "caractere";
-        case TIPO_TEXTO:     return "texto";
-    }
-    return "???";
-}
+const char *tipo_text [NUM_TIPOS] = {
+    "<ausente>" ,
+    "inteiro"   ,
+    "real"      ,
+    "lógico"    ,
+    "caractere" ,
+    "texto"     ,
+};

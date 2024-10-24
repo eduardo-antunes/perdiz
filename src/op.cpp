@@ -1,13 +1,12 @@
-#include <utility>
-#include "tipos.h"
-#include "tokens.h"
 #include "op.h"
-
-#define P(a, b, c) case a: return {b, c}
+#include "tipos.h"
+#include <cassert>
+using namespace tipo;
 
 // Fornece um par (operador, precedência) correspondente ao token dado. Se o
 // token não puder ser um operador, retorna (-1, -1)
 std::pair<Operator, int> binop(Token_t tok) {
+# define P(a, b, c) case a: return {b, c}
     switch(tok) {
         /*  TOKEN            OPERADOR        PRECEDÊNCIA */
         P ( TOK_DISJ       , OP_DISJ       ,           0 );
@@ -26,28 +25,36 @@ std::pair<Operator, int> binop(Token_t tok) {
         P ( TOK_PERCENT    , OP_MOD        ,           5 );
         default: return { static_cast<Operator> (-1), -1 }; // inválido
     }
+# undef P
 }
 
-// Fornece um par (tipo_esperado, tipo_resultado) correspondente ao operador dado
-std::pair<Tipo, Tipo> binop_tipos(Operator op) {
-    switch(op) {
-        /*  OPERADOR        ESPERADO        RESULTADO    */
-        P ( OP_SUB        , TIPO_NUMERICO , TIPO_NUMERICO );
-        P ( OP_ADD        , TIPO_NUMERICO , TIPO_NUMERICO );
-        P ( OP_MUL        , TIPO_NUMERICO , TIPO_NUMERICO );
-        P ( OP_DIV        , TIPO_NUMERICO , TIPO_REAL     );
-        P ( OP_IDIV       , TIPO_NUMERICO , TIPO_INTEIRO  );
-        P ( OP_MOD        , TIPO_INTEIRO  , TIPO_INTEIRO  );
-        P ( OP_LESS       , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_GREATER    , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_LESS_EQ    , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_GREATER_EQ , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_EQUAL      , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_NOT_EQUAL  , TIPO_NUMERICO , TIPO_LOGICO   );
-        P ( OP_DISJ       , TIPO_LOGICO   , TIPO_LOGICO   );
-        P ( OP_CONJ       , TIPO_LOGICO   , TIPO_LOGICO   );
-        default: return { TIPO_AUSENTE, TIPO_AUSENTE };
-    }
+// Associa cada operador binário à sua forma de verificação de tipos
+Checking operator_check(Operator op) {
+    if(op >= OP_SUB && op <= OP_GREATER_EQ)
+        return CHECK_NUMERICO;
+
+    if(op >= OP_EQUAL && op <= OP_NOT_EQUAL)
+        return CHECK_EQUAL;
+
+    if(op >= OP_DISJ && op <= OP_CONJ)
+        return CHECK_LOGICO;
+
+    assert("[?] Algo deu errado em operator_check");
+    return CHECK_NUMERICO;
 }
 
-#undef P
+// Associa cada operador binário à sua forma de determinar o tipo de seu
+// resultado a partir do tipo de seus operandos
+Result operator_res(Operator op) {
+    if(op >= OP_SUB && op <= OP_MUL)
+        return RES_NUMERICO;
+
+    if(op == OP_DIV) return RES_REAL;
+    if(op == OP_IDIV) return RES_INTEIRO;
+
+    else if(op >= OP_LESS && op <= OP_CONJ)
+        return RES_LOGICO;
+
+    assert("[?] Algo deu errado em operator_res");
+    return RES_NUMERICO;
+}

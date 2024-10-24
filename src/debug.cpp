@@ -29,8 +29,8 @@ void tokenize(const char *source_code) {
             else first_line = false;
             print("--> Na linha {}:\n", loc.line);
         }
-        int length = loc.end_col - loc.col;
-        print("  {:02d} - {:02d}: {} ", loc.col, length, token_text[tok.tipo]);
+        print("  {:02d} - {:02d}: {} ", loc.col, loc.length,
+                token_debug_text[tok.tipo]);
         switch(tok.tipo) {
             case TOK_INTEIRO:
                 print("{}", scan.last_int());
@@ -227,7 +227,7 @@ private:
         print("{}", node.val ? "verdadeiro" : "falso");
     }
 
-    void visit(const Str_expr &node) override {
+    void visit(const Text_expr &node) override {
         print("\"{}\"", strings_.show(node.texto));
     }
 

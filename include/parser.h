@@ -1,6 +1,7 @@
 #ifndef RASCUNHO_PARSER_H
 #define RASCUNHO_PARSER_H
 
+#include "op.h"
 #include "str.h"
 #include "ast.h"
 #include "tipos.h"
@@ -30,6 +31,18 @@ private:
     Str intern_token();
     void sync();
 
+    // Tratamento de erros -----------------------------------------------------
+
+    // Wrapper simples do método report que leva em consideração a questão
+    // do modo de pânico. O método normal é ainda útil para a reportagem de
+    // avisos e dicas, que não precisam de pânico
+    template<typename T, typename... Args>
+    void report_error(Args... args) {
+        if (panic_) return;
+        panic_ = true;
+        report<T>(std::forward<Args>(args)...);
+    }
+
     // Instruções (stmt.cpp) ---------------------------------------------------
 
     std::unique_ptr<Stmt> enquanto();
@@ -45,25 +58,35 @@ private:
 
     // Expressões (expr.cpp) ---------------------------------------------------
 
-    std::unique_ptr<Expr> expression   (Tipo &res);
-    std::unique_ptr<Expr> primary_expr (Tipo &res);
-    std::unique_ptr<Expr> unary_expr   (Tipo &res);
-    std::unique_ptr<Expr> binary_expr  (Tipo &res);
+    std::unique_ptr<Expr> expression   (Tipo &tipo);
+    std::unique_ptr<Expr> primary_expr (Tipo &tipo);
+    std::unique_ptr<Expr> unary_expr   (Tipo &tipo);
 
+    std::unique_ptr<Expr> binary_expr  (Tipo &tipo);
     std::unique_ptr<Expr> binary_rhs(int min_precedence,
-            std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo &res);
+            std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo &tipo);
+
+    bool check_tipos(Tipo a, Loc a_loc, Operator op,
+            Tipo b, Loc b_loc, Tipo &tipo);
 };
 
 // Diagnósticos sintáticos e semânticos
 namespace parse_diag {
 
+    // Erro genérico. Não usar demais!
+    class unique_err : public Error {
+    public:
+        unique_err(Loc loc, const char *msg)
+            : Error(loc), message_(msg) {}
+        std::string message() const { return std::string(message_); }
+
+    private:
+        const char *message_;
+    };
+
     // Token inesperado no fluxo de tokens. Esse é um erro bastante comum
     class unexpected_token : public Error {
     public:
-        unexpected_token(Token tok)
-            : Error(tok.loc), tok_(tok.tipo)
-            , expected_({}) {}
-
         unexpected_token(Token tok, Token_t expected)
             : Error(tok.loc), tok_(tok.tipo)
             , expected_({expected}) {}
@@ -72,13 +95,51 @@ namespace parse_diag {
             : Error(tok.loc), tok_(tok.tipo)
             , expected_(expected_toks) {}
 
-        std::string message() const {
-            return ""; // temp
-        };
+        std::string message() const;
 
     private:
         Token_t tok_;
-        std::vector<Token_t> expected_;
+        std::vector<Token_t> expected_; // NOTA pelo menos um elemento aqui
+    };
+
+    // Variação do erro de token inesperado que permite uma mensagem arbitrária
+    class unexpected_token2 : public Error {
+        public:
+            unexpected_token2(Token tok, const char *expected)
+                : Error(tok.loc), tok_(tok.tipo), msg_(expected) {}
+            std::string message() const;
+
+        private:
+            Token_t tok_;
+            const char *msg_;
+    };
+
+    // Tipo incorreto
+    class incorrect_type : public Error {
+    public:
+        incorrect_type(Loc loc, Tipo tipo, Tipo expected)
+            : Error(loc), tipo_(tipo), expected_({expected}) {}
+
+        incorrect_type(Loc loc, Tipo tipo, std::vector<Tipo> expected_tipos)
+            : Error(loc), tipo_(tipo), expected_(expected_tipos) {}
+
+        std::string message() const;
+
+    private:
+        Tipo tipo_;
+        std::vector<Tipo> expected_;
+    };
+
+    // Referência à um símbolo que não foi definido
+    class undefined_ref : public Error {
+    public:
+        undefined_ref(Loc loc, std::string_view identifier, bool is_const)
+            : Error(loc), id_(identifier), is_const_(is_const) {}
+        std::string message() const;
+
+    private:
+        std::string_view id_;
+        bool is_const_;
     };
 
 };

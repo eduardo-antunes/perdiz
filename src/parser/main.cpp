@@ -57,7 +57,8 @@ void Parser::sync() {
 
 // Processa um programa completo
 std::unique_ptr<AST_node> Parser::parse_program() {
-    auto prog = nullptr; // temp
+    Tipo t;
+    auto prog = expression(t); // temp
     if(current_tok_.tipo != TOK_END) {
         report<unexpected_token>(current_tok_, TOK_END);
         return nullptr;

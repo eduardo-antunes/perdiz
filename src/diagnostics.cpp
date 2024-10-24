@@ -1,11 +1,16 @@
+#include "parser.h"
 #include "scanner.h"
+#include "tipos.h"
+#include "tokens.h"
 #include "utf8proc.h"
 #include "diagnostics.h"
 
 #include <string>
+#include <sstream>
 #include <string_view>
 using std::string;
 using std::string_view;
+using std::ostringstream;
 
 #include <fmt/core.h>
 using fmt::print;
@@ -37,5 +42,46 @@ namespace scan_diag {
     string fake_escape_sequence::message() const {
         return format("sequência de escape '{}' não existe", escape_);
     }
+
+};
+
+// Mensagens de diagnósticos sintáticos e semânticos (utilizadas no Parser)
+namespace parse_diag {
+
+        string unexpected_token::message() const {
+            ostringstream s;
+            s << "esperava " << token_text[expected_[0]];
+            if(expected_.size() > 1) {
+                for(auto it = expected_.begin() + 1;
+                        it != expected_.end() - 1; ++it)
+                    s << ", " << token_text[*it];
+                s << " ou" << expected_[expected_.size() - 1];
+            }
+            s << ". Em vez disso, encontrei " << token_text[tok_];
+            return s.str();
+        }
+
+        string unexpected_token2::message() const {
+            return format("esperava {}. Em vez disso, encontrei {}",
+                    msg_, token_text[tok_]);
+        }
+
+        string undefined_ref::message() const {
+            return format("{} {} não está definida no escopo onde foi usada",
+                    is_const_ ? "constante" : "variável", id_);
+        }
+
+        string incorrect_type::message() const {
+            ostringstream s;
+            s << "esperava operando do tipo " << tipo_text[expected_[0]];
+            if(expected_.size() > 1) {
+                for(auto it = expected_.begin() + 1;
+                        it != expected_.end() - 1; ++it)
+                    s << ", " << tipo_text[*it];
+                s << " ou" << expected_[expected_.size() - 1];
+            }
+            s << ". Em vez disso, obtive um valor do tipo " << tipo_text[tipo_];
+            return s.str();
+        }
 
 };

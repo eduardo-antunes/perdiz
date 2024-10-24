@@ -42,7 +42,11 @@ extern const char *const operator_text [NUM_OPS];
 // token não puder ser um operador, retorna (-1, -1)
 std::pair<Operator, int> binop(Token_t tok);
 
-// Fornece um par (tipo_esperado, tipo_resultado) correspondente ao operador dado
-std::pair<Tipo, Tipo> binop_tipos(Operator op);
+// Associa cada operador binário à sua forma de verificação de tipos
+tipo::Checking operator_check(Operator op);
+
+// Associa cada operador binário à sua forma de determinar o tipo de seu
+// resultado a partir do tipo de seus operandos
+tipo::Result operator_res(Operator op);
 
 #endif // RASCUNHO_OP_H

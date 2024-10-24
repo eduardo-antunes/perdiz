@@ -6,7 +6,7 @@
 #include <vector>
 #include <string_view>
 
-#include "common.h"
+#include "loc.h"
 
 // Definições gerais dos diagnósticos (erros, avisos, etc.) do compilador
 

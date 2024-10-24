@@ -1,6 +1,7 @@
-/*#include "ast.h"*/
+#include "ast.h"
+#include "ast.h"
 #include "debug.h"
-/*#include "parser.h"*/
+#include "parser.h"
 /*#include "scanner.h"*/
 /*#include "str.h"*/
 /*#include "symbols.h"*/
@@ -38,6 +39,12 @@ int main() {
     const char *source = read_file("entrada.ras");
     section("Tokens");
     tokenize(source);
+
+    auto [ast, table, strings] = parse(source);
+    if(ast != nullptr) {
+        section("\nÁrvore sintática");
+        lisp_print_ast(*ast, *strings);
+    }
 
     delete[] source;
     return 0;

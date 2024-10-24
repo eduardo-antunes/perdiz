@@ -3,24 +3,37 @@
 
 // Tipos nativos da linguagem
 enum Tipo : int {
-    TIPO_AUSENTE   = 0, // desconhecido
-    TIPO_INTEIRO   = 1,
-    TIPO_REAL      = 2,
-    TIPO_NUMERICO  = 3, // inteiro ou real
-    TIPO_LOGICO    = 4,
-    TIPO_CARACTERE = 8,
-    TIPO_TEXTO     = 16,
+    TIPO_AUSENTE = 0 , // inválido
+    TIPO_INTEIRO     ,
+    TIPO_REAL        ,
+    TIPO_LOGICO      ,
+    TIPO_CARACTERE   ,
+    TIPO_TEXTO       ,
+    NUM_TIPOS        ,
 };
-
-// Essa macro verifica se seus argumentos são tipos compatíveis entre si. Os
-// valores numéricos associados a cada elemento da enum tipo foram
-// deliberadamente selecionados para que essa lógica funcione
-#define TIPO_ACEITO(tipo0, tipo1) ((tipo0) & (tipo1))
 
 // Representações textuais dos tipos, definidas no arquivo src/data.cpp. Ao
 // modificar a enumeração acima, seja responsável e atualize essa função também.
-// NOTA: utiliza-se aqui uma função em vez de um vetor pois os valores não são
-// sequenciais.
-const char *tipo_text(Tipo t);
+extern const char *tipo_text [NUM_TIPOS];
+
+namespace tipo {
+
+    // Formas de verificação de tipos
+    enum Checking {
+        CHECK_NUMERICO = 0,
+        CHECK_LOGICO,
+        CHECK_EQUAL,
+    };
+
+    // Formas de determinação do tipo do resultado de uma operação a partir
+    // dos tipos dos seus operandos
+    enum Result {
+        RES_NUMERICO = 0,
+        RES_INTEIRO,
+        RES_REAL,
+        RES_LOGICO,
+    };
+
+};
 
 #endif // RASCUNHO_TIPOS_H

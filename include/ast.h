@@ -27,7 +27,7 @@ struct Sym_expr;
 struct Int_expr;
 struct Real_expr;
 struct Log_expr;
-struct Str_expr;
+struct Text_expr;
 struct Unary_expr;
 struct Bin_expr;
 
@@ -46,7 +46,7 @@ struct AST_visitor {
     virtual void visit(const Int_expr &node)   = 0;
     virtual void visit(const Real_expr &node)  = 0;
     virtual void visit(const Log_expr &node)   = 0;
-    virtual void visit(const Str_expr &node)   = 0;
+    virtual void visit(const Text_expr &node)   = 0;
     virtual void visit(const Unary_expr &node) = 0;
     virtual void visit(const Bin_expr &node)   = 0;
 };
@@ -153,7 +153,7 @@ struct Atrib : Stmt {
 // Acesso a variável ou constante
 struct Sym_expr : Expr {
     Symbol_id sym;
-    Sym_expr(Symbol_id id): sym(id) {}
+    Sym_expr(Symbol_id sym): sym(sym) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
@@ -180,9 +180,9 @@ struct Log_expr : Expr {
 
 // Strings literais. O objeto de string não está diretamente contido em nós
 // desse tipo; em vez disso, o ID da string internalizada é utilizado.
-struct Str_expr : Expr {
+struct Text_expr : Expr {
     Str texto;
-    Str_expr(Str texto): texto(texto) {}
+    Text_expr(Str texto): texto(texto) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
