@@ -43,7 +43,7 @@ namespace scan_diag {
         return format("sequência de escape '{}' não existe", escape_);
     }
 
-};
+}
 
 // Mensagens de diagnósticos sintáticos e semânticos (utilizadas no Parser)
 namespace parse_diag {
@@ -55,7 +55,7 @@ namespace parse_diag {
                 for(auto it = expected_.begin() + 1;
                         it != expected_.end() - 1; ++it)
                     s << ", " << token_text[*it];
-                s << " ou" << expected_[expected_.size() - 1];
+                s << " ou " << token_text[expected_[expected_.size() - 1]];
             }
             s << ". Em vez disso, encontrei " << token_text[tok_];
             return s.str();
@@ -83,7 +83,7 @@ namespace parse_diag {
                 for(auto it = expected_.begin() + 1;
                         it != expected_.end() - 1; ++it)
                     s << ", " << tipo_text[*it];
-                s << " ou" << expected_[expected_.size() - 1];
+                s << " ou " << tipo_text[expected_[expected_.size() - 1]];
             }
             s << ". Em vez disso, obtive um valor do tipo " << tipo_text[tipo_];
             return s.str();
@@ -93,4 +93,20 @@ namespace parse_diag {
             return format("tentativa de alterar o valor da constante {}", id_);
         }
 
-};
+}
+
+// Exibe todos os diagnósticos
+void DiagnosticVec::display(const char *filename) {
+    int erros = 0, avisos = 0;
+    while(true) {
+        auto diag = pop();
+        if(diag == nullptr) break;
+        switch(diag->kind()) {
+            case DIAG_ERROR: ++erros; break;
+            case DIAG_WARNING: ++avisos; break;
+            case DIAG_HINT: break;
+        }
+        diag->display(filename);
+    }
+    print("{} erros, {} avisos\n", erros, avisos);
+}

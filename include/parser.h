@@ -18,7 +18,7 @@ public:
     std::unique_ptr<Sym_table> table_;     // tabela de símbolos
     std::unique_ptr<String_repo> strings_; // strings internalizadas
 
-    Parser(const char *source_code);
+    Parser(const char *source_code, DiagnosticVec &diags);
     std::unique_ptr<AST_node> parse_program(); // processa um programa completo
 
 private:
@@ -166,15 +166,5 @@ namespace parse_diag {
     };
 
 };
-
-// Representação de um programa após análise
-struct Parse_result {
-    std::unique_ptr<AST_node> ast;
-    std::unique_ptr<Sym_table> table;
-    std::unique_ptr<String_repo> strings;
-};
-
-// Realiza a análise sintática/semântica do código-fonte fornecido
-Parse_result parse(const char *source_code);
 
 #endif // RASCUNHO_PARSER_H

@@ -80,27 +80,41 @@ private:
     const char *title() const { return "Dica"; }
 };
 
-// Classe base de geradores de diagnósticos
-class DiagGen {
+// Vetor de diagnósticos
+class DiagnosticVec {
 public:
-    // Fornece o primeiro diagnóstico não inspecionado até agora ou null, caso
-    // todos já o tenham sido
-    std::unique_ptr<Diagnostic> diag() {
-        if(diags_.empty()) return nullptr;
-        auto d = std::move(diags_.back());
-        diags_.pop_back();
+    std::unique_ptr<Diagnostic> pop() {
+        if(vec_.empty()) return nullptr;
+        auto d = std::move(vec_.back());
+        vec_.pop_back();
         return d;
     }
 
+    void push(std::unique_ptr<Diagnostic> d) {
+        vec_.push_back(std::move(d));
+    }
+
+    // Exibe todos os diagnósticos
+    void display(const char *filename);
+
+private:
+    std::vector<std::unique_ptr<Diagnostic>> vec_;
+};
+
+// Classe base de geradores de diagnósticos
+class DiagGen {
+public:
+    DiagGen(DiagnosticVec &diags): diags_(diags) {}
+
 protected:
     // Conjunto de diagnósticos gerados até agora
-    std::vector<std::unique_ptr<Diagnostic>> diags_;
+    DiagnosticVec &diags_;
 
     // Constrói e acrescenta um diagnóstico à lista
     template<typename T, typename... Args>
     void report(Args... args) {
         auto d = std::make_unique<T>(std::forward<Args>(args)...);
-        diags_.push_back(std::move(d));
+        diags_.push(std::move(d));
     }
 };
 

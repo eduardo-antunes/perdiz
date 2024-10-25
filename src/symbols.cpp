@@ -5,19 +5,17 @@
 #include "symbols.h"
 #include "tipos.h"
 
-using fmt::print;
-
 // Imprime a tabela de símbolos de maneira legível
-void Sym_table::print_table(String_repo &strings) const {
+void Sym_table::print(String_repo &strings) const {
     decltype(symbols_.size()) sym;
     for(sym = 0; sym < symbols_.size(); ++sym) {
         auto name = strings.show(symbols_[sym].name);
         auto tipo = tipo_text[symbols_[sym].tipo];
-        print("{:2d}: {:11s} | {}\n", sym, name, tipo);
+        fmt::print("{:2d}: {:11s} | {}\n", sym, name, tipo);
     }
 }
 
-Namespace::Namespace() : depth_(0), next_(0) {
+Namespace::Namespace(): depth_(0), next_(0) {
     // O espaço de identificação surge já com um escopo inicial vazio.
     // Não há nenhum símbolo e a profundidade é 0 por definição
     scopes_.push_back({});

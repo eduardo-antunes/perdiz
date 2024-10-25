@@ -1,5 +1,6 @@
 #include "debug.h"
 #include "parser.h"
+#include "diagnostics.h"
 
 #include <cstdio>
 #include <fmt/core.h>
@@ -31,17 +32,24 @@ static inline void section(const char *title) {
 }
 
 int main() {
-    const char *source = read_file("entrada.ras");
+    const char *filename = "entrada.ras";
+    const char *source = read_file(filename);
     section("Tokens");
     tokenize(source);
 
-    auto [ast, table, strings] = parse(source);
+    DiagnosticVec diags;
+    Parser parser(source, diags);
+    auto ast = parser.parse_program();
     if(ast != nullptr) {
         section("\nÁrvore sintática");
-        lisp_print_ast(*ast, *strings);
+        lisp_print_ast(*ast, *parser.strings_);
     }
     section("\nTabela de símbolos");
-    table->print_table(*strings);
+    parser.table_->print(*parser.strings_);
+
+
+    section("\nDiagnósticos");
+    diags.display(filename);
 
     delete[] source;
     return 0;

@@ -26,7 +26,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
     Symbol_id sym;
     Str name;
 
-    tipo = TIPO_AUSENTE; // inicialmente, não se sabe o tipo
+    tipo = TIPO_VAZIO; // inicialmente, não se sabe o tipo
     unique_ptr<Expr> expr = nullptr;
     switch(current_tok_.tipo) {
         case TOK_INTEIRO:

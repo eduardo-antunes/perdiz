@@ -1,3 +1,4 @@
+#include "diagnostics.h"
 #include "str.h"
 #include "tokens.h"
 #include "symbols.h"
@@ -10,10 +11,11 @@ using std::make_unique;
 #include "parser.h"
 using namespace parse_diag;
 
-Parser::Parser(const char *source_code)
-    : table_(make_unique<Sym_table>())
+Parser::Parser(const char *source_code, DiagnosticVec &diags)
+    : DiagGen(diags)
+    , table_(make_unique<Sym_table>())
     , strings_(make_unique<String_repo>())
-    , scan_(source_code, *strings_)
+    , scan_(source_code, *strings_, diags)
     , current_tok_(scan_.get_token()) {}
 
 // Avança para o próximo token, retornando o atual
@@ -68,14 +70,4 @@ std::unique_ptr<AST_node> Parser::parse_program() {
     }
     if(prog->statements.size() == 0) return nullptr;
     return prog;
-}
-
-// Realiza a análise sintática/semântica do código-fonte fornecido
-Parse_result parse(const char *source_code) {
-    Parse_result res;
-    Parser p {source_code};
-    res.ast = p.parse_program();
-    res.table = std::move(p.table_);
-    res.strings = std::move(p.strings_);
-    return res;
 }

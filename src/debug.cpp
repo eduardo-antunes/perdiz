@@ -4,7 +4,6 @@
 #include "debug.h"
 #include "scanner.h"
 #include "tokens.h"
-#include "diagnostics.h"
 
 #include <string_view>
 using std::string_view;
@@ -16,8 +15,10 @@ using fmt::print;
 void tokenize(const char *source_code) {
     int prev_line = -1;
     bool first_line = true;
+
     String_repo strings;
-    Scanner scan(source_code, strings);
+    DiagnosticVec diags;
+    Scanner scan(source_code, strings, diags);
     while(true) {
         Token tok = scan.get_token();
         if(tok.tipo == TOK_END) break;
@@ -51,19 +52,6 @@ void tokenize(const char *source_code) {
         }
         print("\n");
     }
-    // Erros léxicos
-    int erros = 0, avisos = 0;
-    while(true) {
-        auto diag = scan.diag();
-        if(diag == nullptr) break;
-        switch(diag->kind()) {
-            case DIAG_ERROR: ++erros; break;
-            case DIAG_WARNING: ++avisos; break;
-            case DIAG_HINT: break;
-        }
-        diag->display("entrada.ras");
-    }
-    print("{} erros, {} avisos\n", erros, avisos);
 }
 
 // Visitante para impressão legível da AST

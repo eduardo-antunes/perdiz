@@ -36,8 +36,8 @@ struct AST_visitor {
     virtual ~AST_visitor() = default;
     virtual void visit(const Enquanto &node)  = 0;
     virtual void visit(const Se &node)        = 0;
-    virtual void visit(const Caso &node)        = 0;
-    virtual void visit(const Escolha &node)        = 0;
+    virtual void visit(const Caso &node)      = 0;
+    virtual void visit(const Escolha &node)   = 0;
     virtual void visit(const Block &node)     = 0;
     virtual void visit(const Seja_decl &node) = 0;
     virtual void visit(const Atrib &node)     = 0;

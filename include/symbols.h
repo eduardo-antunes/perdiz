@@ -29,7 +29,7 @@ public:
     void add(Str name, Tipo tipo) { symbols_.push_back({ name, tipo }); }
 
     // Impressão legível da tabela
-    void print_table(String_repo &strings) const;
+    void print(String_repo &strings) const;
 
 private:
     // Metadados de cada símbolo na tabela

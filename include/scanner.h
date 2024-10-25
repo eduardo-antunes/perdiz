@@ -15,8 +15,8 @@ using ch32 = utf8proc_int32_t;
 // Analisador léxico
 class Scanner : public DiagGen {
 public:
-    Scanner(const char *source_code, String_repo &strings)
-        : strings_(strings), start_(source_code), length_(0)
+    Scanner(const char *source_code, String_repo &strings, DiagnosticVec &diags)
+        : DiagGen(diags), strings_(strings), start_(source_code), length_(0)
         , col_(1), end_col_(1), line_(1), real_(0), integral_(0) {}
 
     // Analisa o código a partir da última posição e gera um único token,

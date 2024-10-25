@@ -3,13 +3,13 @@
 
 // Tipos nativos da linguagem
 enum Tipo : int {
-    TIPO_AUSENTE = 0 , // inválido
-    TIPO_INTEIRO     ,
-    TIPO_REAL        ,
-    TIPO_LOGICO      ,
-    TIPO_CARACTERE   ,
-    TIPO_TEXTO       ,
-    NUM_TIPOS        ,
+    TIPO_VAZIO = 0 ,
+    TIPO_INTEIRO   ,
+    TIPO_REAL      ,
+    TIPO_LOGICO    ,
+    TIPO_CARACTERE ,
+    TIPO_TEXTO     ,
+    NUM_TIPOS      ,
 };
 
 // Representações textuais dos tipos, definidas no arquivo src/data.cpp. Ao

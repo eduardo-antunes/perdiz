@@ -100,86 +100,125 @@ std::unique_ptr<Stmt> Parser::se() {
             std::move(else_body));
 }
 
-/*
 // Processa um caso em uma estrutura de escolha-caso
 std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
-    Tipo t;
-    switch(current_tok_) {
-        case TOK_CASO: {
-            advance_token(); // consome 'caso'
-            Loc loc = scan_.loc();
-            auto cond = expression(t);
-            if(cond == nullptr) {
-                // Lida com o caso específico de um caso com uma condição vazia
-                if(current_tok_ == TOK_OPEN_PAREN) advance_token();
-                return nullptr;
+    bool ok = true;
+    bool is_caso = (current_tok_.tipo == TOK_CASO);
+    unique_ptr<Expr> cond = nullptr;
+
+    Loc loc = current_tok_.loc;
+    advance_token(); // consome 'caso' ou 'padrão'
+    // Se a palavra-chave 'caso' foi usada, é necessário processar uma condição
+    if(is_caso) {
+        // Produção de erro: condição ausente
+        if(current_tok_.tipo == TOK_OPEN_CURLY) {
+            loc.extend_to(current_tok_.loc);
+            report_error<unique_err>(loc, "condição ausente; quando a "
+                    "palavra-chave 'caso' é usada, uma condição deve ser fornecida");
+            ok = false;
+        } else {
+            Tipo cond_t;
+            loc = current_tok_.loc;
+            cond = expression(cond_t);
+            if(cond == nullptr) ok = false;
+            loc.extend_to(current_tok_.loc);
+
+            // O tipo da condição depende do tipo da variável de controle. NOTA
+            // se o tipo for dado como vazio, nenhuma verificação é feita. Isso
+            // porque esse parâmetro indica que houve um erro na especificação
+            // da variável de controle
+            if(ok && control_t != TIPO_VAZIO && cond_t != control_t) {
+                report_error<incorrect_type>(loc, cond_t, control_t);
+                ok = false;
             }
-            if(t != control_t) {
-                auto msg = format("esperava condição do tipo {}, obtive {}",
-                        tipo_text(control_t), tipo_text(t));
-                report_error(msg, loc);
-                return nullptr;
-            }
-            if(current_tok_ != TOK_OPEN_CURLY)
-                // Caso vazio com fallthrough, como em C#
-                return make_unique<Caso>(std::move(cond), nullptr);
-            auto body = block();
-            if(body == nullptr) return nullptr;
-            return make_unique<Caso>(std::move(cond), std::move(body));
         }
-        case TOK_PADRAO: {
-            advance_token();
-            if(current_tok_ != TOK_OPEN_CURLY)
-                // Não faz realmente sentido declarar um caso padrão vazio,
-                // mas eu não vejo porque reportar isso como um erro
-                return make_unique<Caso>(nullptr, nullptr);
-            auto body = block();
-            if(body == nullptr) return nullptr;
-            return make_unique<Caso>(nullptr, std::move(body));
-        }
-        default:
-            report_unexpected(TOK_CASO);
     }
-    return nullptr;
+    auto body = block();
+    if(body == nullptr || !ok) return nullptr;
+    return make_unique<Caso>(std::move(cond), std::move(body));
 }
 
 // Processa uma estrutura escolha-caso
 std::unique_ptr<Stmt> Parser::escolha() {
+    Str name;
+    bool ok = true;
+    bool is_const = false;
+    Tipo control_t = TIPO_VAZIO;
+    Symbol_id control = NO_SYMBOL;
+    Loc open_curly = current_tok_.loc;
     advance_token(); // consome 'escolha'
-    // Sim, esse código foi repetido da expressão primária. Também não gostei,
-    // mas vai ser assim temporariamente
-    Symbol_id ctrl = NO_SYMBOL;
-    Tipo ctrl_t = TIPO_LOGICO;
-    if(current_tok_ == TOK_IDENT || current_tok_ == TOK_CONST) {
-        Str name = intern_token();
-        ctrl = ns_.resolve(name);
-        if(ctrl == NO_SYMBOL) {
-            report_sym("de controle desconhecida");
-            return nullptr;
-        }
-        ctrl_t = (*table_)[ctrl].tipo;
-        advance_token();
+
+    // Eu acho hilário o fato de que o escolha-caso é internamente implementado
+    // usando um switch-case. Os deuses da programação têm bom humor
+    switch(current_tok_.tipo) {
+        case TOK_OPEN_CURLY:
+            // Quando a variável de controle é omitida, o escolha-caso vira
+            // meramente um atalho para a escrita de cadeias se-senão arbitrárias
+            control_t = TIPO_LOGICO;
+            open_curly = current_tok_.loc;
+            advance_token(); // consome '{'
+            break;
+        case TOK_CONST:
+            is_const = true;
+            // fallthrough
+        case TOK_IDENT:
+            name = intern_token();
+            control = names_.resolve(name);
+            if(control == NO_SYMBOL) {
+                report_error<undefined_ref>(current_tok_.loc,
+                        scan_.peek_text(), is_const);
+                ok = false;
+                // Aqui o tipo é deixado como vazio
+                break;
+            }
+            control_t = table_->get_tipo(control);
+            advance_token(); // consome variável de controle
+            open_curly = current_tok_.loc;
+            if(current_tok_.tipo != TOK_OPEN_CURLY) {
+                report_error<unique_err>(current_tok_.loc,
+                        "após a palavra-chave 'escolha', espera-se apenas uma "
+                        "variável ou constante de controle");
+                ok = false;
+                sync(); // procura '{'
+            }
+            if(current_tok_.tipo == TOK_OPEN_CURLY) {
+                open_curly = current_tok_.loc;
+                advance_token(); // consome '{'
+            }
+            break;
+        default:
+            report_error<unexpected_token>(current_tok_,
+                    vector{ TOK_OPEN_CURLY, TOK_IDENT, TOK_CONST });
+            ok = false;
+            sync(); // procura '{'
+            // O tipo aqui também é deixado como vazio
+            if(current_tok_.tipo == TOK_OPEN_CURLY) {
+                open_curly = current_tok_.loc;
+                advance_token(); // consome '{'
+            }
     }
-    if(current_tok_ != TOK_OPEN_CURLY) {
-        report_unexpected(TOK_OPEN_CURLY);
-        return nullptr;
-    }
-    advance_token(); // consome '}'
+
+    // Agora, processam-se os casos
+    // TODO verificar que há apenas um caso padrão!
     vector<unique_ptr<Caso>> casos;
-    while(current_tok_ != TOK_CLOSE_CURLY && current_tok_ != TOK_END) {
-        sync();
-        auto c = caso(ctrl_t);
-        if(c == nullptr) continue;
-        casos.push_back(std::move(c));
+    while(current_tok_.tipo != TOK_CLOSE_CURLY
+            && current_tok_.tipo != TOK_END) {
+        auto caso = Parser::caso(control_t);
+        if(caso == nullptr) {
+            sync(); // procura 'caso'
+            ok = false;
+            continue;
+        }
+        casos.push_back(std::move(caso));
     }
-    if(current_tok_ != TOK_CLOSE_CURLY) {
-        report_unexpected(TOK_CLOSE_CURLY);
-        return nullptr;
-    }
-    advance_token(); // consome '}'
-    return make_unique<Escolha>(ctrl, std::move(casos));
+    if(current_tok_.tipo != TOK_CLOSE_CURLY) {
+        report_error<unique_err>(open_curly, "chave aberta não foi fechada");
+        ok = false;
+    } else advance_token(); // consome '}'
+
+    if(!ok) return nullptr;
+    return make_unique<Escolha>(control, std::move(casos));
 }
-*/
 
 // Processa uma declaração de variável ou constante. Introduz um novo
 // símbolo no escopo atual, o que se reflete na tabela
@@ -205,7 +244,7 @@ unique_ptr<Stmt> Parser::seja() {
     }
     advance_token(); // consome identificador
 
-    Tipo tipo_anotado = TIPO_AUSENTE;
+    Tipo tipo_anotado = TIPO_VAZIO;
     if(current_tok_.tipo == TOK_TIPO) {
         tipo_anotado = static_cast<Tipo>(scan_.last_int());
         advance_token(); // consome a anotação de tipo
@@ -219,7 +258,7 @@ unique_ptr<Stmt> Parser::seja() {
     Tipo t;
     auto expr = expression(t);
     if(expr == nullptr) return nullptr;
-    if(tipo_anotado != TIPO_AUSENTE && t != tipo_anotado) {
+    if(tipo_anotado != TIPO_VAZIO && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
         report_error<incorrect_type>(current_tok_.loc, t, tipo_anotado);
         return nullptr;
@@ -275,11 +314,9 @@ unique_ptr<Stmt> Parser::stmt() {
         case TOK_ENQUANTO:
             ret = enquanto();
             break;
-        /*
         case TOK_ESCOLHA:
             ret = escolha();
             break;
-        */
         case TOK_SE:
             ret = se();
             break;

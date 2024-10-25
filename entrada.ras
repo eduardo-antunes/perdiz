@@ -1,15 +1,12 @@
-seja olá = 5
-seja precisão real = 3.14
-enquanto precisão == 0 {
-    seja x = "Olá, mundo"
-}
-
-se olá <= 5 + 6 {
-    seja y = verdadeiro
-    y = falso
-} senão se precisão * 0 == 0 {
-    seja y = 2.0
-    y = y + 1
-} senão {
-    seja PI = 3.14
+seja olá = "oi"
+escolha olá
+    caso "saudações" {
+        seja PI = 3.14
+    }
+    caso "hallo" {
+        seja PI = "π"
+    }
+    padrão {
+        seja olá = 0
+    }
 }
