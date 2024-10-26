@@ -23,7 +23,7 @@ unique_ptr<Stmt> Parser::enquanto() {
     // Produção de erro: condição ausente
     if(current_tok_.tipo == TOK_OPEN_CURLY) {
         loc.extend_to(current_tok_.loc);
-        report_error<unique_err>(loc, "condição ausente no 'enquanto'");
+        report<unique_err>(loc, "condição ausente no 'enquanto'");
         ok = false;
     } else {
         // Processa a condição
@@ -34,7 +34,7 @@ unique_ptr<Stmt> Parser::enquanto() {
 
         // O tipo da condição deve sempre ser lógico
         if(ok && cond_t != TIPO_LOGICO) {
-            report_error<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            report<incorrect_type>(loc, cond_t, TIPO_LOGICO);
             ok = false;
         }
     }
@@ -55,7 +55,7 @@ std::unique_ptr<Stmt> Parser::se() {
     // Produção de erro: condição ausente
     if(current_tok_.tipo == TOK_OPEN_CURLY) {
         loc.extend_to(current_tok_.loc);
-        report_error<unique_err>(loc, "condição ausente no 'se'");
+        report<unique_err>(loc, "condição ausente no 'se'");
         ok = false;
     } else {
         // Processa a condição
@@ -66,7 +66,7 @@ std::unique_ptr<Stmt> Parser::se() {
 
         // O tipo da condição deve ser sempre lógico
         if(ok && cond_t != TIPO_LOGICO) {
-            report_error<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            report<incorrect_type>(loc, cond_t, TIPO_LOGICO);
             ok = false;
         }
     }
@@ -91,7 +91,7 @@ std::unique_ptr<Stmt> Parser::se() {
             else_body = se();
             break;
         default:
-            report_error<unexpected_token2>(current_tok_,
+            report_syntax<unexpected_token2>(current_tok_,
                     "um bloco ou um 'se' seguido por uma condição");
             return nullptr;
     }
@@ -102,10 +102,21 @@ std::unique_ptr<Stmt> Parser::se() {
 
 // Processa um caso em uma estrutura de escolha-caso
 std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
-    bool ok = true;
-    bool is_caso = (current_tok_.tipo == TOK_CASO);
+    bool ok = true, is_caso;
     unique_ptr<Expr> cond = nullptr;
-
+    unique_ptr<Block> body = nullptr;
+    switch(current_tok_.tipo) {
+        case TOK_PADRAO:
+            is_caso = false;
+            break;
+        case TOK_CASO:
+            is_caso = true;
+            break;
+        default:
+            report_syntax<unexpected_token>(current_tok_,
+                    vector{ TOK_CASO, TOK_PADRAO });
+            return nullptr;
+    }
     Loc loc = current_tok_.loc;
     advance_token(); // consome 'caso' ou 'padrão'
     // Se a palavra-chave 'caso' foi usada, é necessário processar uma condição
@@ -113,7 +124,7 @@ std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
         // Produção de erro: condição ausente
         if(current_tok_.tipo == TOK_OPEN_CURLY) {
             loc.extend_to(current_tok_.loc);
-            report_error<unique_err>(loc, "condição ausente; quando a "
+            report<unique_err>(loc, "condição ausente; quando a "
                     "palavra-chave 'caso' é usada, uma condição deve ser fornecida");
             ok = false;
         } else {
@@ -128,13 +139,18 @@ std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
             // porque esse parâmetro indica que houve um erro na especificação
             // da variável de controle
             if(ok && control_t != TIPO_VAZIO && cond_t != control_t) {
-                report_error<incorrect_type>(loc, cond_t, control_t);
+                report<incorrect_type>(loc, cond_t, control_t);
                 ok = false;
             }
         }
     }
-    auto body = block();
-    if(body == nullptr || !ok) return nullptr;
+    if(!is_caso || (current_tok_.tipo != TOK_CASO
+            && current_tok_.tipo != TOK_PADRAO)) {
+        body = block();
+        if(body == nullptr)
+            ok = false;
+    }
+    if(!ok) return nullptr;
     return make_unique<Caso>(std::move(cond), std::move(body));
 }
 
@@ -165,32 +181,31 @@ std::unique_ptr<Stmt> Parser::escolha() {
             name = intern_token();
             control = names_.resolve(name);
             if(control == NO_SYMBOL) {
-                report_error<undefined_ref>(current_tok_.loc,
+                // Aqui o tipo é deixado como vazio. Não há necessidade de
+                // entrar em pânico aqui; está tudo sob controle!
+                report<undefined_ref>(current_tok_.loc,
                         scan_.peek_text(), is_const);
                 ok = false;
-                // Aqui o tipo é deixado como vazio
-                break;
-            }
-            control_t = table_->get_tipo(control);
+            } else control_t = table_->get_tipo(control);
             advance_token(); // consome variável de controle
             open_curly = current_tok_.loc;
             if(current_tok_.tipo != TOK_OPEN_CURLY) {
-                report_error<unique_err>(current_tok_.loc,
+                report_syntax<unique_err>(current_tok_.loc,
                         "após a palavra-chave 'escolha', espera-se apenas uma "
                         "variável ou constante de controle");
                 ok = false;
-                sync(); // procura '{'
+                sync();
             }
             if(current_tok_.tipo == TOK_OPEN_CURLY) {
                 open_curly = current_tok_.loc;
                 advance_token(); // consome '{'
-            }
+            } else return nullptr; // sintaxe quebrada demais
             break;
         default:
-            report_error<unexpected_token>(current_tok_,
+            report_syntax<unexpected_token>(current_tok_,
                     vector{ TOK_OPEN_CURLY, TOK_IDENT, TOK_CONST });
             ok = false;
-            sync(); // procura '{'
+            sync();
             // O tipo aqui também é deixado como vazio
             if(current_tok_.tipo == TOK_OPEN_CURLY) {
                 open_curly = current_tok_.loc;
@@ -205,14 +220,19 @@ std::unique_ptr<Stmt> Parser::escolha() {
             && current_tok_.tipo != TOK_END) {
         auto caso = Parser::caso(control_t);
         if(caso == nullptr) {
-            sync(); // procura 'caso'
+            // Procuramos por 'caso' ou 'padrão' para sincronizar
+            while(current_tok_.tipo != TOK_CASO
+                    && current_tok_.tipo != TOK_PADRAO
+                    && current_tok_.tipo != TOK_CLOSE_CURLY
+                    && current_tok_.tipo !=  TOK_END)
+                advance_token();
             ok = false;
             continue;
         }
         casos.push_back(std::move(caso));
     }
     if(current_tok_.tipo != TOK_CLOSE_CURLY) {
-        report_error<unique_err>(open_curly, "chave aberta não foi fechada");
+        report_syntax<unique_err>(open_curly, "chave aberta não foi fechada");
         ok = false;
     } else advance_token(); // consome '}'
 
@@ -232,14 +252,14 @@ unique_ptr<Stmt> Parser::seja() {
         case TOK_IDENT:
             break;
         default:
-            report_error<unexpected_token>(current_tok_,
+            report_syntax<unexpected_token>(current_tok_,
                     vector{ TOK_IDENT, TOK_CONST });
             return nullptr;
     }
     Str name = intern_token();
     Symbol_id sym = names_.resolve_local(name);
     if(sym != NO_SYMBOL) {
-        report_error<redeclaration>(current_tok_.loc, scan_.peek_text(), is_const);
+        report<redeclaration>(current_tok_.loc, scan_.peek_text(), is_const);
         return nullptr;
     }
     advance_token(); // consome identificador
@@ -250,7 +270,7 @@ unique_ptr<Stmt> Parser::seja() {
         advance_token(); // consome a anotação de tipo
     }
     if(current_tok_.tipo != TOK_EQUAL) {
-        report_error<unexpected_token>(current_tok_, TOK_EQUAL);
+        report_syntax<unexpected_token>(current_tok_, TOK_EQUAL);
         return nullptr;
     }
     advance_token(); // consome '='
@@ -260,7 +280,7 @@ unique_ptr<Stmt> Parser::seja() {
     if(expr == nullptr) return nullptr;
     if(tipo_anotado != TIPO_VAZIO && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
-        report_error<incorrect_type>(current_tok_.loc, t, tipo_anotado);
+        report<incorrect_type>(current_tok_.loc, t, tipo_anotado);
         return nullptr;
     }
 
@@ -277,19 +297,19 @@ unique_ptr<Stmt> Parser::seja() {
 unique_ptr<Stmt> Parser::atrib() {
     Str name = intern_token();
     if(current_tok_.tipo == TOK_CONST) {
-        report_error<change_const>(current_tok_.loc, scan_.peek_text());
+        report<change_const>(current_tok_.loc, scan_.peek_text());
         return nullptr;
     }
     Symbol_id sym = names_.resolve(name);
     if(sym == NO_SYMBOL) {
-        report_error<undefined_ref>(current_tok_.loc, scan_.peek_text(), false);
+        report<undefined_ref>(current_tok_.loc, scan_.peek_text(), false);
         return nullptr;
     }
     Tipo tipo = table_->get_tipo(sym);
 
     advance_token(); // consome identificador
     if(current_tok_.tipo != TOK_EQUAL) {
-        report_error<unexpected_token>(current_tok_, TOK_EQUAL);
+        report_syntax<unexpected_token>(current_tok_, TOK_EQUAL);
         return nullptr;
     }
     advance_token(); // consome '='
@@ -301,7 +321,7 @@ unique_ptr<Stmt> Parser::atrib() {
     loc.extend_to(current_tok_.loc);
 
     if(t != tipo) {
-        report_error<incorrect_type>(loc, t, tipo);
+        report<incorrect_type>(loc, t, tipo);
         return nullptr;
     }
 
@@ -332,9 +352,8 @@ unique_ptr<Stmt> Parser::stmt() {
             ret = atrib();
             break;
         default:
-            report_error<unexpected_token>(current_tok_,
-                    vector{ TOK_ENQUANTO, TOK_SE, TOK_OPEN_CURLY, TOK_SEJA,
-                        TOK_IDENT, TOK_CONST });
+            report_syntax<unexpected_token2>(current_tok_,
+                    "uma instrução qualquer");
     }
     // Ponto-e-vírgula é opcional e ignorado ao final de toda instrução
     while(current_tok_.tipo == TOK_SEMI)
@@ -358,8 +377,15 @@ unique_ptr<Block> Parser::statements() {
 
 // Processa um bloco de instruções, delimitado por {}
 unique_ptr<Block> Parser::block() {
-    Loc open_curly = current_tok_.loc;
-    advance_token(); // consome '{'
+    Loc open_curly;
+    if(current_tok_.tipo != TOK_OPEN_CURLY) {
+        report_syntax<unexpected_token>(current_tok_, TOK_OPEN_CURLY);
+        sync(); // tentativa de recuperação
+    }
+    if(current_tok_.tipo == TOK_OPEN_CURLY) {
+        open_curly = current_tok_.loc;
+        advance_token(); // consome '{'
+    } else return nullptr;
 
     // Um bloco de instruções define um escopo local
     names_.init_scope();
@@ -367,7 +393,7 @@ unique_ptr<Block> Parser::block() {
     names_.del_scope();
 
     if(current_tok_.tipo != TOK_CLOSE_CURLY) {
-        report_error<unique_err>(open_curly, "chave aberta não foi fechada");
+        report_syntax<unique_err>(open_curly, "chave aberta não foi fechada");
         return nullptr;
     }
     advance_token(); // consome '}'

@@ -55,7 +55,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
             sym = names_.resolve(name);
             if(sym == NO_SYMBOL) {
                 // Referência indefinida :O
-                report_error<undefined_ref>(current_tok_.loc,
+                report<undefined_ref>(current_tok_.loc,
                         scan_.peek_text(), is_const);
                 // Consumimos o token para evitar travamentos
                 advance_token();
@@ -71,7 +71,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
             advance_token(); // consome '('
             expr = expression(tipo);
             if(current_tok_.tipo != TOK_CLOSE_PAREN) {
-                report_error<unique_err>(open_paren,
+                report_syntax<unique_err>(open_paren,
                         "parêntese aberto não foi fechado");
                 return nullptr;
             }
@@ -79,7 +79,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
 
         default:
             // Erro: não foi encontrado um valor ou expressão entre parênteses!
-            report_error<unexpected_token2>(current_tok_,
+            report_syntax<unexpected_token2>(current_tok_,
                     "um valor ou expressão entre parênteses");
             return nullptr;
 
@@ -114,14 +114,14 @@ unique_ptr<Expr> Parser::unary_expr(Tipo &tipo) {
     switch(op) {
         case UNOP_MINUS:
             if(tipo != TIPO_INTEIRO && tipo != TIPO_REAL) {
-                report_error<incorrect_type>(loc, tipo,
+                report<incorrect_type>(loc, tipo,
                         vector{ TIPO_REAL, TIPO_INTEIRO });
                 return nullptr;
             }
             break;
         case UNOP_NEG:
             if(tipo != TIPO_LOGICO) {
-                report_error<incorrect_type>(loc, tipo, TIPO_LOGICO);
+                report<incorrect_type>(loc, tipo, TIPO_LOGICO);
                 return nullptr;
             }
         default:
@@ -210,25 +210,25 @@ bool Parser::check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
     switch(c) {
         case tipo::CHECK_NUMERICO:
             if(lhs != TIPO_INTEIRO && lhs != TIPO_REAL) {
-                report_error<incorrect_type>(lhs_loc, lhs,
+                report<incorrect_type>(lhs_loc, lhs,
                         vector{ TIPO_INTEIRO, TIPO_REAL });
                 ok = false;
             }
             if(rhs != TIPO_INTEIRO && rhs != TIPO_REAL) {
                 if(!ok) panic_ = false; // esse erro também deve ser reportado
-                report_error<incorrect_type>(rhs_loc, rhs,
+                report<incorrect_type>(rhs_loc, rhs,
                         vector{ TIPO_INTEIRO, TIPO_REAL });
                 ok = false;
             }
             break;
         case tipo::CHECK_LOGICO:
             if(lhs != TIPO_LOGICO) {
-                report_error<incorrect_type>(lhs_loc, lhs, TIPO_LOGICO);
+                report<incorrect_type>(lhs_loc, lhs, TIPO_LOGICO);
                 ok = false;
             }
             if(rhs != TIPO_LOGICO) {
                 if(!ok) panic_ = false; // esse erro também deve ser reportado
-                report_error<incorrect_type>(rhs_loc, rhs, TIPO_LOGICO);
+                report<incorrect_type>(rhs_loc, rhs, TIPO_LOGICO);
                 ok = false;
             }
             break;
@@ -243,7 +243,7 @@ bool Parser::check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
 
                 // O erro é reportado no segundo operando, informando que o
                 // tipo esperado é aquele do primeiro operando
-                report_error<incorrect_type>(rhs_loc, rhs, lhs);
+                report<incorrect_type>(rhs_loc, rhs, lhs);
                 ok = false;
             }
             break;

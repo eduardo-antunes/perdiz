@@ -12,7 +12,7 @@ struct Loc {
         // A outra localização deve estar à frente da atual e na mesma linha
         if(line != other.line) return;
         length = other.col - col;
-        assert(length > 0 && "[?] Problemas com localização");
+        assert(length >= 0 && "[?] Problemas com localização");
     }
 };
 

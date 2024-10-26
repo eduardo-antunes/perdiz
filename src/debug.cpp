@@ -129,14 +129,16 @@ private:
         bool padrao = (node.condition == nullptr);
         print_nesting(padrao ? "padrão" : "caso");
 
-        start_nesting();
         if(!padrao) {
+            start_nesting();
             node.condition->accept(*this);
-            print_ind();
+            end_nesting();
         }
-        if(node.body != nullptr)
+        if(node.body != nullptr) {
+            start_nesting();
             node.body->accept(*this);
-        end_nesting();
+            end_nesting();
+        }
         print(")");
     }
 
@@ -216,7 +218,7 @@ private:
     }
 
     void visit(const Text_expr &node) override {
-        print("\"{}\"", strings_.show(node.texto));
+        print("{:?}", strings_.show(node.texto));
     }
 
     // Expressões compostas --------------------------------

@@ -19,14 +19,10 @@ Parser::Parser(const char *source_code, DiagnosticVec &diags)
     , current_tok_(scan_.get_token()) {}
 
 // Avança para o próximo token, retornando o atual
-Token Parser::advance_token() {
+void Parser::advance_token() {
     // Aqui é um bom lugar para ignorar tokens de erro léxico
-    Token tok;
-    do {
-        tok = current_tok_;
-        current_tok_ = scan_.get_token();
-    } while(tok.tipo == TOK_ERROR);
-    return tok;
+    do current_tok_ = scan_.get_token();
+    while(current_tok_.tipo == TOK_ERROR);
 }
 
 // Internaliza o token do texto atual; utilizado no processo de resolução
@@ -47,9 +43,11 @@ void Parser::sync() {
     bool ok = false;
     while(!ok) {
         switch(current_tok_.tipo) {
+            // A escolha adequada dos pontos de sincronização é essencial
             case TOK_SE:
             case TOK_SEJA:
             case TOK_ENQUANTO:
+            case TOK_ESCOLHA:
             case TOK_OPEN_CURLY:
             case TOK_CLOSE_CURLY:
             case TOK_END:

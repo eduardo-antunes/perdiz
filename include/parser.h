@@ -27,7 +27,7 @@ private:
     Token current_tok_;  // token atual (lookahead)
     Namespace names_;    // resolução de nomes
 
-    Token advance_token();
+    void advance_token();
     Str intern_token();
     void sync();
 
@@ -37,7 +37,7 @@ private:
     // do modo de pânico. O método normal é ainda útil para a reportagem de
     // avisos e dicas, que não precisam de pânico
     template<typename T, typename... Args>
-    void report_error(Args... args) {
+    void report_syntax(Args... args) {
         if (panic_) return;
         panic_ = true;
         report<T>(std::forward<Args>(args)...);

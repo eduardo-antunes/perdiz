@@ -1,12 +1,14 @@
 seja olá = "oi"
-escolha olá
-    caso "saudações" {
-        seja PI = 3.14
+escolha olá {
+    caso "saudações"
+    caso "hello" {
+        seja PI real = 3.14
     }
     caso "hallo" {
         seja PI = "π"
     }
+    caso "olá"
     padrão {
-        seja olá = 0
+        seja olá = "e aí"
     }
 }
