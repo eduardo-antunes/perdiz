@@ -57,7 +57,6 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
                 // Referência indefinida :O
                 report<undefined_ref>(current_tok_.loc,
                         scan_.peek_text(), is_const);
-                // Consumimos o token para evitar travamentos
                 advance_token();
                 return nullptr;
             }

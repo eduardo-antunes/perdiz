@@ -53,7 +53,7 @@ private:
     std::unique_ptr<Stmt> atrib();
 
     std::unique_ptr<Stmt> stmt();
-    std::unique_ptr<Block> statements();
+    std::unique_ptr<Block> statements(bool end_curly = false);
     std::unique_ptr<Block> block();
 
     // Expressões (expr.cpp) ---------------------------------------------------

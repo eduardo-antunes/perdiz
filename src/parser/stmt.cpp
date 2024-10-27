@@ -243,6 +243,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
 // Processa uma declaração de variável ou constante. Introduz um novo
 // símbolo no escopo atual, o que se reflete na tabela
 unique_ptr<Stmt> Parser::seja() {
+    bool ok = true;
     bool is_const = false;
     advance_token(); // consome 'seja'
     switch(current_tok_.tipo) {
@@ -260,7 +261,7 @@ unique_ptr<Stmt> Parser::seja() {
     Symbol_id sym = names_.resolve_local(name);
     if(sym != NO_SYMBOL) {
         report<redeclaration>(current_tok_.loc, scan_.peek_text(), is_const);
-        return nullptr;
+        ok = false;
     }
     advance_token(); // consome identificador
 
@@ -276,13 +277,16 @@ unique_ptr<Stmt> Parser::seja() {
     advance_token(); // consome '='
 
     Tipo t;
+    Loc loc = current_tok_.loc;
     auto expr = expression(t);
+    loc.extend_to(current_tok_.loc);
     if(expr == nullptr) return nullptr;
     if(tipo_anotado != TIPO_VAZIO && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
-        report<incorrect_type>(current_tok_.loc, t, tipo_anotado);
-        return nullptr;
+        report<incorrect_type>(loc, t, tipo_anotado);
+        ok = false;
     }
+    if(!ok) return nullptr;
 
     // O símbolo declarado deve ser inserido no namespace e na tabela. NOTA:
     // há aqui a suposição de que o símbolo dessa declaração é o sucessor do
@@ -295,17 +299,19 @@ unique_ptr<Stmt> Parser::seja() {
 
 // Processa uma atribuição simples
 unique_ptr<Stmt> Parser::atrib() {
+    bool ok = true;
+    Tipo tipo = TIPO_VAZIO;
+
+    Loc id_loc = current_tok_.loc;
+    bool is_const = (current_tok_.tipo == TOK_CONST);
+    std::string_view id = scan_.peek_text();
+
     Str name = intern_token();
-    if(current_tok_.tipo == TOK_CONST) {
-        report<change_const>(current_tok_.loc, scan_.peek_text());
-        return nullptr;
-    }
     Symbol_id sym = names_.resolve(name);
     if(sym == NO_SYMBOL) {
-        report<undefined_ref>(current_tok_.loc, scan_.peek_text(), false);
-        return nullptr;
-    }
-    Tipo tipo = table_->get_tipo(sym);
+        if(ok) report<undefined_ref>(id_loc, id, is_const);
+        ok = false;
+    } else tipo = table_->get_tipo(sym);
 
     advance_token(); // consome identificador
     if(current_tok_.tipo != TOK_EQUAL) {
@@ -320,11 +326,17 @@ unique_ptr<Stmt> Parser::atrib() {
     if(expr == nullptr) return nullptr;
     loc.extend_to(current_tok_.loc);
 
-    if(t != tipo) {
+    if(tipo != TIPO_VAZIO && t != tipo) {
         report<incorrect_type>(loc, t, tipo);
-        return nullptr;
+        ok = false;
     }
-
+    if(is_const) {
+        // Esse erro é deixado por último para que sua ocorrência não previna a
+        // reportagem dos outros tipos de erros semânticos que podem rolar
+        report<change_const>(id_loc, id);
+        ok = false;
+    }
+    if(!ok) return nullptr;
     return make_unique<Atrib>(sym, std::move(expr));
 }
 // Processa uma instrução qualquer
@@ -363,10 +375,10 @@ unique_ptr<Stmt> Parser::stmt() {
 
 // Processa uma sequência de instruções. Para caso encontre uma chave
 // fechada (para blocos delimitadas por {}) ou o final do arquivo
-unique_ptr<Block> Parser::statements() {
+unique_ptr<Block> Parser::statements(bool end_curly) {
     vector<unique_ptr<Stmt>> statements;
-    while(current_tok_.tipo != TOK_CLOSE_CURLY
-            && current_tok_.tipo != TOK_END) {
+    while(current_tok_.tipo != TOK_END) {
+        if(end_curly && current_tok_.tipo == TOK_CLOSE_CURLY) break;
         auto node = stmt();
         if(node != nullptr)
             statements.push_back(std::move(node));
@@ -380,7 +392,7 @@ unique_ptr<Block> Parser::block() {
     Loc open_curly;
     if(current_tok_.tipo != TOK_OPEN_CURLY) {
         report_syntax<unexpected_token>(current_tok_, TOK_OPEN_CURLY);
-        sync(); // tentativa de recuperação
+        return nullptr;
     }
     if(current_tok_.tipo == TOK_OPEN_CURLY) {
         open_curly = current_tok_.loc;
@@ -389,7 +401,7 @@ unique_ptr<Block> Parser::block() {
 
     // Um bloco de instruções define um escopo local
     names_.init_scope();
-    auto contents = statements();
+    auto contents = statements(true); // termina com '}'
     names_.del_scope();
 
     if(current_tok_.tipo != TOK_CLOSE_CURLY) {

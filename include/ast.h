@@ -208,9 +208,4 @@ struct Bin_expr : Expr {
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
-// Impressão legível da AST, para fins de depuração do compilador. A árvore é
-// impressa em um formato semelhante ao lisp, sem fontes de ambiguidade como
-// precedência ou associatividade
-void ast_print(const AST_node &node, const String_repo &strings);
-
 #endif // RASCUNHO_AST_H

@@ -40,6 +40,9 @@ Str Parser::intern_token() {
 // A ideia disso é previnir o problema da cascata de erros
 void Parser::sync() {
     if(!panic_) return;
+    // Avançamos pelo menos um token incondicionalmente, para evitar
+    // travamentos aqui
+    advance_token();
     bool ok = false;
     while(!ok) {
         switch(current_tok_.tipo) {
@@ -50,6 +53,8 @@ void Parser::sync() {
             case TOK_ESCOLHA:
             case TOK_OPEN_CURLY:
             case TOK_CLOSE_CURLY:
+            case TOK_CONST:
+            case TOK_IDENT:
             case TOK_END:
                 ok = true;
                 break;
