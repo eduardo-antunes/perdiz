@@ -167,12 +167,14 @@ private:
             start_nesting();
         } else first_ = false;
 
-        bool f = true;
-        for(auto &stmt : node.statements) {
-            if(!f) print("\n");
-            else f = false;
-            stmt->accept(*this);
-        }
+        if(node.statements.size() > 0) {
+            bool f = true;
+            for(auto &stmt : node.statements) {
+                if(!f) print("\n");
+                else f = false;
+                stmt->accept(*this);
+            }
+        } else print(":nada"); // indicação de bloco vazio
         if(not_first) {
             end_nesting();
             print(")");

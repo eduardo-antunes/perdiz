@@ -53,8 +53,8 @@ void Parser::sync() {
             case TOK_ESCOLHA:
             case TOK_OPEN_CURLY:
             case TOK_CLOSE_CURLY:
-            case TOK_CONST:
-            case TOK_IDENT:
+            // case TOK_CONST:
+            // case TOK_IDENT:
             case TOK_END:
                 ok = true;
                 break;

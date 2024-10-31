@@ -5,6 +5,7 @@
 #include "utf8proc.h"
 #include "diagnostics.h"
 
+#include <algorithm>
 #include <string>
 #include <sstream>
 #include <string_view>
@@ -15,6 +16,14 @@ using std::ostringstream;
 #include <fmt/core.h>
 using fmt::print;
 using fmt::format;
+
+// Permite ordenação de diagnósticos. É necessário que os operandos sejam
+// unique_ptr porque, bom, o que é C++ sem sofrimento desnecessário?
+bool operator<(const std::unique_ptr<Diagnostic> &a,
+        const std::unique_ptr<Diagnostic> &b) {
+    // Diagnósticos são simplesmente ordenados por sua localização
+    return a->loc_ < b->loc_;
+}
 
 // Imprime a mensagem de diagnóstico completa
 void Diagnostic::display(string_view filename) {
@@ -96,17 +105,22 @@ namespace parse_diag {
 }
 
 // Exibe todos os diagnósticos
-void DiagnosticVec::display(const char *filename) {
-    int erros = 0, avisos = 0;
-    while(true) {
-        auto diag = pop();
-        if(diag == nullptr) break;
-        switch(diag->kind()) {
+void DiagnosticVec::display(const char *filename, const char *source) {
+    bool first = true;
+    int erros = 0, avisos = 0, dicas = 0;
+    // Antes de mais nada, devem-se ordenar os diagnósticos pela localização
+    std::sort(vec_.begin(), vec_.end());
+    for(auto d = vec_.begin(); d != vec_.end(); ++d) {
+        switch((*d)->kind()) {
             case DIAG_ERROR: ++erros; break;
             case DIAG_WARNING: ++avisos; break;
-            case DIAG_HINT: break;
+            case DIAG_HINT: ++dicas; break;
         }
-        diag->display(filename);
+        if(!first) print("\n");
+        else first = false;
+        (*d)->display(filename);
     }
-    print("{} erros, {} avisos\n", erros, avisos);
+    print("\n{} erros, {} avisos", erros, avisos);
+    if(dicas > 0) print(", {} dicas", dicas);
+    print("\n");
 }

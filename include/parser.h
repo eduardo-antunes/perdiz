@@ -33,9 +33,9 @@ private:
 
     // Tratamento de erros -----------------------------------------------------
 
-    // Wrapper simples do método report que leva em consideração a questão
-    // do modo de pânico. O método normal é ainda útil para a reportagem de
-    // avisos e dicas, que não precisam de pânico
+    // Wrapper do método report feito especificamente para erros sintáticos.
+    // Tais erros devem ser reportados e fazer com que o parser entre em pânico,
+    // a não ser que ele já esteja
     template<typename T, typename... Args>
     void report_syntax(Args... args) {
         if (panic_) return;
@@ -58,11 +58,11 @@ private:
 
     // Expressões (expr.cpp) ---------------------------------------------------
 
-    std::unique_ptr<Expr> expression   (Tipo &tipo);
-    std::unique_ptr<Expr> primary_expr (Tipo &tipo);
-    std::unique_ptr<Expr> unary_expr   (Tipo &tipo);
+    std::unique_ptr<Expr> expression(Tipo &tipo);
+    std::unique_ptr<Expr> primary_expr(Tipo &tipo);
+    std::unique_ptr<Expr> unary_expr(Tipo &tipo);
 
-    std::unique_ptr<Expr> binary_expr  (Tipo &tipo);
+    std::unique_ptr<Expr> binary_expr(Tipo &tipo);
     std::unique_ptr<Expr> binary_rhs(int min_precedence,
             std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo &tipo);
 

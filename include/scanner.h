@@ -16,8 +16,7 @@ using ch32 = utf8proc_int32_t;
 class Scanner : public DiagGen {
 public:
     Scanner(const char *source_code, String_repo &strings, DiagnosticVec &diags)
-        : DiagGen(diags), strings_(strings), start_(source_code), length_(0)
-        , col_(1), end_col_(1), line_(1), real_(0), integral_(0) {}
+        : DiagGen(diags), strings_(strings), start_(source_code) {}
 
     // Analisa o código a partir da última posição e gera um único token,
     // avançando o scanner no processo. É a função principal do Scanner
@@ -37,14 +36,16 @@ public:
 
 private:
     String_repo &strings_; // repositório de strings literais
-    const char *start_;    // referência ao caractere atual no código
-    int length_;           // tamanho do texto do último token, em bytes
-    int col_, end_col_;    // colunas de início e final do último token
-    int line_;             // linha do último token
 
-    double real_;  // valor do último literal real
-    int integral_; // valor do último literal inteiro/lógico
-    Str texto_;    // identificador do último texto internalizado
+    const char *start_; // referência ao caractere atual no código
+    int length_ = 0;    // tamanho do texto do último token, em bytes
+    int col_ = 1;       // coluna de início do último token
+    int end_col_ = 1;   // coluna de final do último token
+    int line_ = 1;      // linha do último token
+
+    double real_ = 0;  // valor do último literal real
+    int integral_ = 0; // valor do último literal inteiro/lógico
+    Str texto_;        // identificador do último texto internalizado
 
     // Retorna o caractere atual no código
     char peek() const { return start_[length_]; }

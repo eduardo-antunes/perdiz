@@ -1,5 +1,6 @@
 # entrada.ras: arquivo de testes
-seja olá = "oi"
+
+seja olá inteiro = "\o\i"
 escolha olá {
     caso "saudações"
     caso "hello" {
@@ -11,6 +12,4 @@ escolha olá {
     caso "oi" {}
     caso "olá"
     padrão {
-        seja olá inteiro = "e aí"
-    }
-}
+        seja saudações = "e aí"

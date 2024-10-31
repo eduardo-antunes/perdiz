@@ -41,6 +41,11 @@ protected:
     virtual std::string message() const = 0;
 };
 
+// Permite ordenação de diagnósticos. É necessário que os operandos sejam
+// unique_ptr porque, bom, o que é C++ sem sofrimento desnecessário?
+bool operator<(const std::unique_ptr<Diagnostic> &a,
+        const std::unique_ptr<Diagnostic> &b);
+
 // Um erro constitui um diagnóstico irrecuperável, que previne que a compilação
 // possa ser completa com sucesso
 class Error : public Diagnostic {
@@ -83,19 +88,12 @@ private:
 // Vetor de diagnósticos
 class DiagnosticVec {
 public:
-    std::unique_ptr<Diagnostic> pop() {
-        if(vec_.empty()) return nullptr;
-        auto d = std::move(vec_.back());
-        vec_.pop_back();
-        return d;
-    }
-
     void push(std::unique_ptr<Diagnostic> d) {
         vec_.push_back(std::move(d));
     }
 
     // Exibe todos os diagnósticos
-    void display(const char *filename);
+    void display(const char *filename, const char *source);
 
 private:
     std::vector<std::unique_ptr<Diagnostic>> vec_;

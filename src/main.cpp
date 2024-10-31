@@ -49,7 +49,7 @@ int main() {
 
 
     section("\nDiagnósticos");
-    diags.display(filename);
+    diags.display(filename, source);
 
     delete[] source;
     return 0;

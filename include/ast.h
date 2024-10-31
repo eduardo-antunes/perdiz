@@ -46,7 +46,7 @@ struct AST_visitor {
     virtual void visit(const Int_expr &node)   = 0;
     virtual void visit(const Real_expr &node)  = 0;
     virtual void visit(const Log_expr &node)   = 0;
-    virtual void visit(const Text_expr &node)   = 0;
+    virtual void visit(const Text_expr &node)  = 0;
     virtual void visit(const Unary_expr &node) = 0;
     virtual void visit(const Bin_expr &node)   = 0;
 };
