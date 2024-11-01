@@ -50,12 +50,12 @@ enum Token_t {
     NUM_TOKENS,
 };
 
-// Representações textuais dos tipos de tokens, definidas no arquivo src/data.cpp,
-// para fins de depuração apenas. Definidas em src/data.cpp
+// Representações textuais dos tipos de tokens, definidas no arquivo src/enums.cpp,
+// para fins de depuração apenas
 extern const char *const token_debug_text [NUM_TOKENS];
 
 // Representações textuais dos tipos de tokens para fins de mensagens de erro.
-// Definidas em src/data.cpp
+// Definidas em src/enums.cpp
 extern const char *const token_text [NUM_TOKENS];
 
 // Um token é definido por seu tipo e sua localização

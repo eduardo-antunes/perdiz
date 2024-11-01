@@ -131,10 +131,10 @@ const char *const operator_text [NUM_OPS] = {
 
 // Representações textuais dos tipos
 const char *tipo_text [NUM_TIPOS] = {
-    "<ausente>" ,
-    "inteiro"   ,
-    "real"      ,
-    "lógico"    ,
-    "caractere" ,
-    "texto"     ,
+    "<inválido>" ,
+    "inteiro"    ,
+    "real"       ,
+    "lógico"     ,
+    "caractere"  ,
+    "texto"      ,
 };

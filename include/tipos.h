@@ -3,16 +3,16 @@
 
 // Tipos nativos da linguagem
 enum Tipo : int {
-    TIPO_VAZIO = 0 ,
-    TIPO_INTEIRO   ,
-    TIPO_REAL      ,
-    TIPO_LOGICO    ,
-    TIPO_CARACTERE ,
-    TIPO_TEXTO     ,
-    NUM_TIPOS      ,
+    TIPO_INVALIDO = 0 ,
+    TIPO_INTEIRO      ,
+    TIPO_REAL         ,
+    TIPO_LOGICO       ,
+    TIPO_CARACTERE    ,
+    TIPO_TEXTO        ,
+    NUM_TIPOS         ,
 };
 
-// Representações textuais dos tipos, definidas no arquivo src/data.cpp. Ao
+// Representações textuais dos tipos, definidas no arquivo src/enums.cpp. Ao
 // modificar a enumeração acima, seja responsável e atualize essa função também.
 extern const char *tipo_text [NUM_TIPOS];
 

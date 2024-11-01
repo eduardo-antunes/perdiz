@@ -136,10 +136,10 @@ std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
             loc.extend_to(current_tok_.loc);
 
             // O tipo da condição depende do tipo da variável de controle. NOTA
-            // se o tipo for dado como vazio, nenhuma verificação é feita. Isso
+            // se o tipo for dado como inválido, nenhuma verificação é feita. Isso
             // porque esse parâmetro indica que houve um erro na especificação
             // da variável de controle
-            if(ok && control_t != TIPO_VAZIO && cond_t != control_t) {
+            if(ok && control_t != TIPO_INVALIDO && cond_t != control_t) {
                 report<unexpected_type>(loc, cond_t, control_t);
                 ok = false;
             }
@@ -160,7 +160,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
     Str name;
     bool ok = true;
     bool is_const = false;
-    Tipo control_t = TIPO_VAZIO;
+    Tipo control_t = TIPO_INVALIDO;
     Symbol_id control = NO_SYMBOL;
     Loc open_curly = current_tok_.loc;
     advance_token(); // consome 'escolha'
@@ -182,7 +182,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
             name = intern_token();
             control = names_.resolve(name);
             if(control == NO_SYMBOL) {
-                // Aqui o tipo é deixado como vazio. Não há necessidade de
+                // Aqui o tipo é deixado como inválido. Não há necessidade de
                 // entrar em pânico aqui; está tudo sob controle!
                 report<undefined_ref>(current_tok_.loc,
                         scan_.peek_text(), is_const);
@@ -207,7 +207,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
                     vector{ TOK_OPEN_CURLY, TOK_IDENT, TOK_CONST });
             ok = false;
             sync();
-            // O tipo aqui também é deixado como vazio
+            // O tipo aqui também é deixado como inválido
             if(current_tok_.tipo == TOK_OPEN_CURLY) {
                 open_curly = current_tok_.loc;
                 advance_token(); // consome '{'
@@ -266,7 +266,7 @@ unique_ptr<Stmt> Parser::seja() {
     }
     advance_token(); // consome identificador
 
-    Tipo tipo_anotado = TIPO_VAZIO;
+    Tipo tipo_anotado = TIPO_INVALIDO;
     if(current_tok_.tipo == TOK_TIPO) {
         tipo_anotado = static_cast<Tipo>(scan_.last_int());
         advance_token(); // consome a anotação de tipo
@@ -282,10 +282,12 @@ unique_ptr<Stmt> Parser::seja() {
     auto expr = expression(t);
     loc.extend_to(current_tok_.loc);
     if(expr == nullptr) return nullptr;
-    if(tipo_anotado != TIPO_VAZIO && t != tipo_anotado) {
-        // Erro de tipo: anotação não bate com o tipo real
+    if(tipo_anotado != TIPO_INVALIDO && t != tipo_anotado) {
+        // Erro de tipo: anotação não bate com o tipo real. Para evitar cascatas
+        // de erros sem sentido, se a execução tomar esse caminho, uma definição
+        // de tipo inválid é criada
         report<unexpected_type>(loc, t, tipo_anotado);
-        ok = false;
+        t = TIPO_INVALIDO;
     }
     if(!ok) return nullptr;
 
@@ -301,7 +303,7 @@ unique_ptr<Stmt> Parser::seja() {
 // Processa uma atribuição simples
 unique_ptr<Stmt> Parser::atrib() {
     bool ok = true;
-    Tipo tipo = TIPO_VAZIO;
+    Tipo tipo = TIPO_INVALIDO;
 
     Loc id_loc = current_tok_.loc;
     bool is_const = (current_tok_.tipo == TOK_CONST);
@@ -327,7 +329,7 @@ unique_ptr<Stmt> Parser::atrib() {
     if(expr == nullptr) return nullptr;
     loc.extend_to(current_tok_.loc);
 
-    if(tipo != TIPO_VAZIO && t != tipo) {
+    if(tipo != TIPO_INVALIDO && t != tipo) {
         report<unexpected_type>(loc, t, tipo);
         ok = false;
     }

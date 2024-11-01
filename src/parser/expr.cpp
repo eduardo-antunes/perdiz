@@ -27,7 +27,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
     Symbol_id sym;
     Str name;
 
-    tipo = TIPO_VAZIO; // inicialmente, não se sabe o tipo
+    tipo = TIPO_INVALIDO; // inicialmente, não se sabe o tipo
     unique_ptr<Expr> expr = nullptr;
     switch(current_tok_.tipo) {
         case TOK_INTEIRO:
@@ -205,6 +205,11 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
 // Verifica os tipos dos operandos de uma expressão binária
 bool Parser::check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
         Tipo rhs, Loc rhs_loc) {
+    // O tipo inválido sinaliza a ocorrência de um erro anterior e "desliga"
+    // a verificação de tipos
+    if(lhs == TIPO_INVALIDO || rhs  == TIPO_INVALIDO)
+        return true;
+
     bool ok = true;
     tipo::Checking c = operator_check(op);
     switch(c) {

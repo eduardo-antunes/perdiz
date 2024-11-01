@@ -34,7 +34,7 @@ enum Operator {
     NUM_OPS,
 };
 
-// Representações textuais dos operadores, definidas no arquivo src/data.cpp.
+// Representações textuais dos operadores, definidas no arquivo src/enums.cpp.
 // Ao modificar a enumeração acima, seja responsável e atualize esse vetor também
 extern const char *const operator_text [NUM_OPS];
 

@@ -11,7 +11,7 @@ sources = files(
 
   'src/op.cpp'          ,
   'src/str.cpp'         ,
-  'src/data.cpp'        ,
+  'src/enums.cpp'       ,
   'src/main.cpp'        ,
   'src/debug.cpp'       ,
   'src/symbols.cpp'     ,
