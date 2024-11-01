@@ -1,4 +1,3 @@
-#include "diagnostics.h"
 #include "str.h"
 #include "tokens.h"
 #include "symbols.h"
@@ -9,10 +8,12 @@
 using std::make_unique;
 
 #include "parser.h"
+#include "diagnostics/core.h"
+#include "diagnostics/parser.h"
 using namespace parse_diag;
 
-Parser::Parser(const char *source_code, DiagnosticVec &diags)
-    : DiagGen(diags)
+Parser::Parser(const char *source_code, Diagnostics &diags)
+    : Doctor(diags)
     , table_(make_unique<Sym_table>())
     , strings_(make_unique<String_repo>())
     , scan_(source_code, *strings_, diags)

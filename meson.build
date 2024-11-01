@@ -5,7 +5,7 @@ project('rascunho', 'cpp',
 inc_dir = include_directories('include')
 sources = files(
   'src/scanner.cpp'        ,
-  'src/parser/main.cpp'    ,
+  'src/parser/core.cpp'    ,
   'src/parser/expr.cpp'    ,
   'src/parser/stmt.cpp'    ,
 

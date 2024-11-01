@@ -17,7 +17,7 @@ void tokenize(const char *source_code) {
     bool first_line = true;
 
     String_repo strings;
-    DiagnosticVec diags;
+    Diagnostics diags;
     Scanner scan(source_code, strings, diags);
     while(true) {
         Token tok = scan.get_token();

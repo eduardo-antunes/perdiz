@@ -1,5 +1,3 @@
-#include <utf8proc.h>
-
 #include <cctype>
 #include <sstream>
 #include <string_view>
@@ -8,6 +6,9 @@ using std::string_view;
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
+#include <utf8proc.h>
+
+#include "diagnostics/scanner.h"
 using namespace scan_diag;
 
 #define END '\0'

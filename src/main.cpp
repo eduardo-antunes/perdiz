@@ -1,7 +1,8 @@
 #include "debug.h"
 #include "parser.h"
-#include "diagnostics.h"
+#include "diagnostics/core.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fmt/core.h>
 using fmt::print;
@@ -37,7 +38,7 @@ int main() {
     section("Tokens");
     tokenize(source);
 
-    DiagnosticVec diags;
+    Diagnostics diags;
     Parser parser(source, diags);
     auto ast = parser.parse_program();
     if(ast != nullptr) {
@@ -49,7 +50,9 @@ int main() {
 
 
     section("\nDiagnósticos");
-    diags.display(filename, source);
+    // Faz mais sentido exibir os diagnósticos ordenados por sua localização
+    std::sort(diags.begin(), diags.end());
+    display_diagnostics(diags, filename, source);
 
     delete[] source;
     return 0;

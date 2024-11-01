@@ -1,7 +1,7 @@
 #ifndef RASCUNHO_TOKENS_H
 #define RASCUNHO_TOKENS_H
 
-#include "loc.h"
+#include "diagnostics/loc.h"
 
 // Tipos de tokens reconhecidos na linguagem rascunho
 enum Token_t {

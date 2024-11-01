@@ -1,5 +1,5 @@
-#ifndef RASCUNHO_LOC_H
-#define RASCUNHO_LOC_H
+#ifndef RASCUNHO_DIAG_LOC_H
+#define RASCUNHO_DIAG_LOC_H
 
 #include <cassert>
 
@@ -27,4 +27,4 @@ inline bool operator<(const Loc &a, const Loc &b) {
     return a.col < b.col;
 }
 
-#endif // RASCUNHO_LOC_H
+#endif // RASCUNHO_DIAG_LOC_H

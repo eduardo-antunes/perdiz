@@ -13,3 +13,5 @@ escolha olá {
     caso "olá"
     padrão {
         seja saudações = "e aí"
+    }
+}

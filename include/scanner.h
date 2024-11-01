@@ -6,17 +6,17 @@
 
 #include "str.h"
 #include "tokens.h"
-#include "diagnostics.h"
+#include "diagnostics/core.h"
 
 // Caractere de 32 bits, armazena um codepoint de Unicode. Um único codepoint
 // basta para representar qualquer letra na língua portuguesa
 using ch32 = utf8proc_int32_t;
 
 // Analisador léxico
-class Scanner : public DiagGen {
+class Scanner : public Doctor {
 public:
-    Scanner(const char *source_code, String_repo &strings, DiagnosticVec &diags)
-        : DiagGen(diags), strings_(strings), start_(source_code) {}
+    Scanner(const char *source_code, String_repo &strings, Diagnostics &diags)
+        : Doctor(diags), strings_(strings), start_(source_code) {}
 
     // Analisa o código a partir da última posição e gera um único token,
     // avançando o scanner no processo. É a função principal do Scanner
@@ -71,53 +71,6 @@ private:
     Token_t identifier_token(bool upper);
 
     void skip_useless();
-};
-
-// Diagnósticos léxicos
-namespace scan_diag {
-
-    // Erro de codificação UTF-8. Provavelmente o erro mais irrecuperável
-    class bad_utf8 : public Error {
-    public:
-        bad_utf8(Loc loc, utf8proc_ssize_t error_code)
-            : Error(loc), error_code_(error_code) {}
-
-    private:
-        utf8proc_ssize_t error_code_;
-        std::string message() const;
-    };
-
-    // Caractere não reconhecido
-    class unrecognized : public Error {
-    public:
-        unrecognized(Loc loc, std::string_view unrecog)
-            : Error(loc), ch_(unrecog) {}
-
-    private:
-        std::string_view ch_;
-        std::string message() const;
-    };
-
-    // Literal de texto foi aberto, mas não fechado
-    class bad_text : public Error {
-    public:
-        bad_text(Loc loc): Error(loc) {}
-
-    private:
-        std::string message() const;
-    };
-
-    // Sequência de escape inexistente foi usada
-    class fake_escape_sequence : public Warning {
-    public:
-        fake_escape_sequence(Loc loc, std::string_view esc)
-            : Warning(loc), escape_(esc) {}
-
-    private:
-        std::string_view escape_;
-        std::string message() const;
-    };
-
 };
 
 #endif // RASCUNHO_SCANNER_H

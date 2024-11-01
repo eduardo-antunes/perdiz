@@ -10,6 +10,7 @@ using std::unique_ptr;
 using std::make_unique;
 
 #include "parser.h"
+#include "diagnostics/parser.h"
 using namespace parse_diag;
 
 // Processa uma estrutura de repetição 'enquanto'
@@ -34,7 +35,7 @@ unique_ptr<Stmt> Parser::enquanto() {
 
         // O tipo da condição deve sempre ser lógico
         if(ok && cond_t != TIPO_LOGICO) {
-            report<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            report<unexpected_type>(loc, cond_t, TIPO_LOGICO);
             ok = false;
         }
     }
@@ -66,7 +67,7 @@ std::unique_ptr<Stmt> Parser::se() {
 
         // O tipo da condição deve ser sempre lógico
         if(ok && cond_t != TIPO_LOGICO) {
-            report<incorrect_type>(loc, cond_t, TIPO_LOGICO);
+            report<unexpected_type>(loc, cond_t, TIPO_LOGICO);
             ok = false;
         }
     }
@@ -91,7 +92,7 @@ std::unique_ptr<Stmt> Parser::se() {
             else_body = se();
             break;
         default:
-            report_syntax<unexpected_token2>(current_tok_,
+            report_syntax<unexpected_element>(current_tok_,
                     "um bloco ou um 'se' seguido por uma condição");
             return nullptr;
     }
@@ -139,7 +140,7 @@ std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
             // porque esse parâmetro indica que houve um erro na especificação
             // da variável de controle
             if(ok && control_t != TIPO_VAZIO && cond_t != control_t) {
-                report<incorrect_type>(loc, cond_t, control_t);
+                report<unexpected_type>(loc, cond_t, control_t);
                 ok = false;
             }
         }
@@ -283,7 +284,7 @@ unique_ptr<Stmt> Parser::seja() {
     if(expr == nullptr) return nullptr;
     if(tipo_anotado != TIPO_VAZIO && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real
-        report<incorrect_type>(loc, t, tipo_anotado);
+        report<unexpected_type>(loc, t, tipo_anotado);
         ok = false;
     }
     if(!ok) return nullptr;
@@ -327,7 +328,7 @@ unique_ptr<Stmt> Parser::atrib() {
     loc.extend_to(current_tok_.loc);
 
     if(tipo != TIPO_VAZIO && t != tipo) {
-        report<incorrect_type>(loc, t, tipo);
+        report<unexpected_type>(loc, t, tipo);
         ok = false;
     }
     if(is_const) {
@@ -364,7 +365,7 @@ unique_ptr<Stmt> Parser::stmt() {
             ret = atrib();
             break;
         default:
-            report_syntax<unexpected_token2>(current_tok_,
+            report_syntax<unexpected_element>(current_tok_,
                     "uma instrução qualquer");
     }
     // Ponto-e-vírgula é opcional e ignorado ao final de toda instrução
