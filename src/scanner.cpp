@@ -176,7 +176,7 @@ Token Scanner::text_token() {
             char ch = peek();
             if(ch == END || ch == '\n') {
                 report<bad_text>(loc());
-                return make_token(TOK_ERROR);
+                return make_token(TOK_TEXTO);
             }
             if(ch == '\\') {
                 ch = escape(esc);
@@ -227,7 +227,7 @@ char Scanner::escape(bool &esc) {
     }
     if(esc) advance(); // consome o caractere remanescente da sequência
     else {
-        Loc loc = { line_, start_col, end_col_ - start_col };
+        Loc loc = { line_, start_col, end_col_ - start_col + 1 };
         string_view e = string_view(start, start + len_utf8(peek()) + 1);
         report<fake_escape_sequence>(loc, e);
     }

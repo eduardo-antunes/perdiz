@@ -11,8 +11,14 @@ struct Loc {
     // Estende a localização atual para que inclua a localização dada. Só
     // deveria ser usado quando a localização dada está à frente
     void extend_to(const Loc &other) {
-        // A outra localização deve estar à frente da atual e na mesma linha
-        if(this->line != other.line) return;
+        if(this->line != other.line) {
+            // Caso as localizações não estejam na mesma linha, o tamanho é
+            // fixado em um valor negativo para indicar que a localização se
+            // estende pelo restante da linha. Essa é a única situação onde esse
+            // campo pode ser negativo!
+            this->length = -1;
+            return;
+        }
         this->length = other.col - col;
         assert(this->length >= 0 && "[?] Problemas com localização");
     }
