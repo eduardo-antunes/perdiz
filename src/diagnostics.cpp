@@ -2,23 +2,42 @@
 
 #include <string>
 #include <sstream>
+#include <string_view>
 using std::string;
 using std::istringstream;
+using std::string_view;
 
 #include <fmt/core.h>
 using fmt::print;
 
-// Macro de preguiçoso clássica
-#define DO(n) for(int i = 0; i < (n); ++i)
+// Códigos de cor ANSI. Eu vou só confiar que funciona aqui, mas, idealmente,
+// as capacidade do terminal onde as mensagens são impressas deveriam ser
+// testadas. Deveria-se checar se sequer estamos imprimindo em um terminal,
+// também; mas, por enquanto, não farei nada disso
+const char *red     = "\033[1;31m";
+const char *magenta = "\033[1;35m";
+const char *green   = "\033[1;32m";
+const char *reset   = "\033[0m";
+
+
+// Fornece a cor do diagnóstico dada sua severidade
+static const char *diag_color(Severity sev) {
+    switch(sev) {
+        case Severity::Error: return red;
+        case Severity::Warning: return magenta;
+        case Severity::Hint: return green;
+    }
+    return "???"; // não deveria acontecer
+}
 
 // Fornece título do diagnóstico dada sua severidade
-static const char *title(Severity sev) {
+static const char *diag_title(Severity sev) {
     switch(sev) {
         case Severity::Error: return "Erro";
         case Severity::Warning: return "Aviso";
         case Severity::Hint: return "Dica";
     }
-    return "???";
+    return "???"; // não deveria acontecer
 }
 
 // Fornece o número de dígitos em um inteiro
@@ -42,8 +61,9 @@ void display_diagnostics(const Diagnostics &diags, const char *filename,
     istringstream src {source};
     assert(std::getline(src, line)); // já inicializamos com a primeira linha
     for(auto &diag : diags) {
-        const char *sev = title(diag->sev_);
-        string msg = diag->message();
+        Loc loc = diag->loc_;
+        const char *color = diag_color(diag->sev_);
+        const char *title = diag_title(diag->sev_);
         // Contagem de erros, avisos e dicas
         switch(diag->sev_) {
             case Severity::Error: erros += 1; break;
@@ -55,37 +75,40 @@ void display_diagnostics(const Diagnostics &diags, const char *filename,
         else first = false;
         // O cabeçalho da diagnóstico contém sua severidade, sua mensagem e sua
         // localização exata no código-fonte
-        print(stderr, "[!] {}: {}\n--> No arquivo {}, linha {}, coluna {}\n",
-                sev, msg, filename, diag->loc_.line, diag->loc_.col);
+        print(stderr, "{}[!] {}:{} {}\n"
+                "{}-->{} No arquivo {}, linha {}, coluna {}\n",
+                color, title, reset, diag->message(),
+                color, reset, filename, loc.line, loc.col);
 
         // Procuramos no código-fonte a linha de ocorrência do diagnóstico. Sim,
         // é um tanto quanto ineficiente fazer isso dessa maneira, mas o
         // desempenho no caminho de erro não é uma preocupação lá muito grande.
         // NOTE que aqui há a suposição de que a lista de diagnósticos está
         // ordenada
-        while(line_num < diag->loc_.line) {
+        while(line_num < loc.line) {
             assert(std::getline(src, line));
             line_num += 1;
         }
         int d = num_digits(line_num); // para alinhamento
         for(int i = 0; i < d + 2; ++i) print(" ");
-        print("|\n");
+        print("{}|{}\n", color, reset);
 
-        // A linha onde o diagnóstico ocorreu é impressa exatamente da maneira
-        // que foi dada no código-fonte
-        print(" {:{}d} | {}\n", line_num, d, line);
+        // A linha diagnosticada é impressa da maneira que foi dada
+        print(" {}{} |{} {}\n", color, line_num, reset, line);
         for(int i = 0; i < d + 2; ++i) print(" ");
-        print("|");
+        print("{}|{}", color, reset);
 
         // A localização do diagnóstico é sublinhada. Deve-se aqui testar o
         // tamanho da localização, pois um tamanho negativo indica que ela
         // estende-se de sua coluna de início até o final da linha
-        for(int i = 0; i < diag->loc_.col; ++i) print(" ");
-        int underline_len = (diag->loc_.length < 0) ?
-            static_cast<int>(line.size()) - diag->loc_.col + 1
-            : diag->loc_.length;
-        for(int i = 0; i < underline_len; ++i) print("^");
-        print("\n");
+        int underline_len = (loc.length < 0) ?
+            static_cast<int>(line.size()) - loc.col
+            : loc.length;
+
+        for(int i = 0; i < loc.col; ++i) print(" ");
+        print("{}", color);
+        for(int i = 0; i < underline_len; ++i) print("~");
+        print("{}\n", reset);
     }
 
     // Ao final da lista de diagnósticos, imprimimos os contadores e uma
@@ -100,6 +123,6 @@ void display_diagnostics(const Diagnostics &diags, const char *filename,
         if(dicas != 1) print("s");
     }
     if(erros == 0 && avisos == 0 && dicas == 0)
-        print(". Parabéns!");
+        print(". Bom trabalho!");
     print("\n");
 }

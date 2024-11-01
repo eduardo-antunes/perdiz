@@ -7,6 +7,7 @@
 struct Loc {
     int line, col; // linha e coluna
     int length;    // tamanho em colunas (codepoints)
+    int len_bytes; // tamanho em bytes
 
     // Estende a localização atual para que inclua a localização dada. Só
     // deveria ser usado quando a localização dada está à frente

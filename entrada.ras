@@ -7,7 +7,7 @@ escolha olá {
         seja PI real = 3.14
     }
     caso "hallo" {
-        seja PI = "\π"
+        seja PI = "\c" # coiso
     }
     caso "oi" {}
     caso "olá"
