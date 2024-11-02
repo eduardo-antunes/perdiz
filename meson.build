@@ -4,10 +4,12 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/scanner.cpp'        ,
-  'src/parser/core.cpp'    ,
-  'src/parser/expr.cpp'    ,
-  'src/parser/stmt.cpp'    ,
+  'src/scanner.cpp'      ,
+  'src/parser/core.cpp'  ,
+  'src/parser/expr.cpp'  ,
+  'src/parser/stmt.cpp'  ,
+  'src/parser/cond.cpp'  ,
+  'src/parser/loops.cpp' ,
 
   'src/op.cpp'          ,
   'src/str.cpp'         ,

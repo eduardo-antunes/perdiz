@@ -44,7 +44,8 @@ void tokenize(const char *source_code) {
                         "verdadeiro" : "falso");
                 break;
             case TOK_TEXTO:
-                print("{:?}", strings.show(scan.last_texto()));
+                if(scan.last_texto() == NO_STR) print("<literal-inválido>");
+                else print("{:?}", strings.show(scan.last_texto()));
                 break;
             default:
                 print("{}", scan.peek_text());
@@ -220,7 +221,8 @@ private:
     }
 
     void visit(const Text_expr &node) override {
-        print("{:?}", strings_.show(node.texto));
+        if(node.texto == NO_STR) print("\'literal-inválido");
+        else print("{:?}", strings_.show(node.texto));
     }
 
     // Expressões compostas --------------------------------

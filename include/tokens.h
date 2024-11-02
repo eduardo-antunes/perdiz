@@ -45,6 +45,8 @@ enum Token_t {
     TOK_PADRAO,      // 'padrão'
     TOK_ENQUANTO,    // 'enquanto'
     TOK_ESTRUTURA,   // 'estrutura'
+    TOK_PARA,        // 'para'
+    TOK_CADA,        // 'cada'
 
     TOK_ERROR,       // sinaliza a ocorrência de um erro léxico
     NUM_TOKENS,

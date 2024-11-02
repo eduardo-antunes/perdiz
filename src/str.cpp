@@ -1,4 +1,5 @@
 #include "str.h"
+#include <cassert>
 
 #include <memory>
 #include <string>
@@ -28,5 +29,6 @@ Str String_repo::get(std::string_view str) {
 
 // Fornece uma string dado seu ID
 std::string_view String_repo::show(Str id) const {
+    assert(id >= 0 && "[?] Nada de índices negativos!");
     return string_view(*strings_[id]);
 }

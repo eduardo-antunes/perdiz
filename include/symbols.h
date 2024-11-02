@@ -14,9 +14,7 @@
 
 // Identificador numérico único de cada símbolo
 using Symbol_id = int;
-
-// Constante que indica um símbolo inválido ou ausente
-constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1);
+constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1); // símbolo inválido
 
 
 // Tabela de símbolos. Contém dados relativos a todos os símbolos do programa

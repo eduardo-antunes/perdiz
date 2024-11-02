@@ -1,15 +1,15 @@
 # entrada.ras: arquivo de testes
 
-seja olá inteiro = "oi"
+seja olá = "sauda\ções
 escolha olá {
     caso "saudações"
     caso "hello" {
         seja PI real = 3.14
     }
-    caso "hallo" {
+    caso "hallo"
         seja PI = "cão" # coiso
     }
-    caso "oi" {}
+    caso "o\i" {}
     caso "olá"
     padrão {
         seja saudações = "e aí"

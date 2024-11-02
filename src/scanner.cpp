@@ -1,3 +1,4 @@
+#include "str.h"
 #include <cctype>
 #include <sstream>
 #include <string_view>
@@ -176,6 +177,7 @@ Token Scanner::text_token() {
             char ch = peek();
             if(ch == END || ch == '\n') {
                 report<bad_text>(loc());
+                texto_ = NO_STR; // literal inválido
                 return make_token(TOK_TEXTO);
             }
             if(ch == '\\') {
@@ -261,6 +263,9 @@ Token_t Scanner::word_token(ch32 start_c) {
                 return identifier_token(false);
             advance();
             switch(peek()) {
+                case 'd':
+                    advance();
+                    return check_res("a", TOK_CADA);
                 case 'r':
                     advance();
                     integral_ = TIPO_CARACTERE;
@@ -276,9 +281,24 @@ Token_t Scanner::word_token(ch32 start_c) {
         // 1 possibilidade de palavra reservada apenas
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
-        case 'p': return check_res("adrão", TOK_PADRAO);
         case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
         case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
+
+        // 2 possibilidades: para, padrão
+        case 'p':
+            if(peek() != 'a')
+                return identifier_token(false);
+            advance();
+            start_c = peek32();
+            switch(start_c) {
+                case 'd':
+                    advance();
+                    return check_res("rão", TOK_PADRAO);
+                case 'r':
+                    advance();
+                    return check_res("a", TOK_PARA);
+            }
+            break;
 
         // 3 possibilidades: se, seja, senão
         case 's':

@@ -56,6 +56,8 @@ const char *const token_debug_text [NUM_TOKENS] = {
     "PADRÃO"     ,
     "ENQUANTO"   ,
     "ESTRUTURA"  ,
+    "PARA"       ,
+    "CADA"       ,
     "ERRO"       ,
 };
 
@@ -102,6 +104,8 @@ extern const char *const token_text [NUM_TOKENS] = {
     "'padrão'"              ,
     "'enquanto'"            ,
     "'estrutura'"           ,
+    "'para'"                ,
+    "'cada'"                ,
     "???"                   ,
 };
 

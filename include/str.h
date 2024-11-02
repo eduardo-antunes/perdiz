@@ -8,13 +8,14 @@
 // identificadores.
 
 #include <vector>
-#include <cstdint>
 #include <string_view>
 #include <unordered_map>
 #include <memory>
 
-// Identificador numérico de cada string
-using Str = uint32_t;
+// Identificador numérico de cada string. Um identificador negativo significa
+// indica uma string inválida, que não pode ser exibida
+using Str = int;
+constexpr Str NO_STR = static_cast<Str>(-1); // string inválida
 
 // Repositório de strings internalizadas
 class String_repo {
