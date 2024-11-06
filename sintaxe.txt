@@ -4,7 +4,7 @@ instrução_global = declaração_constante
                  | estrutura
                  ;
 
-bloco = '{' {instrução} [retorne expressão] '}';
+bloco = '{' {instrução} [ 'retorne' expressão ] '}';
 identificadores = IDENTIFICADOR { ',' IDENTIFICADOR };
 tipo = 'inteiro'
      | 'real'
@@ -27,7 +27,7 @@ instrução = declaração_seja
           | chamada_função
           | 'para' regra_para bloco
           | 'enquanto' expressão bloco
-          | 'escolha' expressão casos
+          | 'escolha' [IDENTIFICADOR | CONSTANTE] casos
           | condicional
           | bloco
           ;
@@ -46,8 +46,8 @@ regra_para = IDENTIFICADOR 'de' expressão 'até' expressão ['passo' expressão
            ;
 
 casos = '{' {caso} '}';
-caso = 'caso' ( literal | constante ) bloco
-     | 'padrão' bloco
+caso = 'caso' expressão [bloco]
+     | 'padrão' [bloco]
      ;
 
 condicional = 'se' expressão bloco { 'senão' 'se' expressão bloco } ['senão' bloco];
