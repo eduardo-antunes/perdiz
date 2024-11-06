@@ -2,9 +2,9 @@
 #define RASCUNHO_DIAG_SCANNER_H
 
 #include <string>
-#include <utf8proc.h>
 #include <fmt/core.h>
 
+#include "utf8-utils.h"
 #include "diagnostics/core.h"
 
 // Diagnósticos léxicos. São poucos, mas significativos
@@ -15,15 +15,15 @@ namespace scan_diag {
     // irrecuperável, pois o compilador só dá suporte a UTF-8
     class bad_utf8 : public Diagnostic {
     public:
-        bad_utf8(Loc loc, utf8proc_ssize_t error_code)
+        bad_utf8(Loc loc, utf8::error_t error_code)
             : Diagnostic(Severity::Error, loc), error_code_(error_code) {}
 
     private:
-        utf8proc_ssize_t error_code_;
+        utf8::error_t error_code_;
 
         std::string message() const {
             // Essa mensagem pode melhorar um pouco ainda, eu acredito
-            const char *error = utf8proc_errmsg(error_code_);
+            const char *error = utf8::errormsg(error_code_);
             return fmt::format("codificação UTF-8 incorreta. {}", error);
         }
     };

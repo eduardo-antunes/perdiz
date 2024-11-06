@@ -4,13 +4,7 @@ project('rascunho', 'cpp',
 
 inc_dir = include_directories('include')
 sources = files(
-  'src/scanner.cpp'      ,
-  'src/parser/core.cpp'  ,
-  'src/parser/expr.cpp'  ,
-  'src/parser/stmt.cpp'  ,
-  'src/parser/cond.cpp'  ,
-  'src/parser/loops.cpp' ,
-
+  # Geral
   'src/op.cpp'          ,
   'src/str.cpp'         ,
   'src/enums.cpp'       ,
@@ -18,6 +12,20 @@ sources = files(
   'src/debug.cpp'       ,
   'src/symbols.cpp'     ,
   'src/diagnostics.cpp' ,
+
+  # Arquivos do scanner
+  'src/utf8-utils.cpp'          ,
+  'src/scanner/core.cpp'        ,
+  'src/scanner/numbers.cpp'     ,
+  'src/scanner/identifiers.cpp' ,
+  'src/scanner/text.cpp'        ,
+
+  # Arquivos do parser
+  'src/parser/core.cpp'  ,
+  'src/parser/expr.cpp'  ,
+  'src/parser/stmt.cpp'  ,
+  'src/parser/cond.cpp'  ,
+  'src/parser/loops.cpp' ,
 )
 
 fmt = dependency('fmt')

@@ -1,16 +1,13 @@
 #ifndef RASCUNHO_SCANNER_H
 #define RASCUNHO_SCANNER_H
 
-#include <string_view>
-#include <utf8proc.h>
-
 #include "str.h"
 #include "tokens.h"
+#include "utf8-utils.h"
 #include "diagnostics/core.h"
+#include <string_view>
 
-// Caractere de 32 bits, armazena um codepoint de Unicode. Um único codepoint
-// basta para representar qualquer letra na língua portuguesa
-using ch32 = utf8proc_int32_t;
+#define END '\0'
 
 // Analisador léxico
 class Scanner : public Doctor {
@@ -51,26 +48,42 @@ private:
     char peek() const { return start_[length_]; }
 
     // Retorna a localização atual
-    Loc loc() const { return { line_, col_, (end_col_ - col_) }; }
+    inline Loc current_loc() const {
+        int length = end_col_ - col_;
+        return { line_, col_, length };
+    }
 
     // Retorna um token a partir do seu tipo usando a localização atual
-    Token make_token(Token_t t) const { return { t, loc() }; }
+    Token make_token(Token_t tok) const {
+        return { tok, current_loc() };
+    }
+
+    // Retorna um token a partir do seu tipo e localização
+    Token make_token(Token_t tok, Loc loc) const {
+        return { tok, loc };
+    }
 
     ch32 peek32();
     char advance();
+    Token_t accept(Token_t tok);
     Token_t accept2(Token_t a, char ch, Token_t b);
+    void skip_useless();
 
-    Token_t number_token();
+    // Literais numéricos -> numbers.cpp ---------------------------------------
+
+    Token number_token();
     double decimal_part();
 
+    // Literais textuais -> text.cpp -------------------------------------------
+
     Token text_token();
-    char escape(bool &esc);
+    char escape(bool &is_escape);
 
-    Token_t word_token(ch32 start_c);
-    Token_t check_res(const char *res, Token_t tok);
-    Token_t identifier_token(bool upper);
+    // Identificadores e palavras-chave -> identifiers.cpp ---------------------
 
-    void skip_useless();
+    Token word_token(ch32 start_c);
+    Token check_res(const char *res, Token_t tok);
+    Token identifier_token(bool upper);
 };
 
 #endif // RASCUNHO_SCANNER_H

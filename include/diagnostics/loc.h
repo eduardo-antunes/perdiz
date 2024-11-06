@@ -7,10 +7,10 @@
 struct Loc {
     int line, col; // linha e coluna
     int length;    // tamanho em colunas (codepoints)
-    int len_bytes; // tamanho em bytes
 
     // Estende a localização atual para que inclua a localização dada. Só
     // deveria ser usado quando a localização dada está à frente
+    // TODO revisar esse método
     void extend_to(const Loc &other) {
         if(this->line != other.line) {
             // Caso as localizações não estejam na mesma linha, o tamanho é
@@ -20,7 +20,7 @@ struct Loc {
             this->length = -1;
             return;
         }
-        this->length = other.col - col;
+        this->length = other.col - col + other.length;
         assert(this->length >= 0 && "[?] Problemas com localização");
     }
 };
