@@ -124,6 +124,9 @@ unique_ptr<Stmt> Parser::stmt() {
         case TOK_ESCOLHA:
             ret = escolha();
             break;
+        case TOK_PARA:
+            ret = para();
+            break;
         case TOK_SE:
             ret = se();
             break;
@@ -163,7 +166,7 @@ unique_ptr<Block> Parser::statements(bool end_curly) {
 }
 
 // Processa um bloco de instruções, delimitado por {}
-unique_ptr<Block> Parser::block() {
+unique_ptr<Block> Parser::block(bool def_scope) {
     Loc open_curly;
     if(current_tok_.tipo != TOK_OPEN_CURLY) {
         report_syntax<unexpected_token>(current_tok_, TOK_OPEN_CURLY);
@@ -174,10 +177,11 @@ unique_ptr<Block> Parser::block() {
         advance_token(); // consome '{'
     } else return nullptr;
 
-    // Um bloco de instruções define um escopo local
-    names_.init_scope();
+    // Um bloco de instruções define um escopo local, a não ser que esse escopo
+    // já tenha sido definido anteriormente (o que é informado na chamada)
+    if(def_scope) names_.init_scope();
     auto contents = statements(true); // termina com '}'
-    names_.del_scope();
+    if(def_scope) names_.del_scope();
 
     if(current_tok_.tipo != TOK_CLOSE_CURLY) {
         report_syntax<unique_err>(open_curly, "chave aberta não foi fechada");

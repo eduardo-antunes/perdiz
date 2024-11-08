@@ -45,20 +45,28 @@ private:
         report<T>(std::forward<Args>(args)...);
     }
 
-    // Instruções (stmt.cpp) ---------------------------------------------------
+    // Estruturas de repetição -> loops.cpp ------------------------------------
 
     std::unique_ptr<Stmt> enquanto();
+    std::unique_ptr<Stmt> para();
+    std::unique_ptr<Para> para_normal(Loc id_loc, Str name);
+
+    // Estruturas condicionais -> cond.cpp -------------------------------------
+
     std::unique_ptr<Stmt> se();
     std::unique_ptr<Caso> caso(Tipo control_t);
     std::unique_ptr<Stmt> escolha();
+
+    // Instruções em geral -> stmt.cpp -----------------------------------------
+
     std::unique_ptr<Stmt> seja();
     std::unique_ptr<Stmt> atrib();
 
     std::unique_ptr<Stmt> stmt();
     std::unique_ptr<Block> statements(bool end_curly = false);
-    std::unique_ptr<Block> block();
+    std::unique_ptr<Block> block(bool def_scope = true);
 
-    // Expressões (expr.cpp) ---------------------------------------------------
+    // Expressões -> expr.cpp ---------------------------------------------------
 
     std::unique_ptr<Expr> expression(Tipo &tipo);
     std::unique_ptr<Expr> primary_expr(Tipo &tipo);

@@ -22,6 +22,7 @@ Token Scanner::get_token() {
         case '{': tok = accept(TOK_OPEN_CURLY);  break;
         case '}': tok = accept(TOK_CLOSE_CURLY); break;
         case ';': tok = accept(TOK_SEMI);        break;
+        case ',': tok = accept(TOK_COMMA);       break;
         case '+': tok = accept(TOK_PLUS);        break;
         case '-': tok = accept(TOK_MINUS);       break;
         case '*': tok = accept(TOK_STAR);        break;

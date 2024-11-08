@@ -50,6 +50,7 @@ void Parser::sync() {
             // A escolha adequada dos pontos de sincronização é essencial
             case TOK_SE:
             case TOK_SEJA:
+            case TOK_PARA:
             case TOK_ENQUANTO:
             case TOK_ESCOLHA:
             case TOK_OPEN_CURLY:

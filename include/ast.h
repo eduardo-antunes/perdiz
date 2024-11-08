@@ -16,6 +16,7 @@
 // como geração de código ficariam embarcadas na AST. Esse padrão retifica isso.
 
 struct Enquanto;
+struct Para;
 struct Se;
 struct Caso;
 struct Escolha;
@@ -35,6 +36,7 @@ struct Bin_expr;
 struct AST_visitor {
     virtual ~AST_visitor() = default;
     virtual void visit(const Enquanto &node)  = 0;
+    virtual void visit(const Para &node)      = 0;
     virtual void visit(const Se &node)        = 0;
     virtual void visit(const Caso &node)      = 0;
     virtual void visit(const Escolha &node)   = 0;
@@ -67,6 +69,25 @@ struct Enquanto : Stmt {
 
     Enquanto(std::unique_ptr<Expr> condition, std::unique_ptr<Block> body)
         : condition(std::move(condition)), body(std::move(body)) {}
+
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Estrutura de repetição para
+struct Para : Stmt {
+    Symbol_id control; // variável de controle
+    std::unique_ptr<Expr> init_expr; // expressão inicializado
+    std::unique_ptr<Expr> condition; // condição
+    std::unique_ptr<Stmt> post;      // pós-instrução (atribuição ou chamada)
+    std::unique_ptr<Block> body;
+
+    // Construtor monstruoso; talvez fosse possível aplicar o padrão builder
+    Para(Symbol_id control, std::unique_ptr<Expr> init_expr,
+            std::unique_ptr<Expr> condition, std::unique_ptr<Stmt> post,
+            std::unique_ptr<Block> body)
+        : control(control), init_expr(std::move(init_expr))
+        , condition(std::move(condition)), post(std::move(post))
+        , body(std::move(body)) {}
 
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };

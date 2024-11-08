@@ -100,57 +100,78 @@ private:
 
     // Instruções --------------------------------------------------------------
 
-    void visit(const Enquanto &node) override {
+    void visit(const Enquanto &enquanto) override {
         print_nesting("enquanto");
 
         start_nesting();
-        node.condition->accept(*this);
+        enquanto.condition->accept(*this);
         print_ind();
-        node.body->accept(*this);
+        enquanto.body->accept(*this);
         end_nesting();
         print(")");
     }
 
-    void visit(const Se &node) override {
+    void visit(const Para &para) override {
+        print_nesting("para");
+        print(":variável-controle ${} ", para.control);
+
+        start_nesting();
+        para.init_expr->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.condition->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.post->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.body->accept(*this);
+        end_nesting();
+    }
+
+    void visit(const Se &se) override {
         print_nesting("se");
 
         start_nesting();
-        node.condition->accept(*this);
+        se.condition->accept(*this);
         print_ind("caso-verdadeiro");
-        node.body->accept(*this);
-        if(node.else_body != nullptr) {
+        se.body->accept(*this);
+        if(se.else_body != nullptr) {
             print_ind("caso-falso");
-            node.else_body->accept(*this);
+            se.else_body->accept(*this);
         }
         end_nesting();
         print(")");
     }
 
-    void visit(const Caso &node) override {
-        bool padrao = (node.condition == nullptr);
+    void visit(const Caso &caso) override {
+        bool padrao = (caso.condition == nullptr);
         print_nesting(padrao ? "padrão" : "caso");
 
         if(!padrao) {
             start_nesting();
-            node.condition->accept(*this);
+            caso.condition->accept(*this);
             end_nesting();
         }
-        if(node.body != nullptr) {
+        if(caso.body != nullptr) {
             start_nesting();
-            node.body->accept(*this);
+            caso.body->accept(*this);
             end_nesting();
         }
         print(")");
     }
 
-    void visit(const Escolha &node) override {
+    void visit(const Escolha &escolha) override {
         print_nesting("escolha");
-        if(node.control != NO_SYMBOL)
-            print("${}", node.control);
+        if(escolha.control != NO_SYMBOL)
+            print("${}", escolha.control);
 
         start_nesting();
         bool f = true;
-        for(auto &caso : node.casos) {
+        for(auto &caso : escolha.casos) {
             if(!f) print("\n");
             else f = false;
             caso->accept(*this);
@@ -159,7 +180,7 @@ private:
         print(")");
     }
 
-    void visit(const Block &node) override {
+    void visit(const Block &block) override {
         print_nesting();
         bool not_first = false;
         if(!first_) {
@@ -168,9 +189,9 @@ private:
             start_nesting();
         } else first_ = false;
 
-        if(node.statements.size() > 0) {
+        if(block.statements.size() > 0) {
             bool f = true;
-            for(auto &stmt : node.statements) {
+            for(auto &stmt : block.statements) {
                 if(!f) print("\n");
                 else f = false;
                 stmt->accept(*this);
@@ -182,22 +203,22 @@ private:
         }
     }
 
-    void visit(const Seja_decl &node) override {
+    void visit(const Seja_decl &seja) override {
         print_nesting("seja");
-        print("${} ", node.sym);
+        print("${} ", seja.sym);
 
         start_nesting();
-        node.init_expr->accept(*this);
+        seja.init_expr->accept(*this);
         end_nesting();
         print(")");
     }
 
-    void visit(const Atrib &node) override {
+    void visit(const Atrib &atrib) override {
         print_nesting("atrib");
-        print("${} ", node.sym);
+        print("${} ", atrib.sym);
 
         start_nesting();
-        node.expr->accept(*this);
+        atrib.expr->accept(*this);
         end_nesting();
         print(")");
     }

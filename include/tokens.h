@@ -19,6 +19,7 @@ enum Token_t {
     TOK_OPEN_CURLY,  // '{'
     TOK_CLOSE_CURLY, // '}'
     TOK_SEMI,        // ';'
+    TOK_COMMA,       // ','
 
     TOK_PLUS,        // '+'
     TOK_MINUS,       // '-'

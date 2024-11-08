@@ -1,18 +1,22 @@
 # entrada.ras: arquivo de testes
 
-seja olá inteiro = "saudações"
-    ", meu amigo"
+seja olá texto = "saudações, meu amigo"
 escolha olá {
     caso "saudações"
     caso "hello" {
         seja PI real = 3.14
     }
     caso "hallo" {
-        seja PI = "cão" # coiso
+        seja PI = "π" # prefiro a letra
     }
     caso "o\i" {}
     caso "olá"
     padrão {
         seja saudações = "e aí"
     }
+}
+
+# Testando a nova sintaxe de para
+para i = 0, i < 5, i = i + 1 {
+    seja j = 2 * i + 1
 }
