@@ -58,10 +58,10 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
                 // Referência indefinida :O
                 report<undefined_ref>(current_tok_.loc,
                         scan_.peek_text(), is_const);
-                advance_token();
-                return nullptr;
+                tipo = TIPO_INVALIDO;
+            } else {
+                tipo = table_->get_tipo(sym);
             }
-            tipo = table_->get_tipo(sym);
             expr = make_unique<Sym_expr>(sym);
             break;
 

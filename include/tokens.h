@@ -48,6 +48,9 @@ enum Token_t {
     TOK_ESTRUTURA,   // 'estrutura'
     TOK_PARA,        // 'para'
     TOK_CADA,        // 'cada'
+    TOK_DE,          // 'de'
+    TOK_ATE,         // 'até'
+    TOK_PASSO,       // 'passo'
 
     TOK_ERROR,       // sinaliza a ocorrência de um erro léxico
     NUM_TOKENS,

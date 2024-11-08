@@ -49,7 +49,8 @@ private:
 
     std::unique_ptr<Stmt> enquanto();
     std::unique_ptr<Stmt> para();
-    std::unique_ptr<Para> para_normal(Loc id_loc, Str name);
+    std::unique_ptr<ParaRegular> para_regular(Loc id_loc, Str name);
+    std::unique_ptr<ParaPascal> para_pascal(Loc id_loc, Str name);
 
     // Estruturas condicionais -> cond.cpp -------------------------------------
 

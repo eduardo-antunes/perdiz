@@ -1,6 +1,6 @@
 # entrada.ras: arquivo de testes
 
-seja olá texto = "saudações, meu amigo"
+seja olá inteiro = "saudações,"
 escolha olá {
     caso "saudações"
     caso "hello" {
@@ -15,8 +15,11 @@ escolha olá {
         seja saudações = "e aí"
     }
 }
-
-# Testando a nova sintaxe de para
+# Laço 'para' estilo C
 para i = 0, i < 5, i = i + 1 {
+    seja j = 2 * i + 1
+}
+# Laço 'para' estilo Pascal
+para i de 0 até 10 {
     seja j = 2 * i + 1
 }

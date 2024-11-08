@@ -3,8 +3,10 @@
 #include "tipos.h"
 #include "tokens.h"
 
+#include <vector>
 #include <memory>
 #include <cassert>
+using std::vector;
 using std::unique_ptr;
 using std::make_unique;
 
@@ -69,21 +71,26 @@ unique_ptr<Stmt> Parser::para() {
     advance_token(); // consome identificador
 
     // A variante do laço para depende agora do próximo token
-    unique_ptr<Para> para = nullptr;
+    unique_ptr<Stmt> para = nullptr;
     switch(current_tok_.tipo) {
-        // NOTA o para estilo Pascal ainda não é suportado
+        case TOK_DE:
+            advance_token(); // consome 'de'
+            para = para_pascal(id_loc, name);
+            break;
         case TOK_EQUAL:
             advance_token(); // consome '='
-            para = /*atividade*/ para_normal(id_loc, name);
+            para = para_regular(id_loc, name);
             break;
         default:
-            report_syntax<unexpected_token>(current_tok_, TOK_COMMA);
+            report_syntax<unexpected_token>(current_tok_, vector{ TOK_DE, TOK_EQUAL });
     }
     if(!ok) return nullptr;
     return para;
 }
 
-std::unique_ptr<Para> Parser::para_normal(Loc id_loc, Str name) {
+// Laço para estilo C ("regular"). É a forma mais flexível e genérica desse
+// tipo de laço, mas não é a mais intuitiva para laços puramente numéricos
+std::unique_ptr<ParaRegular> Parser::para_regular(Loc id_loc, Str name) {
     bool ok = true;
 
     Tipo tipo_expr;
@@ -142,6 +149,75 @@ std::unique_ptr<Para> Parser::para_normal(Loc id_loc, Str name) {
     names_.del_scope();
 
     if(!ok) return nullptr;
-    return make_unique<Para>(controle, std::move(expr), std::move(cond),
+    return make_unique<ParaRegular>(controle, std::move(expr), std::move(cond),
             std::move(post), std::move(body));
+}
+
+// Laço para estilo Pascal. Limitado a laços puramente numéricos, mas com uma
+// sintaxe altamente compreensível; bom principalmente para iniciantes
+std::unique_ptr<ParaPascal> Parser::para_pascal(Loc id_loc, Str name) {
+    bool ok = true;
+
+    Tipo tipo_start;
+    Loc loc = current_tok_.loc;
+    auto start_expr = expression(tipo_start);
+    if(start_expr == nullptr) return nullptr;
+    loc.extend_to(current_tok_.loc);
+    if(tipo_start != TIPO_INTEIRO) {
+        // No momento, eu acredito que só faça sentido utilizar uma variável de
+        // controle com tipo inteiro. Mas isso pode muito bem vir a mudar
+        report<unexpected_type>(loc, tipo_start, TIPO_INTEIRO);
+        ok = false;
+    }
+    // A variável de controle é criada dentro de um novo escopo definido para
+    // a estrutura 'para', e que é válido na condição e pós-instrução também
+    names_.init_scope();
+    Symbol_id controle = names_.declare_name(name);
+    table_->add(name, tipo_start);
+
+    if(current_tok_.tipo != TOK_ATE) {
+        report_syntax<unexpected_token>(current_tok_, TOK_ATE);
+        return nullptr;
+    }
+    advance_token(); // consome 'até'
+
+    // Aqui, em vez de uma condição, espera-se um valor de parada, que deve ser
+    // obrigatoriamente do tipo inteiro
+    Tipo tipo_stop;
+    loc = current_tok_.loc;
+    auto stop_expr = expression(tipo_stop);
+    if(stop_expr == nullptr) return nullptr;
+    loc.extend_to(current_tok_.loc);
+    if(tipo_stop != TIPO_INTEIRO) {
+        report<unexpected_type>(loc, tipo_stop, TIPO_INTEIRO);
+        ok = false;
+    }
+
+    // Opcionalmente, pode-se ter um passo aqui
+    std::unique_ptr<Expr> passo = nullptr;
+    if(current_tok_.tipo == TOK_PASSO) {
+        // Passo foi fornecido e deve ser uma expressão do tipo inteiro
+        advance_token(); // consome 'passo'
+        Tipo tipo_passo;
+        loc = current_tok_.loc;
+        passo = expression(tipo_passo);
+        if(passo == nullptr) return nullptr;
+        loc.extend_to(current_tok_.loc);
+        if(tipo_passo != TIPO_INTEIRO) {
+            report<unexpected_type>(loc, tipo_passo, TIPO_INTEIRO);
+            ok = false;
+        }
+    } else {
+        // Passo padrão é simplesmente 1
+        passo = make_unique<Int_expr>(1);
+    }
+
+    // O bloco não define um escopo porque seu escopo já foi previamente definido
+    auto body = block(false);
+    if(body == nullptr) return nullptr;
+    names_.del_scope();
+
+    if(!ok) return nullptr;
+    return make_unique<ParaPascal>(controle, std::move(start_expr),
+            std::move(stop_expr), std::move(passo), std::move(body));
 }

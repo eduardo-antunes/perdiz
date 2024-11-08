@@ -3,6 +3,7 @@
 #include "ast.h"
 #include "debug.h"
 #include "scanner.h"
+#include "symbols.h"
 #include "tokens.h"
 
 #include <string_view>
@@ -10,6 +11,9 @@ using std::string_view;
 
 #include <fmt/core.h>
 using fmt::print;
+
+// Jesus cristo, o código nesse módulo tem se tornado cada vez mais horroroso
+// TODO URGENTE: refatorar esse trem, tá mais feio que um cão chupando manga
 
 // Produz e imprime os tokens correspondentes a um código
 void tokenize(const char *source_code) {
@@ -111,9 +115,9 @@ private:
         print(")");
     }
 
-    void visit(const Para &para) override {
+    void visit(const ParaRegular &para) override {
         print_nesting("para");
-        print(":variável-controle ${} ", para.control);
+        print(":variável-controle ${}", para.control);
 
         start_nesting();
         para.init_expr->accept(*this);
@@ -125,6 +129,27 @@ private:
 
         start_nesting();
         para.post->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.body->accept(*this);
+        end_nesting();
+    }
+
+    void visit(const ParaPascal &para) override {
+        print_nesting("para-pascal");
+        print(":variável-controle ${}", para.control);
+
+        start_nesting();
+        para.start->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.stop->accept(*this);
+        end_nesting();
+
+        start_nesting();
+        para.step->accept(*this);
         end_nesting();
 
         start_nesting();
@@ -226,22 +251,28 @@ private:
     // Expressões primárias --------------------------------
 
     void visit(const Sym_expr &node) override {
-        print("${}", node.sym);
+        if(new_level_) print(" ");
+        if(node.sym != NO_SYMBOL) print("${}", node.sym);
+        else print("$_");
     }
 
     void visit(const Int_expr &node) override {
+        if(new_level_) print(" ");
         print("{}", node.num);
     }
 
     void visit(const Real_expr &node) override {
+        if(new_level_) print(" ");
         print("{}", node.num);
     }
 
     void visit(const Log_expr &node) override {
+        if(new_level_) print(" ");
         print("{}", node.val ? "verdadeiro" : "falso");
     }
 
     void visit(const Text_expr &node) override {
+        if(new_level_) print(" ");
         if(node.texto == NO_STR) print("\'literal-inválido");
         else print("{:?}", strings_.show(node.texto));
     }
@@ -250,7 +281,7 @@ private:
 
     void visit(const Unary_expr &node) override {
         print_nesting();
-        print("({} ", unary_text[node.op]);
+        print("({}", unary_text[node.op]);
 
         start_nesting();
         node.rhs->accept(*this);
@@ -260,11 +291,13 @@ private:
 
     void visit(const Bin_expr &node) override {
         print_nesting();
-        print("({} ", operator_text[node.op]);
+        print("({}", operator_text[node.op]);
 
         start_nesting();
         node.lhs->accept(*this);
-        print(" ");
+        end_nesting();
+
+        start_nesting();
         node.rhs->accept(*this);
         end_nesting();
         print(")");

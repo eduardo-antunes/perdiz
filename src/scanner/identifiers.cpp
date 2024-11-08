@@ -47,12 +47,14 @@ Token Scanner::word_token(ch32 start_c) {
             return check_res("exto", TOK_TIPO);
 
         // 1 possibilidade de palavra reservada apenas
+        case 'a': return check_res("té", TOK_ATE);
+        case 'd': return check_res("e", TOK_DE);
         case 'n': return check_res("ão", TOK_NEG);
         case 'o': return check_res("u", TOK_DISJ);
         case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
         case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
 
-        // 2 possibilidades: para, padrão
+        // 3 possibilidades: para, passo, padrão
         case 'p':
             if(peek() != 'a')
                 return identifier_token(false);
@@ -65,6 +67,9 @@ Token Scanner::word_token(ch32 start_c) {
                 case 'r':
                     advance();
                     return check_res("a", TOK_PARA);
+                case 's':
+                    advance();
+                    return check_res("so", TOK_PASSO);
             }
             break;
 
