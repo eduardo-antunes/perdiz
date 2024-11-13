@@ -1,4 +1,5 @@
 #include "diagnostics/core.h"
+#include "utf8-utils.h"
 
 #include <string>
 #include <sstream>
@@ -102,7 +103,7 @@ void display_diagnostics(const Diagnostics &diags, const char *filename,
         // tamanho da localização, pois um tamanho negativo indica que ela
         // estende-se de sua coluna de início até o final da linha
         int underline_len = (loc.length < 0) ?
-            static_cast<int>(line.size()) - loc.col
+            utf8::count_ch32(line.data()) - loc.col + 1
             : loc.length;
 
         for(int i = 0; i < loc.col; ++i) print(" ");

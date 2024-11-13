@@ -18,6 +18,16 @@ long utf8::get_ch32(const char *text, ch32 *c) {
     return 0;
 }
 
+// Conta a quantidade de codepoints na string fornecida
+int utf8::count_ch32(const char *text) {
+    int i = 0, count = 0;
+    while(text[i] != '\0') {
+        i += len(text[i]);
+        count += 1;
+    }
+    return count;
+}
+
 // Fornece a mensagem de erro correspondente a um código de erro
 const char *utf8::errormsg(long err) { return utf8proc_errmsg(err); }
 

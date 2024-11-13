@@ -20,6 +20,9 @@ namespace utf8 {
     // Nesse caso, retorna o código de erro da biblioteca de UTF-8 usada
     error_t get_ch32(const char *text, ch32 *c);
 
+    // Conta a quantidade de codepoints na string fornecida
+    int count_ch32(const char *text);
+
     // Fornece a mensagem de erro correspondente a um código de erro
     const char *errormsg(error_t err);
 

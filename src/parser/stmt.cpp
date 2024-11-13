@@ -57,7 +57,7 @@ unique_ptr<Stmt> Parser::seja() {
     if(tipo_anotado != TIPO_INVALIDO && t != tipo_anotado) {
         // Erro de tipo: anotação não bate com o tipo real. Para evitar cascatas
         // de erros sem sentido, se a execução tomar esse caminho, uma definição
-        // de tipo inválid é criada
+        // de tipo inválida é criada
         report<unexpected_type>(loc, t, tipo_anotado);
         t = TIPO_INVALIDO;
     }

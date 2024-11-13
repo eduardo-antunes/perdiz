@@ -1,16 +1,14 @@
 #ifndef RASCUNHO_PARSER_H
 #define RASCUNHO_PARSER_H
 
-#include "diagnostics/core.h"
-
-#include "str.h"
-#include "tokens.h"
-#include "scanner.h"
-
 #include "op.h"
+#include "str.h"
 #include "ast.h"
 #include "tipos.h"
+#include "tokens.h"
 #include "symbols.h"
+#include "scanner.h"
+#include "diagnostics/core.h"
 
 #include <memory>
 
