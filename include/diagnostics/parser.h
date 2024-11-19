@@ -116,26 +116,26 @@ namespace parse_diag {
     // eu não quis ir tão longe, me pareceu excessivo
     class unexpected_type : public Diagnostic {
     public:
-        unexpected_type(Loc loc, Tipo tipo, Tipo expected)
+        unexpected_type(Loc loc, Tipo_primitivo tipo, Tipo_primitivo expected)
             : Diagnostic(Severity::Error, loc), tipo_(tipo), expected_({expected}) {}
 
-        unexpected_type(Loc loc, Tipo tipo, std::vector<Tipo> expected_tipos)
+        unexpected_type(Loc loc, Tipo_primitivo tipo, std::vector<Tipo_primitivo> expected_tipos)
             : Diagnostic(Severity::Error, loc), tipo_(tipo), expected_(expected_tipos) {}
 
     private:
-        Tipo tipo_;
-        std::vector<Tipo> expected_;
+        Tipo_primitivo tipo_;
+        std::vector<Tipo_primitivo> expected_;
 
         std::string message() const {
             std::ostringstream s;
-            s << "esperava valor do tipo " << tipo_text[expected_[0]];
+            s << "esperava valor do tipo " << tipo_primitivo_text[expected_[0]];
             if(expected_.size() > 1) {
                 for(auto it = expected_.begin() + 1;
                         it != expected_.end() - 1; ++it)
-                    s << ", " << tipo_text[*it];
-                s << " ou " << tipo_text[expected_[expected_.size() - 1]];
+                    s << ", " << tipo_primitivo_text[*it];
+                s << " ou " << tipo_primitivo_text[expected_[expected_.size() - 1]];
             }
-            s << ". Em vez disso, obtive um valor do tipo " << tipo_text[tipo_];
+            s << ". Em vez disso, obtive um valor do tipo " << tipo_primitivo_text[tipo_];
             return s.str();
         }
     };

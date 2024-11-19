@@ -14,9 +14,7 @@ static inline bool isident(ch32 c) {
 Token Scanner::word_token(ch32 start_c) {
     advance();
     switch(start_c) {
-        // Palavras-chave de tipos nativos. Esse é um esquema temporário;
-        // posteriormente tipos seriam representados por identificadores comuns,
-        // definidos em uma tabela específica
+        // Palavras-chave de tipos nativos
         case 'i':
             integral_ = TIPO_INTEIRO;
             return check_res("nteiro", TOK_TIPO);
@@ -26,6 +24,19 @@ Token Scanner::word_token(ch32 start_c) {
         case 'l':
             integral_ = TIPO_LOGICO;
             return check_res("ógico", TOK_TIPO);
+        case 't':
+            integral_ = TIPO_TEXTO;
+            return check_res("exto", TOK_TIPO);
+
+        // 1 possibilidade de palavra reservada apenas
+        case 'a': return check_res("té", TOK_ATE);
+        case 'd': return check_res("e", TOK_DE);
+        case 'n': return check_res("ão", TOK_NEG);
+        case 'o': return check_res("u", TOK_DISJ);
+        case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
+        case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
+
+        // 3 possibilidades: caractere, cada, caso
         case 'c':
             if(peek() != 'a')
                 return identifier_token(false);
@@ -42,17 +53,7 @@ Token Scanner::word_token(ch32 start_c) {
                     advance();
                     return check_res("o", TOK_CASO);
             }
-        case 't':
-            integral_ = TIPO_TEXTO;
-            return check_res("exto", TOK_TIPO);
-
-        // 1 possibilidade de palavra reservada apenas
-        case 'a': return check_res("té", TOK_ATE);
-        case 'd': return check_res("e", TOK_DE);
-        case 'n': return check_res("ão", TOK_NEG);
-        case 'o': return check_res("u", TOK_DISJ);
-        case 'f': integral_ = 0; return check_res("also", TOK_LOGICO);
-        case 'v': integral_ = 1; return check_res("erdadeiro", TOK_LOGICO);
+            break;
 
         // 3 possibilidades: para, passo, padrão
         case 'p':

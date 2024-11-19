@@ -16,12 +16,12 @@ using std::vector;
 using namespace parse_diag;
 
 // Processa uma expressão completa
-unique_ptr<Expr> Parser::expression(Tipo &res) {
+unique_ptr<Expr> Parser::expression(Tipo_primitivo &res) {
     return binary_expr(res);
 }
 
 // Expressões primárias: literais, identificadores e parênteses
-unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
+unique_ptr<Expr> Parser::primary_expr(Tipo_primitivo &tipo) {
     Loc open_paren;
     bool is_const = false;
     Symbol_id sym;
@@ -90,7 +90,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo &tipo) {
 }
 
 // Expressões unárias: negação lógica e aritmética
-unique_ptr<Expr> Parser::unary_expr(Tipo &tipo) {
+unique_ptr<Expr> Parser::unary_expr(Tipo_primitivo &tipo) {
     UnaryOp op;
     switch(current_tok_.tipo) {
         case TOK_MINUS:
@@ -132,7 +132,7 @@ unique_ptr<Expr> Parser::unary_expr(Tipo &tipo) {
 }
 
 // Expressões binárias
-unique_ptr<Expr> Parser::binary_expr(Tipo &tipo) {
+unique_ptr<Expr> Parser::binary_expr(Tipo_primitivo &tipo) {
     Loc loc = current_tok_.loc;
     auto lhs = unary_expr(tipo);
     if(lhs == nullptr) return nullptr;
@@ -143,8 +143,8 @@ unique_ptr<Expr> Parser::binary_expr(Tipo &tipo) {
 }
 
 // Determina o tipo do resultado de uma expressão binária
-static Tipo tipo_resultado(Tipo lhs, Operator op, Tipo rhs) {
-    Tipo tipo;
+static Tipo_primitivo tipo_resultado(Tipo_primitivo lhs, Operator op, Tipo_primitivo rhs) {
+    Tipo_primitivo tipo;
     tipo::Result res = operator_res(op);
     switch(res) {
         case tipo::RES_NUMERICO:
@@ -167,11 +167,11 @@ static Tipo tipo_resultado(Tipo lhs, Operator op, Tipo rhs) {
 
 // Lado direito de expressões binárias com uma certa precedência
 unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
-        Loc lhs_loc, Tipo &tipo) {
+        Loc lhs_loc, Tipo_primitivo &tipo) {
     // Série de pares (op, expr), onde op é um operador binário e expr é uma
     // expressão unária; consome apenas operadores com precedência acima
     // do mínimo fornecido
-    Tipo lhs_t = tipo, rhs_t;
+    Tipo_primitivo lhs_t = tipo, rhs_t;
     while(true) {
         auto [op, prec] = binop(current_tok_.tipo);
         if(prec < min_precedence) return lhs; // acabamos
@@ -203,8 +203,8 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
 }
 
 // Verifica os tipos dos operandos de uma expressão binária
-bool Parser::check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
-        Tipo rhs, Loc rhs_loc) {
+bool Parser::check_tipos(Tipo_primitivo lhs, Loc lhs_loc, Operator op,
+        Tipo_primitivo rhs, Loc rhs_loc) {
     // O tipo inválido sinaliza a ocorrência de um erro anterior e "desliga"
     // a verificação de tipos
     if(lhs == TIPO_INVALIDO || rhs  == TIPO_INVALIDO)

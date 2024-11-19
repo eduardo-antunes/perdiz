@@ -16,7 +16,7 @@ using namespace parse_diag;
 
 // Processa uma estrutura de repetição 'enquanto'
 unique_ptr<Stmt> Parser::enquanto() {
-    Tipo cond_t;
+    Tipo_primitivo cond_t;
     bool ok = true;
     unique_ptr<Expr> cond = nullptr;
 
@@ -93,7 +93,7 @@ unique_ptr<Stmt> Parser::para() {
 std::unique_ptr<ParaRegular> Parser::para_regular(Loc id_loc, Str name) {
     bool ok = true;
 
-    Tipo tipo_expr;
+    Tipo_primitivo tipo_expr;
     Loc loc = current_tok_.loc;
     auto expr = expression(tipo_expr);
     if(expr == nullptr) return nullptr;
@@ -108,7 +108,7 @@ std::unique_ptr<ParaRegular> Parser::para_regular(Loc id_loc, Str name) {
     // a estrutura 'para', e que é válido na condição e pós-instrução também
     names_.init_scope();
     Symbol_id controle = names_.declare_name(name);
-    table_->add(name, tipo_expr);
+    table_->add(controle, name, tipo_expr);
 
     if(current_tok_.tipo != TOK_COMMA) {
         report_syntax<unexpected_token>(current_tok_, TOK_COMMA);
@@ -118,7 +118,7 @@ std::unique_ptr<ParaRegular> Parser::para_regular(Loc id_loc, Str name) {
 
     // A condição deve necessariamente ser uma expressão do tipo lógico. Deveria
     // também envolver a variável de controle, provavelmente
-    Tipo tipo_cond;
+    Tipo_primitivo tipo_cond;
     loc = current_tok_.loc;
     auto cond = expression(tipo_cond);
     if(cond == nullptr) return nullptr;
@@ -158,7 +158,7 @@ std::unique_ptr<ParaRegular> Parser::para_regular(Loc id_loc, Str name) {
 std::unique_ptr<ParaPascal> Parser::para_pascal(Loc id_loc, Str name) {
     bool ok = true;
 
-    Tipo tipo_start;
+    Tipo_primitivo tipo_start;
     Loc loc = current_tok_.loc;
     auto start_expr = expression(tipo_start);
     if(start_expr == nullptr) return nullptr;
@@ -173,7 +173,7 @@ std::unique_ptr<ParaPascal> Parser::para_pascal(Loc id_loc, Str name) {
     // a estrutura 'para', e que é válido na condição e pós-instrução também
     names_.init_scope();
     Symbol_id controle = names_.declare_name(name);
-    table_->add(name, tipo_start);
+    table_->add(controle, name, tipo_start);
 
     if(current_tok_.tipo != TOK_ATE) {
         report_syntax<unexpected_token>(current_tok_, TOK_ATE);
@@ -183,7 +183,7 @@ std::unique_ptr<ParaPascal> Parser::para_pascal(Loc id_loc, Str name) {
 
     // Aqui, em vez de uma condição, espera-se um valor de parada, que deve ser
     // obrigatoriamente do tipo inteiro
-    Tipo tipo_stop;
+    Tipo_primitivo tipo_stop;
     loc = current_tok_.loc;
     auto stop_expr = expression(tipo_stop);
     if(stop_expr == nullptr) return nullptr;
@@ -198,7 +198,7 @@ std::unique_ptr<ParaPascal> Parser::para_pascal(Loc id_loc, Str name) {
     if(current_tok_.tipo == TOK_PASSO) {
         // Passo foi fornecido e deve ser uma expressão do tipo inteiro
         advance_token(); // consome 'passo'
-        Tipo tipo_passo;
+        Tipo_primitivo tipo_passo;
         loc = current_tok_.loc;
         passo = expression(tipo_passo);
         if(passo == nullptr) return nullptr;

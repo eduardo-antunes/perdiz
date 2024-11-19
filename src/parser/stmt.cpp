@@ -13,69 +13,10 @@ using std::make_unique;
 #include "diagnostics/parser.h"
 using namespace parse_diag;
 
-// Processa uma declaração de variável ou constante. Introduz um novo
-// símbolo no escopo atual, o que se reflete na tabela
-unique_ptr<Stmt> Parser::seja() {
-    bool ok = true;
-    bool is_const = false;
-    advance_token(); // consome 'seja'
-    switch(current_tok_.tipo) {
-        case TOK_CONST:
-            is_const = true;
-            break;
-        case TOK_IDENT:
-            break;
-        default:
-            report_syntax<unexpected_token>(current_tok_,
-                    vector{ TOK_IDENT, TOK_CONST });
-            return nullptr;
-    }
-    Str name = intern_token();
-    Symbol_id sym = names_.resolve_local(name);
-    if(sym != NO_SYMBOL) {
-        report<redeclaration>(current_tok_.loc, scan_.peek_text(), is_const);
-        ok = false;
-    }
-    advance_token(); // consome identificador
-
-    Tipo tipo_anotado = TIPO_INVALIDO;
-    if(current_tok_.tipo == TOK_TIPO) {
-        tipo_anotado = static_cast<Tipo>(scan_.last_int());
-        advance_token(); // consome a anotação de tipo
-    }
-    if(current_tok_.tipo != TOK_EQUAL) {
-        report_syntax<unexpected_token>(current_tok_, TOK_EQUAL);
-        return nullptr;
-    }
-    advance_token(); // consome '='
-
-    Tipo t;
-    Loc loc = current_tok_.loc;
-    auto expr = expression(t);
-    loc.extend_to(current_tok_.loc);
-    if(expr == nullptr) return nullptr;
-    if(tipo_anotado != TIPO_INVALIDO && t != tipo_anotado) {
-        // Erro de tipo: anotação não bate com o tipo real. Para evitar cascatas
-        // de erros sem sentido, se a execução tomar esse caminho, uma definição
-        // de tipo inválida é criada
-        report<unexpected_type>(loc, t, tipo_anotado);
-        t = TIPO_INVALIDO;
-    }
-    if(!ok) return nullptr;
-
-    // O símbolo declarado deve ser inserido no namespace e na tabela. NOTA:
-    // há aqui a suposição de que o símbolo dessa declaração é o sucessor do
-    // da última declaração. Cabe à implementação do namespace manter esse
-    // padrão sempre
-    sym = names_.declare_name(name);
-    table_->add(name, t);
-    return make_unique<Seja_decl>(sym, std::move(expr));
-}
-
 // Processa uma atribuição simples
 unique_ptr<Stmt> Parser::atrib() {
     bool ok = true;
-    Tipo tipo = TIPO_INVALIDO;
+    Tipo_primitivo tipo = TIPO_INVALIDO;
 
     Loc id_loc = current_tok_.loc;
     bool is_const = (current_tok_.tipo == TOK_CONST);
@@ -95,7 +36,7 @@ unique_ptr<Stmt> Parser::atrib() {
     }
     advance_token(); // consome '='
 
-    Tipo t;
+    Tipo_primitivo t;
     Loc loc = current_tok_.loc;
     auto expr = expression(t);
     if(expr == nullptr) return nullptr;

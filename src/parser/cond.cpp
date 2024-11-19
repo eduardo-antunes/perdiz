@@ -15,7 +15,7 @@ using namespace parse_diag;
 
 // Processa uma estrutura condicional 'se-senão'
 std::unique_ptr<Stmt> Parser::se() {
-    Tipo cond_t;
+    Tipo_primitivo cond_t;
     bool ok = true;
     unique_ptr<Expr> cond = nullptr;
     unique_ptr<Stmt> else_body = nullptr;
@@ -71,7 +71,7 @@ std::unique_ptr<Stmt> Parser::se() {
 }
 
 // Processa um caso em uma estrutura de escolha-caso
-std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
+std::unique_ptr<Caso> Parser::caso(Tipo_primitivo control_t) {
     bool ok = true, is_caso;
     unique_ptr<Expr> cond = nullptr;
     unique_ptr<Block> body = nullptr;
@@ -98,7 +98,7 @@ std::unique_ptr<Caso> Parser::caso(Tipo control_t) {
                     "palavra-chave 'caso' é usada, uma condição deve ser fornecida");
             ok = false;
         } else {
-            Tipo cond_t;
+            Tipo_primitivo cond_t;
             loc = current_tok_.loc;
             cond = expression(cond_t);
             if(cond == nullptr) ok = false;
@@ -129,7 +129,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
     Str name;
     bool ok = true;
     bool is_const = false;
-    Tipo control_t = TIPO_INVALIDO;
+    Tipo_primitivo control_t = TIPO_INVALIDO;
     Symbol_id control = NO_SYMBOL;
     Loc open_curly = current_tok_.loc;
     advance_token(); // consome 'escolha'

@@ -1,7 +1,7 @@
 #ifndef RASCUNHO_SYMBOLS_H
 #define RASCUNHO_SYMBOLS_H
 
-// Símbolos é um termo genérico que se refere às variáveis, constantes e funções
+// Símbolo é um termo genérico que se refere às variáveis, constantes e funções
 // em um programa. Dentro do compilador, cada símbolo possui um identificador
 // numérico único. A tabela de símbolos associa tais identificadores aos
 // metadados de cada símbolo: nome, tipo, etc.
@@ -20,20 +20,15 @@ constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1); // símbolo inválid
 // Tabela de símbolos. Contém dados relativos a todos os símbolos do programa
 class Sym_table {
 public:
-    // Fornece o tipo de um símbolo
-    Tipo get_tipo(Symbol_id sym) { return symbols_[sym].tipo; }
-
-    // Adiciona um novo símbolo à tabela
-    void add(Str name, Tipo tipo) { symbols_.push_back({ name, tipo }); }
-
-    // Impressão legível da tabela
-    void print(String_repo &strings) const;
+    Tipo_primitivo get_tipo(Symbol_id sym) const;           // fornece o tipo do símbolo
+    void add(Symbol_id sym, Str name, Tipo_primitivo tipo); // adiciona um novo símbolo
+    void print(String_repo &strings) const;       // impressão legível
 
 private:
     // Metadados de cada símbolo na tabela
     struct Sym_data {
         Str name;
-        Tipo tipo;
+        Tipo_primitivo tipo;
     };
 
     std::vector<Sym_data> symbols_;
@@ -65,7 +60,7 @@ public:
     Symbol_id declare_name(Str name);
 
 private:
-    int depth_;     // profundidade de aninhamento atual
+    int depth_;      // profundidade de aninhamento atual
     Symbol_id next_; // ID do próximo símbolo
 
     // Pilha de tabelas hash, representa os escopos, associando nomes a símbolos

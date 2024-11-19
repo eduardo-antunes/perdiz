@@ -19,6 +19,8 @@ Token Scanner::get_token() {
     switch(ch) {
         case '(': tok = accept(TOK_OPEN_PAREN);  break;
         case ')': tok = accept(TOK_CLOSE_PAREN); break;
+        case '[': tok = accept(TOK_OPEN_SQUARE);  break;
+        case ']': tok = accept(TOK_CLOSE_SQUARE); break;
         case '{': tok = accept(TOK_OPEN_CURLY);  break;
         case '}': tok = accept(TOK_CLOSE_CURLY); break;
         case ';': tok = accept(TOK_SEMI);        break;

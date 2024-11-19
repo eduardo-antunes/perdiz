@@ -53,15 +53,9 @@ private:
         return { line_, col_, length };
     }
 
-    // Retorna um token a partir do seu tipo usando a localização atual
-    Token make_token(Token_t tok) const {
-        return { tok, current_loc() };
-    }
-
-    // Retorna um token a partir do seu tipo e localização
-    Token make_token(Token_t tok, Loc loc) const {
-        return { tok, loc };
-    }
+    // Métodos que criam um token completo a partir de seu tipo
+    Token make_token(Token_t tok) const { return { tok, current_loc() }; }
+    Token make_token(Token_t tok, Loc loc) const { return { tok, loc }; }
 
     ch32 peek32();
     char advance();

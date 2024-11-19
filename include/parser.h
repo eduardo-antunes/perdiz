@@ -53,12 +53,16 @@ private:
     // Estruturas condicionais -> cond.cpp -------------------------------------
 
     std::unique_ptr<Stmt> se();
-    std::unique_ptr<Caso> caso(Tipo control_t);
+    std::unique_ptr<Caso> caso(Tipo_primitivo control_t);
     std::unique_ptr<Stmt> escolha();
+
+    // Declarações -> decl.cpp -------------------------------------------------
+
+    std::unique_ptr<Tipo> type_annotation();
+    std::unique_ptr<Stmt> seja();
 
     // Instruções em geral -> stmt.cpp -----------------------------------------
 
-    std::unique_ptr<Stmt> seja();
     std::unique_ptr<Stmt> atrib();
 
     std::unique_ptr<Stmt> stmt();
@@ -67,16 +71,16 @@ private:
 
     // Expressões -> expr.cpp ---------------------------------------------------
 
-    std::unique_ptr<Expr> expression(Tipo &tipo);
-    std::unique_ptr<Expr> primary_expr(Tipo &tipo);
-    std::unique_ptr<Expr> unary_expr(Tipo &tipo);
+    std::unique_ptr<Expr> expression(Tipo_primitivo &tipo);
+    std::unique_ptr<Expr> primary_expr(Tipo_primitivo &tipo);
+    std::unique_ptr<Expr> unary_expr(Tipo_primitivo &tipo);
 
-    std::unique_ptr<Expr> binary_expr(Tipo &tipo);
+    std::unique_ptr<Expr> binary_expr(Tipo_primitivo &tipo);
     std::unique_ptr<Expr> binary_rhs(int min_precedence,
-            std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo &tipo);
+            std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo_primitivo &tipo);
 
-    bool check_tipos(Tipo lhs, Loc lhs_loc, Operator op,
-            Tipo rhs, Loc rhs_loc);
+    bool check_tipos(Tipo_primitivo lhs, Loc lhs_loc, Operator op,
+            Tipo_primitivo rhs, Loc rhs_loc);
 };
 
 #endif // RASCUNHO_PARSER_H

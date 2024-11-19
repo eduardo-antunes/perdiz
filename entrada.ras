@@ -1,6 +1,7 @@
 # entrada.ras: arquivo de testes
 
 seja olá inteiro = "saudações,"
+
 escolha olá {
     caso "saudações"
     caso "hello" {
