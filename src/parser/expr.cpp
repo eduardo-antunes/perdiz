@@ -16,12 +16,12 @@ using std::vector;
 using namespace parse_diag;
 
 // Processa uma expressão completa
-unique_ptr<Expr> Parser::expression(Tipo_primitivo &res) {
+unique_ptr<Expr> Parser::expression(Ty &res) {
     return binary_expr(res);
 }
 
 // Expressões primárias: literais, identificadores e parênteses
-unique_ptr<Expr> Parser::primary_expr(Tipo_primitivo &tipo) {
+unique_ptr<Expr> Parser::primary_expr(Ty &tipo) {
     Loc open_paren;
     bool is_const = false;
     Symbol_id sym;
@@ -57,7 +57,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo_primitivo &tipo) {
             if(sym == NO_SYMBOL) {
                 // Referência indefinida :O
                 report<undefined_ref>(current_tok_.loc,
-                        scan_.peek_text(), is_const);
+                        name, is_const);
                 tipo = TIPO_INVALIDO;
             } else {
                 tipo = table_->get_tipo(sym);
@@ -90,7 +90,7 @@ unique_ptr<Expr> Parser::primary_expr(Tipo_primitivo &tipo) {
 }
 
 // Expressões unárias: negação lógica e aritmética
-unique_ptr<Expr> Parser::unary_expr(Tipo_primitivo &tipo) {
+unique_ptr<Expr> Parser::unary_expr(Ty &tipo) {
     UnaryOp op;
     switch(current_tok_.tipo) {
         case TOK_MINUS:
@@ -115,7 +115,7 @@ unique_ptr<Expr> Parser::unary_expr(Tipo_primitivo &tipo) {
         case UNOP_MINUS:
             if(tipo != TIPO_INTEIRO && tipo != TIPO_REAL) {
                 report<unexpected_type>(loc, tipo,
-                        vector{ TIPO_REAL, TIPO_INTEIRO });
+                        vector{ (Ty) TIPO_REAL, (Ty) TIPO_INTEIRO });
                 return nullptr;
             }
             break;
@@ -132,7 +132,7 @@ unique_ptr<Expr> Parser::unary_expr(Tipo_primitivo &tipo) {
 }
 
 // Expressões binárias
-unique_ptr<Expr> Parser::binary_expr(Tipo_primitivo &tipo) {
+unique_ptr<Expr> Parser::binary_expr(Ty &tipo) {
     Loc loc = current_tok_.loc;
     auto lhs = unary_expr(tipo);
     if(lhs == nullptr) return nullptr;
@@ -143,8 +143,8 @@ unique_ptr<Expr> Parser::binary_expr(Tipo_primitivo &tipo) {
 }
 
 // Determina o tipo do resultado de uma expressão binária
-static Tipo_primitivo tipo_resultado(Tipo_primitivo lhs, Operator op, Tipo_primitivo rhs) {
-    Tipo_primitivo tipo;
+static Ty tipo_resultado(Ty lhs, Operator op, Ty rhs) {
+    Ty tipo;
     tipo::Result res = operator_res(op);
     switch(res) {
         case tipo::RES_NUMERICO:
@@ -167,11 +167,11 @@ static Tipo_primitivo tipo_resultado(Tipo_primitivo lhs, Operator op, Tipo_primi
 
 // Lado direito de expressões binárias com uma certa precedência
 unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
-        Loc lhs_loc, Tipo_primitivo &tipo) {
+        Loc lhs_loc, Ty &tipo) {
     // Série de pares (op, expr), onde op é um operador binário e expr é uma
     // expressão unária; consome apenas operadores com precedência acima
     // do mínimo fornecido
-    Tipo_primitivo lhs_t = tipo, rhs_t;
+    Ty lhs_t = tipo, rhs_t;
     while(true) {
         auto [op, prec] = binop(current_tok_.tipo);
         if(prec < min_precedence) return lhs; // acabamos
@@ -203,8 +203,8 @@ unique_ptr<Expr> Parser::binary_rhs(int min_precedence, unique_ptr<Expr> lhs,
 }
 
 // Verifica os tipos dos operandos de uma expressão binária
-bool Parser::check_tipos(Tipo_primitivo lhs, Loc lhs_loc, Operator op,
-        Tipo_primitivo rhs, Loc rhs_loc) {
+bool Parser::check_tipos(Ty lhs, Loc lhs_loc, Operator op,
+        Ty rhs, Loc rhs_loc) {
     // O tipo inválido sinaliza a ocorrência de um erro anterior e "desliga"
     // a verificação de tipos
     if(lhs == TIPO_INVALIDO || rhs  == TIPO_INVALIDO)
@@ -216,13 +216,13 @@ bool Parser::check_tipos(Tipo_primitivo lhs, Loc lhs_loc, Operator op,
         case tipo::CHECK_NUMERICO:
             if(lhs != TIPO_INTEIRO && lhs != TIPO_REAL) {
                 report<unexpected_type>(lhs_loc, lhs,
-                        vector{ TIPO_INTEIRO, TIPO_REAL });
+                        vector{ (Ty) TIPO_INTEIRO, (Ty) TIPO_REAL });
                 ok = false;
             }
             if(rhs != TIPO_INTEIRO && rhs != TIPO_REAL) {
                 if(!ok) panic_ = false; // esse erro também deve ser reportado
                 report<unexpected_type>(rhs_loc, rhs,
-                        vector{ TIPO_INTEIRO, TIPO_REAL });
+                        vector{ (Ty) TIPO_INTEIRO, (Ty) TIPO_REAL });
                 ok = false;
             }
             break;

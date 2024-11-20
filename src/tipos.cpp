@@ -1,14 +1,34 @@
 #include "tipos.h"
 
 #include <string>
+#include <memory>
 #include <sstream>
 #include <cassert>
 using std::string;
 using std::ostringstream;
+using std::make_unique;
+
+Ty_repo::Ty_repo() {
+    // Os tipos primitivos são inseridos na forma de tipos simples com índices
+    // numéricos idênticos aos valores de suas constantes correspondentes. Isso
+    // permite integrar a nova arquitetura de tipos com os processos antigos de
+    // verificação de forma indolor
+    for(Tipo_primitivo t = TIPO_INTEIRO; t < NUM_TIPOS; t = (Tipo_primitivo)(1 + t)) {
+        Ty ty = get(make_unique<Tipo_simples>(t));
+        assert(ty == t);
+    }
+}
 
 // "Stringificação" de tipos simples
 string Tipo_simples::str() const {
-    return tipo_primitivo_text[t];
+    return (t == TIPO_INVALIDO) ? "<invalido>" : tipo_primitivo_text[t];
+}
+
+// "Stringificação" legível de tipos simples
+string Tipo_simples::show(bool plural) const {
+    ostringstream os;
+    os << str() << (plural ? "s" : "");
+    return os.str();
 }
 
 // Igualdade entre tipos simples
@@ -26,6 +46,14 @@ bool Tipo_simples::operator==(const Tipo &other) const {
 string Tipo_vetor::str() const {
     ostringstream os;
     os << "[" << length << "]" << tipo->str();
+    return os.str();
+}
+
+// "Stringificação" legível de tipos vetoriais
+string Tipo_vetor::show(bool plural) const {
+    ostringstream os;
+    os << "vetor" << (plural ? "es" : "") << " de " << tipo->show(true)
+        << " com " << length << " posições";
     return os.str();
 }
 
@@ -55,7 +83,6 @@ Ty Ty_repo::get(std::unique_ptr<Tipo> tipo) {
 }
 
 // Fornece a representação textual do tipo
-std::string Ty_repo::show(Ty ty) {
-    assert(ty >= 0 && "[?] Nada de índices de tipo negativos!");
-    return tipos_[ty]->str();
+std::string Ty_repo::show(Ty ty) const {
+    return (ty < 0) ? "<inválido>" : tipos_[ty]->show();
 }

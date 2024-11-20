@@ -53,7 +53,7 @@ static int num_digits(int n) {
 
 // Exibe os diagnósticos dados de maneira legível para o usuário final
 void display_diagnostics(const Diagnostics &diags, const char *filename,
-        const char *source) {
+        const char *source, Diag_context ctx) {
     int line_num = 1;
     int erros = 0, avisos = 0, dicas = 0;
     bool first = true;
@@ -78,7 +78,7 @@ void display_diagnostics(const Diagnostics &diags, const char *filename,
         // localização exata no código-fonte
         print(stderr, "{}[!] {}:{} {}\n"
                 "{}-->{} No arquivo {}, linha {}, coluna {}\n",
-                color, title, reset, diag->message(),
+                color, title, reset, diag->message(ctx),
                 color, reset, filename, loc.line, loc.col);
 
         // Procuramos no código-fonte a linha de ocorrência do diagnóstico. Sim,

@@ -21,7 +21,7 @@ namespace scan_diag {
     private:
         utf8::error_t error_code_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             // Essa mensagem pode melhorar um pouco ainda, eu acredito
             const char *error = utf8::errormsg(error_code_);
             return fmt::format("codificação UTF-8 incorreta. {}", error);
@@ -37,7 +37,7 @@ namespace scan_diag {
     private:
         std::string_view ch_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return fmt::format("símbolo '{}' não reconhecido", ch_);
         }
     };
@@ -48,7 +48,7 @@ namespace scan_diag {
         bad_text(Loc loc): Diagnostic(Severity::Error, loc) {}
 
     private:
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return "aspas abertas não foram fechadas"
                 " (literal de texto incompleto)";
         }
@@ -63,7 +63,7 @@ namespace scan_diag {
     private:
         std::string_view escape_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return fmt::format("sequência de escape '{}' não existe", escape_);
         }
     };

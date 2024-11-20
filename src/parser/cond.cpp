@@ -15,7 +15,7 @@ using namespace parse_diag;
 
 // Processa uma estrutura condicional 'se-senão'
 std::unique_ptr<Stmt> Parser::se() {
-    Tipo_primitivo cond_t;
+    Ty cond_t;
     bool ok = true;
     unique_ptr<Expr> cond = nullptr;
     unique_ptr<Stmt> else_body = nullptr;
@@ -71,7 +71,7 @@ std::unique_ptr<Stmt> Parser::se() {
 }
 
 // Processa um caso em uma estrutura de escolha-caso
-std::unique_ptr<Caso> Parser::caso(Tipo_primitivo control_t) {
+std::unique_ptr<Caso> Parser::caso(Ty control_t) {
     bool ok = true, is_caso;
     unique_ptr<Expr> cond = nullptr;
     unique_ptr<Block> body = nullptr;
@@ -98,7 +98,7 @@ std::unique_ptr<Caso> Parser::caso(Tipo_primitivo control_t) {
                     "palavra-chave 'caso' é usada, uma condição deve ser fornecida");
             ok = false;
         } else {
-            Tipo_primitivo cond_t;
+            Ty cond_t;
             loc = current_tok_.loc;
             cond = expression(cond_t);
             if(cond == nullptr) ok = false;
@@ -129,7 +129,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
     Str name;
     bool ok = true;
     bool is_const = false;
-    Tipo_primitivo control_t = TIPO_INVALIDO;
+    Ty control_t = TIPO_INVALIDO;
     Symbol_id control = NO_SYMBOL;
     Loc open_curly = current_tok_.loc;
     advance_token(); // consome 'escolha'
@@ -153,8 +153,7 @@ std::unique_ptr<Stmt> Parser::escolha() {
             if(control == NO_SYMBOL) {
                 // Aqui o tipo é deixado como inválido. Não há necessidade de
                 // entrar em pânico aqui; está tudo sob controle!
-                report<undefined_ref>(current_tok_.loc,
-                        scan_.peek_text(), is_const);
+                report<undefined_ref>(current_tok_.loc, name, is_const);
                 ok = false;
             } else control_t = table_->get_tipo(control);
             advance_token(); // consome variável de controle

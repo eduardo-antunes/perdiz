@@ -147,10 +147,10 @@ const char *const operator_text [NUM_OPS] = {
 
 // Representações textuais dos tipos
 const char *tipo_primitivo_text [NUM_TIPOS] = {
-    "<inválido>" ,
     "inteiro"    ,
     "real"       ,
     "lógico"     ,
     "caractere"  ,
     "texto"      ,
+    "vazio"      ,
 };

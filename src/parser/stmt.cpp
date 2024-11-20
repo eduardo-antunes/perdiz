@@ -16,16 +16,15 @@ using namespace parse_diag;
 // Processa uma atribuição simples
 unique_ptr<Stmt> Parser::atrib() {
     bool ok = true;
-    Tipo_primitivo tipo = TIPO_INVALIDO;
+    Ty tipo = TIPO_INVALIDO;
 
     Loc id_loc = current_tok_.loc;
     bool is_const = (current_tok_.tipo == TOK_CONST);
-    std::string_view id = scan_.peek_text();
 
     Str name = intern_token();
     Symbol_id sym = names_.resolve(name);
     if(sym == NO_SYMBOL) {
-        if(ok) report<undefined_ref>(id_loc, id, is_const);
+        if(ok) report<undefined_ref>(id_loc, name, is_const);
         ok = false;
     } else tipo = table_->get_tipo(sym);
 
@@ -36,7 +35,7 @@ unique_ptr<Stmt> Parser::atrib() {
     }
     advance_token(); // consome '='
 
-    Tipo_primitivo t;
+    Ty t;
     Loc loc = current_tok_.loc;
     auto expr = expression(t);
     if(expr == nullptr) return nullptr;
@@ -49,7 +48,7 @@ unique_ptr<Stmt> Parser::atrib() {
     if(is_const) {
         // Esse erro é deixado por último para que sua ocorrência não previna a
         // reportagem dos outros tipos de erros semânticos que podem rolar
-        report<change_const>(id_loc, id);
+        report<change_const>(id_loc, name);
         ok = false;
     }
     if(!ok) return nullptr;

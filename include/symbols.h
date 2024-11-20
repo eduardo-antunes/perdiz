@@ -20,22 +20,20 @@ constexpr Symbol_id NO_SYMBOL = static_cast<Symbol_id>(-1); // símbolo inválid
 // Tabela de símbolos. Contém dados relativos a todos os símbolos do programa
 class Sym_table {
 public:
-    Tipo_primitivo get_tipo(Symbol_id sym) const;           // fornece o tipo do símbolo
-    void add(Symbol_id sym, Str name, Tipo_primitivo tipo); // adiciona um novo símbolo
-    void print(String_repo &strings) const;       // impressão legível
+    Ty get_tipo(Symbol_id sym) const;           // fornece o tipo do símbolo
+    void add(Symbol_id sym, Str name, Ty tipo); // adiciona um novo símbolo
+
+    void print(String_repo &strings, Ty_repo &tipos) const;
 
 private:
     // Metadados de cada símbolo na tabela
     struct Sym_data {
         Str name;
-        Tipo_primitivo tipo;
+        Ty tipo;
     };
 
     std::vector<Sym_data> symbols_;
 };
-
-// Imprime a tabela de símbolos de maneira legível
-void table_print(const Sym_table &table, const String_repo &names);
 
 // O espaço de identificação (namespace) representa todas as associações entre
 // nomes e símbolos presentes no programa em um dado ponto. Ele consiste em uma

@@ -17,6 +17,7 @@ class Parser : public Doctor {
 public:
     std::unique_ptr<Sym_table> table_;     // tabela de símbolos
     std::unique_ptr<String_repo> strings_; // strings internalizadas
+    std::unique_ptr<Ty_repo> tipos_;       // tipos internalizados
 
     Parser(const char *source_code, Diagnostics &diags);
     std::unique_ptr<AST_node> parse_program(); // processa um programa completo
@@ -53,12 +54,12 @@ private:
     // Estruturas condicionais -> cond.cpp -------------------------------------
 
     std::unique_ptr<Stmt> se();
-    std::unique_ptr<Caso> caso(Tipo_primitivo control_t);
+    std::unique_ptr<Caso> caso(Ty control_t);
     std::unique_ptr<Stmt> escolha();
 
     // Declarações -> decl.cpp -------------------------------------------------
 
-    std::unique_ptr<Tipo> type_annotation();
+    Ty type_annotation();
     std::unique_ptr<Stmt> seja();
 
     // Instruções em geral -> stmt.cpp -----------------------------------------
@@ -71,16 +72,16 @@ private:
 
     // Expressões -> expr.cpp ---------------------------------------------------
 
-    std::unique_ptr<Expr> expression(Tipo_primitivo &tipo);
-    std::unique_ptr<Expr> primary_expr(Tipo_primitivo &tipo);
-    std::unique_ptr<Expr> unary_expr(Tipo_primitivo &tipo);
+    std::unique_ptr<Expr> expression(Ty &tipo);
+    std::unique_ptr<Expr> primary_expr(Ty &tipo);
+    std::unique_ptr<Expr> unary_expr(Ty &tipo);
 
-    std::unique_ptr<Expr> binary_expr(Tipo_primitivo &tipo);
+    std::unique_ptr<Expr> binary_expr(Ty &tipo);
     std::unique_ptr<Expr> binary_rhs(int min_precedence,
-            std::unique_ptr<Expr> lhs, Loc lhs_loc, Tipo_primitivo &tipo);
+            std::unique_ptr<Expr> lhs, Loc lhs_loc, Ty &tipo);
 
-    bool check_tipos(Tipo_primitivo lhs, Loc lhs_loc, Operator op,
-            Tipo_primitivo rhs, Loc rhs_loc);
+    bool check_tipos(Ty lhs, Loc lhs_loc, Operator op,
+            Ty rhs, Loc rhs_loc);
 };
 
 #endif // RASCUNHO_PARSER_H

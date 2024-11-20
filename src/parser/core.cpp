@@ -16,6 +16,7 @@ Parser::Parser(const char *source_code, Diagnostics &diags)
     : Doctor(diags)
     , table_(make_unique<Sym_table>())
     , strings_(make_unique<String_repo>())
+    , tipos_(make_unique<Ty_repo>())
     , scan_(source_code, *strings_, diags)
     , current_tok_(scan_.get_token()) {}
 

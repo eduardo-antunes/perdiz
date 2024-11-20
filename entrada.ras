@@ -1,5 +1,6 @@
 # entrada.ras: arquivo de testes
 
+seja meu_primeiro_vetor [5]inteiro = 0
 seja olá inteiro = "saudações,"
 
 escolha olá {

@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "str.h"
+#include "tipos.h"
 #include "diagnostics/loc.h"
 
 // Um diagnóstico é qualquer coisa que deve ser comunicada ao usuário como
@@ -19,6 +21,12 @@ enum class Severity {
     Hint,    // coisas que estão corretas, mas poderiam ser melhores
 };
 
+// Contexto necessário à exibição de diagnósticos individuais
+struct Diag_context {
+    const String_repo *strings;
+    const Ty_repo *tipos;
+};
+
 // Diagnóstico genérico
 class Diagnostic {
 public:
@@ -28,7 +36,7 @@ public:
 
     // A mensagem do diagnóstico deve explicar sua causa e natureza; é definida
     // por cada tipo específico de diagnóstico. Método mais importante
-    virtual std::string message() const = 0;
+    virtual std::string message(Diag_context ctx) const = 0;
 
 protected:
     // Impossível construir um diagnóstico abstrato diretamente
@@ -71,6 +79,6 @@ protected:
 
 // Exibe os diagnósticos dados de maneira legível para o usuário final
 void display_diagnostics(const Diagnostics &diags, const char *filename,
-        const char *source);
+        const char *source, Diag_context ctx);
 
 #endif // RASCUNHO_DIAG_CORE_H

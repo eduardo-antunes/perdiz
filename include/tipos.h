@@ -6,13 +6,20 @@
 #include <unordered_map>
 #include <vector>
 
+// Identificador numérico de cada tipo internalizado
+using Ty = int;
+constexpr Ty NO_TYPE = static_cast<Ty>(-1);
+
 // Representação de um tipo genérico
 struct Tipo {
     virtual ~Tipo() = default;
 
-    // Converte o tipo em uma string. Isso é útil para duas coisas: mensagens
-    // de erro e implementação de hashing
+    // Converte o tipo em uma string; útil para hashing
     virtual std::string str() const = 0;
+
+    // Converte o tipo em uma string legível para o usuário; útil para
+    // mensagens de erro
+    virtual std::string show(bool plural = false) const = 0;
 
     // Operação de igualdade sobre tipos; novamente, essencial para a
     // implementação de hashing
@@ -20,13 +27,14 @@ struct Tipo {
 };
 
 // Tipos primitivos da linguagem; constantes numéricas, simplesmente
-enum Tipo_primitivo : int {
+enum Tipo_primitivo : Ty {
     TIPO_INVALIDO = -1 ,
     TIPO_INTEIRO = 0   ,
     TIPO_REAL          ,
     TIPO_LOGICO        ,
     TIPO_CARACTERE     ,
     TIPO_TEXTO         ,
+    TIPO_VAZIO         ,
     NUM_TIPOS          ,
 };
 
@@ -40,6 +48,7 @@ struct Tipo_simples : Tipo {
     Tipo_simples(Tipo_primitivo t) : t(t) {}
 
     std::string str() const override;
+    std::string show(bool plural = false) const override;
     bool operator==(const Tipo &other) const override;
 };
 
@@ -54,12 +63,9 @@ struct Tipo_vetor : Tipo {
         : length(length), tipo(std::move(tipo)) {}
 
     std::string str() const override;
+    std::string show(bool plural = false) const override;
     bool operator==(const Tipo &outro) const override;
 };
-
-// Identificador numérico de cada tipo internalizado
-using Ty = int;
-constexpr Ty NO_TYPE = static_cast<Ty>(-1);
 
 // Questões de hashing e de igualdade para a implementação da internalização
 
@@ -79,8 +85,9 @@ struct Tipo_equal {
 // Repositório de tipos internalizados
 class Ty_repo {
 public:
+    Ty_repo();
     Ty get(std::unique_ptr<Tipo> tipo); // fornece um ID para o tipo dado
-    std::string show(Ty ty); // fornece a representação textual do tipo
+    std::string show(Ty ty) const;      // fornece a representação textual
 
 private:
     std::unordered_map<std::unique_ptr<Tipo>, Ty, Tipo_hash, Tipo_equal> ids_;

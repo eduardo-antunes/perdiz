@@ -6,25 +6,26 @@
 #include "tipos.h"
 
 // Fornece o tipo de um símbolo
-Tipo_primitivo Sym_table::get_tipo(Symbol_id sym) const {
+Ty Sym_table::get_tipo(Symbol_id sym) const {
     if(sym == NO_SYMBOL) return TIPO_INVALIDO;
     assert(sym >= 0 && sym < (Symbol_id) symbols_.size() && "[?] Símbolo inválido");
     return symbols_[sym].tipo;
 }
 
 // Adiciona um novo símbolo
-void Sym_table::add(Symbol_id sym, Str name, Tipo_primitivo tipo) {
+void Sym_table::add(Symbol_id sym, Str name, Ty tipo) {
     // Um símbolo deve ser sempre sucessor do anterior
     assert(sym == (Symbol_id) symbols_.size() && "[?] Símbolo não consecutivo");
     symbols_.push_back({ name, tipo });
 }
 
 // Imprime a tabela de símbolos de maneira legível
-void Sym_table::print(String_repo &strings) const {
+void Sym_table::print(String_repo &strings, Ty_repo &tipos) const {
     decltype(symbols_.size()) sym;
     for(sym = 0; sym < symbols_.size(); ++sym) {
         auto name = strings.show(symbols_[sym].name);
-        auto tipo = tipo_primitivo_text[symbols_[sym].tipo];
+        auto t = symbols_[sym].tipo;
+        auto tipo = tipos.show(t);
         fmt::print("{:2d}: {:11s} | {}\n", sym, name, tipo);
     }
 }

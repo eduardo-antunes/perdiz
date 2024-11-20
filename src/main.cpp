@@ -47,13 +47,15 @@ int main() {
         lisp_print_ast(*ast, *parser.strings_);
     }
     section("\nTabela de símbolos");
-    parser.table_->print(*parser.strings_);
+    parser.table_->print(*parser.strings_, *parser.tipos_);
 
 
     section("\nDiagnósticos");
-    // Faz mais sentido exibir os diagnósticos ordenados por sua localização
-    std::sort(diags.begin(), diags.end());
-    display_diagnostics(diags, filename, source);
+    std::sort(diags.begin(), diags.end()); // ordena por localização
+
+    Diag_context ctx = { .strings = &*parser.strings_,
+        .tipos = &*parser.tipos_ };
+    display_diagnostics(diags, filename, source, ctx);
 
     delete[] source;
     return 0;

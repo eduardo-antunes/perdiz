@@ -7,7 +7,6 @@
 
 #include <string>
 #include <sstream>
-#include <string_view>
 #include <fmt/core.h>
 
 // Diagnósticos para o parser. Como não há, nesse compilador, separação de
@@ -25,7 +24,7 @@ namespace parse_diag {
     public:
         unique_err(Loc loc, const char *msg)
             : Diagnostic(Severity::Error, loc), message_(msg) {}
-        std::string message() const { return std::string(message_); }
+        std::string message(Diag_context ctx) const { return std::string(message_); }
 
     private:
         const char *message_;
@@ -46,7 +45,7 @@ namespace parse_diag {
         Token_t tok_;
         std::vector<Token_t> expected_; // NOTA pelo menos um elemento aqui
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             std::ostringstream s;
             s << "esperava " << token_text[expected_[0]];
             if(expected_.size() > 1) {
@@ -72,7 +71,7 @@ namespace parse_diag {
         Token_t tok_;
         const char *message_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return fmt::format("esperava {}. Em vez disso, encontrei {}",
                     message_, token_text[tok_]);
         }
@@ -81,32 +80,32 @@ namespace parse_diag {
     // Referência à um símbolo que não foi definido
     class undefined_ref : public Diagnostic {
     public:
-        undefined_ref(Loc loc, std::string_view identifier, bool is_const)
+        undefined_ref(Loc loc, Str identifier, bool is_const)
             : Diagnostic(Severity::Error, loc), id_(identifier), is_const_(is_const) {}
 
     private:
-        std::string_view id_;
+        Str id_;
         bool is_const_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return fmt::format("{} {} não está definida no escopo onde foi usada",
-                    is_const_ ? "constante" : "variável", id_);
+                    is_const_ ? "constante" : "variável", ctx.strings->show(id_));
         }
     };
 
     // Redeclaração de uma variável/constante em um escopo
     class redeclaration : public Diagnostic {
     public:
-        redeclaration(Loc loc, std::string_view identifier, bool is_const)
+        redeclaration(Loc loc, Str identifier, bool is_const)
             : Diagnostic(Severity::Error, loc), id_(identifier), is_const_(is_const) {}
 
     private:
-        std::string_view id_;
+        Str id_;
         bool is_const_;
 
-        std::string message() const {
+        std::string message(Diag_context ctx) const {
             return fmt::format("{} {} já havia sido declarada nesse escopo",
-                    is_const_ ? "constante" : "variável", id_);
+                    is_const_ ? "constante" : "variável", ctx.strings->show(id_));
         }
     };
 
@@ -116,26 +115,27 @@ namespace parse_diag {
     // eu não quis ir tão longe, me pareceu excessivo
     class unexpected_type : public Diagnostic {
     public:
-        unexpected_type(Loc loc, Tipo_primitivo tipo, Tipo_primitivo expected)
+        unexpected_type(Loc loc, Ty tipo, Ty expected)
             : Diagnostic(Severity::Error, loc), tipo_(tipo), expected_({expected}) {}
 
-        unexpected_type(Loc loc, Tipo_primitivo tipo, std::vector<Tipo_primitivo> expected_tipos)
+        unexpected_type(Loc loc, Ty tipo, std::vector<Ty> expected_tipos)
             : Diagnostic(Severity::Error, loc), tipo_(tipo), expected_(expected_tipos) {}
 
     private:
-        Tipo_primitivo tipo_;
-        std::vector<Tipo_primitivo> expected_;
+        Ty tipo_;
+        std::vector<Ty> expected_;
 
-        std::string message() const {
+        // Quebrado, completamente
+        std::string message(Diag_context ctx) const {
             std::ostringstream s;
-            s << "esperava valor do tipo " << tipo_primitivo_text[expected_[0]];
+            s << "esperava valor do tipo " << ctx.tipos->show(expected_[0]);
             if(expected_.size() > 1) {
                 for(auto it = expected_.begin() + 1;
                         it != expected_.end() - 1; ++it)
-                    s << ", " << tipo_primitivo_text[*it];
-                s << " ou " << tipo_primitivo_text[expected_[expected_.size() - 1]];
+                    s << ", " << ctx.tipos->show(*it);
+                s << " ou " << ctx.tipos->show(expected_[expected_.size() - 1]);
             }
-            s << ". Em vez disso, obtive um valor do tipo " << tipo_primitivo_text[tipo_];
+            s << ". Em vez disso, obtive um valor do tipo " << ctx.tipos->show(tipo_);
             return s.str();
         }
     };
@@ -143,14 +143,15 @@ namespace parse_diag {
     // Tentativa de alterar o valor uma constante
     class change_const : public Diagnostic {
     public:
-        change_const(Loc loc, std::string_view identifier)
+        change_const(Loc loc, Str identifier)
             : Diagnostic(Severity::Error, loc), id_(identifier) {}
 
     private:
-        std::string_view id_;
+        Str id_;
 
-        std::string message() const {
-            return fmt::format("tentativa de alterar o valor da constante {}", id_);
+        std::string message(Diag_context ctx) const {
+            return fmt::format("tentativa de alterar o valor da constante {}", 
+                    ctx.strings->show(id_));
         }
     };
 }
