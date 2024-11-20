@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <fmt/core.h>
+#include <memory>
 using fmt::print;
 
 // Bom e velho método C para ler o arquivo em uma string

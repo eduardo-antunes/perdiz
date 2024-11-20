@@ -7,6 +7,7 @@ sources = files(
   # Geral
   'src/op.cpp'          ,
   'src/str.cpp'         ,
+  'src/tipos.cpp'       ,
   'src/enums.cpp'       ,
   'src/main.cpp'        ,
   'src/debug.cpp'       ,
@@ -23,6 +24,7 @@ sources = files(
   # Arquivos do parser
   'src/parser/core.cpp'  ,
   'src/parser/expr.cpp'  ,
+  'src/parser/decl.cpp'  ,
   'src/parser/stmt.cpp'  ,
   'src/parser/cond.cpp'  ,
   'src/parser/loops.cpp' ,
