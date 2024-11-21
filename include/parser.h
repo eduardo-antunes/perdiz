@@ -73,6 +73,7 @@ private:
     // Expressões -> expr.cpp ---------------------------------------------------
 
     std::unique_ptr<Expr> expression(Ty &tipo);
+    std::unique_ptr<Expr> vec_expr(Ty &tipo);
     std::unique_ptr<Expr> primary_expr(Ty &tipo);
     std::unique_ptr<Expr> unary_expr(Ty &tipo);
 

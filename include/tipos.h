@@ -57,9 +57,9 @@ struct Tipo_simples : Tipo {
 // arbitrária
 struct Tipo_vetor : Tipo {
     int length;
-    std::unique_ptr<Tipo> tipo;
+    std::shared_ptr<Tipo> tipo;
 
-    Tipo_vetor(int length, std::unique_ptr<Tipo> tipo)
+    Tipo_vetor(int length, std::shared_ptr<Tipo> tipo)
         : length(length), tipo(std::move(tipo)) {}
 
     std::string str() const override;
@@ -70,14 +70,14 @@ struct Tipo_vetor : Tipo {
 // Questões de hashing e de igualdade para a implementação da internalização
 
 struct Tipo_hash {
-    std::size_t operator()(const std::unique_ptr<Tipo> &t) const {
+    std::size_t operator()(const std::shared_ptr<Tipo> &t) const {
         return std::hash<std::string>{}(t->str());
     }
 };
 
 struct Tipo_equal {
-    std::size_t operator()(const std::unique_ptr<Tipo> &t1,
-            const std::unique_ptr<Tipo> &t2) const {
+    std::size_t operator()(const std::shared_ptr<Tipo> &t1,
+            const std::shared_ptr<Tipo> &t2) const {
         return *t1 == *t2;
     }
 };
@@ -87,11 +87,12 @@ class Ty_repo {
 public:
     Ty_repo();
     Ty get(std::unique_ptr<Tipo> tipo); // fornece um ID para o tipo dado
+    Ty get_vec(int len, Ty tipo);       // fornece um ID para um tipo vetorial
     std::string show(Ty ty) const;      // fornece a representação textual
 
 private:
-    std::unordered_map<std::unique_ptr<Tipo>, Ty, Tipo_hash, Tipo_equal> ids_;
-    std::vector<Tipo *> tipos_;
+    std::unordered_map<std::shared_ptr<Tipo>, Ty, Tipo_hash, Tipo_equal> ids_;
+    std::vector<std::shared_ptr<Tipo>> tipos_;
 };
 
 namespace tipo {

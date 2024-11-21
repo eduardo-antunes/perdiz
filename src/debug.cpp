@@ -277,6 +277,18 @@ private:
         else print("{:?}", strings_.show(node.texto));
     }
 
+    void visit(const Vec_expr &vec) override {
+        if(new_level_) print(" ");
+        bool first = true;
+        print("[");
+        for(auto &item : vec.items) {
+            if(!first) print(", ");
+            else first = false;
+            item->accept(*this);
+        }
+        print("]");
+    }
+
     // Expressões compostas --------------------------------
 
     void visit(const Unary_expr &node) override {

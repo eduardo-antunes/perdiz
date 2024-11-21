@@ -7,6 +7,7 @@
 using std::string;
 using std::ostringstream;
 using std::make_unique;
+using std::unique_ptr;
 
 Ty_repo::Ty_repo() {
     // Os tipos primitivos são inseridos na forma de tipos simples com índices
@@ -70,16 +71,27 @@ bool Tipo_vetor::operator==(const Tipo &outro) const {
 
 // Fornece um ID para o tipo dado
 Ty Ty_repo::get(std::unique_ptr<Tipo> tipo) {
+    std::shared_ptr<Tipo> t = std::move(tipo);
     // Checa se o tipo já foi internalizado
-    auto entry = ids_.find(tipo);
+    auto entry = ids_.find(t);
     if(entry != ids_.end())
         return entry->second;
 
     // Realiza a internalização em si
     int n = tipos_.size();
-    tipos_.push_back(&*tipo);
-    ids_[std::move(tipo)] = n;
+    tipos_.push_back(t);
+    ids_[t] = n;
     return n;
+}
+
+// Fornece um ID para um tipo vetorial
+Ty Ty_repo::get_vec(int len, Ty tipo) {
+    // Sim, isso viola a propriedade de unicidade do ponteiro
+    // Sim, eu sei que isso é ruim. Prometo que vou pensar em uma maneira melhor
+    // em um futuro muito próximo
+    auto t = tipos_[tipo];
+    auto vec_t = make_unique<Tipo_vetor>(len, t);
+    return get(std::move(vec_t));
 }
 
 // Fornece a representação textual do tipo

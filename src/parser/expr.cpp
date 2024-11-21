@@ -22,7 +22,7 @@ unique_ptr<Expr> Parser::expression(Ty &res) {
 
 // Expressões primárias: literais, identificadores e parênteses
 unique_ptr<Expr> Parser::primary_expr(Ty &tipo) {
-    Loc open_paren;
+    Loc open;
     bool is_const = false;
     Symbol_id sym;
     Str name;
@@ -67,12 +67,24 @@ unique_ptr<Expr> Parser::primary_expr(Ty &tipo) {
 
         // Expressão entre parênteses
         case TOK_OPEN_PAREN:
-            open_paren = current_tok_.loc;
+            open = current_tok_.loc;
             advance_token(); // consome '('
             expr = expression(tipo);
             if(current_tok_.tipo != TOK_CLOSE_PAREN) {
-                report_syntax<unique_err>(open_paren,
+                report_syntax<unique_err>(open,
                         "parêntese aberto não foi fechado");
+                return nullptr;
+            }
+            break;
+
+        // Literal vetorial
+        case TOK_OPEN_SQUARE:
+            open = current_tok_.loc;
+            advance_token(); // consome '['
+            expr = vec_expr(tipo);
+            if(current_tok_.tipo != TOK_CLOSE_SQUARE) {
+                report_syntax<unique_err>(open,
+                        "colchete aberto não foi fechado");
                 return nullptr;
             }
             break;
@@ -87,6 +99,33 @@ unique_ptr<Expr> Parser::primary_expr(Ty &tipo) {
     assert(expr != nullptr && "[?] Faltou inicializar o valor de retorno");
     advance_token(); // consumimos o token aceito
     return expr;
+}
+
+unique_ptr<Expr> Parser::vec_expr(Ty &tipo) {
+    Loc item_loc;
+    bool first = true;
+    Ty tipo_esperado, tipo_atual;
+    vector<unique_ptr<Expr>> vec;
+    while(current_tok_.tipo != TOK_CLOSE_SQUARE
+            && current_tok_.tipo != TOK_END) {
+        // Todo elemento após o primeiro deve ser precedido por uma vírgula
+        if(!first && current_tok_.tipo != TOK_COMMA) {
+            report_syntax<unexpected_token>(current_tok_, TOK_COMMA);
+            return nullptr;
+        }
+        if(!first) advance_token(); // consome ','
+
+        item_loc = current_tok_.loc;
+        unique_ptr<Expr> item = expression(first ? tipo_esperado : tipo_atual);
+        item_loc.extend_to(current_tok_.loc);
+
+        if(!first && tipo_atual != tipo_esperado)
+            report<unexpected_type>(item_loc, tipo_atual, tipo_esperado);
+        if(first) first = false;
+        vec.push_back(std::move(item));
+    }
+    tipo = tipos_->get_vec(vec.size(), tipo_esperado);
+    return make_unique<Vec_expr>(std::move(vec));
 }
 
 // Expressões unárias: negação lógica e aritmética

@@ -30,6 +30,7 @@ struct Int_expr;
 struct Real_expr;
 struct Log_expr;
 struct Text_expr;
+struct Vec_expr;
 struct Unary_expr;
 struct Bin_expr;
 
@@ -51,6 +52,7 @@ struct AST_visitor {
     virtual void visit(const Real_expr &node)  = 0;
     virtual void visit(const Log_expr &node)   = 0;
     virtual void visit(const Text_expr &node)  = 0;
+    virtual void visit(const Vec_expr &node)  = 0;
     virtual void visit(const Unary_expr &node) = 0;
     virtual void visit(const Bin_expr &node)   = 0;
 };
@@ -226,6 +228,14 @@ struct Log_expr : Expr {
 struct Text_expr : Expr {
     Str texto;
     Text_expr(Str texto): texto(texto) {}
+    void accept(AST_visitor &v) const override { v.visit(*this); }
+};
+
+// Literais vetoriais
+struct Vec_expr : Expr {
+    std::vector<std::unique_ptr<Expr>> items;
+    Vec_expr(std::vector<std::unique_ptr<Expr>> items)
+        : items(std::move(items)) {}
     void accept(AST_visitor &v) const override { v.visit(*this); }
 };
 
