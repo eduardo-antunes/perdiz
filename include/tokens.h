@@ -1,75 +1,70 @@
-#ifndef RASCUNHO_TOKENS_H
-#define RASCUNHO_TOKENS_H
+#pragma once
 
-#include "diagnostics/loc.h"
+#include "loc.h"
 
-// Tipos de tokens reconhecidos na linguagem rascunho
-enum Token_t {
-    TOK_END = 0,      // final do código-fonte
-    TOK_INTEIRO,      // números inteiros
-    TOK_REAL,         // números reais
-    TOK_LOGICO,       // valores lógicos (verdadeiro e falso)
-    TOK_TEXTO,        // strings literais
-    TOK_IDENT,        // identificadores
-    TOK_CONST,        // identificadores de constantes
-    TOK_TIPO,         // identificadores de tipo (temporário)
+// Tipos de tokens reconhecidos na linguagem
+typedef enum {
+    TOK_end = 0, // fim do código
+    TOK_inteiro, // inteiros
+    TOK_real,    // reais
+    TOK_logico,  // verdadeiro ou falso
+    TOK_texto,   // literais de texto
+    TOK_ident,   // identificadores
+    TOK_const,   // constantes
 
-    TOK_OPEN_PAREN,   // '('
-    TOK_CLOSE_PAREN,  // '('
-    TOK_OPEN_SQUARE,  // '['
-    TOK_CLOSE_SQUARE, // ']'
-    TOK_OPEN_CURLY,   // '{'
-    TOK_CLOSE_CURLY,  // '}'
-    TOK_SEMI,         // ';'
-    TOK_COMMA,        // ','
+    TOK_open_paren,   // (
+    TOK_close_paren,  // (
+    TOK_open_square,  // [
+    TOK_close_square, // ]
+    TOK_open_curly,   // {
+    TOK_close_curly,  // }
+    TOK_semi,         // ;
+    TOK_comma,        // ,
 
-    TOK_PLUS,         // '+'
-    TOK_MINUS,        // '-'
-    TOK_STAR,         // '*'
-    TOK_SLASH,        // '/'
-    TOK_DSLASH,       // '//'
-    TOK_PERCENT,      // '%'
-    TOK_LESS,         // '<'
-    TOK_GREATER,      // '>'
-    TOK_EQUAL,        // '='
-    TOK_LESS_EQ,      // '<='
-    TOK_GREATER_EQ,   // '>='
-    TOK_EQUAL_EQ,     // '=='
-    TOK_BANG_EQ,      // '!='
-    TOK_CONJ,         // 'e'
-    TOK_NEG,          // 'não'
-    TOK_DISJ,         // 'ou'
+    TOK_plus,       // +
+    TOK_minus,      // -
+    TOK_star,       // *
+    TOK_slash,      // /
+    TOK_dslash,     // //
+    TOK_percent,    // %
+    TOK_less,       // <
+    TOK_greater,    // >
+    TOK_equal,      // =
+    TOK_less_eq,    // <=
+    TOK_greater_eq, // >=
+    TOK_equal_eq,   // ==
+    TOK_bang_eq,    // !=
+    TOK_conj,       // e
+    TOK_neg,        // não
+    TOK_disj,       // ou
 
-    TOK_SE,           // 'se'
-    TOK_SEJA,         // 'seja'
-    TOK_SENAO,        // 'senão'
-    TOK_ESCOLHA,      // 'escolha'
-    TOK_CASO,         // 'caso'
-    TOK_PADRAO,       // 'padrão'
-    TOK_ENQUANTO,     // 'enquanto'
-    TOK_ESTRUTURA,    // 'estrutura'
-    TOK_PARA,         // 'para'
-    TOK_CADA,         // 'cada'
-    TOK_DE,           // 'de'
-    TOK_ATE,          // 'até'
-    TOK_PASSO,        // 'passo'
+    TOK_se,        // se
+    TOK_seja,      // seja
+    TOK_senao,     // senão
+    TOK_escolha,   // escolha
+    TOK_caso,      // caso
+    TOK_padrao,    // padrão
+    TOK_enquanto,  // enquanto
+    TOK_estrutura, // estrutura
+    TOK_para,      // para
+    TOK_cada,      // cada
+    TOK_de,        // de
+    TOK_ate,       // até
+    TOK_passo,     // passo
+    TOK_funcao,    // função
 
-    TOK_ERROR,        // sinaliza a ocorrência de um erro léxico
+    TOK_erro, // erro léxico ocorreu
     NUM_TOKENS,
-};
+} TipoToken;
 
-// Representações textuais dos tipos de tokens, definidas no arquivo src/enums.cpp,
-// para fins de depuração apenas
-extern const char *const token_debug_text [NUM_TOKENS];
+// Representações textuais dos tipos de tokens, para mensagens de erro
+extern const char *token_text [NUM_TOKENS];
 
-// Representações textuais dos tipos de tokens para fins de mensagens de erro.
-// Definidas em src/enums.cpp
-extern const char *const token_text [NUM_TOKENS];
+// Representações textuais dos tipos de tokens, para fins de depuração apenas
+extern const char *token_debug_text [NUM_TOKENS];
 
-// Um token é definido por seu tipo e sua localização
-struct Token {
-    Token_t tipo;
+// Tokens completos, que sabem onde estão no código
+typedef struct {
+    TipoToken tipo;
     Loc loc;
-};
-
-#endif // RASCUNHO_TOKENS_H
+} Token;

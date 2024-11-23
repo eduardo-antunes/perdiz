@@ -1,0 +1,30 @@
+#pragma once
+
+// Vector dinâmico de ponteiros; usado para gerenciar estruturas genéricas
+// alocadas no heap. Ele assume a propriedade de memória de seus elementos
+
+typedef struct {
+    void **contents;
+    int count, capacity;
+} GenericVec;
+
+// Interface -------------------------------------------------------------------
+
+void generic_vec_init(GenericVec *vec);
+
+// Insere um novo elemento no final, assumindo propriedade de sua memória
+void generic_vec_push(GenericVec *vec, void *ptr);
+
+// Retorna o elemento no final
+void *generic_vec_peek(const GenericVec *vec);
+
+// Retorna o elemento no i-ésimo índice
+void *generic_vec_get(const GenericVec *vec, int i);
+
+// Remove o elemento final
+void generic_vec_pop(GenericVec *vec);
+
+// Retorna o tamanho do vetor
+int generic_vec_size(const GenericVec *vec);
+
+void generic_vec_free(GenericVec *vec);

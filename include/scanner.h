@@ -1,83 +1,64 @@
-#ifndef RASCUNHO_SCANNER_H
-#define RASCUNHO_SCANNER_H
+#pragma once
 
-#include "str.h"
+#include "loc.h"
 #include "tokens.h"
-#include "utf8-utils.h"
-#include "diagnostics/core.h"
-#include <string_view>
+#include "unicode.h"
+#include "diagnostics.h"
+
+#include "utils/generic_vec.h"
+#include "utils/strings.h"
 
 #define END '\0'
 
-// Analisador léxico
-class Scanner : public Doctor {
-public:
-    Scanner(const char *source_code, String_repo &strings, Diagnostics &diags)
-        : Doctor(diags), strings_(strings), start_(source_code) {}
+// Estado da análise léxica
+typedef struct {
+    GenericVec *diagnostics; // para emissão de diagnósticos
 
-    // Analisa o código a partir da última posição e gera um único token,
-    // avançando o scanner no processo. É a função principal do Scanner
-    Token get_token();
+    const char *start; // aponta para o primeiro caracte do token
+    int length; // tamanho do token atual, em bytes
 
-    // Retorna texto do último token como um string view
-    std::string_view peek_text() const {
-        return std::string_view(start_, length_);
-    };
+    int line; // linha atual
+    int col, end_col; // colunas de início e fim do token atual
 
-    // Métodos que fornecem o valor concreto para o último token literal
-    // reconhecido, a depender de seu tipo
-    int    last_int()   const { return integral_; }
-    bool   last_bool()  const { return integral_ != 0; }
-    double last_real()  const { return real_; }
-    Str    last_texto() const { return texto_; }
+    // Valores concretos associados aos últimos tokens literais processados
+    double last_real;
+    int last_integral;
+} ScanState;
 
-private:
-    String_repo &strings_; // repositório de strings literais
+// Interface -------------------------------------------------------------------
 
-    const char *start_; // referência ao caractere atual no código
-    int length_ = 0;    // tamanho do texto do último token, em bytes
-    int col_ = 1;       // coluna de início do último token
-    int end_col_ = 1;   // coluna de final do último token
-    int line_ = 1;      // linha do último token
+void scan_init(ScanState *s, const char *source_code,
+        GenericVec *diagnostics);
 
-    double real_ = 0;  // valor do último literal real
-    int integral_ = 0; // valor do último literal inteiro/lógico
-    Str texto_;        // identificador do último texto internalizado
+// Analisa o código a partir da posição atual e produz um único token,
+// avançando o scaneamento no processo
+Token scan_get_token(ScanState *s);
 
-    // Retorna o caractere atual no código
-    char peek() const { return start_[length_]; }
+// Retorna o texto do último token emitido
+StringView scan_get_text(const ScanState *s);
 
-    // Retorna a localização atual
-    inline Loc current_loc() const {
-        int length = end_col_ - col_;
-        return { line_, col_, length };
-    }
+// Utilitários privados --------------------------------------------------------
 
-    // Métodos que criam um token completo a partir de seu tipo
-    Token make_token(Token_t tok) const { return { tok, current_loc() }; }
-    Token make_token(Token_t tok, Loc loc) const { return { tok, loc }; }
+// Avança o scaneamento para o próximo codepoint, retornando o primeiro
+// caractere consumido no avanço
+char scan_advance(ScanState *s);
 
-    ch32 peek32();
-    char advance();
-    Token_t accept(Token_t tok);
-    Token_t accept2(Token_t a, char ch, Token_t b);
-    void skip_useless();
+// Retorna o caractere atual
+char scan_peek(const ScanState *s);
 
-    // Literais numéricos -> numbers.cpp ---------------------------------------
+// Retorna o primeiro codepoint válido encontrado; pode avançar o scaneamento
+// em casos de erro (que são bastante raros)
+ch32 scan_peek32(ScanState *s);
 
-    Token number_token();
-    double decimal_part();
+Loc scan_loc(const ScanState *s); // localização atual
 
-    // Literais textuais -> text.cpp -------------------------------------------
+// Cria um token completo usando a localização atual
+Token scan_make_token(const ScanState *s, TipoToken tok);
 
-    Token text_token();
-    char escape(bool &is_escape);
+void scan_report(ScanState *s, Diagnostic *d); // reporta diagnóstico
 
-    // Identificadores e palavras-chave -> identifiers.cpp ---------------------
+Token scan_number(ScanState *s);
 
-    Token word_token(ch32 start_c);
-    Token check_res(const char *res, Token_t tok);
-    Token identifier_token(bool upper);
-};
+Token scan_text_literal(ScanState *s);
 
-#endif // RASCUNHO_SCANNER_H
+Token scan_identifier(ScanState *s, ch32 start);

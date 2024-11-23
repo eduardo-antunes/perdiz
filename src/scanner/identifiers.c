@@ -1,0 +1,191 @@
+#include <ctype.h>
+#include <stdbool.h>
+
+#include "tokens.h"
+#include "scanner.h"
+#include "unicode.h"
+
+// Checa se o codepoint pode fazer parte de um identificador
+static inline bool is_ident(ch32 c) {
+    return c == '_' || isdigit(c) ||unicode_alpha(c);
+}
+
+// Retorna o próximo codepoint de uma string, usando um contador externo
+static ch32 next(const char *text, int *i) {
+    ch32 c;
+    // O caso de erro é ignorado aqui pois essa função é chamada apenas com
+    // strings estaticamente definidas no compilador, e todas elas estão
+    // corretamente codificadas
+    unicode_get(&text[*i], &c);
+    *i += unicode_len_utf8(text[*i]);
+    return c;
+}
+
+// Retorna se o caractere atual for igual a ch, consumindo-o caso seja
+static bool match(ScanState *s, char ch) {
+    char current = scan_peek(s);
+    if(current == ch) {
+        scan_advance(s);
+        return true;
+    }
+    return false;
+}
+
+// Processa um token identificador verdadeiro (variável ou constante)
+static TipoToken ident(ScanState *s, bool is_upper) {
+    while(scan_peek(s) != END) {
+        ch32 c = scan_peek32(s);
+        if(!is_ident(c)) break;
+        if(unicode_lower(c)) is_upper = false;
+        scan_advance(s);
+    }
+    return is_upper ? TOK_const : TOK_ident;
+}
+
+// Processa um token identificador verdadeiro de variável
+static TipoToken lower_ident(ScanState *s) {
+    return ident(s, false); // letras minúsculas foram encontradas
+}
+
+// Checa se o identificador à frente corresponde a uma palavra reservada
+static TipoToken reserved(ScanState *s, const char *res, TipoToken tok) {
+    int i = 0;
+    bool is_reserved = true;
+    while(scan_peek(s) != END) {
+        ch32 current = scan_peek32(s);
+        if(!is_ident(current)) break;
+        ch32 rc = next(res, &i);
+        if(current != rc) {
+            is_reserved = false;
+            break;
+        }
+        scan_advance(s);
+    }
+    if(res[i] != END) is_reserved = false;
+    return is_reserved ? tok : lower_ident(s);
+}
+
+// Checa se o identificador à frente é um valor lógico
+static TipoToken logic_value(ScanState *s, bool val) {
+    // Para 'verdadeiro', considera que 'v' já foi consumido e testado
+    // Para 'falso', considera que 'fa' já foi consumido e testado
+    s->last_integral = val ? 1 : 0;
+    return val ? reserved(s, "erdadeiro", TOK_logico)
+        : reserved(s, "lso", TOK_logico);
+}
+
+// Processa identificadores que começam com 'c', que podem ser as palavras
+// reservadas 'cada' ou 'caso'
+static TipoToken starts_with_c(ScanState *s) {
+    if(!match(s, 'a'))
+        // Não pode ser 'cada' nem 'caso'
+        return lower_ident(s);
+
+    char ch = scan_advance(s);
+    switch(ch) {
+        case 'd': return reserved(s, "a", TOK_cada );
+        case 's': return reserved(s, "o", TOK_caso );
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com 'e', que podem ser as palavras
+// reservadas 'e', 'enquanto', 'escolha' ou 'estrutura'
+static TipoToken starts_with_e(ScanState *s) {
+    if(!is_ident(scan_peek32(s))) return TOK_conj; // acabaram as letras
+
+    char ch = scan_advance(s);
+    switch(ch) {
+        case 's': break; // mais possibilidades
+        case 'n': return reserved(s, "quanto", TOK_enquanto );
+        default: return lower_ident(s);
+    }
+    ch = scan_advance(s);
+    switch(ch) {
+        case 'c': return reserved(s, "olha"  , TOK_escolha   );
+        case 't': return reserved(s, "rutura", TOK_estrutura );
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com 'f', que podem ser as palavras
+// reservadas 'falso' (valor lógico 0) ou 'função'
+static TipoToken starts_with_f(ScanState *s) {
+    char ch = scan_advance(s);
+    switch(ch) {
+        case 'a': return logic_value(s, false);
+        case 'u': return reserved(s, "nção", TOK_funcao);
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com 'p', que podem ser as palavras
+// reservadas 'padrão', 'para' ou 'passo'
+static TipoToken starts_with_p(ScanState *s) {
+    if(!match(s, 'a'))
+        // Não pode ser 'padrão', 'para' nem 'passo'
+        return lower_ident(s);
+
+    char ch = scan_advance(s);
+    switch(ch) {
+        case 'd': return reserved(s, "rão", TOK_padrao );
+        case 'r': return reserved(s, "a"  , TOK_para   );
+        case 's': return reserved(s, "so" , TOK_passo  );
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com 's', que podem ser palavras
+// reservadas 'se', 'seja' ou 'senão'
+static TipoToken starts_with_s(ScanState *s) {
+    if(!match(s, 'e'))
+        // Não pode ser 'se', 'seja' nem 'senão'
+        return lower_ident(s);
+    if(!is_ident(scan_peek32(s))) return TOK_se; // acabaram as letras
+
+    char ch = scan_advance(s);
+    switch(ch) {
+        case 'j': return reserved(s, "a" , TOK_seja  );
+        case 'n': return reserved(s, "ão", TOK_senao );
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com '_'
+static TipoToken starts_with_underscore(ScanState *s) {
+    // Underlines são um caso especial, pois identificadores que consistam
+    // apenas deles devem ser tratados como variáveis e não como constantes
+    while(scan_peek(s) == '_') scan_advance(s);
+    ch32 c = scan_peek32(s);
+    if(!is_ident(c)) return TOK_ident;
+    return ident(s, unicode_upper(c));
+}
+
+// Processa tokens identificadores
+Token scan_identifier(ScanState *s, ch32 start) {
+    TipoToken tok;
+    scan_advance(s);
+    // Para o reconhecimento de palavras reservadas, a estratégia utilizada é
+    // a de trie. É a estratégia mais manual, mas que oferece melhor desempenho
+    switch(start) {
+        // Casos simples: caracteres que só podem começar 1 palavra reservada
+        case 'a': tok = reserved(s, "té", TOK_ate  ); break;
+        case 'd': tok = reserved(s, "e" , TOK_de   ); break;
+        case 'n': tok = reserved(s, "ão", TOK_neg  ); break;
+        case 'o': tok = reserved(s, "u" , TOK_disj ); break;
+        case 'v': tok = logic_value(s, true); break;
+
+        // Casos mais complexos são delegados a funções separadas
+        case 'c': tok = starts_with_c(s); break;
+        case 'e': tok = starts_with_e(s); break;
+        case 'f': tok = starts_with_f(s); break;
+        case 'p': tok = starts_with_p(s); break;
+        case 's': tok = starts_with_s(s); break;
+        case '_': tok = starts_with_underscore(s); break;
+
+        // Aqui não há nenhuma possibilidade de que o identificador seja uma
+        // palavra reservada
+        default: tok = ident(s, unicode_upper(start)); break;
+    }
+    return scan_make_token(s, tok);
+}
