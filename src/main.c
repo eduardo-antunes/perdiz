@@ -30,6 +30,7 @@ int main() {
     const char *filename = "entrada.ras";
     const char *source = read_file(filename);
     DiagContext context = {
+        .log = stdout,
         .filename = filename,
     };
 

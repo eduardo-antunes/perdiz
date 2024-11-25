@@ -5,18 +5,21 @@
 #include "diagnostics.h"
 
 #include "utils/generic_vec.h"
+#include "utils/string_repo.h"
 #include "utils/strings.h"
 
 void tokenize(const char *source, const DiagContext *context) {
     GenericVec diags;
     generic_vec_init(&diags);
+    StringRepo strings;
+    string_repo_init(&strings);
 
     ScanState scan;
-    scan_init(&scan, source, &diags);
+    scan_init(&scan, source, &strings, &diags);
 
-    StringView str;
+    StringView sv;
     bool first = true;
-    int prev_line = -1;
+    size_t prev_line = 0;
     while(true) {
         Token tok = scan_get_token(&scan);
         if(tok.tipo == TOK_end) break;
@@ -26,21 +29,31 @@ void tokenize(const char *source, const DiagContext *context) {
             prev_line = loc.line;
             if(!first) printf("\n");
             else first = false;
-            printf("--> Na linha %d:\n", loc.line);
+            printf("--> Na linha %zu:\n", loc.line);
         }
-        printf("  %02d - %02d: %s", loc.col, loc.visual_length,
+        printf("  %02zu - %02zu: %s ", loc.col, loc.visual_length,
                 token_debug_text[tok.tipo]);
         switch(tok.tipo) {
             case TOK_inteiro:
                 printf(" %d", scan.last_integral);
                 break;
             case TOK_real:
-                printf("  %g", scan.last_real);
+                printf(" %g", scan.last_real);
                 break;
+            case TOK_texto:
+                if(scan.last_text == NULL) {
+                    printf(" <inválido>");
+                    break;
+                }
+                putchar('"');
+                string_view_print(*scan.last_text);
+                putchar('"');
                 break;
             default:
-                str = scan_get_text(&scan);
-                printf(" '%.*s'", str.length, str.text);
+                putchar('\'');
+                sv = scan_get_text(&scan);
+                string_view_print(sv);
+                putchar('\'');
                 break;
         }
         printf("\n");

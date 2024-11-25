@@ -12,11 +12,18 @@ void generic_vec_init(GenericVec *vec) {
     vec->count = vec->capacity = 0;
 }
 
+void generic_vec_free(GenericVec *vec) {
+    for(int i = 0; i < vec->count; ++i)
+        free_mem(vec->contents[i]);
+    generic_vec_init(vec);
+}
+
 void generic_vec_push(GenericVec *vec, void *ptr) {
     if(vec->count + 1 > vec->capacity) {
-        int cap = (vec->capacity == 0) ?
+        size_t cap = (vec->capacity == 0) ?
             INITIAL_CAP : vec->capacity * GROWTH_FACTOR;
         vec->contents = reallocate(vec->contents, cap, sizeof(void*));
+        vec->capacity = cap;
     }
     vec->contents[vec->count++] = ptr;
 }
@@ -36,14 +43,8 @@ void generic_vec_pop(GenericVec *vec) {
     free_mem(vec->contents[vec->count]);
 }
 
-int generic_vec_size(const GenericVec *vec) {
+size_t generic_vec_size(const GenericVec *vec) {
     return vec->count;
-}
-
-void generic_vec_free(GenericVec *vec) {
-    for(int i = 0; i < vec->count; ++i)
-        free_mem(vec->contents[i]);
-    generic_vec_init(vec);
 }
 
 #undef INITIAL_CAP

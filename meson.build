@@ -15,10 +15,18 @@ sources = files(
   'src/scanner/core.c'        ,
   'src/scanner/numbers.c'     ,
   'src/scanner/identifiers.c' ,
+  'src/scanner/text.c'        ,
+
+  # Tipos de diagnósticos
+  'src/diags/general.c' ,
+  'src/diags/lexical.c' ,
 
   # Utilitários
-  'src/utils/memory.c' ,
+  'src/utils/hash.c'        ,
+  'src/utils/memory.c'      ,
+  'src/utils/strings.c'     ,
   'src/utils/generic_vec.c' ,
+  'src/utils/string_repo.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

@@ -1,7 +1,9 @@
 #pragma once
 
+#include <stddef.h>
+
 // Localização no código
 typedef struct {
-    int line, col;
-    int visual_length; // tamanho em colunas, não em bytes
+    size_t line, col;
+    size_t visual_length; // tamanho em colunas/codepoints
 } Loc;

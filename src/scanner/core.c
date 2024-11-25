@@ -1,56 +1,29 @@
 #include <ctype.h>
 #include <stdbool.h>
+#include <stddef.h>
 
-#include "diagnostics.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
+
 #include "utils/generic_vec.h"
+#include "utils/string_repo.h"
 #include "utils/strings.h"
 
-// Descarta todos os caracteres não significativos à frente
-static void skip_useless(ScanState *s) {
-    char ch = scan_peek(s);
-    bool comment = false, dos = false;
-    while(comment || isspace(ch) || ch == '#') {
-        switch(ch) {
-            case '\n':
-                // Quebra de linha (UNIX) ou sufixo (DOS)
-                if(!dos) s->line += 1;
-                s->end_col = 0;
-                comment = false;
-                dos = false;
-                break;
-            case '\r':
-                // Quebra de linha (MAC) ou prefixo (DOS)
-                s->line += 1;
-                s->end_col = 0;
-                comment = false;
-                dos = true;
-                break;
-            case '#':
-                // Inicia comentário
-                comment = true;
-                dos = false;
-                break;
-            default:
-                dos = false;
-        }
-        scan_advance(s);
-        ch = scan_peek(s);
-    }
-}
+#include "diagnostics.h"
+#include "diags/lexical.h"
 
 // Útil para tokens que começam da mesma forma
-TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
+static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
     scan_advance(s);
     return scan_peek(s) == ch ? b : a;
 }
 
-// Interface -------------------------------------------------------------------
+// Interface pública -----------------------------------------------------------
 
 void scan_init(ScanState *s, const char *source_code,
-        GenericVec *diagnostics) {
+        StringRepo *strings, GenericVec *diagnostics) {
+    s->strings = strings;
     s->diagnostics = diagnostics;
     s->start = source_code;
     s->length = 0;
@@ -58,10 +31,7 @@ void scan_init(ScanState *s, const char *source_code,
 }
 
 Token scan_get_token(ScanState *s) {
-    skip_useless(s);
-    s->start = &s->start[s->length];
-    s->col = s->end_col;
-    s->length = 0;
+    scan_sync(s); // vamos para o começo do próximo token
 
     TipoToken tok;
     bool ok = true;
@@ -86,6 +56,7 @@ Token scan_get_token(ScanState *s) {
         case '=': tok = accept(s, TOK_equal,   '=', TOK_equal_eq);   break;
         case '!': tok = accept(s, TOK_erro,    '=', TOK_bang_eq);    break;
 
+        case '"': return scan_text_literal(s);
         case END: tok = TOK_end; break;
         default: ok = false;
     }
@@ -149,11 +120,55 @@ Loc scan_loc(const ScanState *s) {
     return (Loc) { .line = s->line, .col = s->col, .visual_length = len };
 }
 
-void scan_report(ScanState *s, Diagnostic *d) {
-    // Emitir um diagnóstico significa simplesmente adicioná-lo à lista
-    generic_vec_push(s->diagnostics, d);
-}
 
 Token scan_make_token(const ScanState *s, TipoToken tok) {
     return (Token) { .tipo = tok, .loc = scan_loc(s) };
+}
+
+void scan_report(ScanState *s, Diagnostic *d) {
+    // Emitir um diagnóstico significa simplesmente adicioná-lo à lista
+    // de diagnósticos a que o scanner tem acesso
+    generic_vec_push(s->diagnostics, d);
+}
+
+size_t scan_sync(ScanState *s) {
+    size_t count = 0;
+    char ch = scan_peek(s);
+    bool comment = false, dos = false, line_break = false;
+    while(comment || isspace(ch) || ch == '#') {
+        switch(ch) {
+            case '\n':
+                // Quebra de linha (UNIX) ou sufixo (DOS)
+                if(!dos) {
+                    s->line += 1;
+                    line_break = true;
+                }
+                s->end_col = 0;
+                comment = false;
+                dos = false;
+                break;
+            case '\r':
+                // Quebra de linha (MAC) ou prefixo (DOS)
+                s->line += 1;
+                line_break = true;
+                s->end_col = 0;
+                comment = false;
+                dos = true;
+                break;
+            case '#':
+                // Inicia comentário
+                comment = true;
+                dos = false;
+                break;
+            default:
+                dos = false;
+        }
+        if(!line_break) count += 1;
+        scan_advance(s);
+        ch = scan_peek(s);
+    }
+    s->start = &s->start[s->length];
+    s->col = s->end_col;
+    s->length = 0;
+    return count;
 }

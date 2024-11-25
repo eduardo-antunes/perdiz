@@ -4,8 +4,9 @@
 // avisos) no compilador. Há vários níveis de severidade; a forma de exibição
 // depende do nível específico, bem como da natureza do diagnóstico
 
+#include <stdio.h>
+
 #include "loc.h"
-#include "unicode.h"
 #include "utils/generic_vec.h"
 
 typedef enum {
@@ -16,8 +17,15 @@ typedef enum {
 
 // Tipos concretos de diagnósticos
 typedef enum {
-    DIAG_bad_utf8 = 0,
+    // gerais --------------------------
+    DIAG_message = 0,
+
+   // léxicos --------------------------
+    DIAG_bad_utf8,
     DIAG_unrecognized,
+    DIAG_invalid_escape,
+
+    // ---------------------------------
     NUM_DIAGS,
 } TipoDiagnostic;
 
@@ -28,30 +36,21 @@ typedef struct {
     TipoDiagnostic tipo;
 } Diagnostic;
 
-// Contexto de ocorrência dos diagnósticos
+// Contexto de ocorrência e reportagem dos diagnósticos
 typedef struct {
+    FILE *log;
     const char *filename;
 } DiagContext;
 
+typedef void (*DiagPrinter)(const DiagContext *, const Diagnostic *);
+
+// Inicializa um diagnóstico base. Para uso interno em diagnósticos concretos
+void diagnostic_init(Diagnostic *d, Loc loc,
+        Severity severity, TipoDiagnostic tipo);
+
+// Imprime um diagnóstico, levando em consideração seu contexto e tipo concreto
 void diagnostic_print(const DiagContext *ctx, const Diagnostic *d);
 
+// Imprime um vetor de diagnósticos
 void diagnostic_print_list(const DiagContext *ctx,
         const GenericVec *diagnostics);
-
-// Diagnósticos concretos ------------------------------------------------------
-
-// Erro de codificação UTF-8
-typedef struct {
-    Diagnostic diag;
-    utf8_err error_code;
-} BadUtf8;
-
-Diagnostic *diag_bad_utf8(Loc loc, utf8_err error_code);
-
-// Caractere não reconhecido
-typedef struct {
-    Diagnostic diag;
-    ch32 unrecog;
-} Unrecognized;
-
-Diagnostic *diag_unrecognized(Loc loc, ch32 u);
