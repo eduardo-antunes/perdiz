@@ -28,6 +28,9 @@ void generic_vec_push(GenericVec *vec, void *ptr) {
     vec->contents[vec->count++] = ptr;
 }
 
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
+
 void *generic_vec_peek(const GenericVec *vec) {
     return vec->contents[vec->count - 1];
 }
@@ -47,5 +50,6 @@ size_t generic_vec_size(const GenericVec *vec) {
     return vec->count;
 }
 
-#undef INITIAL_CAP
-#undef GROWTH_FACTOR
+void generic_vec_sort(const GenericVec *vec, CompareFn compare) {
+    qsort(vec->contents, vec->count, sizeof(void*), compare);
+}

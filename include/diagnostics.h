@@ -48,9 +48,6 @@ typedef void (*DiagPrinter)(const DiagContext *, const Diagnostic *);
 void diagnostic_init(Diagnostic *d, Loc loc,
         Severity severity, TipoDiagnostic tipo);
 
-// Imprime um diagnóstico, levando em consideração seu contexto e tipo concreto
-void diagnostic_print(const DiagContext *ctx, const Diagnostic *d);
-
 // Imprime um vetor de diagnósticos
 void diagnostic_print_list(const DiagContext *ctx,
-        const GenericVec *diagnostics);
+        const char *source_code, const GenericVec *diagnostics);

@@ -10,6 +10,7 @@ sources = files(
   'src/main.c'        ,
   'src/tokens.c'      ,
   'src/unicode.c'     ,
+  'src/loc.c'         ,
 
   # Análise léxica
   'src/scanner/core.c'        ,

@@ -26,8 +26,10 @@ static char *read_file(const char *path) {
     return buffer;
 }
 
-int main() {
-    const char *filename = "entrada.ras";
+int main(int argc, char *argv[]) {
+    const char *filename = "entrada.rasc";
+    if(argc > 1) filename = argv[1];
+
     const char *source = read_file(filename);
     DiagContext context = {
         .log = stdout,

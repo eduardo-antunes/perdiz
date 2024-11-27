@@ -10,6 +10,8 @@ typedef struct {
     size_t count, capacity;
 } GenericVec;
 
+typedef int (*CompareFn)(const void *, const void *);
+
 // Interface -------------------------------------------------------------------
 
 void generic_vec_init(GenericVec *vec);
@@ -30,3 +32,6 @@ void generic_vec_pop(GenericVec *vec);
 
 // Retorna o tamanho do vetor
 size_t generic_vec_size(const GenericVec *vec);
+
+// Ordena os elementos do vetor
+void generic_vec_sort(const GenericVec *vec, CompareFn compare);

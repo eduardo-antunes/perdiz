@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <inttypes.h>
 
 #include "debug.h"
 #include "scanner.h"
@@ -35,7 +36,7 @@ void tokenize(const char *source, const DiagContext *context) {
                 token_debug_text[tok.tipo]);
         switch(tok.tipo) {
             case TOK_inteiro:
-                printf(" %d", scan.last_integral);
+                printf(" %" PRId64 , scan.last_integral);
                 break;
             case TOK_real:
                 printf(" %g", scan.last_real);
@@ -59,5 +60,6 @@ void tokenize(const char *source, const DiagContext *context) {
         printf("\n");
     }
     printf("\nDiagnósticos léxicos:\n");
-    diagnostic_print_list(context, &diags);
+    diagnostic_print_list(context, source, &diags);
+    generic_vec_free(&diags);
 }

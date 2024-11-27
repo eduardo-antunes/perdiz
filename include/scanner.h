@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #include "loc.h"
 #include "tokens.h"
 #include "unicode.h"
@@ -25,7 +27,7 @@ typedef struct {
     // Valores concretos associados aos últimos tokens literais processados
     const StringView *last_text; // internalizado
     double last_real;
-    int last_integral;
+    int64_t last_integral;
 } ScanState;
 
 // Interface -------------------------------------------------------------------
