@@ -22,7 +22,7 @@ void diagnostic_init(Diagnostic *d, Loc loc, Severity severity,
 // Esse vetor permite que a função genérica de impressão de diagnósticos saiba
 // como imprimir aquilo que é relativo a diagnósticos concretos específicos. É
 // essencial que contenha todas as funções de impressão
-static DiagPrinter diag_print[NUM_DIAGS] = {
+static const DiagPrinter diag_print[NUM_DIAGS] = {
     [ DIAG_message ] = diag_message_print,
 
     [ DIAG_bad_utf8       ] = diag_bad_utf8_print,
@@ -100,12 +100,13 @@ static void diagnostic_print(const DiagContext *ctx, const Diagnostic *d,
     const char *color = color_sev[d->severity];
 
     // [!] <título>: <mensagem do diagnóstico concreto>
-    fprintf(ctx->log, "%s[!] %s: %s", color, title, RESET);
+    fprint_color(ctx->log, color, "[!] %s:", title);
     diag_print[d->tipo](ctx, d); // polimorfismo em C
 
     // --> No arquivo <nome>, linha <num_linha>, coluna <num>
-    fprintf(ctx->log, "\n%s-->%s No arquivo %s, linha %zu, coluna %zu\n",
-            color, RESET, ctx->filename, d->loc.line, d->loc.col);
+    fputs_color(ctx->log, color, "\n--> ");
+    fprintf(ctx->log, "No arquivo %s, linha %zu, coluna %zu\n",
+            ctx->filename, d->loc.line, d->loc.col);
 
     // Quantos espaços devemos imprimir antes de cada '|' para manter tudo bem
     // alinhado? Isso depende do tamanho do número da linha
@@ -113,16 +114,16 @@ static void diagnostic_print(const DiagContext *ctx, const Diagnostic *d,
 
     // '|'
     PRINT(ctx->log, align, ' ');
-    fprintf(ctx->log, "%s|%s\n", color, RESET);
+    fputs_color(ctx->log, color, "|\n");
 
     // <num_linha> | <linha>
-    fprintf(ctx->log, " %s%zu |%s ", color, d->loc.line, RESET);
+    fprint_color(ctx->log, color, " %zu | ", d->loc.line);
     line_iter_goto(&source_lines, d->loc.line);
     line_iter_print_current(ctx->log, source_lines);
 
     // '|'
     PRINT(ctx->log, align, ' ');
-    fprintf(ctx->log, "%s|%s", color, RESET);
+    fputs_color(ctx->log, color, "|");
 
     // Sublinhado da parte exata que causou o problema
     PRINT(ctx->log, d->loc.col, ' ');

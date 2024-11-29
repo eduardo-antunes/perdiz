@@ -59,7 +59,6 @@ void tokenize(const char *source, const DiagContext *context) {
         }
         printf("\n");
     }
-    printf("\nDiagnósticos léxicos:\n");
     diagnostic_print_list(context, source, &diags);
     generic_vec_free(&diags);
 }

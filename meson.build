@@ -22,6 +22,11 @@ sources = files(
   'src/diags/general.c' ,
   'src/diags/lexical.c' ,
 
+  # Árvore sintática abstrata
+  'src/ast/expr.c'           ,
+  'src/ast/expr_utils.c'     ,
+  'src/ast/pretty_printer.c' ,
+
   # Utilitários
   'src/utils/hash.c'        ,
   'src/utils/memory.c'      ,

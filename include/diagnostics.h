@@ -2,7 +2,10 @@
 
 // Definições gerais relacionadas à diagnósticos (i.e. mensagens de erro,
 // avisos) no compilador. Há vários níveis de severidade; a forma de exibição
-// depende do nível específico, bem como da natureza do diagnóstico
+// depende do nível específico, bem como da natureza do diagnóstico.
+
+// Tipos concretos de diagnósticos, com suas formas específicas de reportagem,
+// estão definidos no diretório diags.
 
 #include <stdio.h>
 
@@ -17,15 +20,14 @@ typedef enum {
 
 // Tipos concretos de diagnósticos
 typedef enum {
-    // gerais --------------------------
+    // Gerais, genéricos
     DIAG_message = 0,
 
-   // léxicos --------------------------
+   // Léxicos
     DIAG_bad_utf8,
     DIAG_unrecognized,
     DIAG_invalid_escape,
 
-    // ---------------------------------
     NUM_DIAGS,
 } TipoDiagnostic;
 
