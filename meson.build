@@ -23,16 +23,18 @@ sources = files(
   'src/diags/lexical.c' ,
 
   # Árvore sintática abstrata
-  'src/ast/expr.c'           ,
   'src/ast/expr_utils.c'     ,
   'src/ast/pretty_printer.c' ,
 
   # Utilitários
   'src/utils/hash.c'        ,
-  'src/utils/memory.c'      ,
   'src/utils/strings.c'     ,
   'src/utils/generic_vec.c' ,
   'src/utils/string_repo.c' ,
+
+  # Gerência de memória
+  'src/memory/utils.c'      ,
+  'src/memory/expr_arena.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

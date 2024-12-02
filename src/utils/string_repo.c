@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #include "utils/hash.h"
-#include "utils/memory.h"
+#include "memory/utils.h"
 #include "utils/strings.h"
 #include "utils/string_repo.h"
 

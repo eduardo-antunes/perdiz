@@ -100,7 +100,7 @@ static void diagnostic_print(const DiagContext *ctx, const Diagnostic *d,
     const char *color = color_sev[d->severity];
 
     // [!] <título>: <mensagem do diagnóstico concreto>
-    fprint_color(ctx->log, color, "[!] %s:", title);
+    fprint_color(ctx->log, color, "[!] %s: ", title);
     diag_print[d->tipo](ctx, d); // polimorfismo em C
 
     // --> No arquivo <nome>, linha <num_linha>, coluna <num>

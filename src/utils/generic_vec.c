@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
-#include "utils/memory.h"
+#include "memory/utils.h"
 #include "utils/generic_vec.h"
 
 #define INITIAL_CAP   8

@@ -3,7 +3,7 @@
 #include "unicode.h"
 #include "diagnostics.h"
 #include "diags/lexical.h"
-#include "utils/memory.h"
+#include "memory/utils.h"
 
 // Erro de codificação UTF-8 ---------------------------------------------------
 

@@ -8,7 +8,10 @@
 void *reallocate(void *ptr, size_t n, size_t size);
 
 // Retorna um ponteiro para uma estrutura do tipo dado, alocada
-#define get_new(TYPE) reallocate(NULL, 1, sizeof(TYPE))
+#define get_new(type) reallocate(NULL, 1, sizeof(type))
+
+// Retorna um ponteiro para um novo vetor do tipo e tamanho dados, alocado
+#define get_new_array(n, type) reallocate(NULL, n, sizeof(type))
 
 // Desaloca memória alocada com reallocate. NOTA: no momento, só o que isso
 // faz realmente é chamar a função free de stdlib. No entanto, caso a estratégia

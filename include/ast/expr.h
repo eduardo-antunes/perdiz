@@ -1,8 +1,10 @@
 #pragma once
 
-#include "utils/strings.h"
 #include <stdint.h>
 #include <stdbool.h>
+
+#include "utils/strings.h"
+#include "memory/expr_arena.h"
 
 // Define a forma de representação utilizada para expressões na AST
 
@@ -72,9 +74,3 @@ typedef struct expr {
 
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
-
-// Aloca e inicializa uma expressão qualquer
-Expr *expr_new(TipoExpr tipo);
-
-// Desaloca toda a memória alocada para uma expressão
-void expr_free(Expr *expr);

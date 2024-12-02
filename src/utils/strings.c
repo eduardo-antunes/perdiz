@@ -5,7 +5,7 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "utils/memory.h"
+#include "memory/utils.h"
 #include "utils/strings.h"
 
 StringView string_view_init(const char *text) {
@@ -38,7 +38,7 @@ void string_view_print(StringView sv) {
 
 // -----------------------------------------------------------------------------
 
-#define INITIAL_CAP   16
+#define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
 
 void string_init(String *str) {
@@ -55,7 +55,7 @@ void string_push(String *str, char ch) {
     if(str->length + 1 > str->capacity) {
         size_t cap = (str->capacity == 0) ?
             INITIAL_CAP : str->capacity * GROWTH_FACTOR;
-        str->text = reallocate(str->text, cap, sizeof(void*));
+        str->text = reallocate(str->text, cap, sizeof(char));
     }
     str->text[str->length++] = ch;
 }
@@ -74,7 +74,7 @@ void string_push_view(String *str, StringView source) {
     while(str->length + source.length > str->capacity) {
         size_t cap = (str->capacity == 0) ?
             INITIAL_CAP : str->capacity * GROWTH_FACTOR;
-        str->text = reallocate(str->text, cap, sizeof(void*));
+        str->text = reallocate(str->text, cap, sizeof(char));
         str->capacity = cap;
     }
     for(int i = 0; i < source.length; ++i)

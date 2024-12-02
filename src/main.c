@@ -7,6 +7,7 @@
 
 #include "debug.h"
 #include "diagnostics.h"
+#include "memory/expr_arena.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
@@ -47,11 +48,16 @@ int main(int argc, char *argv[]) {
     section("Tokens e diagnósticos léxicos");
     tokenize(source, &context); // para testes do scanner
     section("\nÁrvore sintática abstrata");
+    free((void*)source);
 
-    Expr *e1 = expr_unaria_new(UNOP_menos, expr_inteiro_new(5));
-    Expr *e2 = expr_real_new(3.14159);
-    Expr *e3 = expr_binaria_new( e1, BINOP_menor_igual, e2);
+    ExprArena arena;
+    expr_arena_init(&arena);
+
+    Expr *e1 = expr_unaria_new(&arena, UNOP_menos, expr_inteiro_new(&arena, 5));
+    Expr *e2 = expr_real_new(&arena, 3.14159);
+    Expr *e3 = expr_binaria_new(&arena, e1, BINOP_menor_igual, e2);
     expr_pretty_print(e3);
-    expr_free(e3);
+
+    expr_arena_free(&arena);
     return 0;
 }

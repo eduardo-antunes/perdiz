@@ -3,30 +3,22 @@
 #include "ast/expr.h"
 #include "utils/strings.h"
 
-// Define funções utilitárias para a alocação e desalocação de expressões de
-// tipos concretos específicos. Isso ajuda a melhor isolar a representação
-// interna das expressões do código que as utiliza, além de ser conveniente
+// Define funções utilitárias para a alocação de tipos específicos de expressões
+// em uma arena específica, o que ajuda a isolar melhor a sua representação
+// interna das partes do parser que as emitem, além de ser conveniente.
 
-typedef void (*ExprDestructor)(Expr *); // assinatura dos desalocadores
+// Note que o uso de uma arena elimina a necessidade de funções específicas de
+// desalocação, pois a desalocação da própria arena libera toda a memória
+// utilizada para expressões de forma automática e eficiente
 
-// Literais --------------------------------------------------------------------
+Expr *expr_inteiro_new(ExprArena *expr_arena, int64_t inteiro);
 
-Expr *expr_inteiro_new(int64_t inteiro);
+Expr *expr_real_new(ExprArena *expr_arena, double real);
 
-Expr *expr_real_new(double real);
+Expr *expr_logico_new(ExprArena *expr_arena, bool logico);
 
-Expr *expr_logico_new(bool logico);
+Expr *expr_texto_new(ExprArena *expr_arena, const StringView *text);
 
-Expr *expr_texto_new(const StringView *text);
+Expr *expr_unaria_new(ExprArena *expr_arena, UnOp op, Expr *rhs);
 
-// Expressões unárias ----------------------------------------------------------
-
-Expr *expr_unaria_new(UnOp op, Expr *rhs);
-
-void expr_unaria_free(Expr *expr);
-
-// Expressões binárias ---------------------------------------------------------
-
-Expr *expr_binaria_new(Expr *lhs, BinOp op, Expr *rhs);
-
-void expr_binaria_free(Expr *expr);
+Expr *expr_binaria_new(ExprArena *expr_arena, Expr *lhs, BinOp op, Expr *rhs);

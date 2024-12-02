@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "diagnostics.h"
-#include "utils/memory.h"
+#include "memory/utils.h"
 #include "diags/general.h"
 
 // Diagnóstico qualquer com uma mensagem fixa ----------------------------------

@@ -60,5 +60,6 @@ void tokenize(const char *source, const DiagContext *context) {
         printf("\n");
     }
     diagnostic_print_list(context, source, &diags);
+    string_repo_free(&strings);
     generic_vec_free(&diags);
 }
