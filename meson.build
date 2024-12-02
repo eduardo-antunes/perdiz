@@ -6,7 +6,6 @@ inc_dir = include_directories('include')
 sources = files(
   # Raiz do projeto
   'src/debug.c'       ,
-  'src/diagnostics.c' ,
   'src/main.c'        ,
   'src/tokens.c'      ,
   'src/unicode.c'     ,
@@ -18,18 +17,19 @@ sources = files(
   'src/scanner/identifiers.c' ,
   'src/scanner/text.c'        ,
 
-  # Tipos de diagnósticos
-  'src/diags/general.c' ,
-  'src/diags/lexical.c' ,
+  # Diagnósticos
+  'src/diagnostics/vec.c'          ,
+  'src/diagnostics/utils.c'        ,
+  'src/diagnostics/pretty_print.c' ,
 
   # Árvore sintática abstrata
-  'src/ast/expr_utils.c'     ,
-  'src/ast/pretty_printer.c' ,
+  'src/ast/expr_utils.c'   ,
+  'src/ast/pretty_print.c' ,
 
   # Utilitários
   'src/utils/hash.c'        ,
+  'src/utils/lines.c'       ,
   'src/utils/strings.c'     ,
-  'src/utils/generic_vec.c' ,
   'src/utils/string_repo.c' ,
 
   # Gerência de memória

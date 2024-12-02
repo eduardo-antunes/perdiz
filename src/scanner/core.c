@@ -6,12 +6,10 @@
 #include "scanner.h"
 #include "unicode.h"
 
-#include "utils/generic_vec.h"
 #include "utils/string_repo.h"
 #include "utils/strings.h"
 
-#include "diagnostics.h"
-#include "diags/lexical.h"
+#include "diagnostics/utils.h"
 
 // Útil para tokens que começam da mesma forma
 static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
@@ -22,7 +20,7 @@ static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
 // Interface pública -----------------------------------------------------------
 
 void scan_init(ScanState *s, const char *source_code,
-        StringRepo *strings, GenericVec *diagnostics) {
+        StringRepo *strings, DiagnosticVec *diagnostics) {
     s->strings = strings;
     s->diagnostics = diagnostics;
     s->start = source_code;
@@ -72,8 +70,7 @@ Token scan_get_token(ScanState *s) {
         return scan_identifier(s, c);
 
     // Erro: caractere não reconhecido
-    Diagnostic *diag = diag_unrecognized(scan_loc(s), c);
-    scan_report(s, diag);
+    diagnostic_push_unrecognized(s->diagnostics, scan_loc(s), c);
     scan_advance(s); // consome o caractere
     return scan_make_token(s, TOK_erro);
 }
@@ -107,8 +104,7 @@ ch32 scan_peek32(ScanState *s) {
         if(err >= 0) break;
         if(first) {
             first = false;
-            Diagnostic *d = diag_bad_utf8(scan_loc(s), err);
-            scan_report(s, d);
+            diagnostic_push_bad_utf8(s->diagnostics, scan_loc(s), err);
         }
         s->length += 1;
     }
@@ -120,15 +116,8 @@ Loc scan_loc(const ScanState *s) {
     return (Loc) { .line = s->line, .col = s->col, .visual_length = len };
 }
 
-
 Token scan_make_token(const ScanState *s, TipoToken tok) {
     return (Token) { .tipo = tok, .loc = scan_loc(s) };
-}
-
-void scan_report(ScanState *s, Diagnostic *d) {
-    // Emitir um diagnóstico significa simplesmente adicioná-lo à lista
-    // de diagnósticos a que o scanner tem acesso
-    generic_vec_push(s->diagnostics, d);
 }
 
 size_t scan_sync(ScanState *s) {

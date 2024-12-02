@@ -3,15 +3,17 @@
 
 #include "debug.h"
 #include "scanner.h"
-#include "diagnostics.h"
 
-#include "utils/generic_vec.h"
-#include "utils/string_repo.h"
+#include "diagnostics/vec.h"
+#include "diagnostics/core.h"
+#include "diagnostics/pretty_print.h"
+
 #include "utils/strings.h"
+#include "utils/string_repo.h"
 
 void tokenize(const char *source, const DiagContext *context) {
-    GenericVec diags;
-    generic_vec_init(&diags);
+    DiagnosticVec diags;
+    diagnostic_vec_init(&diags);
     StringRepo strings;
     string_repo_init(&strings);
 
@@ -59,7 +61,7 @@ void tokenize(const char *source, const DiagContext *context) {
         }
         printf("\n");
     }
-    diagnostic_print_list(context, source, &diags);
+    diagnostics_print_vec(context, source, &diags);
+    diagnostic_vec_free(&diags);
     string_repo_free(&strings);
-    generic_vec_free(&diags);
 }

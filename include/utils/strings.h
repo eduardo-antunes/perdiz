@@ -10,6 +10,9 @@ typedef struct {
     size_t length;
 } StringView;
 
+// Inicializa um string view de suas partes individuais
+StringView string_view_from_raw(const char *text, size_t length);
+
 // Inicializa um string view de uma string terminada em 0
 StringView string_view_init(const char *text);
 
@@ -18,6 +21,10 @@ StringView string_view_copy(StringView source);
 
 // Checa se duas string views são iguais, pode comparar seus conteúdos
 bool string_view_equal(StringView sv1, StringView sv2);
+
+// Checa se a string view tem uma quebra de linha ao final (ignorando o byte
+// nulo terminador, caso exista)
+bool string_view_endswith_newline(StringView sv);
 
 void string_view_fprint(FILE *out, StringView sv);
 

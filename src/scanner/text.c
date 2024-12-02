@@ -1,15 +1,13 @@
 #include <stdbool.h>
 
+#include "diagnostics/core.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
 
-#include "diagnostics.h"
-#include "diags/general.h"
-#include "diags/lexical.h"
-
 #include "utils/strings.h"
 #include "utils/string_repo.h"
+#include "diagnostics/utils.h"
 
 // Checa se um caractere finaliza o literal de texto
 static bool end_text(char ch) {
@@ -43,8 +41,7 @@ static char interpret_escape(ScanState *s) {
     // Sequência de escape inválida :(
     ch32 esc = scan_peek32(s);
     Loc loc = { .line = s->line, .col = s->end_col - 1, .visual_length = 2 };
-    Diagnostic *d = diag_invalid_escape(loc, esc);
-    scan_report(s, d);
+    diagnostic_push_invalid_escape(s->diagnostics, loc, esc);
     return 0;
 }
 
@@ -74,7 +71,8 @@ static int text_lexeme(ScanState *s, String *str) {
     }
     if(ch != '"') {
         // Literal de texto inválido (aspas não balanceadas)
-        scan_report(s, diag_message(scan_loc(s), SEV_error, error_msg));
+        diagnostic_push_any_message(s->diagnostics, scan_loc(s),
+                SEV_error, error_msg);
         return 1;
     }
     scan_advance(s); // consome aspa fechada

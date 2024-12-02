@@ -2,7 +2,7 @@
 #include <inttypes.h>
 
 #include "ast/expr.h"
-#include "ast/pretty_printer.h"
+#include "ast/pretty_print.h"
 
 #include "colors.h"
 #include "utils/strings.h"

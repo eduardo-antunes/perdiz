@@ -3,10 +3,9 @@
 
 #include "ast/expr.h"
 #include "ast/expr_utils.h"
-#include "ast/pretty_printer.h"
+#include "ast/pretty_print.h"
 
 #include "debug.h"
-#include "diagnostics.h"
 #include "memory/expr_arena.h"
 
 static void section(const char *title) {
