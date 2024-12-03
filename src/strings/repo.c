@@ -1,10 +1,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "utils/hash.h"
-#include "memory/utils.h"
-#include "utils/strings.h"
-#include "utils/string_repo.h"
+#include "memory.h"
+#include "strings/hash.h"
+#include "strings/core.h"
+#include "strings/repo.h"
 
 #define INITIAL_CAP   64
 #define GROWTH_FACTOR 2

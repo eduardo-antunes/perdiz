@@ -1,12 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ast/expr.h"
-#include "ast/expr_utils.h"
+#include "ast/expr/core.h"
+#include "ast/expr/arena.h"
+#include "ast/expr/utils.h"
 #include "ast/pretty_print.h"
 
 #include "debug.h"
-#include "memory/expr_arena.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);

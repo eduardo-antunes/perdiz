@@ -6,7 +6,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "utils/strings.h"
+#include "strings/core.h"
 
 typedef struct {
     const char *text;

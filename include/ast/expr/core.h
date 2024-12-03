@@ -3,8 +3,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "utils/strings.h"
-#include "memory/expr_arena.h"
+#include "strings/core.h"
+#include "ast/expr/arena.h"
+#include "ast/expr/operators.h"
 
 // Define a forma de representação utilizada para expressões na AST
 
@@ -19,36 +20,6 @@ typedef enum {
 
     NUM_EXPR,
 } TipoExpr;
-
-// Operadores unários
-typedef enum {
-    UNOP_menos = 0, // -
-    UNOP_negacao,   // não
-    NUM_UNOP,
-} UnOp;
-
-// Operadores binários
-typedef enum {
-    // Aritmética
-    BINOP_soma = 0,       // +
-    BINOP_subtrai,        // -
-    BINOP_multiplica,     // *
-    BINOP_divide,         // '/'
-    BINOP_divide_inteiro, // '//'
-
-    // Relacionais
-    BINOP_menor,       // <
-    BINOP_maior,       // >
-    BINOP_igual,       // ==
-    BINOP_menor_igual, // <=
-    BINOP_maior_igual, // >=
-    BINOP_diferente,   // !=
-
-    // Lógicos
-    BINOP_disj, // ou
-    BINOP_conj, // e
-    NUM_BINOP,
-} BinOp;
 
 // Uma expressão é uma união etiquetada de seus variados tipos
 typedef struct expr {

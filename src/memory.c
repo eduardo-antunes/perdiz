@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "memory/utils.h"
+#include "memory.h"
 
 void *reallocate(void *ptr, size_t n, size_t size) {
     if(n <= 0) {

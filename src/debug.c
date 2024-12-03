@@ -8,8 +8,8 @@
 #include "diagnostics/core.h"
 #include "diagnostics/pretty_print.h"
 
-#include "utils/strings.h"
-#include "utils/string_repo.h"
+#include "strings/core.h"
+#include "strings/repo.h"
 
 void tokenize(const char *source, const DiagContext *context) {
     DiagnosticVec diags;
@@ -61,7 +61,7 @@ void tokenize(const char *source, const DiagContext *context) {
         }
         printf("\n");
     }
-    diagnostics_print_vec(context, source, &diags);
+    diagnostics_pretty_print(context, source, &diags);
     diagnostic_vec_free(&diags);
     string_repo_free(&strings);
 }

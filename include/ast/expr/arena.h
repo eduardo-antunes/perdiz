@@ -9,10 +9,9 @@
 typedef struct expr_reg ExprRegion;
 typedef struct expr Expr;
 
-typedef struct {
+typedef struct expr_arena {
     ExprRegion *first, *last;
     size_t total_capacity;
-    size_t num_regions;
 } ExprArena;
 
 void expr_arena_init(ExprArena *a);

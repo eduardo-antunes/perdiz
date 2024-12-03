@@ -5,8 +5,8 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "memory/utils.h"
-#include "utils/strings.h"
+#include "memory.h"
+#include "strings/core.h"
 
 StringView string_view_from_raw(const char *text, size_t length) {
     return (StringView) { .text = text, .length = length };

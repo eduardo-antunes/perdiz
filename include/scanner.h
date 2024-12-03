@@ -7,8 +7,8 @@
 #include "unicode.h"
 #include "diagnostics/vec.h"
 
-#include "utils/strings.h"
-#include "utils/string_repo.h"
+#include "strings/core.h"
+#include "strings/repo.h"
 
 #define END '\0'
 

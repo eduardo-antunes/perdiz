@@ -3,7 +3,7 @@
 
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
-#include "memory/utils.h"
+#include "memory.h"
 
 #define INITIAL_CAP   8
 #define GROWTH_FACTOR 2

@@ -1,10 +1,10 @@
 #include <assert.h>
 
-#include "ast/expr.h"
-#include "ast/expr_utils.h"
+#include "ast/expr/core.h"
+#include "ast/expr/utils.h"
+#include "ast/expr/arena.h"
 
-#include "utils/strings.h"
-#include "memory/expr_arena.h"
+#include "strings/core.h"
 
 // Aloca uma expressão genérica na arena e inicializa seus atributos básicos
 static Expr *expr_new(ExprArena *expr_arena, TipoExpr tipo) {

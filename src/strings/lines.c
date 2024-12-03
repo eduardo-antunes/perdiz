@@ -2,8 +2,8 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "utils/lines.h"
-#include "utils/strings.h"
+#include "strings/lines.h"
+#include "strings/core.h"
 
 void line_iter_init(LineIter *iter, const char *text) {
     iter->text = text;

@@ -1,11 +1,11 @@
 #include <stddef.h>
 
-#include "ast/expr.h"
-#include "memory/utils.h"
-#include "memory/expr_arena.h"
+#include "memory.h"
+#include "ast/expr/core.h"
+#include "ast/expr/arena.h"
 
 typedef struct expr_reg {
-    ExprRegion *next;
+    struct expr_reg *next;
     size_t count, capacity;
     Expr contents[]; // membro vetorial flexível (evita alocações extras)
 } ExprRegion;
@@ -25,14 +25,12 @@ static void region_free(ExprRegion *r) {
     free_mem(r);
 }
 
-// -----------------------------------------------------------------------------
-
 #define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
 
 void expr_arena_init(ExprArena *a) {
     a->first = a->last = NULL;
-    a->total_capacity = a->num_regions = 0;
+    a->total_capacity = 0;
 }
 
 void expr_arena_free(ExprArena *a) {
@@ -62,7 +60,6 @@ Expr *expr_arena_get_new(ExprArena *a) {
             a->last = region;
         }
         a->total_capacity += cap; // capacidade total aumentou
-        a->num_regions += 1;
     }
     // Retornamos um ponteiro para o último espaço livre
     return &a->last->contents[a->last->count++];

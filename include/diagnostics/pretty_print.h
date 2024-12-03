@@ -4,5 +4,5 @@
 #include "diagnostics/core.h"
 
 // Impressão legível e agradável de uma coleção de diagnósticos
-void diagnostics_print_vec(const DiagContext *ctx, const char *source_code,
+void diagnostics_pretty_print(const DiagContext *ctx, const char *source_code,
         const DiagnosticVec *diagnostics);

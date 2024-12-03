@@ -5,8 +5,8 @@
 #include "scanner.h"
 #include "unicode.h"
 
-#include "utils/strings.h"
-#include "utils/string_repo.h"
+#include "strings/core.h"
+#include "strings/repo.h"
 #include "diagnostics/utils.h"
 
 // Checa se um caractere finaliza o literal de texto

@@ -1,7 +1,11 @@
 #pragma once
 
-#include "ast/expr.h"
-#include "utils/strings.h"
+#include <stdint.h>
+#include "ast/expr/operators.h"
+#include "strings/core.h"
+
+typedef struct expr Expr;
+typedef struct expr_arena ExprArena;
 
 // Define funções utilitárias para a alocação de tipos específicos de expressões
 // em uma arena específica, o que ajuda a isolar melhor a sua representação

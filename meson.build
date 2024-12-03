@@ -5,11 +5,12 @@ project('rascunho', 'c',
 inc_dir = include_directories('include')
 sources = files(
   # Raiz do projeto
-  'src/debug.c'       ,
-  'src/main.c'        ,
-  'src/tokens.c'      ,
-  'src/unicode.c'     ,
-  'src/loc.c'         ,
+  'src/debug.c'   ,
+  'src/main.c'    ,
+  'src/memory.c'  ,
+  'src/tokens.c'  ,
+  'src/unicode.c' ,
+  'src/loc.c'     ,
 
   # Análise léxica
   'src/scanner/core.c'        ,
@@ -22,19 +23,22 @@ sources = files(
   'src/diagnostics/utils.c'        ,
   'src/diagnostics/pretty_print.c' ,
 
-  # Árvore sintática abstrata
-  'src/ast/expr_utils.c'   ,
+  # Árvore sintática abstrata (geral)
   'src/ast/pretty_print.c' ,
 
-  # Utilitários
-  'src/utils/hash.c'        ,
-  'src/utils/lines.c'       ,
-  'src/utils/strings.c'     ,
-  'src/utils/string_repo.c' ,
+  # Árvore sintática abstrata (expressões)
+  'src/ast/expr/utils.c' ,
+  'src/ast/expr/arena.c' ,
 
-  # Gerência de memória
-  'src/memory/utils.c'      ,
-  'src/memory/expr_arena.c' ,
+  # Utilitários para strings
+  'src/strings/hash.c'  ,
+  'src/strings/lines.c' ,
+  'src/strings/core.c'  ,
+  'src/strings/repo.c'  ,
+
+  # Gerência de tipos
+  'src/tipos/core.c'  ,
+  'src/tipos/arena.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

@@ -3,15 +3,15 @@
 
 #include "colors.h"
 #include "unicode.h"
-#include "utils/lines.h"
+
+#include "strings/lines.h"
+#include "strings/core.h"
 
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
-#include "utils/strings.h"
 #include "diagnostics/pretty_print.h"
 
 // Impressores para diagnósticos específicos -----------------------------------
-
 
 static void print_any_message(const DiagContext *ctx, const Diagnostic *diag) {
     fprintf(ctx->log, "%s", diag->as.message);
@@ -124,7 +124,7 @@ static void diagnostic_print(const DiagContext *ctx, const Diagnostic *d,
 
 // Interface pública -----------------------------------------------------------
 
-void diagnostics_print_vec(const DiagContext *ctx, const char *source_code,
+void diagnostics_pretty_print(const DiagContext *ctx, const char *source_code,
         const DiagnosticVec *diagnostics) {
     bool first = true;
     LineIter source_lines;

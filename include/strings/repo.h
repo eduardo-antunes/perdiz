@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stddef.h>
-#include "utils/strings.h"
+#include "strings/core.h"
 
 // Ao internalizar strings, apenas uma cópia de cada string distinta é mantida.
 // Dessa forma, pode-se afirmar que duas strings internalizadas são iguais

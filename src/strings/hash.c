@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "utils/hash.h"
+#include "strings/hash.h"
 
 // O algoritmo implementado aqui é o clássico FNV-1a de 64 bits. É um algoritmo
 // razoavelmente decente, bastante conciso e direto ao ponto.

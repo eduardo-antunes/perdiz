@@ -6,8 +6,8 @@
 #include "scanner.h"
 #include "unicode.h"
 
-#include "utils/string_repo.h"
-#include "utils/strings.h"
+#include "strings/repo.h"
+#include "strings/core.h"
 
 #include "diagnostics/utils.h"
 

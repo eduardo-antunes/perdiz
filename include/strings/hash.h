@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "utils/strings.h"
+#include "strings/core.h"
 
 // Simplesmente, uma função de hash para implementações de tabela hash
 uint64_t hash_string(const char *text);
