@@ -43,7 +43,7 @@ void tipo_arena_free(TipoArena *a) {
     tipo_arena_init(a);
 }
 
-TipoVetor *tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno,
+ Tipo tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno,
         size_t tamanho) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais
@@ -64,7 +64,7 @@ TipoVetor *tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno,
     // Retornamos e inicializamos um ponteiro para o último espaço livre
      TipoVetor *t = &a->last->contents[a->last->count++];
      tipo_vetor_init(t, tipo_interno, tamanho);
-     return t;
+     return (Tipo) { .tag = TIPO_vetor, .as = { .vetor = t } };
 }
 
 #undef INITIAL_CAP

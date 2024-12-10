@@ -17,7 +17,6 @@ void tipo_arena_init(TipoArena *a);
 
 void tipo_arena_free(TipoArena *a);
 
-// Aloca um novo tipo vetorial, inicializa-o e retorna um ponteiro para a
-// memória alocada e inicializada. Conveniente, simplesmente
-TipoVetor *tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno,
-        size_t tamanho);
+// Aloca um novo tipo vetorial, inicializa-o e retorna-o como parte de uma
+// representação completa de um tipo. Bastante conveniente
+ Tipo tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno, size_t tamanho);

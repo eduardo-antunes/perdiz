@@ -8,6 +8,7 @@
 
 // Tipos básicos (primitivos) da linguagem
 typedef enum {
+    TB_invalido = -1,
     TB_inteiro = 0,
     TB_real,
     TB_logico,
@@ -36,6 +37,8 @@ typedef struct tipo_vetor {
     Tipo tipo_interno;
     size_t tamanho;
 } TipoVetor;
+
+#define TIPO_INVALIDO (Tipo){.tag=TIPO_basico, .as.basico=TB_invalido}
 
 // Inicializa um tipo vetorial
 void tipo_vetor_init(TipoVetor *t, Tipo tipo_interno, size_t tamanho);
