@@ -1,0 +1,72 @@
+#include "memory.h"
+
+#include "symbols/env.h"
+#include "symbols/core.h"
+#include "symbols/scope.h"
+
+void env_init(Env *env) {
+    sym_table_init(&env->table);
+    env->scope_stack = NULL;
+    env->count = env->capacity = 0;
+    env->next_sym = 0;
+}
+
+SymTable env_free(Env *env) {
+    // Idealmente, temos aqui no máximo um escopo
+    for(size_t i = 0; i < env->count; ++i)
+        scope_free(&env->scope_stack[i]);
+    free_mem(env->scope_stack);
+    SymTable table = env->table;
+    env_init(env);
+    return table;
+}
+
+#define INITIAL_CAP   8
+#define GROWTH_FACTOR 2
+
+void env_enter_new_scope(Env *env) {
+    if(env->count + 1 > env->capacity) {
+        size_t cap = (env->capacity == 0) ?
+            INITIAL_CAP : env->capacity * GROWTH_FACTOR;
+        env->scope_stack = reallocate(env->scope_stack, cap, sizeof(Scope));
+        env->capacity = cap;
+    }
+    scope_init(&env->scope_stack[env->count]);
+    env->count += 1;
+}
+
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
+
+void env_exit_current_scope(Env *env) {
+    if(env->count == 0) return; // ambiente vazio
+    scope_free(&env->scope_stack[env->count - 1]);
+    env->count -= 1;
+}
+
+SymbolId env_declare(Env *env, const StringView *name, Tipo tipo) {
+    if(env->count == 0) env_enter_new_scope(env);
+    scope_insert(&env->scope_stack[env->count - 1], name, env->next_sym);
+    // A inserção do símbolo na tabela associa um ID sequencial ao nome
+    // inserido; esse refletimos isso nos dados do ambiente
+    sym_table_push(&env->table, name, tipo);
+    return env->next_sym++;
+}
+
+SymbolId env_resolve(const Env *env, const StringView *name) {
+    if(env->count == 0) return NO_SYMBOL;
+    // Percorremos a pilha do topo (escopo mais interno) à base (escopo mais
+    // externo) checando se a amarração existe
+    size_t i = env->count;
+    do {
+        i -= 1;
+        SymbolId sym = scope_get(&env->scope_stack[i], name);
+        if(sym != NO_SYMBOL) return sym; // encontrado
+    } while(i != 0);
+    return NO_SYMBOL; // não encontrado
+}
+
+SymbolId env_resolve_current(const Env *env, const StringView *name) {
+    if(env->count == 0) return NO_SYMBOL; // vazio
+    return scope_get(&env->scope_stack[env->count - 1], name);
+}

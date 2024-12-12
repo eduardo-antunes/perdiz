@@ -11,7 +11,7 @@
 
 // Aloca um vetor de baldes com baldes vazios
 static StringView **get_buckets(size_t capacity) {
-    StringView **buckets = reallocate(NULL, capacity, sizeof(StringView *));
+    StringView **buckets = get_new_array(capacity, StringView *);
     for(size_t i = 0; i < capacity; ++i) {
         buckets[i] = NULL;
     }
@@ -47,7 +47,7 @@ static size_t find_index(StringView **buckets, size_t capacity,
 
 // Aumenta a capacidade de memória do repositório
 static void expand(StringRepo *repo) {
-    int cap = repo->capacity * GROWTH_FACTOR;
+    size_t cap = repo->capacity * GROWTH_FACTOR;
     StringView **new_buckets = get_buckets(cap);
 
     // Infelizmente, é preciso reinserir cada uma das antigas strings no novo

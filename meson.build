@@ -18,6 +18,11 @@ sources = files(
   'src/scanner/identifiers.c' ,
   'src/scanner/text.c'        ,
 
+  # Símbolos (análise semântica)
+  'src/symbols/env.c'   ,
+  'src/symbols/core.c'  ,
+  'src/symbols/scope.c' ,
+
   # Diagnósticos
   'src/diagnostics/vec.c'          ,
   'src/diagnostics/utils.c'        ,

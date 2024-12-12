@@ -5,9 +5,6 @@
 #include "diagnostics/core.h"
 #include "memory.h"
 
-#define INITIAL_CAP   8
-#define GROWTH_FACTOR 2
-
 void diagnostic_vec_init(DiagnosticVec *vec) {
     vec->contents = NULL;
     vec->count = vec->capacity = 0;
@@ -17,6 +14,9 @@ void diagnostic_vec_free(DiagnosticVec *vec) {
     free_mem(vec->contents);
     diagnostic_vec_init(vec);
 }
+
+#define INITIAL_CAP   16
+#define GROWTH_FACTOR 2
 
 Diagnostic *diagnostic_vec_push(DiagnosticVec *vec) {
     if(vec->count + 1 > vec->capacity) {

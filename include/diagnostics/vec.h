@@ -11,8 +11,6 @@ typedef struct {
     size_t count, capacity;
 } DiagnosticVec;
 
-// Interface pública -----------------------------------------------------------
-
 void diagnostic_vec_init(DiagnosticVec *vec);
 
 void diagnostic_vec_free(DiagnosticVec *vec);

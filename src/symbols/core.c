@@ -18,7 +18,7 @@ static void sym_init(Symbol *sym, const StringView *name, Tipo tipo) {
     sym->tipo = tipo;
 }
 
-#define INITIAL_CAP   8
+#define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
 
 void sym_table_init(SymTable *table) {

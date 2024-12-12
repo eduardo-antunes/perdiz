@@ -11,6 +11,8 @@
 typedef struct sym Symbol;
 typedef int64_t SymbolId;
 
+#define NO_SYMBOL (SymbolId)(-1)
+
 typedef struct {
     Symbol *contents;
     size_t count, capacity;
