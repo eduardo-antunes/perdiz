@@ -2,9 +2,9 @@
 
 #include <stddef.h>
 
-// Vetor dinâmico de diagnósticos. Atua como uma espécie de arena
+// Define um vetor dinâmico de diagnósticos; muito útil
 
-typedef struct diag Diagnostic; // definido em diagnostics/core.h
+typedef struct diag Diagnostic; // definido em core.h
 
 typedef struct diag_vec {
     Diagnostic *contents;

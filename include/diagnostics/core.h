@@ -1,16 +1,12 @@
 #pragma once
 
-// Definições gerais relacionadas à diagnósticos (i.e. mensagens de erro,
-// avisos) no compilador. Todo diagnóstico é definido por sua localização,
-// severidade e natureza específica
-
-#include <stdio.h>
+// Definições gerais de diagnósticos. Um diagnóstico é definido por seu tipo,
+// localização e severidade; cada tipo específico possui dados adicionais que
+// permitem dar uma descrição detalhada do erro
 
 #include "loc.h"
 #include "unicode.h"
-#include "diagnostics/syn.h"
-
-typedef struct diag_vec DiagnosticVec;
+#include "diagnostics/parse.h"
 
 typedef enum {
     SEV_error = 0,
@@ -18,45 +14,39 @@ typedef enum {
     SEV_hint,
 } Severity;
 
-// Tipos concretos de diagnósticos
+// Lista de tipos específicos de diagnósticos. Essa é um uso particularmente
+// interessante do preprocessador: uma X-macro, que permite evitar repetição
+#define LIST_OF_DIAGNOSTICS \
+    X(message)              \
+    X(utf8_error)           \
+    X(unrecognized)         \
+    X(invalid_escape)       \
+                            \
+    X(unexpected_tok)       \
+    X(unexpected_tok_msg)   \
+
 typedef enum {
-    // Gerais, genéricos
-    DIAG_any_message = 0,
-
-   // Léxicos
-    DIAG_bad_utf8,
-    DIAG_unrecognized,
-    DIAG_invalid_escape,
-
-    // Sintáticos
-    DIAG_unexpected_tok,
-    DIAG_unexpected_tok_msg,
-
-    // Semânticos
-    DIAG_undefined_ref,
+# define X(name) DIAG_##name,
+    LIST_OF_DIAGNOSTICS
+# undef X
 
     NUM_DIAGS,
 } TipoDiagnostic;
 
-// Representação de diagnósticos
 typedef struct diag {
     Loc loc;
     Severity severity;
     TipoDiagnostic tipo;
 
-    // Tipos específicos de diagnósticos
+    // Dados de diagnósticos específicos. Alguns são muito simples e requerem
+    // poucos dados. Outros são mais elaborados e consistem em structs definidas
+    // em outros arquivos
     union {
-        const char *message; // string estática, mensagem qualquer
-        utf8_err utf8_error; // erro de UTF-8
-        ch32 unrecognized;   // caractere/escape não reconhecido
+        const char *message;
+        utf8_err utf8_error;
+        ch32 unrecognized;  // usado para unrecognized e invalid_escape
 
         UnexpectedTok unexpected_tok;
         UnexpectedTokMsg unexpected_tok_msg;
     } as;
 } Diagnostic;
-
-// Contexto de ocorrência e reportagem dos diagnósticos
-typedef struct ctx {
-    FILE *log;
-    const char *filename;
-} DiagContext;

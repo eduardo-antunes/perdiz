@@ -1,4 +1,4 @@
-#include "diagnostics/utils.h"
+#include "diagnostics/init_utils.h"
 
 #include "symbols/core.h"
 #include "symbols/env.h"

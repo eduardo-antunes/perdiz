@@ -24,10 +24,10 @@ sources = files(
   'src/symbols/scope.c' ,
 
   # Diagnósticos
-  'src/diagnostics/vec.c'          ,
-  'src/diagnostics/syn.c'          ,
-  'src/diagnostics/utils.c'        ,
-  'src/diagnostics/pretty_print.c' ,
+  'src/diagnostics/vec.c'                   ,
+  'src/diagnostics/init_utils.c'            ,
+  'src/diagnostics/pretty_print/core.c'     ,
+  'src/diagnostics/pretty_print/printers.c' ,
 
   # Árvore sintática abstrata (geral)
   'src/ast/pretty_print.c' ,

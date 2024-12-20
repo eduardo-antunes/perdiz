@@ -7,7 +7,7 @@
 
 #include "strings/core.h"
 #include "strings/repo.h"
-#include "diagnostics/utils.h"
+#include "diagnostics/init_utils.h"
 
 // Checa se um caractere finaliza o literal de texto
 static bool end_text(char ch) {
@@ -41,7 +41,7 @@ static char interpret_escape(ScanState *s) {
     // Sequência de escape inválida :(
     ch32 esc = scan_peek32(s);
     Loc loc = { .line = s->line, .col = s->end_col - 1, .visual_length = 2 };
-    diagnostic_push_invalid_escape(s->diagnostics, loc, esc);
+    diag_invalid_escape(s->diagnostics, loc, esc);
     return 0;
 }
 
@@ -71,8 +71,7 @@ static int text_lexeme(ScanState *s, String *str) {
     }
     if(ch != '"') {
         // Literal de texto inválido (aspas não balanceadas)
-        diagnostic_push_any_message(s->diagnostics, scan_loc(s),
-                SEV_error, error_msg);
+        diag_message(s->diagnostics, scan_loc(s), SEV_error, error_msg);
         return 1;
     }
     scan_advance(s); // consome aspa fechada

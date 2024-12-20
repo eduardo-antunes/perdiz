@@ -38,15 +38,6 @@ bool string_view_endswith_newline(StringView sv) {
     return sv.text[i] == '\n' || sv.text[i] == '\r';
 }
 
-void string_view_fprint(FILE *out, StringView sv) {
-    size_t n = fwrite(sv.text, sizeof(char), sv.length, out);
-    assert(n == sv.length && "[?] Algo deu errado na escrita");
-}
-
-void string_view_print(StringView sv) {
-    string_view_fprint(stdout, sv);
-}
-
 // -----------------------------------------------------------------------------
 
 #define INITIAL_CAP   32

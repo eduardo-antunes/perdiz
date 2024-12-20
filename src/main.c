@@ -39,13 +39,8 @@ int main(int argc, char *argv[]) {
     if(argc > 1) filename = argv[1];
 
     const char *source = read_file(filename);
-    DiagContext context = {
-        .log = stderr,
-        .filename = filename,
-    };
-
     section("Tokens e diagnósticos léxicos");
-    tokenize(source, &context); // para testes do scanner
+    tokenize(source, filename); // para testes do scanner
     section("\nÁrvore sintática abstrata");
     free((void*)source);
 

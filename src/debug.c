@@ -5,13 +5,12 @@
 #include "scanner.h"
 
 #include "diagnostics/vec.h"
-#include "diagnostics/core.h"
-#include "diagnostics/pretty_print.h"
+#include "diagnostics/pretty_print/core.h"
 
 #include "strings/core.h"
 #include "strings/repo.h"
 
-void tokenize(const char *source, const DiagContext *context) {
+void tokenize(const char *source, const char *filename) {
     DiagnosticVec diags;
     diagnostic_vec_init(&diags);
     StringRepo strings;
@@ -49,20 +48,16 @@ void tokenize(const char *source, const DiagContext *context) {
                     printf(" <inválido>");
                     break;
                 }
-                putchar('"');
-                string_view_print(*scan.last_texto);
-                putchar('"');
+                printf("\"" STR_VIEW_FMT "\"", STR_VIEW_ARG(*scan.last_texto));
                 break;
             default:
-                putchar('\'');
                 sv = scan_get_text(&scan);
-                string_view_print(sv);
-                putchar('\'');
+                printf("'" STR_VIEW_FMT "'", STR_VIEW_ARG(sv));
                 break;
         }
         printf("\n");
     }
-    diagnostics_pretty_print(context, source, &diags);
+    diagnostics_pretty_print(&diags, filename, source);
     diagnostic_vec_free(&diags);
     string_repo_free(&strings);
 }

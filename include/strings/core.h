@@ -26,9 +26,9 @@ bool string_view_equal(StringView sv1, StringView sv2);
 // nulo terminador, caso exista)
 bool string_view_endswith_newline(StringView sv);
 
-void string_view_fprint(FILE *out, StringView sv);
-
-void string_view_print(StringView sv);
+// Macros para uso com printf
+#define STR_VIEW_FMT "%.*s"
+#define STR_VIEW_ARG(sv) (int) (sv).length, (sv).text
 
 // -----------------------------------------------------------------------------
 

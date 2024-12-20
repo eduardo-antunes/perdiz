@@ -51,9 +51,8 @@ static void expr_logico_print(const Expr *expr, int level) {
 }
 
 static void expr_texto_print(const Expr *expr, int level) {
-    printf("%s\"", GREEN);
-    string_view_print(*expr->as.texto);
-    printf("\"%s\n", RESET);
+    printf("%s\"" STR_VIEW_FMT "\"%s", GREEN,
+            STR_VIEW_ARG(*expr->as.texto), RESET);
 }
 
 static void expr_unaria_print(const Expr *expr, int level) {

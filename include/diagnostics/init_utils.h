@@ -1,0 +1,27 @@
+#pragma once
+
+// Funções utilitárias relacionadas à inserção de tipos específicos de
+// diagnósticos em um vetor de diagnósticos. São o principal método de
+// inicialização de diagnósticos
+
+#include "diagnostics/core.h"
+typedef struct diag_vec DiagnosticVec;
+
+void diag_message(DiagnosticVec *vec, Loc loc, Severity sev,
+    const char *message);
+
+void diag_utf8_error(DiagnosticVec *vec, Loc loc, utf8_err error_code);
+
+void diag_unrecognized(DiagnosticVec *vec, Loc loc, ch32 unrecognized);
+
+void diag_invalid_escape(DiagnosticVec *vec, Loc loc, ch32 escape_ch);
+
+// Definidos em parse.h --------------------------------------------------------
+
+#include "tokens.h"
+
+void diag_unexpected_tok(DiagnosticVec *vec, Token obtained,
+    const TipoToken *expected, size_t num_expected);
+
+void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
+    const char *expected_msg);

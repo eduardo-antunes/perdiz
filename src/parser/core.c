@@ -5,7 +5,7 @@
 #include "symbols/core.h"
 #include "symbols/env.h"
 
-#include "diagnostics/utils.h"
+#include "diagnostics/init_utils.h"
 
 #include "tokens.h"
 #include "scanner.h"
@@ -52,7 +52,7 @@ Expr *parse_prog(ParseState *p, const char *source_code) {
 
     Expr *expr = parse_expr(p, NULL);
     if(p->current_tok.tipo != TOK_end) {
-        diagnostic_push_unexpected_tok_msg(p->diagnostics, p->current_tok,
+        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma instrução qualquer");
         return NULL;
     }

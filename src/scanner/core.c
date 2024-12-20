@@ -9,7 +9,7 @@
 #include "strings/repo.h"
 #include "strings/core.h"
 
-#include "diagnostics/utils.h"
+#include "diagnostics/init_utils.h"
 
 // Útil para tokens que começam da mesma forma
 static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
@@ -74,7 +74,7 @@ Token scan_get_token(ScanState *s) {
         return scan_identifier(s, c);
 
     // Erro: caractere não reconhecido
-    diagnostic_push_unrecognized(s->diagnostics, scan_loc(s), c);
+    diag_unrecognized(s->diagnostics, scan_loc(s), c);
     scan_advance(s); // consome o caractere
     return scan_make_token(s, TOK_erro);
 }
@@ -108,7 +108,7 @@ ch32 scan_peek32(ScanState *s) {
         if(err >= 0) break;
         if(first) {
             first = false;
-            diagnostic_push_bad_utf8(s->diagnostics, scan_loc(s), err);
+            diag_utf8_error(s->diagnostics, scan_loc(s), err);
         }
         s->length += 1;
     }
