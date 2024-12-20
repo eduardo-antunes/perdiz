@@ -43,7 +43,7 @@ void tipo_arena_free(TipoArena *a) {
     tipo_arena_init(a);
 }
 
- Tipo tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno,
+ Tipo tipo_vetor_get(TipoArena *a, Tipo tipo_interno,
         size_t tamanho) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais

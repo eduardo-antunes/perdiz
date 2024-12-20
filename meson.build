@@ -25,6 +25,7 @@ sources = files(
 
   # Diagnósticos
   'src/diagnostics/vec.c'          ,
+  'src/diagnostics/syn.c'          ,
   'src/diagnostics/utils.c'        ,
   'src/diagnostics/pretty_print.c' ,
 

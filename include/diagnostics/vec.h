@@ -6,7 +6,7 @@
 
 typedef struct diag Diagnostic; // definido em diagnostics/core.h
 
-typedef struct {
+typedef struct diag_vec {
     Diagnostic *contents;
     size_t count, capacity;
 } DiagnosticVec;

@@ -17,6 +17,8 @@ void tipo_arena_init(TipoArena *a);
 
 void tipo_arena_free(TipoArena *a);
 
+#define tipo_basico_get(tb) (Tipo) { .tag = TIPO_basico, .as.basico = (tb) }
+
 // Aloca um novo tipo vetorial, inicializa-o e retorna-o como parte de uma
 // representação completa de um tipo. Bastante conveniente
- Tipo tipo_arena_vetor_get(TipoArena *a, Tipo tipo_interno, size_t tamanho);
+Tipo tipo_vetor_get(TipoArena *a, Tipo tipo_interno, size_t tamanho);

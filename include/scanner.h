@@ -24,15 +24,18 @@ typedef struct {
     size_t col, end_col; // colunas de início e fim do token atual
 
     // Valores concretos associados aos últimos tokens literais processados
-    const StringView *last_text; // internalizado
+    const StringView *last_texto; // internalizado
     double last_real;
     int64_t last_integral;
 } ScanState;
 
 // Interface -------------------------------------------------------------------
 
-void scan_init(ScanState *s, const char *source_code,
-        StringRepo *strings, DiagnosticVec *diagnostics);
+void scan_init(ScanState *s, StringRepo *strings,
+        DiagnosticVec *diagnostics);
+
+// Define o código-fonte para o scanner
+void scan_set_source(ScanState *s, const char *source_code);
 
 // Analisa o código a partir da posição atual e produz um único token,
 // avançando o scaneamento no processo

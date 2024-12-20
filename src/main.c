@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
 
     const char *source = read_file(filename);
     DiagContext context = {
-        .log = stdout,
+        .log = stderr,
         .filename = filename,
     };
 

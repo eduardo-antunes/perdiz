@@ -2,6 +2,7 @@
 #include <stddef.h>
 
 #include "colors.h"
+#include "diagnostics/syn.h"
 #include "unicode.h"
 
 #include "strings/lines.h"
@@ -11,7 +12,9 @@
 #include "diagnostics/core.h"
 #include "diagnostics/pretty_print.h"
 
-// Impressores para diagnósticos específicos -----------------------------------
+typedef void (*DiagPrinter)(const DiagContext *, const Diagnostic *);
+
+// Impressão de diagnósticos específicos ---------------------------------------
 
 static void print_any_message(const DiagContext *ctx, const Diagnostic *diag) {
     fprintf(ctx->log, "%s", diag->as.message);
@@ -34,18 +37,26 @@ static void print_invalid_escape(const DiagContext *ctx, const Diagnostic *diag)
     fprintf(ctx->log, "sequência de escape '\\%s' é inválida", enc);
 }
 
-// Polimorfismo em C -----------------------------------------------------------
+// Tabelas de funções de impressão ---------------------------------------------
 
-// Assinatura dos impressores
-typedef void (*DiagPrinter)(const DiagContext *, const Diagnostic *);
-
-// Vetor com todos os impressores específicos
 static const DiagPrinter print_diag [NUM_DIAGS] = {
-    [ DIAG_any_message    ] = print_any_message,
+    [ DIAG_any_message        ] = print_any_message,
+    [ DIAG_bad_utf8           ] = print_bad_utf8,
+    [ DIAG_unrecognized       ] = print_unrecognized,
+    [ DIAG_invalid_escape     ] = print_invalid_escape,
 
-    [ DIAG_bad_utf8       ] = print_bad_utf8,
-    [ DIAG_unrecognized   ] = print_unrecognized,
-    [ DIAG_invalid_escape ] = print_invalid_escape,
+    [ DIAG_unexpected_tok     ] = print_unexpected_tok,
+    [ DIAG_unexpected_tok_msg ] = print_unexpected_tok_msg,
+};
+
+static const DiagPrinter suggest_diag [NUM_DIAGS] = {
+    [ DIAG_any_message        ] = NULL,
+    [ DIAG_bad_utf8           ] = NULL,
+    [ DIAG_unrecognized       ] = NULL,
+    [ DIAG_invalid_escape     ] = NULL,
+
+    [ DIAG_unexpected_tok     ] = suggest_unexpected_tok,
+    [ DIAG_unexpected_tok_msg ] = suggest_unexpected_tok_msg,
 };
 
 // Impressão de diagnósticos no geral ------------------------------------------
@@ -117,7 +128,14 @@ static void diagnostic_print(const DiagContext *ctx, const Diagnostic *d,
     PRINT(ctx->log, d->loc.col, ' ');
     fprintf(ctx->log, "%s", color);
     PRINT(ctx->log, d->loc.visual_length, '~');
-    printf("%s\n", RESET);
+    fprintf(ctx->log, "%s\n", RESET);
+
+    // Opcionalmente, uma sugestão abaixo de tudo isso
+    DiagPrinter s = suggest_diag[d->tipo];
+    if(s != NULL) {
+        s(ctx, d);
+        fprintf(ctx->log, "\n");
+    }
 }
 
 #undef PRINT

@@ -8,7 +8,9 @@
 
 #include "loc.h"
 #include "unicode.h"
-#include "diagnostics/vec.h"
+#include "diagnostics/syn.h"
+
+typedef struct diag_vec DiagnosticVec;
 
 typedef enum {
     SEV_error = 0,
@@ -26,6 +28,13 @@ typedef enum {
     DIAG_unrecognized,
     DIAG_invalid_escape,
 
+    // Sintáticos
+    DIAG_unexpected_tok,
+    DIAG_unexpected_tok_msg,
+
+    // Semânticos
+    DIAG_undefined_ref,
+
     NUM_DIAGS,
 } TipoDiagnostic;
 
@@ -40,11 +49,14 @@ typedef struct diag {
         const char *message; // string estática, mensagem qualquer
         utf8_err utf8_error; // erro de UTF-8
         ch32 unrecognized;   // caractere/escape não reconhecido
+
+        UnexpectedTok unexpected_tok;
+        UnexpectedTokMsg unexpected_tok_msg;
     } as;
 } Diagnostic;
 
 // Contexto de ocorrência e reportagem dos diagnósticos
-typedef struct {
+typedef struct ctx {
     FILE *log;
     const char *filename;
 } DiagContext;

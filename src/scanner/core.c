@@ -19,10 +19,14 @@ static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
 
 // Interface pública -----------------------------------------------------------
 
-void scan_init(ScanState *s, const char *source_code,
-        StringRepo *strings, DiagnosticVec *diagnostics) {
+void scan_init(ScanState *s, StringRepo *strings,
+        DiagnosticVec *diagnostics) {
     s->strings = strings;
     s->diagnostics = diagnostics;
+    s->start = NULL;
+}
+
+void scan_set_source(ScanState *s, const char *source_code) {
     s->start = source_code;
     s->length = 0;
     s->line = s->col = s->end_col = 1;

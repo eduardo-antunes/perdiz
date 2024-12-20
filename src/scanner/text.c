@@ -96,7 +96,7 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            s->last_text = NULL;
+            s->last_texto = NULL;
             return scan_make_token(s, TOK_texto);
         }
 
@@ -113,6 +113,6 @@ Token scan_text_literal(ScanState *s) {
         if(s->line > loc.line) first_line = false;
     }
     // A string resultante desse processo todo é internalizada
-    s->last_text = string_repo_get_owned(s->strings, str);
+    s->last_texto = string_repo_get_owned(s->strings, str);
     return (Token) { .tipo = TOK_texto, .loc = loc };
 }

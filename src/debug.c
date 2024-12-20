@@ -18,7 +18,8 @@ void tokenize(const char *source, const DiagContext *context) {
     string_repo_init(&strings);
 
     ScanState scan;
-    scan_init(&scan, source, &strings, &diags);
+    scan_init(&scan, &strings, &diags);
+    scan_set_source(&scan, source);
 
     StringView sv;
     bool first = true;
@@ -44,12 +45,12 @@ void tokenize(const char *source, const DiagContext *context) {
                 printf(" %g", scan.last_real);
                 break;
             case TOK_texto:
-                if(scan.last_text == NULL) {
+                if(scan.last_texto == NULL) {
                     printf(" <inválido>");
                     break;
                 }
                 putchar('"');
-                string_view_print(*scan.last_text);
+                string_view_print(*scan.last_texto);
                 putchar('"');
                 break;
             default:
