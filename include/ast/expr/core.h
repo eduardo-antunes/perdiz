@@ -3,45 +3,39 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "symbols/core.h"
 #include "strings/core.h"
-#include "ast/expr/arena.h"
-#include "ast/expr/operators.h"
+#include "ast/expr/extra.h"
 
 // Define a forma de representação utilizada para expressões na AST
 
+#define LIST_OF_EXPRS \
+    X(inteiro)        \
+    X(real)           \
+    X(logico)         \
+    X(texto)          \
+    X(sym)            \
+    X(unaria)         \
+    X(binaria)
+
 // Tipos concretos de expressões
 typedef enum {
-    EXPR_inteiro = 0,
-    EXPR_real,
-    EXPR_logico,
-    EXPR_texto,
-    EXPR_unaria,
-    EXPR_binaria,
-
+# define X(name) EXPR_##name,
+    LIST_OF_EXPRS
+# undef X
     NUM_EXPR,
 } TipoExpr;
 
-// Uma expressão é uma união etiquetada de seus variados tipos
 typedef struct expr {
     union {
-        // Literais
         int64_t inteiro;
         double real;
         bool logico;
         const StringView *texto; // string internalizada
+        SymbolId sym;
 
-        // Expressões unárias: <operador> <rhs>
-        struct {
-            struct expr *rhs;
-            UnOp op;
-        } unaria;
-
-        // Expressões binárias: <lhs> <operador> <rhs>
-        struct {
-            struct expr *lhs, *rhs;
-            BinOp op;
-        } binaria;
+        ExprUnaria unaria;
+        ExprBinaria binaria;
     } as;
-
     TipoExpr tipo; // etiqueta de tipo
 } Expr;

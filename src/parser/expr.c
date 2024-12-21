@@ -1,28 +1,34 @@
-#include "diagnostics/init_utils.h"
-
-#include "symbols/core.h"
-#include "symbols/env.h"
-#include "tipos/arena.h"
-#include "tipos/core.h"
-
-#include "ast/expr/utils.h"
+#include <assert.h>
 
 #include "loc.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
 
+#include "ast/expr/extra.h"
+#include "ast/expr/init_utils.h"
+
+#include "diagnostics/core.h"
+#include "diagnostics/init_utils.h"
+
+#include "symbols/core.h"
+#include "symbols/env.h"
+
+#include "tipos/arena.h"
+#include "tipos/core.h"
+
 // Inicializa os metadados de uma expressão
-static void expr_data_init(ExprData *data) {
+static void expr_data_init(ExprData *data, Loc loc) {
     data->tipo = TIPO_INVALIDO;
     data->is_const = false;
+    data->loc = loc;
 }
 
 // Processa uma expressão primária
-static Expr *parse_primary_expr(ParseState *p, ExprData *data) {
+static Expr *primary_expr(ParseState *p, ExprData *data) {
     SymbolId sym;
     Loc open_delim;
-    expr_data_init(data);
+    expr_data_init(data, p->current_tok.loc);
 
     Expr *expr = NULL;
     switch(p->current_tok.tipo) {
@@ -51,12 +57,66 @@ static Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         case TOK_ident:
             sym = env_resolve(&p->env, p->scan.last_texto);
             if(sym == NO_SYMBOL) {
-                // Referência a um símbolo indefinido (diagnóstico ainda não está pronto)
-                /*diagnostic_push_undefined(p->diagnostics, p->current_tok.loc,*/
-                /*        p->scan.last_texto, data->is_const);*/
+                // Referência a um símbolo indefinido
+                diag_undefined_ref(p->diagnostics, p->current_tok.loc,
+                        p->scan.last_texto, data->is_const);
             } else data->tipo = env_get_tipo(&p->env, sym);
+            expr = expr_sym_new(&p->expr_ar, sym);
             break;
-    }
 
+        // Expressão entre parênteses (alta precedência)
+        case TOK_open_paren:
+            open_delim = p->current_tok.loc;
+            parse_advance_tok(p); // consome '('
+            expr = parse_expr(p, data);
+            if(expr == NULL) return NULL;
+            if(p->current_tok.tipo != TOK_close_paren) {
+                // Parênteses não balanceados...
+                p->panic = true;
+                diag_message(p->diagnostics, open_delim, SEV_error,
+                        "parêntese aberto não foi fechado");
+                return NULL;
+            }
+            // Calculamos a localização da expressão final combinando as
+            // localizações dos parênteses com a da expressão interna
+            add_locations(&open_delim, data->loc);
+            add_locations(&open_delim, p->current_tok.loc);
+            data->loc = open_delim;
+            break;
+
+        default:
+            // Erro: token inesperado...
+            p->panic = true;
+            diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+                    "um valor ou expressão entre parênteses");
+            return NULL;
+    }
+    assert(expr != NULL && "[?] Valor de expressão não foi inicializado");
+    parse_advance_tok(p); // consumimos o token aceito
     return expr;
+}
+
+static Expr *unary_expr(ParseState *p, ExprData *data) {
+    UnOp op;
+    ExprData rhs_dat;
+    switch(p->current_tok.tipo) {
+        case TOK_plus:  op = UNOP_mais;    break;
+        case TOK_minus: op = UNOP_menos;   break;
+        case TOK_neg:   op = UNOP_negacao; break;
+        default:
+            return primary_expr(p, data); // não é expressão unária
+    }
+    data->loc = p->current_tok.loc;
+    parse_advance_tok(p); // consome operador unário
+    // Expressão unária interna (associatividade pela direita)
+    Expr *rhs = unary_expr(p, &rhs_dat);
+    if(rhs == NULL) return NULL;
+
+    // TODO verificação de tipo
+    add_locations(&data->loc, rhs_dat.loc);
+    return expr_unaria_new(&p->expr_ar, op, rhs);
+}
+
+Expr *parse_expr(ParseState *p, ExprData *data) {
+    return unary_expr(p, data);
 }

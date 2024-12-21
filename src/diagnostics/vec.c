@@ -47,7 +47,7 @@ size_t diagnostic_vec_size(const DiagnosticVec *vec) {
 // Compara diagnósticos por sua localização
 static int compare_diagnostics(const void *ptr1, const void *ptr2) {
     const Diagnostic *d1 = ptr1, *d2 = ptr2;
-    return loc_compare(d1->loc, d2->loc);
+    return compare_locations(d1->loc, d2->loc);
 }
 
 void diagnostic_vec_sort(const DiagnosticVec *vec) {

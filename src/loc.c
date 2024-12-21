@@ -1,6 +1,6 @@
 #include "loc.h"
 
-int loc_compare(Loc a, Loc b) {
+int compare_locations(Loc a, Loc b) {
     // A localização com o menor número de linha é a menor
     if(a.line < b.line) return -1;
     if(a.line > b.line) return 1;
@@ -15,4 +15,11 @@ int loc_compare(Loc a, Loc b) {
     if(a.visual_length > b.visual_length) return 1;
 
     return 0; // exatamente iguais
+}
+
+void add_locations(Loc *recv, Loc src) {
+    // Aqui, assume-se que a é a localização menor. Se a segunda localização
+    // estiver na linha de baixo, simplesmente não fazemos nada
+    if(src.line > recv->line) return;
+    recv->visual_length = (src.col - recv->col) + src.visual_length;
 }

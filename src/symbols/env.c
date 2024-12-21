@@ -1,3 +1,4 @@
+#include <assert.h>
 #include "memory.h"
 
 #include "symbols/env.h"
@@ -69,4 +70,9 @@ SymbolId env_resolve(const Env *env, const StringView *name) {
 SymbolId env_resolve_current(const Env *env, const StringView *name) {
     if(env->count == 0) return NO_SYMBOL; // vazio
     return scope_get(&env->scope_stack[env->count - 1], name);
+}
+
+Tipo env_get_tipo(const Env *env, SymbolId sym) {
+    assert(sym >= 0 && sym < env->next_sym && "[?] Símbolo inválido");
+    return sym_table_get_tipo(&env->table, sym);
 }

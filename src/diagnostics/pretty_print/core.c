@@ -13,15 +13,15 @@
 #include "diagnostics/pretty_print/printers.h"
 
 static const DiagPrinter print_diag[NUM_DIAGS] = {
-# define X(name) [ DIAG_##name ] = print_##name,
+# define X(name) [ DIAG_##name ] = diag_##name##_print,
     LIST_OF_DIAGNOSTICS
 # undef X
 };
 
 static const DiagPrinter suggest_diag [NUM_DIAGS] = {
     NULL, // maioria dos tipos de diagnósticos não define sugestão
-    [ DIAG_unexpected_tok ] = suggest_unexpected_tok,
-    [ DIAG_unexpected_tok_msg ] = suggest_unexpected_tok_msg,
+    [ DIAG_unexpected_tok ] = diag_unexpected_tok_suggest,
+    [ DIAG_unexpected_tok_msg ] = diag_unexpected_tok_msg_suggest,
 };
 
 // Fornece o título correspondente a um grau de severidade

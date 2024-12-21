@@ -4,6 +4,7 @@
 // diagnósticos em um vetor de diagnósticos. São o principal método de
 // inicialização de diagnósticos
 
+#include "strings/core.h"
 #include "diagnostics/core.h"
 typedef struct diag_vec DiagnosticVec;
 
@@ -25,3 +26,9 @@ void diag_unexpected_tok(DiagnosticVec *vec, Token obtained,
 
 void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
     const char *expected_msg);
+
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const);
+
+void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    const Tipo *expected, size_t num_expected);

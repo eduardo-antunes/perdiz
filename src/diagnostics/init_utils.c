@@ -58,3 +58,23 @@ void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
         .obtained = obtained.tipo,
     };
 }
+
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const) {
+    Diagnostic *d = diagnostic_vec_push(vec);
+    diagnostic_init(d, loc, SEV_error, DIAG_undefined_ref);
+    d->as.undefined_ref = (UndefinedRef) {
+        .name = name, .is_const = is_const
+    };
+}
+
+void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    const Tipo *expected, size_t num_expected) {
+    Diagnostic *d = diagnostic_vec_push(vec);
+    diagnostic_init(d, loc, SEV_error, DIAG_unexpected_type);
+    d->as.unexpected_type = (UnexpectedType) {
+        .expected = expected,
+        .num_expected = num_expected,
+        .obtained = obtained,
+    };
+}

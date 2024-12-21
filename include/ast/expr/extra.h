@@ -1,11 +1,21 @@
 #pragma once
 
+// Define estruturas para tipos mais elaborados de expressão
+
+typedef struct expr Expr; // definido em core.h
+
 // Operadores unários
 typedef enum {
-    UNOP_menos = 0, // -
-    UNOP_negacao,   // não
+    UNOP_mais,    // +
+    UNOP_menos,   // -
+    UNOP_negacao, // não
     NUM_UNOP,
 } UnOp;
+
+typedef struct {
+    Expr *rhs;
+    UnOp op;
+} ExprUnaria;
 
 // Operadores binários
 typedef enum {
@@ -29,3 +39,8 @@ typedef enum {
     BINOP_conj, // e
     NUM_BINOP,
 } BinOp;
+
+typedef struct {
+    Expr *lhs, *rhs;
+    BinOp op;
+} ExprBinaria;

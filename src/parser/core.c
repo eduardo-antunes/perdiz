@@ -17,12 +17,12 @@ void parse_init(ParseState *p, StringRepo *strings,
     // podemos recebê-los como parâmetros
     expr_arena_init(&p->expr_ar);
     tipo_arena_init(&p->tipo_ar);
-    string_repo_init(&p->strings);
+    p->strings = strings;
 
     // Contexto léxico. Não fazemos o cache do token atual de imediato.
     // Seguindo o padrão das outras estruturas de dados no compilador, o
     // estado de processamento sintático começa vazio
-    scan_init(&p->scan, &p->strings, diagnostics);
+    scan_init(&p->scan, p->strings, diagnostics);
     p->current_tok.tipo = TOK_erro;
 
     // Contexto semântico e diagnósticos
@@ -37,20 +37,20 @@ void parse_free(ParseState *p) {
     // retornar algumas coisas em vez disso
     expr_arena_free(&p->expr_ar);
     tipo_arena_free(&p->tipo_ar);
-    string_repo_free(&p->strings);
 
     // A tabela de símbolos, em particular, deveria ser retornada
     SymTable table = env_free(&p->env);
     sym_table_free(&table);
 
-    parse_init(p, &p->strings, p->diagnostics); // estado vazio bem definido
+    parse_init(p, p->strings, p->diagnostics); // estado vazio bem definido
 }
 
 Expr *parse_prog(ParseState *p, const char *source_code) {
     scan_set_source(&p->scan, source_code);
     parse_advance_tok(p); // pega o token inicial
 
-    Expr *expr = parse_expr(p, NULL);
+    ExprData data;
+    Expr *expr = parse_expr(p, &data);
     if(p->current_tok.tipo != TOK_end) {
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma instrução qualquer");

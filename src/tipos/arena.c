@@ -43,6 +43,11 @@ void tipo_arena_free(TipoArena *a) {
     tipo_arena_init(a);
 }
 
+static void tipo_vetor_init(TipoVetor *t, Tipo tipo_interno, size_t tamanho) {
+    t->tipo_interno = tipo_interno;
+    t->tamanho = tamanho;
+}
+
  Tipo tipo_vetor_get(TipoArena *a, Tipo tipo_interno,
         size_t tamanho) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {

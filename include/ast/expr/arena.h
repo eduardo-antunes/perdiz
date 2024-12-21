@@ -1,10 +1,10 @@
 #pragma once
 
-#include <stddef.h>
-
 // Alocador de memória estilo arena para a alocação de nós de expressão na AST.
 // Em suma, a arena é uma lista encadeada de regiões, onde cada região é um
 // vetor alocado de expressões
+
+#include <stddef.h>
 
 typedef struct expr_reg ExprRegion;
 typedef struct expr Expr;

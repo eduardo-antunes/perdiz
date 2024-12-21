@@ -29,12 +29,13 @@ sources = files(
   'src/diagnostics/pretty_print/core.c'     ,
   'src/diagnostics/pretty_print/printers.c' ,
 
-  # Árvore sintática abstrata (geral)
-  'src/ast/pretty_print.c' ,
+  # Árvore sintática abstrata (pretty_print)
+  'src/ast/pretty_print/core.c'     ,
+  'src/ast/pretty_print/printers.c' ,
 
   # Árvore sintática abstrata (expressões)
-  'src/ast/expr/utils.c' ,
-  'src/ast/expr/arena.c' ,
+  'src/ast/expr/init_utils.c' ,
+  'src/ast/expr/arena.c'      ,
 
   # Utilitários para strings
   'src/strings/hash.c'  ,
@@ -45,6 +46,10 @@ sources = files(
   # Gerência de tipos
   'src/tipos/core.c'  ,
   'src/tipos/arena.c' ,
+
+  # Análise sintática
+  'src/parser/core.c' ,
+  'src/parser/expr.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "strings/core.h"
 #include "unicode.h"
 
 #include "diagnostics/core.h"
@@ -7,22 +8,22 @@
 #include "diagnostics/pretty_print/core.h"
 #include "diagnostics/pretty_print/printers.h"
 
-void print_message(const Diagnostic *diag) {
+void diag_message_print(const Diagnostic *diag) {
     eprintf("%s", diag->as.message);
 }
 
-void print_utf8_error(const Diagnostic *diag) {
+void diag_utf8_error_print(const Diagnostic *diag) {
     const char *msg = unicode_error_msg(diag->as.utf8_error);
     eprintf("codificação utf-8 inválida (erro: %s)", msg);
 }
 
-void print_unrecognized(const Diagnostic *diag) {
+void diag_unrecognized_print(const Diagnostic *diag) {
     char enc[5];
     unicode_encode_utf8(diag->as.unrecognized, enc);
     eprintf("caractere não reconhecido '%s'", enc);
 }
 
-void print_invalid_escape(const Diagnostic *diag) {
+void diag_invalid_escape_print(const Diagnostic *diag) {
     char enc[5];
     unicode_encode_utf8(diag->as.unrecognized, enc);
     eprintf("sequência de escape '\\%s' é inválida", enc);
@@ -51,13 +52,13 @@ static void print_token(TipoToken tok_tipo) {
     }
 }
 
-void print_unexpected_tok(const Diagnostic *diag) {
+void diag_unexpected_tok_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar ");
     print_token(diag->as.unexpected_tok.obtained);
     eprintf(" nessa posição");
 }
 
-void suggest_unexpected_tok(const Diagnostic *diag) {
+void diag_unexpected_tok_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava ");
     for(size_t i = 0; i < diag->as.unexpected_tok.num_expected; ++i) {
         if(i == diag->as.unexpected_tok.num_expected - 1)
@@ -68,13 +69,19 @@ void suggest_unexpected_tok(const Diagnostic *diag) {
     }
 }
 
-void print_unexpected_tok_msg(const Diagnostic *diag) {
+void diag_unexpected_tok_msg_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar ");
     print_token(diag->as.unexpected_tok_msg.obtained);
     eprintf(" nessa posição");
 }
 
-void suggest_unexpected_tok_msg(const Diagnostic *diag) {
+void diag_unexpected_tok_msg_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava %s",
             diag->as.unexpected_tok_msg.expected_msg);
+}
+
+void diag_undefined_ref_print(const Diagnostic *d) {
+    const char *s = d->as.undefined_ref.is_const ? "constante" : "variável";
+    eprintf("%s '" STR_VIEW_FMT "' não está definida nesse ponto do código-fonte",
+            s, STR_VIEW_ARG(*d->as.undefined_ref.name));
 }

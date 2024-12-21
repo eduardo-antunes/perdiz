@@ -1,10 +1,6 @@
-#include <assert.h>
-
 #include "ast/expr/core.h"
-#include "ast/expr/utils.h"
 #include "ast/expr/arena.h"
-
-#include "strings/core.h"
+#include "ast/expr/init_utils.h"
 
 // Aloca uma expressão genérica na arena e inicializa seus atributos básicos
 static Expr *expr_new(ExprArena *expr_arena, TipoExpr tipo) {
@@ -34,6 +30,12 @@ Expr *expr_logico_new(ExprArena *expr_arena, bool logico) {
 Expr *expr_texto_new(ExprArena *expr_arena, const StringView *texto) {
     Expr *expr = expr_new(expr_arena, EXPR_texto);
     expr->as.texto = texto;
+    return expr;
+}
+
+Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym) {
+    Expr *expr = expr_new(expr_arena, EXPR_sym);
+    expr->as.sym = sym;
     return expr;
 }
 

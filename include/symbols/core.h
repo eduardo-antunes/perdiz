@@ -3,13 +3,14 @@
 // Definições gerais relacionadas a símbolos e resolução de nomes
 
 #include <stddef.h>
-#include <stdint.h>
+#include <inttypes.h>
 
 #include "tipos/core.h"
 #include "strings/core.h"
 
 typedef struct sym Symbol;
 typedef int64_t SymbolId;
+#define SYM_FMT "%" PRId64
 
 #define NO_SYMBOL (SymbolId)(-1)
 

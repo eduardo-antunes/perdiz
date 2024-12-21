@@ -25,7 +25,7 @@ typedef struct {
     // Alocadores de memória para estruturas de dados variadas
     ExprArena expr_ar;
     TipoArena tipo_ar;
-    StringRepo strings;
+    StringRepo *strings;
 
     // Contexto léxico. É necessário manter um cache do token atual
     ScanState scan;

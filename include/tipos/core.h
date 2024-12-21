@@ -39,6 +39,3 @@ typedef struct tipo_vetor {
 } TipoVetor;
 
 #define TIPO_INVALIDO (Tipo){.tag=TIPO_basico, .as.basico=TB_invalido}
-
-// Inicializa um tipo vetorial
-void tipo_vetor_init(TipoVetor *t, Tipo tipo_interno, size_t tamanho);

@@ -2,10 +2,11 @@
 
 #include <stddef.h>
 
-// Localização no código
 typedef struct {
     size_t line, col;
-    size_t visual_length; // tamanho em colunas/codepoints
+    size_t visual_length;
 } Loc;
 
-int loc_compare(Loc a, Loc b); // compara localizações
+int compare_locations(Loc a, Loc b);
+
+void add_locations(Loc *recv, Loc src);
