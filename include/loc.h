@@ -8,5 +8,4 @@ typedef struct {
 } Loc;
 
 int compare_locations(Loc a, Loc b);
-
 void add_locations(Loc *recv, Loc src);

@@ -1,5 +1,7 @@
 #include <stdio.h>
+#include "diagnostics/init_utils.h"
 #include "strings/core.h"
+#include "tipos/core.h"
 #include "unicode.h"
 
 #include "diagnostics/core.h"
@@ -61,10 +63,11 @@ void diag_unexpected_tok_print(const Diagnostic *diag) {
 void diag_unexpected_tok_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava ");
     for(size_t i = 0; i < diag->as.unexpected_tok.num_expected; ++i) {
-        if(i == diag->as.unexpected_tok.num_expected - 1)
-            // Última possibilidade esperada
-            eprintf(" ou ");
-        else if(i != 0) eprintf(", ");
+        if(i != 0) {
+            if(i == diag->as.unexpected_tok.num_expected - 1)
+                eprintf(" ou "); // último na lista
+            else eprintf(", ");
+        }
         print_token(diag->as.unexpected_tok.expected[i]);
     }
 }
@@ -84,4 +87,45 @@ void diag_undefined_ref_print(const Diagnostic *d) {
     const char *s = d->as.undefined_ref.is_const ? "constante" : "variável";
     eprintf("%s '" STR_VIEW_FMT "' não está definida nesse ponto do código-fonte",
             s, STR_VIEW_ARG(*d->as.undefined_ref.name));
+}
+
+// Imprime um tipo de forma legível e compacta
+static void print_tipo(Tipo tipo) {
+    switch(tipo.cat) {
+        case CAT_simples:
+            eprintf("%s", tipo_simples_text[tipo.as.simples]);
+            break;
+        case CAT_vetor:
+            eprintf("[%zu]", tipo.as.vetor->tamanho);
+            print_tipo(tipo.as.vetor->tipo_interno);
+            break;
+    }
+}
+
+void diag_unexpected_type_print(const Diagnostic *diag) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    print_tipo(diag->as.unexpected_type.obtained);
+}
+
+void diag_unexpected_type_suggest(const Diagnostic *diag) {
+    eprintf("Em vez disso, esperava valor do tipo ");
+    for(size_t i = 0; i < diag->as.unexpected_type.num_expected; ++i) {
+        if(i != 0) {
+            if(i == diag->as.unexpected_type.num_expected - 1)
+                eprintf(" ou "); // último na lista
+            else eprintf(", ");
+        }
+        TipoSimples t = diag->as.unexpected_type.expected[i];
+        eprintf("%s", tipo_simples_text[t]);
+    }
+}
+
+void diag_unexpected_type2_print(const Diagnostic *diag) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    print_tipo(diag->as.unexpected_type2.obtained);
+}
+
+void diag_unexpected_type2_suggest(const Diagnostic *diag) {
+    eprintf("Em vez disso, esperava valor do tipo ");
+    print_tipo(diag->as.unexpected_type2.expected);
 }

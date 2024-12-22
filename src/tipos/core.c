@@ -1,0 +1,34 @@
+#include <assert.h>
+#include "tipos/core.h"
+
+const char *tipo_simples_text [NUM_TIPOS] = {
+    [ TIPO_inteiro  ] = "inteiro" ,
+    [ TIPO_real     ] = "real"    ,
+    [ TIPO_logico   ] = "lógico"  ,
+    [ TIPO_texto    ] = "texto"   ,
+    [ TIPO_invalido ] = "<inválido>" ,
+};
+
+bool tipo_eq(Tipo t0, Tipo t1) {
+    if(t0.cat != t1.cat) return false;
+    switch(t0.cat) {
+        case CAT_simples:
+            return t0.as.simples == t1.as.simples;
+        case CAT_vetor:
+            if(!tipo_eq(t0.as.vetor->tipo_interno, t1.as.vetor->tipo_interno))
+                return false;
+            return t0.as.vetor->tamanho == t1.as.vetor->tamanho;
+    }
+    assert(0);
+}
+
+bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
+    if(tipo.cat != CAT_simples) return false;
+    return tipo.as.simples == t;
+}
+
+bool tipo_simples_num(Tipo tipo) {
+    if(tipo.cat != CAT_simples) return false;
+    return tipo.as.simples == TIPO_inteiro
+        || tipo.as.simples == TIPO_real;
+}

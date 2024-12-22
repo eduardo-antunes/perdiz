@@ -31,4 +31,7 @@ void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
         bool is_const);
 
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
-    const Tipo *expected, size_t num_expected);
+    const TipoSimples *expected, size_t num_expected);
+
+void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    Tipo expected);

@@ -25,7 +25,8 @@ typedef enum {
     X(unexpected_tok)       \
     X(unexpected_tok_msg)   \
     X(undefined_ref)        \
-    X(unexpected_type)
+    X(unexpected_type)      \
+    X(unexpected_type2)
 
 typedef enum {
 # define X(name) DIAG_##name,
@@ -52,5 +53,6 @@ typedef struct diag {
         UnexpectedTokMsg unexpected_tok_msg;
         UndefinedRef undefined_ref;
         UnexpectedType unexpected_type;
+        UnexpectedType2 unexpected_type2;
     } as;
 } Diagnostic;

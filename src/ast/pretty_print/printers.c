@@ -1,8 +1,10 @@
+#include "ast/pretty_print/printers.h"
 #include "colors.h"
 
 #include "ast/expr/core.h"
 #include "ast/expr/extra.h"
 #include "ast/pretty_print/core.h"
+#include <stddef.h>
 
 // Representações textuais dos operadores unários
 static const char *unop_text[NUM_UNOP] = {
@@ -41,12 +43,18 @@ void expr_logico_print(const Expr *expr, int level) {
 }
 
 void expr_texto_print(const Expr *expr, int level) {
-    printf("\"" STR_VIEW_FMT "\"", STR_VIEW_ARG(*expr->as.texto));
+    printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(*expr->as.texto));
 }
 
 void expr_sym_print(const Expr *expr, int level) {
-    if(expr->as.sym != NO_SYMBOL) printf("$" SYM_FMT, expr->as.sym);
-    else printf("$null");
+    if(expr->as.sym != NO_SYMBOL) printf("$" SYM_FMT "\n", expr->as.sym);
+    else printf("$null\n");
+}
+
+void expr_vetor_print(const Expr *expr, int level) {
+    printf("vetor:\n");
+    for(size_t i = 0; i < expr->as.vetor.num_items; ++i)
+        expr_pretty_print_with(expr->as.vetor.items[i], level + 1);
 }
 
 void expr_unaria_print(const Expr *expr, int level) {

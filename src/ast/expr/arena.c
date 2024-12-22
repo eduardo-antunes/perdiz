@@ -25,12 +25,15 @@ static void region_free(ExprRegion *r) {
     free_mem(r);
 }
 
-#define INITIAL_CAP   32
-#define GROWTH_FACTOR 2
+#define INITIAL_CAP       32
+#define GROWTH_FACTOR     2
 
 void expr_arena_init(ExprArena *a) {
     a->first = a->last = NULL;
     a->total_capacity = 0;
+
+    a->ptr_count = a->ptr_capacity = 0;
+    a->expr_pointers = NULL;
 }
 
 void expr_arena_free(ExprArena *a) {
@@ -41,6 +44,7 @@ void expr_arena_free(ExprArena *a) {
         region_free(ptr);
         ptr = aux;
     }
+    free_mem(a->expr_pointers); // desaloca vetor de ponteiros
     expr_arena_init(a);
 }
 
@@ -67,3 +71,19 @@ Expr *expr_arena_get_new(ExprArena *a) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+#define PTR_INITIAL_CAP   32
+#define PTR_GROWTH_FACTOR 2
+
+Expr **expr_arena_get_new_ptr(ExprArena *a) {
+    if(a->ptr_count + 1 > a->ptr_capacity) {
+        size_t cap = (a->ptr_capacity == 0) ?
+            PTR_INITIAL_CAP : a->ptr_capacity * PTR_GROWTH_FACTOR;
+        a->expr_pointers = reallocate(a->expr_pointers, cap, sizeof(Expr*));
+        a->ptr_capacity = cap;
+    }
+    return &a->expr_pointers[a->ptr_count++];
+}
+
+#undef PTR_INITIAL_CAP
+#undef PTR_GROWTH_FACTOR

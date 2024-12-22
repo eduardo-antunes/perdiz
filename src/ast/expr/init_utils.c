@@ -39,6 +39,13 @@ Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym) {
     return expr;
 }
 
+Expr *expr_vetor_new(ExprArena *expr_arena, Expr **items, size_t num_items) {
+    Expr *expr = expr_new(expr_arena, EXPR_vetor);
+    expr->as.vetor.items = items;
+    expr->as.vetor.num_items = num_items;
+    return expr;
+}
+
 Expr *expr_unaria_new(ExprArena *expr_arena, UnOp op, Expr *rhs) {
     Expr *expr = expr_new(expr_arena, EXPR_unaria);
     expr->as.unaria.rhs = rhs;

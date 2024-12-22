@@ -2,7 +2,14 @@
 
 // Define estruturas para tipos mais elaborados de expressão
 
+#include <stddef.h>
 typedef struct expr Expr; // definido em core.h
+
+// Expressão literal de vetor
+typedef struct {
+    Expr **items;
+    size_t num_items;
+} ExprVetor;
 
 // Operadores unários
 typedef enum {

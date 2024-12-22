@@ -69,12 +69,22 @@ void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
 }
 
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
-    const Tipo *expected, size_t num_expected) {
+    const TipoSimples *expected, size_t num_expected) {
     Diagnostic *d = diagnostic_vec_push(vec);
     diagnostic_init(d, loc, SEV_error, DIAG_unexpected_type);
     d->as.unexpected_type = (UnexpectedType) {
         .expected = expected,
         .num_expected = num_expected,
+        .obtained = obtained,
+    };
+}
+
+void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    Tipo expected) {
+    Diagnostic *d = diagnostic_vec_push(vec);
+    diagnostic_init(d, loc, SEV_error, DIAG_unexpected_type2);
+    d->as.unexpected_type2 = (UnexpectedType2) {
+        .expected = expected,
         .obtained = obtained,
     };
 }

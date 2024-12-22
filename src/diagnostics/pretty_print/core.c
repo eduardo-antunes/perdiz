@@ -20,22 +20,23 @@ static const DiagPrinter print_diag[NUM_DIAGS] = {
 
 static const DiagPrinter suggest_diag [NUM_DIAGS] = {
     NULL, // maioria dos tipos de diagnósticos não define sugestão
-    [ DIAG_unexpected_tok ] = diag_unexpected_tok_suggest,
-    [ DIAG_unexpected_tok_msg ] = diag_unexpected_tok_msg_suggest,
+# define X(name) [ DIAG_##name ] = diag_##name##_suggest,
+    LIST_OF_DIAGNOSTICS_WITH_SUGGEST
+# undef X
 };
 
 // Fornece o título correspondente a um grau de severidade
 const char *title_sev[] = {
-    [ SEV_error ]   = "Erro"  ,
+    [ SEV_error   ] = "Erro"  ,
     [ SEV_warning ] = "Aviso" ,
-    [ SEV_hint ]    = "Dica"  ,
+    [ SEV_hint    ] = "Dica"  ,
 };
 
 // Fornece a cor correspondente a um grau de severidade
 const char *color_sev[] = {
-    [ SEV_error ]   = RED    ,
+    [ SEV_error   ] = RED    ,
     [ SEV_warning ] = YELLOW ,
-    [ SEV_hint ]    = GREEN  ,
+    [ SEV_hint    ] = GREEN  ,
 };
 
 // Fornece o número de dígitos de um inteiro

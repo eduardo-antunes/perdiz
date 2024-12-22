@@ -30,9 +30,14 @@ typedef struct {
     bool is_const;
 } UndefinedRef;
 
-// Tipo inesperado + lista de tipos possíveis
+// Tipo inesperado + lista de tipos simples possíveis
 typedef struct {
-    const Tipo *expected;
+    const TipoSimples *expected;
     size_t num_expected;
     Tipo obtained;
 } UnexpectedType;
+
+// Tipo inesperado + tipo específico esperado
+typedef struct {
+    Tipo expected, obtained;
+} UnexpectedType2;

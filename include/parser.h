@@ -58,3 +58,6 @@ void parse_sync(ParseState *p);
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
+
+// Processa uma expressão de referência a uma variável ou constante
+Expr *sym_expr(ParseState *p, ExprData *data);

@@ -15,6 +15,7 @@
     X(logico)         \
     X(texto)          \
     X(sym)            \
+    X(vetor)          \
     X(unaria)         \
     X(binaria)
 
@@ -33,6 +34,7 @@ typedef struct expr {
         bool logico;
         const StringView *texto; // string internalizada
         SymbolId sym;
+        ExprVetor vetor;
 
         ExprUnaria unaria;
         ExprBinaria binaria;

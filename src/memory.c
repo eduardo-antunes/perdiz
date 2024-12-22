@@ -3,8 +3,8 @@
 #include "memory.h"
 
 void *reallocate(void *ptr, size_t n, size_t size) {
-    if(n <= 0) {
-        free(ptr);
+    if(n == 0 || size == 0) {
+        if(ptr != NULL) free(ptr);
         return NULL;
     }
     void *new_ptr = realloc(ptr, n * size);

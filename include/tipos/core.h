@@ -3,39 +3,54 @@
 // Definições relacionadas aos tipos da linguagem. Tipos, como tantas outras
 // coisas no compilador, são representados como uniões etiquetadas.
 
+#include <stdio.h>
 #include <stddef.h>
 #include <stdbool.h>
 
-// Tipos básicos (primitivos) da linguagem
 typedef enum {
-    TB_invalido = -1,
-    TB_inteiro = 0,
-    TB_real,
-    TB_logico,
-    TB_texto,
-} TipoBasico;
+    TIPO_inteiro = 0,
+    TIPO_real,
+    TIPO_logico,
+    TIPO_texto,
 
-// Classes de tipos na linguagem
+    TIPO_invalido,
+    NUM_TIPOS,
+} TipoSimples;
+
+// Representações textuais dos tipos simples
+extern const char *tipo_simples_text [NUM_TIPOS];
+
+// Categorias de tipos na linguagem
 typedef enum {
-    TIPO_basico = 0,
-    TIPO_vetor,
-} Tipo_t;
+    CAT_simples = 0,
+    CAT_vetor,
+} Categoria;
 
 typedef struct tipo_vetor TipoVetor; // pré-declaração
 
-// Representação completa de um tipo
+// Representação completa de um tipo. Em termos de tamanho, é só um ponteiro
+// + uma etiqueta, o que viabiliza passar valores por cópia
 typedef struct tipo {
-    Tipo_t tag;
+    Categoria cat;
     union {
-        TipoBasico basico;
-        TipoVetor *vetor; // alocado dinamicamente
+        TipoSimples simples;
+        TipoVetor *vetor;
     } as;
 } Tipo;
 
-// Tipos vetoriais são definidos por seu tamanho e pelo tipo de seus elementos
+// Vetores arbitrariamente aninhados
 typedef struct tipo_vetor {
     Tipo tipo_interno;
     size_t tamanho;
 } TipoVetor;
 
-#define TIPO_INVALIDO (Tipo){.tag=TIPO_basico, .as.basico=TB_invalido}
+#define NO_TIPO (Tipo) { .cat = CAT_simples, .as.simples = TIPO_invalido }
+
+// Checa se dois tipos são iguais
+bool tipo_eq(Tipo t0, Tipo t1);
+
+// Checa se um tipo é igual a um tipo simples específico
+bool tipo_simples_eq(Tipo tipo, TipoSimples t);
+
+// Checa se um tipo é simples e numérico (real ou inteiro)
+bool tipo_simples_num(Tipo tipo);

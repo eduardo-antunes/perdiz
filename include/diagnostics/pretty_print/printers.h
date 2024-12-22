@@ -12,6 +12,12 @@ LIST_OF_DIAGNOSTICS
 // Impressão de "sugestões", mensagens secundárias que aparecem no final de
 // diagnósticos. Nem todo tipo específico define tais funções
 
-void diag_unexpected_tok_suggest(const Diagnostic *diag);
+#define LIST_OF_DIAGNOSTICS_WITH_SUGGEST \
+    X(unexpected_tok)                    \
+    X(unexpected_tok_msg)                \
+    X(unexpected_type)                   \
+    X(unexpected_type2)                  \
 
-void diag_unexpected_tok_msg_suggest(const Diagnostic *diag);
+#define X(name) void diag_##name##_suggest(const Diagnostic *diag);
+LIST_OF_DIAGNOSTICS_WITH_SUGGEST
+#undef X
