@@ -1,7 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "ast/expr/arena.h"
+#include "ast/expr/init_utils.h"
 #include "ast/pretty_print/core.h"
+
 #include "diagnostics/pretty_print/core.h"
 #include "diagnostics/vec.h"
 #include "parser.h"

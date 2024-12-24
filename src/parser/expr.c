@@ -1,13 +1,13 @@
 #include <assert.h>
 
-#include "ast/expr/arena.h"
-#include "ast/expr/operators.h"
 #include "loc.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "parser.h"
 
+#include "ast/expr/arena.h"
 #include "ast/expr/extra.h"
+#include "ast/expr/operators.h"
 #include "ast/expr/init_utils.h"
 
 #include "diagnostics/core.h"
@@ -204,15 +204,6 @@ static void check_log(DiagnosticVec *diags, const ExprData *data, bool *ok) {
     }
 }
 
-// Checa se um operando individual é simples
-static void check_simples(DiagnosticVec *diags, const ExprData *data, bool *ok) {
-    static TipoSimples simples[] = { TIPO_inteiro, TIPO_real, TIPO_logico, TIPO_texto };
-    if(data->tipo.cat != CAT_simples) {
-        diag_unexpected_type(diags, data->loc, data->tipo, simples, 4);
-        *ok = false;
-    }
-}
-
 // Processa expressões unárias
 static Expr *unary_expr(ParseState *p, ExprData *data) {
     UnOp op;
@@ -314,10 +305,29 @@ static void bin_check_types(DiagnosticVec *diags, ExprData *lhs, BinOp op,
             check_log(diags, rhs, &ok);
             break;
         case BIN_eq:
-            check_simples(diags, lhs, &ok);
-            check_simples(diags, rhs, &ok);
-            if(ok && lhs->tipo.as.simples != rhs->tipo.as.simples) {
+            if(lhs->tipo.cat == CAT_simples
+                    && rhs->tipo.cat == CAT_simples) {
+                if(lhs->tipo.as.simples != rhs->tipo.as.simples) {
+                    // Espera-se que os tipos sejam simples e iguais
+                    diag_unexpected_type2(diags, rhs->loc, rhs->tipo, lhs->tipo);
+                    ok = false;
+                }
+            } else if(lhs->tipo.cat != CAT_simples
+                    && rhs->tipo.cat == CAT_simples) {
+                diag_unexpected_type2(diags, lhs->loc, lhs->tipo, rhs->tipo);
+                ok = false;
+            } else if(lhs->tipo.cat == CAT_simples
+                    && rhs->tipo.cat != CAT_simples) {
                 diag_unexpected_type2(diags, rhs->loc, rhs->tipo, lhs->tipo);
+                ok = false;
+            } else {
+                // Esse é um erro curioso. Nenhum dos tipos é adequado, então
+                // deve ser reportado um erro genérico sobre a expressão como
+                // um todo
+                Loc error_loc = lhs->loc;
+                loc_extend(&error_loc, rhs->loc);
+                diag_message(diags, error_loc, SEV_error,
+                        "não é permitido comparar vetores");
                 ok = false;
             }
             break;

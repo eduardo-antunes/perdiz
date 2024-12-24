@@ -6,7 +6,7 @@
 #include "ast/expr/operators.h"
 
 #include "ast/pretty_print/core.h"
-#include "ast/pretty_print/printers.h"
+#include "ast/pretty_print/expr_printers.h"
 
 void expr_inteiro_print(const Expr *expr, int level) {
     printf("%" PRId64 "\n", expr->as.inteiro);

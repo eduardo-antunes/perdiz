@@ -21,9 +21,6 @@ typedef struct expr_arena {
 
 void expr_arena_init(ExprArena *a);
 
-// Desaloca, em uma tacada só, todos os nós de expressão alocados com essa
-// arena. Isso não é só tem uma excelente eficiência como também é muito
-// prático, evitando bugs de desalocação e vazamentos
 void expr_arena_free(ExprArena *a);
 
 // Aloca um novo nó de expressão

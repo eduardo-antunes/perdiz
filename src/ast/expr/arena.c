@@ -25,8 +25,8 @@ static void region_free(ExprRegion *r) {
     free_mem(r);
 }
 
-#define INITIAL_CAP       32
-#define GROWTH_FACTOR     2
+#define INITIAL_CAP   32
+#define GROWTH_FACTOR 2
 
 void expr_arena_init(ExprArena *a) {
     a->first = a->last = NULL;

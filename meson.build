@@ -30,13 +30,17 @@ sources = files(
   'src/diagnostics/pretty_print/printers.c' ,
 
   # Árvore sintática abstrata (pretty_print)
-  'src/ast/pretty_print/core.c'     ,
-  'src/ast/pretty_print/printers.c' ,
+  'src/ast/pretty_print/core.c'          ,
+  'src/ast/pretty_print/expr_printers.c' ,
+  'src/ast/pretty_print/stmt_printers.c' ,
 
   # Árvore sintática abstrata (expressões)
   'src/ast/expr/init_utils.c' ,
   'src/ast/expr/operators.c'  ,
   'src/ast/expr/arena.c'      ,
+
+  # Árvore sintática abstrata (instruções)
+  'src/ast/stmt/arena.c' ,
 
   # Utilitários para strings
   'src/strings/hash.c'  ,

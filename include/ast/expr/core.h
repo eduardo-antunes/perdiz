@@ -1,13 +1,13 @@
 #pragma once
 
+// Define a forma de representação utilizada para expressões na AST
+
 #include <stdint.h>
 #include <stdbool.h>
 
 #include "symbols/core.h"
 #include "strings/core.h"
 #include "ast/expr/extra.h"
-
-// Define a forma de representação utilizada para expressões na AST
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -19,7 +19,6 @@
     X(unaria)         \
     X(binaria)
 
-// Tipos concretos de expressões
 typedef enum {
 # define X(name) EXPR_##name,
     LIST_OF_EXPRS
