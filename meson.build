@@ -35,6 +35,7 @@ sources = files(
 
   # Árvore sintática abstrata (expressões)
   'src/ast/expr/init_utils.c' ,
+  'src/ast/expr/operators.c'  ,
   'src/ast/expr/arena.c'      ,
 
   # Utilitários para strings

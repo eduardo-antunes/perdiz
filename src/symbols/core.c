@@ -54,6 +54,6 @@ const StringView *sym_table_get_name(const SymTable *table, SymbolId id) {
 
 // Retorna o tipo de um símbolo dado seu ID
 Tipo sym_table_get_tipo(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count) return NO_TIPO;
+    if(id < 0 || id >= table->count) return TIPO_NULO;
     return table->contents[id].tipo;
 }

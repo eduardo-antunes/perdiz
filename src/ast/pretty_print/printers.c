@@ -1,34 +1,12 @@
-#include "ast/pretty_print/printers.h"
+#include <stddef.h>
 #include "colors.h"
 
 #include "ast/expr/core.h"
 #include "ast/expr/extra.h"
+#include "ast/expr/operators.h"
+
 #include "ast/pretty_print/core.h"
-#include <stddef.h>
-
-// Representações textuais dos operadores unários
-static const char *unop_text[NUM_UNOP] = {
-    [ UNOP_mais    ] = "mais",
-    [ UNOP_menos   ] = "menos",
-    [ UNOP_negacao ] = "negação",
-};
-
-// Representações textuais dos operadores binários
-static const char *binop_text[NUM_BINOP] = {
-    [ BINOP_soma           ] = "soma",
-    [ BINOP_subtrai        ] = "subtração",
-    [ BINOP_multiplica     ] = "produto",
-    [ BINOP_divide         ] = "divisão",
-    [ BINOP_divide_inteiro ] = "divisão-inteira",
-    [ BINOP_menor          ] = "menor-que",
-    [ BINOP_maior          ] = "maior-que",
-    [ BINOP_igual          ] = "igual-a",
-    [ BINOP_menor_igual    ] = "menor-igual",
-    [ BINOP_maior_igual    ] = "maior-igual",
-    [ BINOP_diferente      ] = "diferente",
-    [ BINOP_disj           ] = "disjunção",
-    [ BINOP_conj           ] = "conjunção",
-};
+#include "ast/pretty_print/printers.h"
 
 void expr_inteiro_print(const Expr *expr, int level) {
     printf("%" PRId64 "\n", expr->as.inteiro);
@@ -52,7 +30,7 @@ void expr_sym_print(const Expr *expr, int level) {
 }
 
 void expr_vetor_print(const Expr *expr, int level) {
-    printf("vetor:\n");
+    printf("%svetor:%s\n", BLUE, RESET);
     for(size_t i = 0; i < expr->as.vetor.num_items; ++i)
         expr_pretty_print_with(expr->as.vetor.items[i], level + 1);
 }

@@ -7,5 +7,5 @@ typedef struct {
     size_t visual_length;
 } Loc;
 
-int compare_locations(Loc a, Loc b);
-void add_locations(Loc *recv, Loc src);
+int loc_cmp(Loc a, Loc b);
+void loc_extend(Loc *recv, Loc src);

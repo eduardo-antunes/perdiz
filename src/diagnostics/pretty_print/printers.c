@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include "diagnostics/init_utils.h"
 #include "strings/core.h"
 #include "tipos/core.h"
 #include "unicode.h"

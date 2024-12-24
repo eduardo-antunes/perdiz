@@ -11,13 +11,13 @@ static const ExprPrinter expr_tipo_print[NUM_EXPR] = {
 # undef X
 };
 
-void print_indent(int level) {
-    const char *indent_str = "  ";
-    for(int i = 0; i < level; ++i) printf("%s", indent_str);
-}
-
 void expr_pretty_print(const Expr *expr) {
     expr_pretty_print_with(expr, 0);
+}
+
+static void print_indent(int level) {
+    const char *indent_str = "  ";
+    for(int i = 0; i < level; ++i) printf("%s", indent_str);
 }
 
 void expr_pretty_print_with(const Expr *expr, int level) {

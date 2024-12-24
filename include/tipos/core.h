@@ -44,13 +44,16 @@ typedef struct tipo_vetor {
     size_t tamanho;
 } TipoVetor;
 
-#define NO_TIPO (Tipo) { .cat = CAT_simples, .as.simples = TIPO_invalido }
+#define TIPO_NULO (Tipo){ .cat = CAT_simples, .as.simples = TIPO_invalido }
 
-// Checa se dois tipos são iguais
+// Os tipos dados são iguais?
 bool tipo_eq(Tipo t0, Tipo t1);
 
-// Checa se um tipo é igual a um tipo simples específico
-bool tipo_simples_eq(Tipo tipo, TipoSimples t);
+// O tipo dado é numérico?
+bool tipo_num(Tipo tipo);
 
-// Checa se um tipo é simples e numérico (real ou inteiro)
-bool tipo_simples_num(Tipo tipo);
+// O tipo dado é inválido?
+bool tipo_invalido(Tipo tipo);
+
+// O tipo dado é um tipo simples específico?
+bool tipo_simples_eq(Tipo tipo, TipoSimples t);

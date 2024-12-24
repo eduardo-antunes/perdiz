@@ -22,13 +22,17 @@ bool tipo_eq(Tipo t0, Tipo t1) {
     assert(0);
 }
 
-bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
-    if(tipo.cat != CAT_simples) return false;
-    return tipo.as.simples == t;
-}
-
-bool tipo_simples_num(Tipo tipo) {
+bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
         || tipo.as.simples == TIPO_real;
+}
+
+bool tipo_invalido(Tipo tipo) {
+    return tipo_simples_eq(tipo, TIPO_invalido);
+}
+
+bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
+    if(tipo.cat != CAT_simples) return false;
+    return tipo.as.simples == t;
 }
