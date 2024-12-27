@@ -13,3 +13,5 @@ typedef struct stmt_arena StmtArena;
 Stmt *stmt_block_new(StmtArena *stmt_arena, Stmt **statements, size_t num_stmts);
 
 Stmt *stmt_seja_new(StmtArena *stmt_arena, SymbolId sym, Expr *init_expr);
+
+Stmt *stmt_atrib_new(StmtArena *stmt_arena, SymbolId sym, Expr *expr);

@@ -6,7 +6,7 @@
 
 #include "loc.h"
 #include "unicode.h"
-#include "diagnostics/extra.h"
+#include "diagnostics/kinds.h"
 
 typedef enum {
     SEV_error = 0,
@@ -25,9 +25,12 @@ typedef enum {
     X(unexpected_tok)       \
     X(unexpected_tok2)      \
     X(unexpected_tok_msg)   \
-    X(undefined_ref)        \
     X(unexpected_type)      \
-    X(unexpected_type2)
+    X(unexpected_type2)     \
+                            \
+    X(undefined_ref)        \
+    X(redeclaration)        \
+    X(const_atrib)
 
 typedef enum {
 # define X(name) DIAG_##name,
@@ -49,11 +52,11 @@ typedef struct diag {
         const char *message;
         utf8_err utf8_error;
         ch32 unrecognized;  // usado para unrecognized e invalid_escape
+        SymbolErr sym_err;  // erros relacionados a símbolos
 
         UnexpectedTok unexpected_tok;
         UnexpectedTok2 unexpected_tok2;
         UnexpectedTokMsg unexpected_tok_msg;
-        UndefinedRef undefined_ref;
         UnexpectedType unexpected_type;
         UnexpectedType2 unexpected_type2;
     } as;

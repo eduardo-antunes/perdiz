@@ -2,7 +2,7 @@
 
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
-#include "diagnostics/extra.h"
+#include "diagnostics/kinds.h"
 #include "diagnostics/init_utils.h"
 
 // Inicializa os atributos básicos de um diagnóstico após adicioná-lo ao vetor
@@ -69,14 +69,6 @@ void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
     };
 }
 
-void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
-        bool is_const) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_undefined_ref);
-    d->as.undefined_ref = (UndefinedRef) {
-        .name = name, .is_const = is_const
-    };
-}
-
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
     const TipoSimples *expected, size_t num_expected) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type);
@@ -94,4 +86,26 @@ void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
         .expected = expected,
         .obtained = obtained,
     };
+}
+
+// -----------------------------------------------------------------------------
+
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_undefined_ref);
+    d->as.sym_err.name = name;
+    d->as.sym_err.is_const = is_const;
+}
+
+void diag_redeclaration(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
+    d->as.sym_err.name = name;
+    d->as.sym_err.is_const = is_const;
+}
+
+void diag_const_atrib(DiagnosticVec *vec, Loc loc, const StringView *name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_const_atrib);
+    d->as.sym_err.name = name;
+    d->as.sym_err.is_const = true;
 }

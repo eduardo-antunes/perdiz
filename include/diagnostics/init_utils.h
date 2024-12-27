@@ -30,11 +30,18 @@ void diag_unexpected_tok2(DiagnosticVec *vec, Token obtained,
 void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
     const char *expected_msg);
 
-void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
-        bool is_const);
-
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
     const TipoSimples *expected, size_t num_expected);
 
 void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
     Tipo expected);
+
+// -----------------------------------------------------------------------------
+
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const);
+
+void diag_redeclaration(DiagnosticVec *vec, Loc loc, const StringView *name,
+        bool is_const);
+
+void diag_const_atrib(DiagnosticVec *vec, Loc loc, const StringView *name);

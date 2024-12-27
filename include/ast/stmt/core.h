@@ -7,7 +7,8 @@
 
 #define LIST_OF_STATEMENTS \
     X(block)               \
-    X(seja)
+    X(seja)                \
+    X(atrib)
 
 typedef enum {
 # define X(name) STMT_##name,
@@ -20,6 +21,7 @@ typedef struct stmt {
     union {
         StmtBlock block;
         StmtSeja seja;
+        StmtAtrib atrib;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;

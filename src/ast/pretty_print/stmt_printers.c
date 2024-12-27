@@ -15,3 +15,9 @@ void stmt_seja_print(const Stmt *stmt, int level) {
             stmt->as.seja.sym, BLUE, RESET);
     expr_pretty_print_with(stmt->as.seja.init_expr, level + 1);
 }
+
+void stmt_atrib_print(const Stmt *stmt, int level) {
+    printf("%satribui%s $" SYM_FMT "%s:%s\n", BLUE, RESET,
+            stmt->as.atrib.sym, BLUE, RESET);
+    expr_pretty_print_with(stmt->as.atrib.expr, level + 1);
+}

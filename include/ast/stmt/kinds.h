@@ -17,3 +17,9 @@ typedef struct {
     SymbolId sym;
     const Expr *init_expr;
 } StmtSeja;
+
+// Sim, igual à instrução seja. Não faz mal
+typedef struct {
+    SymbolId sym;
+    const Expr *expr;
+} StmtAtrib;

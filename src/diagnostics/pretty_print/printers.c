@@ -1,13 +1,11 @@
 #include <stdio.h>
 
-#include "debug.h"
-#include "diagnostics/init_utils.h"
 #include "unicode.h"
 #include "strings/core.h"
 #include "tipos/core.h"
 
 #include "diagnostics/core.h"
-#include "diagnostics/extra.h"
+#include "diagnostics/kinds.h"
 
 #include "diagnostics/pretty_print/core.h"
 #include "diagnostics/pretty_print/printers.h"
@@ -33,7 +31,7 @@ void diag_invalid_escape_print(const Diagnostic *diag) {
     eprintf("sequência de escape '\\%s' é inválida", enc);
 }
 
-// Definidos em extra.h --------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 // Escolhe a maneira apropriada de imprimir um token por si só
 static void print_token(TipoToken tok_tipo) {
@@ -96,12 +94,6 @@ void diag_unexpected_tok_msg_suggest(const Diagnostic *diag) {
             diag->as.unexpected_tok_msg.expected_msg);
 }
 
-void diag_undefined_ref_print(const Diagnostic *d) {
-    const char *s = d->as.undefined_ref.is_const ? "constante" : "variável";
-    eprintf("%s '" STR_VIEW_FMT "' não está definida nesse ponto do código-fonte",
-            s, STR_VIEW_ARG(*d->as.undefined_ref.name));
-}
-
 void diag_unexpected_type_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
     tipo_print(stderr, diag->as.unexpected_type.obtained);
@@ -128,4 +120,27 @@ void diag_unexpected_type2_print(const Diagnostic *diag) {
 void diag_unexpected_type2_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava valor do tipo ");
     tipo_print(stderr, diag->as.unexpected_type2.expected);
+}
+
+// -----------------------------------------------------------------------------
+
+static inline const char *desc_sym(bool is_const) {
+    return is_const ? "constante" : "variável";
+}
+
+void diag_undefined_ref_print(const Diagnostic *d) {
+    const char *desc = desc_sym(d->as.sym_err.is_const);
+    eprintf("%s '" STR_VIEW_FMT "' não está definida nesse ponto do código-fonte",
+            desc, STR_VIEW_ARG(*d->as.sym_err.name));
+}
+
+void diag_redeclaration_print(const Diagnostic *d) {
+    const char *desc = desc_sym(d->as.sym_err.is_const);
+    eprintf("redeclaração da %s '" STR_VIEW_FMT "'", desc,
+            STR_VIEW_ARG(*d->as.sym_err.name));
+}
+
+void diag_const_atrib_print(const Diagnostic *d) {
+    eprintf("tentativa inválida de alterar o valor da constante '"
+            STR_VIEW_FMT "'", STR_VIEW_ARG(*d->as.sym_err.name));
 }

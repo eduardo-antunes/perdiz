@@ -24,3 +24,10 @@ Stmt *stmt_seja_new(StmtArena *stmt_arena, SymbolId sym, Expr *init_expr) {
     s->as.seja.init_expr = init_expr;
     return s;
 }
+
+Stmt *stmt_atrib_new(StmtArena *stmt_arena, SymbolId sym, Expr *expr) {
+    Stmt *s = stmt_new(stmt_arena, STMT_atrib);
+    s->as.atrib.sym = sym;
+    s->as.atrib.expr = expr;
+    return s;
+}

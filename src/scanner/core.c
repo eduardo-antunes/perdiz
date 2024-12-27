@@ -71,8 +71,8 @@ Token scan_get_token(ScanState *s) {
         return scan_identifier(s, c);
 
     // Erro: caractere não reconhecido
-    diag_unrecognized(s->diagnostics, scan_loc(s), c);
     scan_advance(s); // consome o caractere
+    diag_unrecognized(s->diagnostics, scan_loc(s), c);
     return scan_make_token(s, TOK_erro);
 }
 

@@ -25,6 +25,12 @@ typedef struct {
     bool is_const;
 } ExprData;
 
+// Tipos de blocos de instrução
+typedef enum {
+    BLOCO_GLOBAL = 0,
+    BLOCO_LOCAL,
+} TipoBloco;
+
 // Estado da análise sintática
 typedef struct {
     // Referências para estruturas que existem externamente
@@ -71,3 +77,6 @@ Expr *sym_expr(ParseState *p, ExprData *data);
 
 // Processa uma anotação de tipo
 Tipo parse_tipo(ParseState *p);
+
+// Processa um bloco de instruções
+Stmt *parse_block(ParseState *p, TipoBloco bloco);

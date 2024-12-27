@@ -73,6 +73,7 @@ SymbolId env_resolve_current(const Env *env, const StringView *name) {
 }
 
 Tipo env_get_tipo(const Env *env, SymbolId sym) {
-    assert(sym >= 0 && sym < env->next_sym && "[?] Símbolo inválido");
+    assert(sym < env->next_sym && "[?] Símbolo inválido");
+    if(sym == NO_SYMBOL) return TIPO_NULO;
     return sym_table_get_tipo(&env->table, sym);
 }
