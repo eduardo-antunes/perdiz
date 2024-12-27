@@ -1,3 +1,4 @@
+#include "utils/arena.h"
 #include "tipos/arena.h"
 #include "ast/stmt/arena.h"
 #include "ast/expr/arena.h"
@@ -19,8 +20,9 @@ void parse_init(ParseState *p, StringRepo *strings,
     p->diagnostics = diagnostics;
 
     // Alocadores de memória
-    expr_arena_init(&p->expr_ar);
-    stmt_arena_init(&p->stmt_ar);
+    vec_arena_init(&p->vecs);
+    expr_arena_init(&p->expr_ar, &p->vecs);
+    stmt_arena_init(&p->stmt_ar, &p->vecs);
     tipo_arena_init(&p->tipo_ar);
 
     scan_init(&p->scan, strings, diagnostics, source_code);
@@ -30,6 +32,7 @@ void parse_init(ParseState *p, StringRepo *strings,
 }
 
 SymTable parse_free(ParseState *p) {
+    vec_arena_free(&p->vecs);
     expr_arena_free(&p->expr_ar);
     stmt_arena_free(&p->stmt_ar);
     tipo_arena_free(&p->tipo_ar);

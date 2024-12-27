@@ -5,9 +5,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "utils/vec.h"
 #include "symbols/core.h"
 #include "strings/core.h"
-#include "ast/expr/kinds.h"
+
+#include "operators.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -33,10 +35,17 @@ typedef struct expr {
         bool logico;
         const StringView *texto; // string internalizada
         SymbolId sym;
+        GenericVec *vetor;
 
-        ExprVetor vetor;
-        ExprUnaria unaria;
-        ExprBinaria binaria;
+        struct {
+            struct expr *rhs;
+            UnOp op;
+        } unaria;
+
+        struct {
+            struct expr *lhs, *rhs;
+            BinOp op;
+        } binaria;
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;

@@ -7,7 +7,6 @@
 #include "parser.h"
 
 #include "ast/expr/arena.h"
-#include "ast/expr/kinds.h"
 #include "ast/expr/init_utils.h"
 
 #include "diagnostics/core.h"
@@ -18,6 +17,8 @@
 
 #include "tipos/arena.h"
 #include "tipos/core.h"
+
+#include "utils/vec.h"
 
 // Expressões primárias --------------------------------------------------------
 
@@ -53,18 +54,18 @@ Expr *sym_expr(ParseState *p, ExprData *data) {
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
     bool erro_tipo = false;   // ocorreu um erro de tipagem?
-    Tipo interno = TIPO_NULO; // tipo dos itens
-    Expr **items = NULL;      // ponteiro para o ínicio do vetor de expressões
-    size_t num_items = 0;     // número de items processados
+    Tipo interno = TIPO_NULO; // tipo dos elements
+    size_t n = 0;             // número de elementos processados
 
     Loc open_square = p->current_tok.loc;
     data->loc = open_square; // localização inicial
     parse_advance_tok(p);    // consome '['
 
+    Expr *expr = expr_vetor_new(&p->expr_ar);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
-        if(num_items > 0) {
+        if(n > 0) {
             if(p->current_tok.tipo != TOK_comma) {
                 if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
                         TOK_comma);
@@ -78,18 +79,13 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         Expr *val = parse_expr(p, &val_dat);
         if(val == NULL) return NULL;
         // Adicionamos a expressão ao vetor de ponteiros da expressão vetorial
-        Expr **new_item = expr_arena_get_new_ptr(&p->expr_ar);
-        *new_item = val;
-        if(num_items == 0) {
+        generic_vec_push(expr->as.vetor, val);
+        if(n == 0) {
             // O primeiro valor do vetor define qual tipo será esperado dos
             // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
             // a verificação, para evitar cascatas
             interno = val_dat.tipo;
             if(tipo_invalido(interno)) erro_tipo = true;
-
-            // Supõe-se aqui que os ponteiros serão alocados sequencialmente
-            // na arena. Essa invariante deve ser mantida nessa estrutura
-            items = new_item;
         } else {
             // Verificamos se o tipo bate com o do primeiro elemento. Note que,
             // novamente, qualquer erro desliga a verificação
@@ -102,7 +98,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         }
         if(!val_dat.is_const) data->is_const = false;
         loc_extend(&data->loc, val_dat.loc);
-        num_items += 1;
+        n += 1;
     }
     if(p->current_tok.tipo != TOK_close_square) {
         if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
@@ -115,8 +111,8 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_get(&p->tipo_ar, interno, num_items);
-    return expr_vetor_new(&p->expr_ar, items, num_items);
+    data->tipo = tipo_vetor_get(&p->tipo_ar, interno, n);
+    return expr;
 }
 
 // Processa uma expressão entre parênteses

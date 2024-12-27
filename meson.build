@@ -13,6 +13,10 @@ sources = files(
   'src/unicode.c'   ,
   'src/loc.c'       ,
 
+  # Utilitários genéricos
+  'src/utils/vec.c'   ,
+  'src/utils/arena.c' ,
+
   # Análise léxica
   'src/scanner/core.c'        ,
   'src/scanner/numbers.c'     ,

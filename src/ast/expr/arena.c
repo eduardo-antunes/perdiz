@@ -1,6 +1,8 @@
 #include <stddef.h>
 
 #include "memory.h"
+#include "utils/arena.h"
+
 #include "ast/expr/core.h"
 #include "ast/expr/arena.h"
 
@@ -25,15 +27,12 @@ static void region_free(ExprRegion *r) {
     free_mem(r);
 }
 
-#define INITIAL_CAP   32
-#define GROWTH_FACTOR 2
+// -----------------------------------------------------------------------------
 
-void expr_arena_init(ExprArena *a) {
+void expr_arena_init(ExprArena *a, VecArena *vecs) {
+    a->vecs = vecs;
     a->first = a->last = NULL;
     a->total_capacity = 0;
-
-    a->ptr_count = a->ptr_capacity = 0;
-    a->expr_pointers = NULL;
 }
 
 void expr_arena_free(ExprArena *a) {
@@ -44,11 +43,13 @@ void expr_arena_free(ExprArena *a) {
         region_free(ptr);
         ptr = aux;
     }
-    free_mem(a->expr_pointers); // desaloca vetor de ponteiros
-    expr_arena_init(a);
+    expr_arena_init(a, NULL);
 }
 
-Expr *expr_arena_get_new(ExprArena *a) {
+#define INITIAL_CAP   32
+#define GROWTH_FACTOR 2
+
+Expr *expr_arena_new(ExprArena *a) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais
         // espaço. Alocamos uma nova região para aumentar a capacidade
@@ -72,18 +73,6 @@ Expr *expr_arena_get_new(ExprArena *a) {
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 
-#define PTR_INITIAL_CAP   32
-#define PTR_GROWTH_FACTOR 2
-
-Expr **expr_arena_get_new_ptr(ExprArena *a) {
-    if(a->ptr_count + 1 > a->ptr_capacity) {
-        size_t cap = (a->ptr_capacity == 0) ?
-            PTR_INITIAL_CAP : a->ptr_capacity * PTR_GROWTH_FACTOR;
-        a->expr_pointers = reallocate(a->expr_pointers, cap, sizeof(Expr*));
-        a->ptr_capacity = cap;
-    }
-    return &a->expr_pointers[a->ptr_count++];
+GenericVec *expr_arena_new_vec(ExprArena *a) {
+    return vec_arena_new(a->vecs);
 }
-
-#undef PTR_INITIAL_CAP
-#undef PTR_GROWTH_FACTOR

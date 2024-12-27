@@ -2,8 +2,9 @@
 
 // Define a forma de representação geral utilizada para instruções na AST
 
+#include "utils/vec.h"
 #include "symbols/core.h"
-#include "ast/stmt/kinds.h"
+#include "ast/expr/core.h"
 
 #define LIST_OF_STATEMENTS \
     X(block)               \
@@ -19,9 +20,17 @@ typedef enum {
 
 typedef struct stmt {
     union {
-        StmtBlock block;
-        StmtSeja seja;
-        StmtAtrib atrib;
+        GenericVec *block;
+
+        struct {
+            Expr *init_expr;
+            SymbolId sym;
+        } seja;
+
+        struct {
+            Expr *expr;
+            SymbolId sym;
+        } atrib;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;

@@ -6,15 +6,14 @@
 
 // Aloca uma instrução genérica e inicializa seus atributos básicos
 static Stmt *stmt_new(StmtArena *stmt_arena, TipoStmt tipo) {
-    Stmt *s = stmt_arena_get_new(stmt_arena);
+    Stmt *s = stmt_arena_new(stmt_arena);
     s->tipo = tipo;
     return s;
 }
 
-Stmt *stmt_block_new(StmtArena *stmt_arena, Stmt **statements, size_t num_stmts) {
+Stmt *stmt_block_new(StmtArena *stmt_arena) {
     Stmt *s = stmt_new(stmt_arena, STMT_block);
-    s->as.block.statements = statements;
-    s->as.block.num_stmts = num_stmts;
+    s->as.block = stmt_arena_new_vec(stmt_arena);
     return s;
 }
 

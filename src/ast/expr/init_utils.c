@@ -4,7 +4,7 @@
 
 // Aloca uma expressão genérica na arena e inicializa seus atributos básicos
 static Expr *expr_new(ExprArena *expr_arena, TipoExpr tipo) {
-    Expr *expr = expr_arena_get_new(expr_arena);
+    Expr *expr = expr_arena_new(expr_arena);
     expr->tipo = tipo;
     return expr;
 }
@@ -39,10 +39,9 @@ Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym) {
     return expr;
 }
 
-Expr *expr_vetor_new(ExprArena *expr_arena, Expr **items, size_t num_items) {
+Expr *expr_vetor_new(ExprArena *expr_arena) {
     Expr *expr = expr_new(expr_arena, EXPR_vetor);
-    expr->as.vetor.items = items;
-    expr->as.vetor.num_items = num_items;
+    expr->as.vetor = expr_arena_new_vec(expr_arena);
     return expr;
 }
 

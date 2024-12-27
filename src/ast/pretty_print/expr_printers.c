@@ -1,11 +1,10 @@
 #include <stddef.h>
+
 #include "colors.h"
 #include "operators.h"
 #include "strings/core.h"
 
 #include "ast/expr/core.h"
-#include "ast/expr/kinds.h"
-
 #include "ast/pretty_print/core.h"
 #include "ast/pretty_print/expr_printers.h"
 
@@ -34,8 +33,8 @@ void expr_sym_print(const Expr *expr, int level) {
 
 void expr_vetor_print(const Expr *expr, int level) {
     printf("%svetor:%s\n", BLUE, RESET);
-    for(size_t i = 0; i < expr->as.vetor.num_items; ++i)
-        expr_pretty_print_with(expr->as.vetor.items[i], level + 1);
+    for(size_t i = 0; i < expr->as.vetor->count; ++i)
+        expr_pretty_print_with((Expr *) expr->as.vetor->contents[i], level + 1);
 }
 
 void expr_unaria_print(const Expr *expr, int level) {

@@ -5,26 +5,24 @@
 // vetor alocado de expressões
 
 #include <stddef.h>
+#include "utils/arena.h"
 
 typedef struct expr_reg ExprRegion;
 typedef struct expr Expr;
 
 typedef struct expr_arena {
-    Expr **expr_pointers; // ponteiros para expressões que apontam para N outras
+    VecArena *vecs; // injeção externa
     ExprRegion *first, *last;
     size_t total_capacity;
-    // Capacidade e contagem dos ponteiros dinamicamente alocados em
-    // expr_ponters. NOTA essa complicação extra na arena facilita muito a
-    // minha vida, acredite se quiser
-    size_t ptr_count, ptr_capacity;
 } ExprArena;
 
-void expr_arena_init(ExprArena *a);
+void expr_arena_init(ExprArena *a, VecArena *vecs);
 
 void expr_arena_free(ExprArena *a);
 
 // Aloca um novo nó de expressão
-Expr *expr_arena_get_new(ExprArena *a);
+Expr *expr_arena_new(ExprArena *a);
 
-// Aloca um ponteiro para uma expressão no vetor de ponteiros
-Expr **expr_arena_get_new_ptr(ExprArena *a);
+// Aloca um vetor de ponteiros, a ser usado para referenciar n expressões a
+// partir de um nó específico (i.e. em literais vetoriais)
+GenericVec *expr_arena_new_vec(ExprArena *a);

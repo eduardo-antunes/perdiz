@@ -8,6 +8,7 @@
 #include "ast/expr/core.h"
 #include "ast/stmt/core.h"
 
+#include "utils/arena.h"
 #include "tipos/arena.h"
 #include "ast/expr/arena.h"
 #include "ast/stmt/arena.h"
@@ -37,7 +38,8 @@ typedef struct {
     StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão diagnósticos
 
-    // Alocadores de memória para expressões, instruções e tipos
+    // Alocadores de memória para expressões, instruções, tipos, etc.
+    VecArena vecs;
     ExprArena expr_ar;
     StmtArena stmt_ar;
     TipoArena tipo_ar;

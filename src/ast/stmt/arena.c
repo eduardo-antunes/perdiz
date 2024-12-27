@@ -2,6 +2,7 @@
 
 #include "memory.h"
 #include "ast/stmt/core.h"
+#include "utils/arena.h"
 #include "ast/stmt/arena.h"
 
 typedef struct stmt_reg {
@@ -28,12 +29,10 @@ static void region_free(StmtRegion *r) {
 #define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
 
-void stmt_arena_init(StmtArena *a) {
+void stmt_arena_init(StmtArena *a, VecArena *vecs) {
+    a->vecs = vecs;
     a->first = a->last = NULL;
     a->total_capacity = 0;
-
-    a->ptr_count = a->ptr_capacity = 0;
-    a->stmt_pointers = NULL;
 }
 
 void stmt_arena_free(StmtArena *a) {
@@ -44,11 +43,10 @@ void stmt_arena_free(StmtArena *a) {
         region_free(ptr);
         ptr = aux;
     }
-    free_mem(a->stmt_pointers); // desaloca vetor de ponteiros
-    stmt_arena_init(a);
+    stmt_arena_init(a, NULL);
 }
 
-Stmt *stmt_arena_get_new(StmtArena *a) {
+Stmt *stmt_arena_new(StmtArena *a) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais
         // espaço. Alocamos uma nova região para aumentar a capacidade
@@ -72,18 +70,6 @@ Stmt *stmt_arena_get_new(StmtArena *a) {
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 
-#define PTR_INITIAL_CAP   32
-#define PTR_GROWTH_FACTOR 2
-
-Stmt **stmt_arena_get_new_ptr(StmtArena *a) {
-    if(a->ptr_count + 1 > a->ptr_capacity) {
-        size_t cap = (a->ptr_capacity == 0) ?
-            PTR_INITIAL_CAP : a->ptr_capacity * PTR_GROWTH_FACTOR;
-        a->stmt_pointers = reallocate(a->stmt_pointers, cap, sizeof(Stmt*));
-        a->ptr_capacity = cap;
-    }
-    return &a->stmt_pointers[a->ptr_count++];
+GenericVec *stmt_arena_new_vec(StmtArena *a) {
+    return vec_arena_new(a->vecs);
 }
-
-#undef PTR_INITIAL_CAP
-#undef PTR_GROWTH_FACTOR

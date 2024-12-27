@@ -17,6 +17,8 @@
 #include "ast/stmt/arena.h"
 #include "ast/stmt/init_utils.h"
 
+#include "utils/vec.h"
+
 // Processa uma declaração de variável/constante
 static Stmt *seja(ParseState *p) {
     parse_advance_tok(p); // consome 'seja'
@@ -136,8 +138,7 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
 }
 
 Stmt *parse_block(ParseState *p, TipoBloco bloco) {
-    size_t num_stmts = 0;
-    Stmt **statements = NULL;
+    Stmt *statements = stmt_block_new(&p->stmt_ar);
 
     // Caso o bloco não seja global, deve começar com '{'
     if(bloco != BLOCO_GLOBAL) {
@@ -158,11 +159,7 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
             continue; // passamos para a próxima
         }
         // Adicionamos a nova instrução à lista
-        Stmt **new_stmt = stmt_arena_get_new_ptr(&p->stmt_ar);
-        *new_stmt = stmt;
-        // Supõe-se aqui que os ponteiros serão alocados sequencialmente
-        if(num_stmts == 0) statements = new_stmt;
-        num_stmts += 1;
+        generic_vec_push(statements->as.block, stmt);
     }
     // Caso o bloco não seja global, deve encerrar com '}'
     if(bloco != BLOCO_GLOBAL) {
@@ -174,7 +171,7 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
         }
         parse_advance_tok(p); // consome '}'
     }
-    return stmt_block_new(&p->stmt_ar, statements, num_stmts);
+    return statements;
 }
 
 Stmt *parse_prog(ParseState *p) {
