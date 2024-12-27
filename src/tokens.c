@@ -50,7 +50,13 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_ate       ] = "até"       ,
     [ TOK_passo     ] = "passo"     ,
     [ TOK_funcao    ] = "função"    ,
-    [ TOK_erro      ] = "<erro>"    , // não é de fato usado em mensagens
+
+    // Não são de fato usados em mensagens
+    [ TOK_tipo_inteiro ] = "tipo inteiro" ,
+    [ TOK_tipo_real    ] = "tipo real"    ,
+    [ TOK_tipo_logico  ] = "tipo logico"  ,
+    [ TOK_tipo_texto   ] = "tipo texto"   ,
+    [ TOK_erro         ] = "<erro>"       ,
 };
 
 // Representações textuais dos tipos de tokens, para fins de depuração
@@ -103,5 +109,10 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_ate       ] = "ate"       ,
     [ TOK_passo     ] = "passo"     ,
     [ TOK_funcao    ] = "funcao"    ,
-    [ TOK_erro      ] = "<erro>"    ,
+
+    [ TOK_tipo_inteiro ] = "tipo_inteiro" ,
+    [ TOK_tipo_real    ] = "tipo_real"    ,
+    [ TOK_tipo_logico  ] = "tipo_logico"  ,
+    [ TOK_tipo_texto   ] = "tipo_texto"   ,
+    [ TOK_erro         ] = "<erro>"       ,
 };

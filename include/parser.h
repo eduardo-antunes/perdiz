@@ -68,3 +68,6 @@ Expr *parse_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão de referência a uma variável ou constante
 Expr *sym_expr(ParseState *p, ExprData *data);
+
+// Processa uma anotação de tipo
+Tipo parse_tipo(ParseState *p);

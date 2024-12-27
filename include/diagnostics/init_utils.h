@@ -4,8 +4,10 @@
 // diagnósticos em um vetor de diagnósticos. São o principal método de
 // inicialização de diagnósticos
 
+#include "tokens.h"
 #include "strings/core.h"
 #include "diagnostics/core.h"
+
 typedef struct diag_vec DiagnosticVec;
 
 void diag_message(DiagnosticVec *vec, Loc loc, Severity sev,
@@ -17,12 +19,13 @@ void diag_unrecognized(DiagnosticVec *vec, Loc loc, ch32 unrecognized);
 
 void diag_invalid_escape(DiagnosticVec *vec, Loc loc, ch32 escape_ch);
 
-// Definidos em extra.h --------------------------------------------------------
-
-#include "tokens.h"
+// -----------------------------------------------------------------------------
 
 void diag_unexpected_tok(DiagnosticVec *vec, Token obtained,
     const TipoToken *expected, size_t num_expected);
+
+void diag_unexpected_tok2(DiagnosticVec *vec, Token obtained,
+    TipoToken expected);
 
 void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
     const char *expected_msg);

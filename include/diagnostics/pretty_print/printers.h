@@ -14,6 +14,7 @@ LIST_OF_DIAGNOSTICS
 
 #define LIST_OF_DIAGNOSTICS_WITH_SUGGEST \
     X(unexpected_tok)                    \
+    X(unexpected_tok2)                   \
     X(unexpected_tok_msg)                \
     X(unexpected_type)                   \
     X(unexpected_type2)                  \

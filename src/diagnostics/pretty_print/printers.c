@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "debug.h"
+#include "diagnostics/init_utils.h"
 #include "unicode.h"
 #include "strings/core.h"
 #include "tipos/core.h"
@@ -71,6 +72,17 @@ void diag_unexpected_tok_suggest(const Diagnostic *diag) {
         }
         print_token(diag->as.unexpected_tok.expected[i]);
     }
+}
+
+void diag_unexpected_tok2_print(const Diagnostic *diag) {
+    eprintf("não esperava encontrar ");
+    print_token(diag->as.unexpected_tok2.obtained);
+    eprintf(" nessa posição");
+}
+
+void diag_unexpected_tok2_suggest(const Diagnostic *diag) {
+    eprintf("Em vez disso, esperava ");
+    print_token(diag->as.unexpected_tok2.expected);
 }
 
 void diag_unexpected_tok_msg_print(const Diagnostic *diag) {

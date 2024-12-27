@@ -18,6 +18,11 @@ typedef struct {
     TipoToken obtained;
 } UnexpectedTok;
 
+// Token inesperado + token possível
+typedef struct {
+    TipoToken expected, obtained;
+} UnexpectedTok2;
+
 // Token inesperado + mensagem sobre possibilidades
 typedef struct {
     const char *expected_msg;

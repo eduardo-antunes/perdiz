@@ -53,6 +53,11 @@ typedef enum {
     TOK_passo,     // passo
     TOK_funcao,    // função
 
+    TOK_tipo_inteiro, // 'inteiro'
+    TOK_tipo_real,    // 'real'
+    TOK_tipo_logico,  // 'lógico'
+    TOK_tipo_texto,   // 'texto'
+
     TOK_erro, // erro léxico ocorreu
     NUM_TOKENS,
 } TipoToken;

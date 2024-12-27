@@ -23,6 +23,7 @@ typedef enum {
     X(invalid_escape)       \
                             \
     X(unexpected_tok)       \
+    X(unexpected_tok2)      \
     X(unexpected_tok_msg)   \
     X(undefined_ref)        \
     X(unexpected_type)      \
@@ -50,6 +51,7 @@ typedef struct diag {
         ch32 unrecognized;  // usado para unrecognized e invalid_escape
 
         UnexpectedTok unexpected_tok;
+        UnexpectedTok2 unexpected_tok2;
         UnexpectedTokMsg unexpected_tok_msg;
         UndefinedRef undefined_ref;
         UnexpectedType unexpected_type;

@@ -9,7 +9,7 @@ static Expr *expr_new(ExprArena *expr_arena, TipoExpr tipo) {
     return expr;
 }
 
-Expr *expr_inteiro_new(ExprArena *expr_arena, int64_t inteiro) {
+Expr *expr_inteiro_new(ExprArena *expr_arena, uint64_t inteiro) {
     Expr *expr = expr_new(expr_arena, EXPR_inteiro);
     expr->as.inteiro = inteiro;
     return expr;

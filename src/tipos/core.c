@@ -23,6 +23,22 @@ bool tipo_eq(Tipo t0, Tipo t1) {
     assert(0);
 }
 
+bool tipo_compat(Tipo t0, Tipo t1) {
+    if(tipo_invalido(t0) || tipo_invalido(t1)) return true;
+    if(tipo_simples_eq(t0, TIPO_real) && tipo_num(t1)) return true;
+    // Outro caso de compatibilidade: se t0 for um tipo vetorial com dimensão
+    // maior que t1. Os valores "faltantes" seriam preenchidos com 0s
+    if(t0.cat == CAT_vetor && t1.cat == CAT_vetor
+            && t0.as.vetor->tamanho >= t1.as.vetor->tamanho) return true;
+
+    return tipo_eq(t0, t1);
+}
+
+bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
+    if(tipo.cat != CAT_simples) return false;
+    return tipo.as.simples == t;
+}
+
 bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
@@ -31,11 +47,6 @@ bool tipo_num(Tipo tipo) {
 
 bool tipo_invalido(Tipo tipo) {
     return tipo_simples_eq(tipo, TIPO_invalido);
-}
-
-bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
-    if(tipo.cat != CAT_simples) return false;
-    return tipo.as.simples == t;
 }
 
 void tipo_print(FILE *f, Tipo tipo) {

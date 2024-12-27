@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+
 #include "parser.h"
 #include "symbols/core.h"
 #include "tokens.h"
@@ -8,11 +11,71 @@
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
+#include "tipos/core.h"
+#include "tipos/arena.h"
+
 #include "strings/core.h"
 #include "symbols/env.h"
 
+Tipo parse_tipo(ParseState *p) {
+    Loc open_square;
+    switch(p->current_tok.tipo) {
+        // Anotações de tipo simples -> palavras-chave específicas
+        case TOK_tipo_inteiro:
+            parse_advance_tok(p); // consome 'inteiro'
+            return tipo_simples_get(TIPO_inteiro);
+        case TOK_tipo_real:
+            parse_advance_tok(p); // consome 'real'
+            return tipo_simples_get(TIPO_real);
+        case TOK_tipo_logico:
+            parse_advance_tok(p); // consome 'lógico'
+            return tipo_simples_get(TIPO_logico);
+        case TOK_tipo_texto:
+            parse_advance_tok(p); // consome 'texto'
+            return tipo_simples_get(TIPO_texto);
+
+        // Anotação de tipo vetorial
+        case TOK_open_square:
+            open_square = p->current_tok.loc;
+            parse_advance_tok(p); // consome '['
+            // No momento, apenas tokens de número inteiro são permitidos aqui.
+            // Futuramente, no entanto, a ideia é permitir qualquer expressão
+            // inteira constante positiva
+            if(p->current_tok.tipo != TOK_inteiro) {
+                if(!p->panic) diag_unexpected_tok2(p->diagnostics,
+                        p->current_tok, TOK_inteiro);
+                p->panic = true;
+                return TIPO_NULO;
+            }
+            uint64_t n = p->scan.last_integral;
+            if(n >= SIZE_MAX) {
+                // Esse é um erro extremamente raro na prática, mas que ainda
+                // assim vale a pena tratar
+                diag_message(p->diagnostics, p->current_tok.loc, SEV_error,
+                        "vetor é grande demais");
+                n = 0; // apenas para manter as compilação funcionando
+            }
+            parse_advance_tok(p); // consome inteiro
+            if(p->current_tok.tipo != TOK_close_square) {
+                if(!p->panic) diag_message(p->diagnostics, open_square,
+                        SEV_error, "colchete aberto não foi fechado");
+                p->panic = true;
+                return TIPO_NULO;
+            }
+            parse_advance_tok(p); // consome ']'
+            // Anotações de vetor podem estar arbitrariamente aninhadas. Por
+            // isso, essa função é recursiva
+            return tipo_vetor_get(&p->tipo_ar, parse_tipo(p), (size_t) n);
+
+        default:
+            // Anotação possivelmente foi omitida. Cabe ao invocador decidir se
+            // isso é aceitável. Note que uma anotação inválida e uma omitida dá
+            // basicamente na mesma
+            return TIPO_NULO;
+    }
+}
+
 // Processa uma declaração de variável/constante
-// seja {identificador} = {expressão}
 static Stmt *seja(ParseState *p) {
     parse_advance_tok(p); // consome 'seja'
 
@@ -28,10 +91,11 @@ static Stmt *seja(ParseState *p) {
     }
     const StringView *name = p->scan.last_texto;
     parse_advance_tok(p); // consome identificador
+    Tipo tipo_anotado = parse_tipo(p); // potencial anotação de tipo
 
-    static const TipoToken eq[] = { TOK_equal };
     if(p->current_tok.tipo != TOK_equal) {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok, eq, 1);
+        if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
+                TOK_equal);
         p->panic = true;
         return NULL;
     }
@@ -40,10 +104,25 @@ static Stmt *seja(ParseState *p) {
     ExprData expr_data;
     Expr *expr = parse_expr(p, &expr_data);
     if(expr == NULL) return NULL; // malformação sintática
+    // Checamos se o tipo é compatível com o tipo anotado
+    if(!tipo_compat(tipo_anotado, expr_data.tipo)) {
+        diag_unexpected_type2(p->diagnostics, expr_data.loc, expr_data.tipo,
+                tipo_anotado);
+        expr_data.tipo = TIPO_NULO; // para indicar o erro
+    }
+
+    // Espera-se que uma constante seja inicializada com uma expressão constante
+    if(!expr_data.is_const && is_const) {
+        // Depois, uma possibilidade seria criar um diagnóstico customizado
+        // para essa situação específica
+        diag_message(p->diagnostics, expr_data.loc, SEV_error,
+                "esperava uma expressão constante aqui");
+    }
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração
-    SymbolId sym = env_declare(&p->env, name, expr_data.tipo);
+    SymbolId sym = env_declare(&p->env, name, tipo_invalido(tipo_anotado)
+            ? expr_data.tipo : tipo_anotado);
     return stmt_seja_new(&p->stmt_ar, sym, expr);
 }
 
@@ -75,9 +154,8 @@ static Stmt *block(ParseState *p, TipoBloco bloco) {
     // Caso o bloco não seja global, deve começar com '{'
     if(bloco != BLOCO_GLOBAL) {
         if(p->current_tok.tipo != TOK_open_curly) {
-            static TipoToken open_curly[] = { TOK_open_curly };
-            if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
-                    open_curly, 1);
+            if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
+                    TOK_open_curly);
             p->panic = true;
             return NULL;
         }
@@ -101,9 +179,8 @@ static Stmt *block(ParseState *p, TipoBloco bloco) {
     // Caso o bloco não seja global, deve encerrar com '}'
     if(bloco != BLOCO_GLOBAL) {
         if(p->current_tok.tipo != TOK_close_curly) {
-            static TipoToken close_curly[] = { TOK_close_curly };
-            if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
-                    close_curly, 1);
+            if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
+                    TOK_close_curly);
             p->panic = true;
             return NULL;
         }

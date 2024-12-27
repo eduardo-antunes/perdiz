@@ -49,14 +49,20 @@ typedef struct tipo_vetor {
 // Os tipos dados são iguais?
 bool tipo_eq(Tipo t0, Tipo t1);
 
-// O tipo dado é numérico?
+// Os tipos dados são compatíveis? Isto é, quando sujeitos a coersão, eles vem
+// a tornar-se iguais. Também leva em consideração a propriedade do tipo
+// inválido de "desligar" a verificação de tipos. NOTA: considera-se que a
+// coersão seria aplicada a t1, então essa operação não é comutativa
+bool tipo_compat(Tipo t0, Tipo t1);
+
+// O tipo dado é um tipo simples específico?
+bool tipo_simples_eq(Tipo tipo, TipoSimples t);
+
+// O tipo dado é numérico (i.e. inteiro ou real)?
 bool tipo_num(Tipo tipo);
 
 // O tipo dado é inválido?
 bool tipo_invalido(Tipo tipo);
-
-// O tipo dado é um tipo simples específico?
-bool tipo_simples_eq(Tipo tipo, TipoSimples t);
 
 // Imprime um tipo de forma legível e compacta
 void tipo_print(FILE *f, Tipo tipo);

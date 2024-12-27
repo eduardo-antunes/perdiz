@@ -26,7 +26,7 @@ typedef struct {
     // Valores concretos associados aos últimos tokens literais processados
     const StringView *last_texto; // internalizado
     double last_real;
-    int64_t last_integral;
+    uint64_t last_integral;
 } ScanState;
 
 // Interface -------------------------------------------------------------------

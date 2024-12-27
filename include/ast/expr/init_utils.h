@@ -17,7 +17,7 @@
 typedef struct expr Expr;
 typedef struct expr_arena ExprArena;
 
-Expr *expr_inteiro_new(ExprArena *expr_arena, int64_t inteiro);
+Expr *expr_inteiro_new(ExprArena *expr_arena, uint64_t inteiro);
 
 Expr *expr_real_new(ExprArena *expr_arena, double real);
 

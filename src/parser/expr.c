@@ -66,9 +66,8 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
         if(num_items > 0) {
             if(p->current_tok.tipo != TOK_comma) {
-                static const TipoToken comma[] = { TOK_comma };
-                if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
-                        comma, 1);
+                if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
+                        TOK_comma);
                 p->panic = true;
                 return NULL;
             }

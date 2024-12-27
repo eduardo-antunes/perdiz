@@ -28,7 +28,7 @@ typedef enum {
 
 typedef struct expr {
     union {
-        int64_t inteiro;
+        uint64_t inteiro;
         double real;
         bool logico;
         const StringView *texto; // string internalizada
