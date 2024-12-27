@@ -1,10 +1,12 @@
 #include <stdio.h>
+
+#include "debug.h"
+#include "unicode.h"
 #include "strings/core.h"
 #include "tipos/core.h"
-#include "unicode.h"
 
 #include "diagnostics/core.h"
-#include "diagnostics/parse.h"
+#include "diagnostics/extra.h"
 
 #include "diagnostics/pretty_print/core.h"
 #include "diagnostics/pretty_print/printers.h"
@@ -30,7 +32,7 @@ void diag_invalid_escape_print(const Diagnostic *diag) {
     eprintf("sequência de escape '\\%s' é inválida", enc);
 }
 
-// Definidos em parse.h --------------------------------------------------------
+// Definidos em extra.h --------------------------------------------------------
 
 // Escolhe a maneira apropriada de imprimir um token por si só
 static void print_token(TipoToken tok_tipo) {
@@ -88,22 +90,9 @@ void diag_undefined_ref_print(const Diagnostic *d) {
             s, STR_VIEW_ARG(*d->as.undefined_ref.name));
 }
 
-// Imprime um tipo de forma legível e compacta
-static void print_tipo(Tipo tipo) {
-    switch(tipo.cat) {
-        case CAT_simples:
-            eprintf("%s", tipo_simples_text[tipo.as.simples]);
-            break;
-        case CAT_vetor:
-            eprintf("[%zu]", tipo.as.vetor->tamanho);
-            print_tipo(tipo.as.vetor->tipo_interno);
-            break;
-    }
-}
-
 void diag_unexpected_type_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    print_tipo(diag->as.unexpected_type.obtained);
+    tipo_print(stderr, diag->as.unexpected_type.obtained);
 }
 
 void diag_unexpected_type_suggest(const Diagnostic *diag) {
@@ -121,10 +110,10 @@ void diag_unexpected_type_suggest(const Diagnostic *diag) {
 
 void diag_unexpected_type2_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    print_tipo(diag->as.unexpected_type2.obtained);
+    tipo_print(stderr, diag->as.unexpected_type2.obtained);
 }
 
 void diag_unexpected_type2_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava valor do tipo ");
-    print_tipo(diag->as.unexpected_type2.expected);
+    tipo_print(stderr, diag->as.unexpected_type2.expected);
 }

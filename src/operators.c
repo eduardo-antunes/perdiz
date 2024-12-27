@@ -1,4 +1,4 @@
-#include "ast/expr/operators.h"
+#include "operators.h"
 
 const char *unop_text[NUM_UNOP] = {
     [ UNOP_mais    ] = "mais"    ,

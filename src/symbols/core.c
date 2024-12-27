@@ -33,7 +33,7 @@ void sym_table_free(SymTable *table) {
 
 SymbolId sym_table_push(SymTable *table, const StringView *name, Tipo tipo) {
     if(table->count + 1 > table->capacity) {
-        size_t cap = (table->capacity == 0) ?
+        int64_t cap = (table->capacity == 0) ?
             INITIAL_CAP : table->capacity * GROWTH_FACTOR;
         table->contents = reallocate(table->contents, cap, sizeof(Symbol));
         table->capacity = cap;
@@ -52,7 +52,6 @@ const StringView *sym_table_get_name(const SymTable *table, SymbolId id) {
     return table->contents[id].name;
 }
 
-// Retorna o tipo de um símbolo dado seu ID
 Tipo sym_table_get_tipo(const SymTable *table, SymbolId id) {
     if(id < 0 || id >= table->count) return TIPO_NULO;
     return table->contents[id].tipo;

@@ -19,6 +19,7 @@ static const ExprPrinter expr_tipo_print[NUM_EXPR] = {
 
 void expr_pretty_print(const Expr *expr) {
     expr_pretty_print_with(expr, 0);
+    printf("\n");
 }
 
 void expr_pretty_print_with(const Expr *expr, int level) {

@@ -1,16 +1,17 @@
 project('rascunho', 'c',
   default_options : ['c_std=c11']
-  )
+)
 
 inc_dir = include_directories('include')
 sources = files(
   # Raiz do projeto
-  'src/debug.c'   ,
-  'src/main.c'    ,
-  'src/memory.c'  ,
-  'src/tokens.c'  ,
-  'src/unicode.c' ,
-  'src/loc.c'     ,
+  'src/debug.c'     ,
+  'src/main.c'      ,
+  'src/memory.c'    ,
+  'src/tokens.c'    ,
+  'src/operators.c' ,
+  'src/unicode.c'   ,
+  'src/loc.c'       ,
 
   # Análise léxica
   'src/scanner/core.c'        ,
@@ -36,11 +37,11 @@ sources = files(
 
   # Árvore sintática abstrata (expressões)
   'src/ast/expr/init_utils.c' ,
-  'src/ast/expr/operators.c'  ,
   'src/ast/expr/arena.c'      ,
 
   # Árvore sintática abstrata (instruções)
-  'src/ast/stmt/arena.c' ,
+  'src/ast/stmt/init_utils.c' ,
+  'src/ast/stmt/arena.c'      ,
 
   # Utilitários para strings
   'src/strings/hash.c'  ,
@@ -55,10 +56,11 @@ sources = files(
   # Análise sintática
   'src/parser/core.c' ,
   'src/parser/expr.c' ,
+  'src/parser/stmt.c' ,
 )
 
 utf8proc = dependency('libutf8proc')
 executable('rasc', sources,
   include_directories : inc_dir,
   dependencies : utf8proc,
-  )
+)

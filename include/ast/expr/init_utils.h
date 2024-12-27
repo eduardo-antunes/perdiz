@@ -10,9 +10,9 @@
 
 #include <stdint.h>
 
-#include "strings/core.h"
+#include "operators.h"
 #include "symbols/core.h"
-#include "ast/expr/extra.h"
+#include "strings/core.h"
 
 typedef struct expr Expr;
 typedef struct expr_arena ExprArena;

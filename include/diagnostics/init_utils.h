@@ -17,7 +17,7 @@ void diag_unrecognized(DiagnosticVec *vec, Loc loc, ch32 unrecognized);
 
 void diag_invalid_escape(DiagnosticVec *vec, Loc loc, ch32 escape_ch);
 
-// Definidos em parse.h --------------------------------------------------------
+// Definidos em extra.h --------------------------------------------------------
 
 #include "tokens.h"
 

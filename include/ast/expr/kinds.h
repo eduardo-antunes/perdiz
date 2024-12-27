@@ -1,10 +1,10 @@
 #pragma once
 
-// Define estruturas para tipos mais elaborados de expressão
+// Define representações concretas para alguns tipos específicos de expressões
 
 #include <stddef.h>
-#include "ast/expr/operators.h"
-typedef struct expr Expr; // definido em core.h
+#include "operators.h"
+typedef struct expr Expr;
 
 // Expressão literal de vetor
 typedef struct {

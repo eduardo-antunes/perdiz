@@ -2,12 +2,12 @@
 
 #include "loc.h"
 #include "tokens.h"
+#include "operators.h"
 #include "scanner.h"
 #include "parser.h"
 
 #include "ast/expr/arena.h"
-#include "ast/expr/extra.h"
-#include "ast/expr/operators.h"
+#include "ast/expr/kinds.h"
 #include "ast/expr/init_utils.h"
 
 #include "diagnostics/core.h"

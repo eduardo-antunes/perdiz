@@ -1,15 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ast/expr/arena.h"
-#include "ast/expr/init_utils.h"
 #include "ast/pretty_print/core.h"
-
 #include "diagnostics/pretty_print/core.h"
 #include "diagnostics/vec.h"
-#include "parser.h"
+
 #include "debug.h"
+#include "parser.h"
 #include "strings/repo.h"
+#include "symbols/core.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
@@ -51,14 +50,24 @@ int main(int argc, char *argv[]) {
     DiagnosticVec diagnostics;
     string_repo_init(&strings);
     diagnostic_vec_init(&diagnostics);
-    parse_init(&parse, &strings, &diagnostics);
+    parse_init(&parse, &strings, &diagnostics, source);
 
-    Expr *ast = parse_prog(&parse, source);
-    expr_pretty_print(ast);
-    parse_free(&parse);
+    Stmt *program = parse_prog(&parse);
+    stmt_pretty_print(program);
 
-    diagnostics_pretty_print(&diagnostics, filename, source);
+    SymTable symbols = parse_free(&parse);
+    if(symbols.count > 0) {
+        section("\nTabela de símbolos");
+        sym_table_print(&symbols);
+    }
+    sym_table_free(&symbols);
+
+    if(diagnostic_vec_size(&diagnostics) > 0) {
+        section("\nDiagnósticos");
+        diagnostics_pretty_print(&diagnostics, filename, source);
+    }
     diagnostic_vec_free(&diagnostics);
+
     string_repo_free(&strings);
     free(source);
     return 0;

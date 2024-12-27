@@ -57,3 +57,6 @@ bool tipo_invalido(Tipo tipo);
 
 // O tipo dado é um tipo simples específico?
 bool tipo_simples_eq(Tipo tipo, TipoSimples t);
+
+// Imprime um tipo de forma legível e compacta
+void tipo_print(FILE *f, Tipo tipo);

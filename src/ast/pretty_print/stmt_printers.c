@@ -5,6 +5,11 @@
 #include "ast/pretty_print/core.h"
 #include "ast/pretty_print/stmt_printers.h"
 
+void stmt_block_print(const Stmt *stmt, int level) {
+    for(size_t i = 0; i < stmt->as.block.num_stmts; ++i)
+        stmt_pretty_print_with(stmt->as.block.statements[i], level);
+}
+
 void stmt_seja_print(const Stmt *stmt, int level) {
     printf("%sseja%s $" SYM_FMT "%s:%s\n", BLUE, RESET,
             stmt->as.seja.sym, BLUE, RESET);

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <assert.h>
 #include "tipos/core.h"
 
@@ -35,4 +36,16 @@ bool tipo_invalido(Tipo tipo) {
 bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == t;
+}
+
+void tipo_print(FILE *f, Tipo tipo) {
+    switch(tipo.cat) {
+        case CAT_simples:
+            fprintf(f, "%s", tipo_simples_text[tipo.as.simples]);
+            break;
+        case CAT_vetor:
+            fprintf(f, "[%zu]", tipo.as.vetor->tamanho);
+            tipo_print(f, tipo.as.vetor->tipo_interno);
+            break;
+    }
 }

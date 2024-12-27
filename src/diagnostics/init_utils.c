@@ -1,8 +1,8 @@
 #include "loc.h"
 
-#include "diagnostics/core.h"
 #include "diagnostics/vec.h"
-#include "diagnostics/parse.h"
+#include "diagnostics/core.h"
+#include "diagnostics/extra.h"
 #include "diagnostics/init_utils.h"
 
 // Inicializa os atributos básicos de um diagnóstico

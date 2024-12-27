@@ -16,7 +16,7 @@ typedef int64_t SymbolId;
 
 typedef struct {
     Symbol *contents;
-    size_t count, capacity;
+    int64_t count, capacity;
 } SymTable;
 
 void sym_table_init(SymTable *table);

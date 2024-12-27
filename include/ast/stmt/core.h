@@ -1,11 +1,12 @@
 #pragma once
 
-// Define a forma de representação utilizada para instruções na AST
+// Define a forma de representação geral utilizada para instruções na AST
 
 #include "symbols/core.h"
-#include "ast/expr/core.h"
+#include "ast/stmt/kinds.h"
 
 #define LIST_OF_STATEMENTS \
+    X(block)               \
     X(seja)
 
 typedef enum {
@@ -17,10 +18,8 @@ typedef enum {
 
 typedef struct stmt {
     union {
-        struct {
-            SymbolId sym;
-            const Expr *init_expr;
-        } seja;
+        StmtBlock block;
+        StmtSeja seja;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;

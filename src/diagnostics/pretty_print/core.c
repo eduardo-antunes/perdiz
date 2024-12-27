@@ -2,7 +2,6 @@
 #include <stddef.h>
 
 #include "colors.h"
-
 #include "strings/lines.h"
 #include "strings/core.h"
 

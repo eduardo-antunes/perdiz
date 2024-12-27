@@ -4,14 +4,19 @@
 
 #include "tokens.h"
 #include "scanner.h"
-#include "strings/repo.h"
+
+#include "ast/expr/core.h"
+#include "ast/stmt/core.h"
 
 #include "tipos/arena.h"
 #include "ast/expr/arena.h"
-#include "ast/expr/core.h"
+#include "ast/stmt/arena.h"
+
+#include "strings/repo.h"
+#include "diagnostics/vec.h"
 
 #include "symbols/env.h"
-#include "diagnostics/vec.h"
+#include "symbols/core.h"
 
 // Metadados de uma expressão
 typedef struct {
@@ -22,31 +27,33 @@ typedef struct {
 
 // Estado da análise sintática
 typedef struct {
-    // Alocadores de memória para estruturas de dados variadas
-    ExprArena expr_ar;
-    TipoArena tipo_ar;
-    StringRepo *strings;
-
-    // Contexto léxico. É necessário manter um cache do token atual
-    ScanState scan;
-    Token current_tok;
-
-    Env env; // contexto semântico, i.e. ambiente de amarração
+    // Referências para estruturas que existem externamente
+    StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão diagnósticos
 
-    bool panic; // estamos em modo de pânico?
-    bool error; // ocorreu um erro?
+    // Alocadores de memória para expressões, instruções e tipos
+    ExprArena expr_ar;
+    StmtArena stmt_ar;
+    TipoArena tipo_ar;
+
+    ScanState scan;    // estado da análise léxica
+    Token current_tok; // token atual (último emitido pelo scanner)
+    Env env;           // contexto semântico, i.e. ambiente de amarração
+    bool panic;        // estamos em modo de pânico?
+    bool error;        // ocorreu um erro?
 } ParseState;
 
 // Interface -------------------------------------------------------------------
 
 void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics);
+        DiagnosticVec *diagnostics, const char *source_code);
 
-void parse_free(ParseState *p);
+// Desaloca a memória associada ao estado da análise sintática, retornando a
+// tabela de símbolos produzida na análise
+SymTable parse_free(ParseState *p) __attribute__((warn_unused_result));
 
 // Processa um programa completo
-Expr *parse_prog(ParseState *p, const char *source_code);
+Stmt *parse_prog(ParseState *p);
 
 // Utilitários privados --------------------------------------------------------
 

@@ -7,7 +7,7 @@
 
 #include "symbols/core.h"
 #include "strings/core.h"
-#include "ast/expr/extra.h"
+#include "ast/expr/kinds.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -33,8 +33,8 @@ typedef struct expr {
         bool logico;
         const StringView *texto; // string internalizada
         SymbolId sym;
-        ExprVetor vetor;
 
+        ExprVetor vetor;
         ExprUnaria unaria;
         ExprBinaria binaria;
     } as;

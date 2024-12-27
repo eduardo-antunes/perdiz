@@ -6,7 +6,7 @@
 
 #include "loc.h"
 #include "unicode.h"
-#include "diagnostics/parse.h"
+#include "diagnostics/extra.h"
 
 typedef enum {
     SEV_error = 0,

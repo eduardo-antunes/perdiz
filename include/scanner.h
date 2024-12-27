@@ -32,10 +32,7 @@ typedef struct {
 // Interface -------------------------------------------------------------------
 
 void scan_init(ScanState *s, StringRepo *strings,
-        DiagnosticVec *diagnostics);
-
-// Define o código-fonte para o scanner
-void scan_set_source(ScanState *s, const char *source_code);
+        DiagnosticVec *diagnostics, const char *source_code);
 
 // Analisa o código a partir da posição atual e produz um único token,
 // avançando o scaneamento no processo

@@ -1,9 +1,10 @@
 #include <stddef.h>
 #include "colors.h"
+#include "operators.h"
+#include "strings/core.h"
 
 #include "ast/expr/core.h"
-#include "ast/expr/extra.h"
-#include "ast/expr/operators.h"
+#include "ast/expr/kinds.h"
 
 #include "ast/pretty_print/core.h"
 #include "ast/pretty_print/expr_printers.h"
@@ -21,12 +22,14 @@ void expr_logico_print(const Expr *expr, int level) {
 }
 
 void expr_texto_print(const Expr *expr, int level) {
-    printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(*expr->as.texto));
+    const StringView *str = expr->as.texto;
+    if(str != NULL) printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(*str));
+    else printf("<string-nula>\n");
 }
 
 void expr_sym_print(const Expr *expr, int level) {
     if(expr->as.sym != NO_SYMBOL) printf("$" SYM_FMT "\n", expr->as.sym);
-    else printf("$null\n");
+    else printf("<símbolo-nulo>\n");
 }
 
 void expr_vetor_print(const Expr *expr, int level) {

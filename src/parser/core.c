@@ -1,4 +1,5 @@
 #include "tipos/arena.h"
+#include "ast/stmt/arena.h"
 #include "ast/expr/arena.h"
 
 #include "strings/repo.h"
@@ -12,51 +13,28 @@
 #include "parser.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics) {
-    // Inicializamos todos os alocadores de memória aqui. Posteriormente,
-    // podemos recebê-los como parâmetros
-    expr_arena_init(&p->expr_ar);
-    tipo_arena_init(&p->tipo_ar);
+        DiagnosticVec *diagnostics, const char *source_code) {
+    // Referências para estruturas externas
     p->strings = strings;
-
-    // Contexto léxico. Não fazemos o cache do token atual de imediato.
-    // Seguindo o padrão das outras estruturas de dados no compilador, o
-    // estado de processamento sintático começa vazio
-    scan_init(&p->scan, p->strings, diagnostics);
-    p->current_tok.tipo = TOK_erro;
-
-    // Contexto semântico e diagnósticos
-    env_init(&p->env);
     p->diagnostics = diagnostics;
 
+    // Alocadores de memória
+    expr_arena_init(&p->expr_ar);
+    stmt_arena_init(&p->stmt_ar);
+    tipo_arena_init(&p->tipo_ar);
+
+    scan_init(&p->scan, strings, diagnostics, source_code);
+    p->current_tok.tipo = TOK_erro; // não fazemos o cache de imediato
+    env_init(&p->env);
     p->panic = p->error = false;
 }
 
-void parse_free(ParseState *p) {
-    // No momento, simplesmente desalocamos tudo. Posteriormente, devemos
-    // retornar algumas coisas em vez disso
+SymTable parse_free(ParseState *p) {
     expr_arena_free(&p->expr_ar);
+    stmt_arena_free(&p->stmt_ar);
     tipo_arena_free(&p->tipo_ar);
-
-    // A tabela de símbolos, em particular, deveria ser retornada
-    SymTable table = env_free(&p->env);
-    sym_table_free(&table);
-
-    parse_init(p, p->strings, p->diagnostics); // estado vazio bem definido
-}
-
-Expr *parse_prog(ParseState *p, const char *source_code) {
-    scan_set_source(&p->scan, source_code);
-    parse_advance_tok(p); // pega o token inicial
-
-    ExprData data;
-    Expr *expr = parse_expr(p, &data);
-    if(p->current_tok.tipo != TOK_end) {
-        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
-                "uma instrução qualquer");
-        return NULL;
-    }
-    return expr;
+    // Desalocamos o contexto semântico retornando a tabela de símbolos
+    return env_free(&p->env);
 }
 
 void parse_advance_tok(ParseState *p) {
@@ -83,6 +61,7 @@ void parse_sync(ParseState *p) {
             case TOK_estrutura:
             case TOK_para:
             case TOK_funcao:
+            case TOK_end:
                 ok = true;
                 break;
             // Pontos de sincronização que terminam instruções (devem
