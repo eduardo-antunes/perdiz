@@ -5,7 +5,7 @@
 // que é percorrida do mais interno aos mais externo para resolução de nomes
 
 #include <stddef.h>
-#include "strings/core.h"
+#include "strings/view.h"
 
 #include "tipos/core.h"
 #include "symbols/core.h"
@@ -22,7 +22,7 @@ void env_init(Env *env);
 
 // Desaloca o ambiente de referenciamento, retornando a tabela de símbolos
 // utilizada. O invocador assume propriedade de memória da tabela
-SymTable env_free(Env *env) __attribute__((warn_unused_result));
+SymTable env_free(Env *env) __attribute((warn_unused_result));
 
 // Adiciona um novo escopo vazio à pilha
 void env_enter_new_scope(Env *env);
@@ -31,13 +31,13 @@ void env_enter_new_scope(Env *env);
 void env_exit_current_scope(Env *env);
 
 // Declara um novo identificador no escopo atual
-SymbolId env_declare(Env *env, const StringView *name, Tipo tipo);
+SymbolId env_declare(Env *env, StringView name, Tipo tipo);
 
 // Resolve um identificador considerando todas as amarrações no ambiente
-SymbolId env_resolve(const Env *env, const StringView *name);
+SymbolId env_resolve(const Env *env, StringView name);
 
 // Resolve um identificador considerando apenas o escopo atual
-SymbolId env_resolve_current(const Env *env, const StringView *name);
+SymbolId env_resolve_current(const Env *env, StringView name);
 
 // Retorna o tipo de um símbolo dado seu ID, consultando a tabela interna
 Tipo env_get_tipo(const Env *env, SymbolId sym);

@@ -40,15 +40,14 @@ typedef struct {
 
     // Alocadores de memória para expressões, instruções, tipos, etc.
     VecArena vecs;
-    ExprArena expr_ar;
-    StmtArena stmt_ar;
-    TipoArena tipo_ar;
+    ExprArena exprs;
+    StmtArena stmts;
+    TipoArena tipos;
 
     ScanState scan;    // estado da análise léxica
     Token current_tok; // token atual (último emitido pelo scanner)
     Env env;           // contexto semântico, i.e. ambiente de amarração
     bool panic;        // estamos em modo de pânico?
-    bool error;        // ocorreu um erro?
 } ParseState;
 
 // Interface -------------------------------------------------------------------
@@ -58,7 +57,7 @@ void parse_init(ParseState *p, StringRepo *strings,
 
 // Desaloca a memória associada ao estado da análise sintática, retornando a
 // tabela de símbolos produzida na análise
-SymTable parse_free(ParseState *p) __attribute__((warn_unused_result));
+SymTable parse_free(ParseState *p) __attribute((warn_unused_result));
 
 // Processa um programa completo
 Stmt *parse_prog(ParseState *p);
@@ -75,7 +74,7 @@ void parse_sync(ParseState *p);
 Expr *parse_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão de referência a uma variável ou constante
-Expr *sym_expr(ParseState *p, ExprData *data);
+Expr *parse_sym(ParseState *p, ExprData *data);
 
 // Processa uma anotação de tipo
 Tipo parse_tipo(ParseState *p);

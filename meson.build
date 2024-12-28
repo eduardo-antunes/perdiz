@@ -51,6 +51,7 @@ sources = files(
   'src/strings/hash.c'  ,
   'src/strings/lines.c' ,
   'src/strings/core.c'  ,
+  'src/strings/view.c'  ,
   'src/strings/repo.c'  ,
 
   # Gerência de tipos

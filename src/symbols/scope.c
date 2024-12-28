@@ -4,7 +4,12 @@
 #include "symbols/scope.h"
 
 #include "memory.h"
-#include "strings/core.h"
+#include "strings/view.h"
+
+typedef struct bind {
+    StringView name; // internalizado
+    SymbolId sym;
+} Binding;
 
 #define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
@@ -13,7 +18,7 @@
 static Binding *get_bindings(size_t capacity) {
     Binding *b = get_new_array(capacity, Binding);
     for(size_t i = 0; i < capacity; ++i)
-        b[i].name = NULL;
+        b[i].name.text = NULL;
     return b;
 }
 
@@ -25,17 +30,15 @@ static void alloc(Scope *s) {
 
 // Encontra o índice apropriado para a inserção da string view
 static size_t find_index(Binding *bindings, size_t capacity,
-        const StringView *name) {
+        StringView name) {
     // A linha abaixo só funciona porque a capacidade é uma potência de 2. Como
     // descrito no cabeçalho, usamos o próprio ponteiro como "hash"
-    size_t index = (size_t) name & (capacity - 1);
-
+    size_t index = (size_t) name.text & (capacity - 1);
     // Endereçamento aberto com prova linear
-    while(bindings[index].name != NULL) {
+    while(bindings[index].name.text != NULL) {
         // Testamos a igualdade (aproveitando a internalização)
-        if(name == bindings[index].name)
-            return index; // achamos nosso homem
-        // Passamos para o próximo
+        if(string_view_interned_eq(name, bindings[index].name))
+            return index;
         index += 1;
         if(index >= capacity) index = 0;
     }
@@ -49,12 +52,11 @@ static void expand(Scope *s) {
 
     // Reinserção de chaves com a nova capacidade
     for(size_t i = 0; i < s->capacity; ++i) {
-        if(s->bindings[i].name == NULL) continue; // vazio
+        if(s->bindings[i].name.text == NULL) continue; // vazio
         // Novo índice para a antiga amarração
         size_t index = find_index(new_bindings, cap, s->bindings[i].name);
         new_bindings[index] = s->bindings[i];
     }
-    // Trocamos o antigo vetor de amarrações pelo novo
     free_mem(s->bindings);
     s->bindings = new_bindings;
     s->capacity = cap;
@@ -62,6 +64,8 @@ static void expand(Scope *s) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+// -----------------------------------------------------------------------------
 
 void scope_init(Scope *s) {
     s->bindings = NULL;
@@ -73,26 +77,25 @@ void scope_free(Scope *s) {
     scope_init(s);
 }
 
-SymbolId scope_get(const Scope *s, const StringView *name) {
+SymbolId scope_get(const Scope *s, StringView name) {
     size_t index = find_index(s->bindings, s->capacity, name);
-    if(s->bindings[index].name == NULL) return NO_SYMBOL;
+    if(s->bindings[index].name.text == NULL) return NO_SYMBOL;
     return s->bindings[index].sym;
 }
 
-void scope_insert(Scope *s, const StringView *name, SymbolId sym) {
-    // Essencial fazer a alocação inicial aqui se necessário
+void scope_insert(Scope *s, StringView name, SymbolId sym) {
     if(s->capacity == 0) alloc(s);
-
     // Se por acaso o nome já existir, sobrescrevemos o símbolo
     size_t index = find_index(s->bindings, s->capacity, name);
-    if(s->bindings[index].name == name) {
+    if(string_view_interned_eq(name, s->bindings[index].name)) {
         s->bindings[index].sym = sym;
         return;
     }
-    // Amarração ainda não existe. Temos memória suficiente para inserí-la?
+    // Amarração ainda não existe; checamos se há memória suficiente
     if(s->count + 1 >= s->capacity / 2) {
         expand(s);
-        index = find_index(s->bindings, s->capacity, name); // necessário recalcular
+        // Precisamos recalcular o índice nesse caso
+        index = find_index(s->bindings, s->capacity, name);
     }
     s->count += 1;
     s->bindings[index] = (Binding) { .name = name, .sym = sym };

@@ -55,6 +55,6 @@ void line_iter_goto(LineIter *iter, size_t line) {
 
 // Fornece a linha atual como um string view e avança para a próxima
 StringView line_iter_view(LineIter *iter) {
-    return string_view_from_raw(iter->text, line_iter_current_length(iter));
+    return string_view_from_parts(iter->text, line_iter_current_length(iter));
 }
 

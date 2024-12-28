@@ -1,12 +1,9 @@
 #pragma once
 
 #include "symbols/core.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
-typedef struct {
-    const StringView *name; // internalizado
-    SymbolId sym;
-} Binding;
+typedef struct bind Binding;
 
 // Escopo individual. Consiste em um hashmap simples de amarrações. Os ponteiros
 // para os nomes internalizados são usados como se fossem os hashes, o que é
@@ -23,7 +20,7 @@ void scope_free(Scope *s);
 
 // Retorna o símbolo correspondente ao nome dado ou NO_SYMBOL, caso a devida
 // amarração não exista nesse escopo
-SymbolId scope_get(const Scope *s, const StringView *name);
+SymbolId scope_get(const Scope *s, StringView name);
 
 // Insere uma amarração em um escopo
-void scope_insert(Scope *s, const StringView *name, SymbolId sym);
+void scope_insert(Scope *s, StringView name, SymbolId sym);

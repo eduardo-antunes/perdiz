@@ -3,15 +3,14 @@
 
 #include "debug.h"
 #include "scanner.h"
+#include "tipos/core.h"
+#include "symbols/core.h"
 
 #include "diagnostics/vec.h"
 #include "diagnostics/pretty_print/core.h"
 
-#include "strings/core.h"
+#include "strings/view.h"
 #include "strings/repo.h"
-
-#include "tipos/core.h"
-#include "symbols/core.h"
 
 void tokenize(const char *source, const char *filename) {
     DiagnosticVec diags;
@@ -46,11 +45,8 @@ void tokenize(const char *source, const char *filename) {
                 printf(" %g", scan.last_real);
                 break;
             case TOK_texto:
-                if(scan.last_texto == NULL) {
-                    printf(" <string-nula>");
-                    break;
-                }
-                printf("\"" STR_VIEW_FMT "\"", STR_VIEW_ARG(*scan.last_texto));
+                if(scan.last_texto.text == NULL) printf(" <string-nula>");
+                else printf("\"" STR_VIEW_FMT "\"", STR_VIEW_ARG(scan.last_texto));
                 break;
             default:
                 sv = scan_get_text(&scan);
@@ -67,9 +63,9 @@ void tokenize(const char *source, const char *filename) {
 void sym_table_print(const SymTable *table) {
     for(SymbolId sym = 0; sym < table->count; ++sym) {
         Tipo tipo = sym_table_get_tipo(table, sym);
-        const StringView *name = sym_table_get_name(table, sym);
+        StringView name = sym_table_get_name(table, sym);
         printf("$" SYM_FMT ": ", sym);
         tipo_print(stdout, tipo);
-        printf(" -> '" STR_VIEW_FMT "'\n", STR_VIEW_ARG(*name));
+        printf(" -> '" STR_VIEW_FMT "'\n", STR_VIEW_ARG(name));
     }
 }

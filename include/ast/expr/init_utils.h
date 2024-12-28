@@ -12,7 +12,7 @@
 
 #include "operators.h"
 #include "symbols/core.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
 typedef struct expr Expr;
 typedef struct expr_arena ExprArena;
@@ -23,7 +23,7 @@ Expr *expr_real_new(ExprArena *expr_arena, double real);
 
 Expr *expr_logico_new(ExprArena *expr_arena, bool logico);
 
-Expr *expr_texto_new(ExprArena *expr_arena, const StringView *text);
+Expr *expr_texto_new(ExprArena *expr_arena, StringView text);
 
 Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym);
 

@@ -21,21 +21,21 @@ void parse_init(ParseState *p, StringRepo *strings,
 
     // Alocadores de memória
     vec_arena_init(&p->vecs);
-    expr_arena_init(&p->expr_ar, &p->vecs);
-    stmt_arena_init(&p->stmt_ar, &p->vecs);
-    tipo_arena_init(&p->tipo_ar);
+    expr_arena_init(&p->exprs, &p->vecs);
+    stmt_arena_init(&p->stmts, &p->vecs);
+    tipo_arena_init(&p->tipos);
 
     scan_init(&p->scan, strings, diagnostics, source_code);
     p->current_tok.tipo = TOK_erro; // não fazemos o cache de imediato
     env_init(&p->env);
-    p->panic = p->error = false;
+    p->panic = false;
 }
 
 SymTable parse_free(ParseState *p) {
     vec_arena_free(&p->vecs);
-    expr_arena_free(&p->expr_ar);
-    stmt_arena_free(&p->stmt_ar);
-    tipo_arena_free(&p->tipo_ar);
+    expr_arena_free(&p->exprs);
+    stmt_arena_free(&p->stmts);
+    tipo_arena_free(&p->tipos);
     // Desalocamos o contexto semântico retornando a tabela de símbolos
     return env_free(&p->env);
 }

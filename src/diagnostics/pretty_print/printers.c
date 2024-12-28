@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "unicode.h"
-#include "strings/core.h"
+#include "strings/view.h"
 #include "tipos/core.h"
 
 #include "diagnostics/core.h"
@@ -131,16 +131,16 @@ static inline const char *desc_sym(bool is_const) {
 void diag_undefined_ref_print(const Diagnostic *d) {
     const char *desc = desc_sym(d->as.sym_err.is_const);
     eprintf("%s '" STR_VIEW_FMT "' não está definida nesse ponto do código-fonte",
-            desc, STR_VIEW_ARG(*d->as.sym_err.name));
+            desc, STR_VIEW_ARG(d->as.sym_err.name));
 }
 
 void diag_redeclaration_print(const Diagnostic *d) {
     const char *desc = desc_sym(d->as.sym_err.is_const);
     eprintf("redeclaração da %s '" STR_VIEW_FMT "'", desc,
-            STR_VIEW_ARG(*d->as.sym_err.name));
+            STR_VIEW_ARG(d->as.sym_err.name));
 }
 
 void diag_const_atrib_print(const Diagnostic *d) {
     eprintf("tentativa inválida de alterar o valor da constante '"
-            STR_VIEW_FMT "'", STR_VIEW_ARG(*d->as.sym_err.name));
+            STR_VIEW_FMT "'", STR_VIEW_ARG(d->as.sym_err.name));
 }

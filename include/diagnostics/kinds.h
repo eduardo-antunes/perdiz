@@ -7,11 +7,11 @@
 
 #include "tokens.h"
 #include "tipos/core.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
 // Erros de símbolo em geral usam isso
 typedef struct {
-    const StringView *name; // internalizado
+    StringView name; // internalizado
     bool is_const;
 } SymbolErr;
 

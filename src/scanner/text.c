@@ -1,6 +1,7 @@
 #include <stdbool.h>
 
 #include "diagnostics/core.h"
+#include "strings/view.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
@@ -14,18 +15,13 @@ static bool end_text(char ch) {
     return ch == '"' || ch == '\r' || ch == '\n' || ch == END;
 }
 
-// Mensagem de erro para literais de texto inacabados
-static const char *error_msg =
-    "aspa aberta não foi fechada (literal de texto inválido)";
-
-// -----------------------------------------------------------------------------
-
 // Interpreta uma sequência de escape. Retorna 0 e emite um diagnóstico em
 // caso de erro (sequência de escape inválida)
 static char interpret_escape(ScanState *s) {
     scan_advance(s); // consome '\'
     char ch = scan_peek(s), val = 0;
     switch(ch) {
+        // Flashbacks do clássico discurso do Ken Thompson
         case 'n':  val = '\n'; break;
         case 'r':  val = '\r'; break;
         case 't':  val = '\t'; break;
@@ -70,8 +66,8 @@ static int text_lexeme(ScanState *s, String *str) {
         scan_advance(s);
     }
     if(ch != '"') {
-        // Literal de texto inválido (aspas não balanceadas)
-        diag_message(s->diagnostics, scan_loc(s), SEV_error, error_msg);
+        diag_message(s->diagnostics, scan_loc(s), SEV_error,
+                "aspa aberta não foi fechada (literal de texto inválido)");
         return 1;
     }
     scan_advance(s); // consome aspa fechada
@@ -95,7 +91,7 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            s->last_texto = NULL;
+            s->last_texto = string_view_from_parts(NULL, 0);
             return scan_make_token(s, TOK_texto);
         }
 
@@ -112,6 +108,8 @@ Token scan_text_literal(ScanState *s) {
         if(s->line > loc.line) first_line = false;
     }
     // A string resultante desse processo todo é internalizada
+    // NOTA a propriedade de memória de str é transferida para o repositório
+    // de strings, de modo que não se deve chamar string_free aqui
     s->last_texto = string_repo_get_owned(s->strings, str);
     return (Token) { .tipo = TOK_texto, .loc = loc };
 }

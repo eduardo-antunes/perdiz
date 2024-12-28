@@ -33,7 +33,7 @@ typedef struct expr {
         uint64_t inteiro;
         double real;
         bool logico;
-        const StringView *texto; // string internalizada
+        StringView texto; // string internalizada
         SymbolId sym;
         GenericVec *vetor;
 

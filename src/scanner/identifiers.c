@@ -40,7 +40,7 @@ static TipoToken ident(ScanState *s, bool is_upper) {
         if(unicode_lower(c)) is_upper = false;
         scan_advance(s);
     }
-    // Faz sentido internalizar o identificador aqui
+    // O identificador processado é internalizado aqui
     s->last_texto = string_repo_get_view(s->strings, scan_get_text(s));
     return is_upper ? TOK_const : TOK_ident;
 }

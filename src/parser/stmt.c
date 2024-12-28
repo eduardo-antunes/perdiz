@@ -3,7 +3,7 @@
 
 #include "parser.h"
 #include "tokens.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
@@ -33,7 +33,7 @@ static Stmt *seja(ParseState *p) {
             p->panic = true;
             return NULL;
     }
-    const StringView *name = p->scan.last_texto;
+    StringView name = p->scan.last_texto;
     SymbolId sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name, is_const);
@@ -68,7 +68,7 @@ static Stmt *seja(ParseState *p) {
     // processada e retornamos a declaração
     sym = env_declare(&p->env, name, tipo_invalido(tipo_anotado)
             ? expr_data.tipo : tipo_anotado);
-    return stmt_seja_new(&p->stmt_ar, sym, expr);
+    return stmt_seja_new(&p->stmts, sym, expr);
 }
 
 // Processa uma atribuição de variável. É essencialmente uma versão mais simples
@@ -87,7 +87,7 @@ static Stmt *atrib(ParseState *p, SymbolId sym, bool err) {
         return NULL;
     }
     // Literalmente só isso. Que beleza, não?
-    return stmt_atrib_new(&p->stmt_ar, sym, expr);
+    return stmt_atrib_new(&p->stmts, sym, expr);
 }
 
 // Processa uma instrução iniciada por um identificador ou constante
@@ -95,7 +95,7 @@ static Stmt *atrib(ParseState *p, SymbolId sym, bool err) {
 static Stmt *ident_stmt(ParseState *p) {
     Token ident_tok = p->current_tok;
     bool is_const = (ident_tok.tipo == TOK_const);
-    const StringView *name = p->scan.last_texto;
+    StringView name = p->scan.last_texto;
     parse_advance_tok(p); // consome identificador
 
     switch(p->current_tok.tipo) {
@@ -138,7 +138,7 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
 }
 
 Stmt *parse_block(ParseState *p, TipoBloco bloco) {
-    Stmt *statements = stmt_block_new(&p->stmt_ar);
+    Stmt *statements = stmt_block_new(&p->stmts);
 
     // Caso o bloco não seja global, deve começar com '{'
     if(bloco != BLOCO_GLOBAL) {
@@ -233,7 +233,7 @@ Tipo parse_tipo(ParseState *p) {
             parse_advance_tok(p); // consome ']'
             // Anotações de vetor podem estar arbitrariamente aninhadas. Por
             // isso, essa função é recursiva
-            return tipo_vetor_get(&p->tipo_ar, parse_tipo(p), (size_t) n);
+            return tipo_vetor_get(&p->tipos, parse_tipo(p), (size_t) n);
 
         default:
             // Anotação possivelmente foi omitida. Cabe ao invocador decidir se

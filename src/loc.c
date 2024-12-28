@@ -1,6 +1,10 @@
 #include "loc.h"
 
-int loc_cmp(Loc a, Loc b) {
+Loc loc_from_parts(size_t line, size_t col, size_t visual_length) {
+    return (Loc) { .line = line, .col = col, .visual_length = visual_length };
+}
+
+int loc_compare(Loc a, Loc b) {
     // A localização com o menor número de linha é a menor
     if(a.line < b.line) return -1;
     if(a.line > b.line) return 1;

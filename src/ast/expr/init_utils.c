@@ -27,7 +27,7 @@ Expr *expr_logico_new(ExprArena *expr_arena, bool logico) {
     return expr;
 }
 
-Expr *expr_texto_new(ExprArena *expr_arena, const StringView *texto) {
+Expr *expr_texto_new(ExprArena *expr_arena, StringView texto) {
     Expr *expr = expr_new(expr_arena, EXPR_texto);
     expr->as.texto = texto;
     return expr;

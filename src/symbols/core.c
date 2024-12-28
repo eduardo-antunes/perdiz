@@ -1,19 +1,19 @@
 #include "memory.h"
 
 #include "tipos/core.h"
-#include "strings/core.h"
+#include "strings/view.h"
 #include "symbols/core.h"
 
 // Um símbolo pode ser descrito por seu nome e seu tipo. No entanto, dois
 // símbolos podem ser iguais em ambos os aspectos e serem ainda distintos, o
 // que é traduzido em IDs diferentes
 typedef struct sym {
-    const StringView *name; // internalizado
+    StringView name;
     Tipo tipo;
 } Symbol;
 
 // Inicializa um símbolo
-static void sym_init(Symbol *sym, const StringView *name, Tipo tipo) {
+static void sym_init(Symbol *sym, StringView name, Tipo tipo) {
     sym->name = name;
     sym->tipo = tipo;
 }
@@ -31,7 +31,7 @@ void sym_table_free(SymTable *table) {
     sym_table_init(table);
 }
 
-SymbolId sym_table_push(SymTable *table, const StringView *name, Tipo tipo) {
+SymbolId sym_table_push(SymTable *table, StringView name, Tipo tipo) {
     if(table->count + 1 > table->capacity) {
         int64_t cap = (table->capacity == 0) ?
             INITIAL_CAP : table->capacity * GROWTH_FACTOR;
@@ -47,8 +47,8 @@ SymbolId sym_table_push(SymTable *table, const StringView *name, Tipo tipo) {
 #undef GROWTH_FACTOR
 
 // Retorna o nome de um símbolo dado seu ID
-const StringView *sym_table_get_name(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count) return NULL;
+StringView sym_table_get_name(const SymTable *table, SymbolId id) {
+    if(id < 0 || id >= table->count) return string_view_from_parts(NULL, 0);
     return table->contents[id].name;
 }
 

@@ -29,7 +29,7 @@ static void expr_data_init(ExprData *data, Loc loc) {
     data->loc = loc;
 }
 
-Expr *sym_expr(ParseState *p, ExprData *data) {
+Expr *parse_sym(ParseState *p, ExprData *data) {
     switch(p->current_tok.tipo) {
         case TOK_ident: data->is_const = false; break;
         case TOK_const: data->is_const = true; break;
@@ -48,7 +48,7 @@ Expr *sym_expr(ParseState *p, ExprData *data) {
 
     data->loc = p->current_tok.loc;
     parse_advance_tok(p); // consome o token do símbolo
-    return expr_sym_new(&p->expr_ar, sym);
+    return expr_sym_new(&p->exprs, sym);
 }
 
 // Processa um literal vetorial
@@ -61,7 +61,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     data->loc = open_square; // localização inicial
     parse_advance_tok(p);    // consome '['
 
-    Expr *expr = expr_vetor_new(&p->expr_ar);
+    Expr *expr = expr_vetor_new(&p->exprs);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
@@ -111,7 +111,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_get(&p->tipo_ar, interno, n);
+    data->tipo = tipo_vetor_get(&p->tipos, interno, n);
     return expr;
 }
 
@@ -146,27 +146,27 @@ static Expr *primary_expr(ParseState *p, ExprData *data) {
     switch(p->current_tok.tipo) {
         // Os tipos mais sofisticados de expressões primárias tem suas próprias
         // funções de processamento dedicadas
-        case TOK_ident: return sym_expr(p, data);
-        case TOK_const: return sym_expr(p, data);
+        case TOK_ident: return parse_sym(p, data);
+        case TOK_const: return parse_sym(p, data);
         case TOK_open_paren: return paren_expr(p, data);
         case TOK_open_square: return vetor_expr(p, data);
 
         // Literais simples e erros são tratados aqui mesmo
         case TOK_inteiro:
             data->tipo = tipo_simples_get(TIPO_inteiro);
-            expr = expr_inteiro_new(&p->expr_ar, p->scan.last_integral);
+            expr = expr_inteiro_new(&p->exprs, p->scan.last_integral);
             break;
         case TOK_real:
             data->tipo = tipo_simples_get(TIPO_real);
-            expr = expr_real_new(&p->expr_ar, p->scan.last_real);
+            expr = expr_real_new(&p->exprs, p->scan.last_real);
             break;
         case TOK_logico:
             data->tipo = tipo_simples_get(TIPO_logico);
-            expr = expr_logico_new(&p->expr_ar, p->scan.last_integral != 0);
+            expr = expr_logico_new(&p->exprs, p->scan.last_integral != 0);
             break;
         case TOK_texto:
             data->tipo = tipo_simples_get(TIPO_texto);
-            expr = expr_texto_new(&p->expr_ar, p->scan.last_texto);
+            expr = expr_texto_new(&p->exprs, p->scan.last_texto);
             break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
@@ -234,7 +234,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     else data->tipo = rhs_dat.tipo;
 
     loc_extend(&data->loc, rhs_dat.loc);
-    return expr_unaria_new(&p->expr_ar, op, rhs);
+    return expr_unaria_new(&p->exprs, op, rhs);
 }
 
 // Tabela de precedência de operadores binários. Quanto maior o número, maior
@@ -383,7 +383,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         }
         // Verificação estática de tipos e finalização
         bin_check_types(p->diagnostics, lhs_dat, op, &rhs_dat);
-        lhs = expr_binaria_new(&p->expr_ar, lhs, op, rhs);
+        lhs = expr_binaria_new(&p->exprs, lhs, op, rhs);
         loc_extend(&loc, rhs_dat.loc);
         lhs_dat->loc = loc;
     }

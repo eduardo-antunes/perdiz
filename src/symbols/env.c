@@ -45,7 +45,7 @@ void env_exit_current_scope(Env *env) {
     env->count -= 1;
 }
 
-SymbolId env_declare(Env *env, const StringView *name, Tipo tipo) {
+SymbolId env_declare(Env *env, StringView name, Tipo tipo) {
     if(env->count == 0) env_enter_new_scope(env);
     scope_insert(&env->scope_stack[env->count - 1], name, env->next_sym);
     // A inserção do símbolo na tabela associa um ID sequencial ao nome
@@ -54,7 +54,7 @@ SymbolId env_declare(Env *env, const StringView *name, Tipo tipo) {
     return env->next_sym++;
 }
 
-SymbolId env_resolve(const Env *env, const StringView *name) {
+SymbolId env_resolve(const Env *env, StringView name) {
     if(env->count == 0) return NO_SYMBOL;
     // Percorremos a pilha do topo (escopo mais interno) à base (escopo mais
     // externo) checando se a amarração existe
@@ -67,7 +67,7 @@ SymbolId env_resolve(const Env *env, const StringView *name) {
     return NO_SYMBOL; // não encontrado
 }
 
-SymbolId env_resolve_current(const Env *env, const StringView *name) {
+SymbolId env_resolve_current(const Env *env, StringView name) {
     if(env->count == 0) return NO_SYMBOL; // vazio
     return scope_get(&env->scope_stack[env->count - 1], name);
 }

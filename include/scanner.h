@@ -7,26 +7,26 @@
 #include "unicode.h"
 #include "diagnostics/vec.h"
 
-#include "strings/core.h"
+#include "strings/view.h"
 #include "strings/repo.h"
 
 #define END '\0'
 
 // Estado da análise léxica
 typedef struct {
-    StringRepo *strings; // para strings e identificadores
+    // Referências para estruturas que existem externamente
+    StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão de diagnósticos
 
-    const char *start; // aponta para o primeiro caracte do token
-    size_t length; // tamanho do token atual, em bytes
-
-    size_t line; // linha atual
+    const char *start;   // aponta para o primeiro caracte do token
+    size_t length;       // tamanho do token atual, em bytes
+    size_t line;         // linha atual
     size_t col, end_col; // colunas de início e fim do token atual
 
     // Valores concretos associados aos últimos tokens literais processados
-    const StringView *last_texto; // internalizado
     double last_real;
     uint64_t last_integral;
+    StringView last_texto;
 } ScanState;
 
 // Interface -------------------------------------------------------------------
@@ -38,10 +38,10 @@ void scan_init(ScanState *s, StringRepo *strings,
 // avançando o scaneamento no processo
 Token scan_get_token(ScanState *s);
 
+// Utilitários privados --------------------------------------------------------
+
 // Retorna o texto do último token emitido
 StringView scan_get_text(const ScanState *s);
-
-// Utilitários privados --------------------------------------------------------
 
 // Avança o escaneamento para o próximo codepoint, retornando o primeiro
 // caractere consumido no avanço

@@ -2,13 +2,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "loc.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
 
 #include "strings/repo.h"
-#include "strings/core.h"
-
+#include "strings/view.h"
 #include "diagnostics/init_utils.h"
 
 // Útil para tokens que começam da mesma forma
@@ -76,11 +76,11 @@ Token scan_get_token(ScanState *s) {
     return scan_make_token(s, TOK_erro);
 }
 
-StringView scan_get_text(const ScanState *s) {
-    return (StringView) { .text = s->start, .length = s->length };
-}
-
 // Utilitários privados --------------------------------------------------------
+
+StringView scan_get_text(const ScanState *s) {
+    return string_view_from_parts(s->start, s->length);
+}
 
 char scan_advance(ScanState *s) {
     char ch = scan_peek(s);
@@ -113,8 +113,7 @@ ch32 scan_peek32(ScanState *s) {
 }
 
 Loc scan_loc(const ScanState *s) {
-    int len = s->end_col - s->col;
-    return (Loc) { .line = s->line, .col = s->col, .visual_length = len };
+    return loc_from_parts(s->line, s->col, s->end_col - s->col);
 }
 
 Token scan_make_token(const ScanState *s, TipoToken tok) {

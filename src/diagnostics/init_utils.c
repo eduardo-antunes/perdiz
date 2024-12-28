@@ -90,21 +90,21 @@ void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
 
 // -----------------------------------------------------------------------------
 
-void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, StringView name,
         bool is_const) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_undefined_ref);
     d->as.sym_err.name = name;
     d->as.sym_err.is_const = is_const;
 }
 
-void diag_redeclaration(DiagnosticVec *vec, Loc loc, const StringView *name,
+void diag_redeclaration(DiagnosticVec *vec, Loc loc, StringView name,
         bool is_const) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
     d->as.sym_err.name = name;
     d->as.sym_err.is_const = is_const;
 }
 
-void diag_const_atrib(DiagnosticVec *vec, Loc loc, const StringView *name) {
+void diag_const_atrib(DiagnosticVec *vec, Loc loc, StringView name) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_const_atrib);
     d->as.sym_err.name = name;
     d->as.sym_err.is_const = true;

@@ -2,7 +2,7 @@
 
 #include "colors.h"
 #include "operators.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
 #include "ast/expr/core.h"
 #include "ast/pretty_print/core.h"
@@ -21,8 +21,8 @@ void expr_logico_print(const Expr *expr, int level) {
 }
 
 void expr_texto_print(const Expr *expr, int level) {
-    const StringView *str = expr->as.texto;
-    if(str != NULL) printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(*str));
+    StringView str = expr->as.texto;
+    if(str.text != NULL) printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(str));
     else printf("<string-nula>\n");
 }
 

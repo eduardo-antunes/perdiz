@@ -5,7 +5,7 @@
 // inicialização de diagnósticos
 
 #include "tokens.h"
-#include "strings/core.h"
+#include "strings/view.h"
 #include "diagnostics/core.h"
 
 typedef struct diag_vec DiagnosticVec;
@@ -38,10 +38,10 @@ void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
 
 // -----------------------------------------------------------------------------
 
-void diag_undefined_ref(DiagnosticVec *vec, Loc loc, const StringView *name,
+void diag_undefined_ref(DiagnosticVec *vec, Loc loc, StringView name,
         bool is_const);
 
-void diag_redeclaration(DiagnosticVec *vec, Loc loc, const StringView *name,
+void diag_redeclaration(DiagnosticVec *vec, Loc loc, StringView name,
         bool is_const);
 
-void diag_const_atrib(DiagnosticVec *vec, Loc loc, const StringView *name);
+void diag_const_atrib(DiagnosticVec *vec, Loc loc, StringView name);
