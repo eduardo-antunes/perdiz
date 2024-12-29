@@ -125,6 +125,7 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
     // Por enquanto, ignoramos o tipo de bloco. Mas isso vai ser relevante no
     // futuro, pois nem toda instrução é válida em todo lugar
     switch(p->current_tok.tipo) {
+        case TOK_se   : return parse_se(p);
         case TOK_seja : return seja(p);
         case TOK_ident: return ident_stmt(p);
         case TOK_const: return ident_stmt(p); // erro, sempre
@@ -140,7 +141,8 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
 Stmt *parse_block(ParseState *p, TipoBloco bloco) {
     Stmt *statements = stmt_block_new(&p->stmts);
 
-    // Caso o bloco não seja global, deve começar com '{'
+    // Caso o bloco não seja global, deve começar com '{' e iniciar um novo
+    // escopo para amarrações próprias
     if(bloco != BLOCO_GLOBAL) {
         if(p->current_tok.tipo != TOK_open_curly) {
             if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
@@ -149,6 +151,7 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
             return NULL;
         }
         parse_advance_tok(p); // consome '{'
+        env_enter_new_scope(&p->env);
     }
     while(p->current_tok.tipo != TOK_end && (bloco == BLOCO_GLOBAL
                 || p->current_tok.tipo != TOK_close_curly)) {
@@ -161,7 +164,7 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
         // Adicionamos a nova instrução à lista
         generic_vec_push(statements->as.block, stmt);
     }
-    // Caso o bloco não seja global, deve encerrar com '}'
+    // Caso o bloco não seja global, deve encerrar com '}' e fechar o escopo
     if(bloco != BLOCO_GLOBAL) {
         if(p->current_tok.tipo != TOK_close_curly) {
             if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
@@ -170,6 +173,7 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
             return NULL;
         }
         parse_advance_tok(p); // consome '}'
+        env_exit_current_scope(&p->env);
     }
     return statements;
 }

@@ -20,7 +20,7 @@ void scope_free(Scope *s);
 
 // Retorna o símbolo correspondente ao nome dado ou NO_SYMBOL, caso a devida
 // amarração não exista nesse escopo
-SymbolId scope_get(const Scope *s, StringView name);
+SymbolId scope_get(Scope *s, StringView name);
 
 // Insere uma amarração em um escopo
 void scope_insert(Scope *s, StringView name, SymbolId sym);

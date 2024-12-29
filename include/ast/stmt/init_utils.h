@@ -15,3 +15,6 @@ Stmt *stmt_block_new(StmtArena *stmt_arena);
 Stmt *stmt_seja_new(StmtArena *stmt_arena, SymbolId sym, Expr *init_expr);
 
 Stmt *stmt_atrib_new(StmtArena *stmt_arena, SymbolId sym, Expr *expr);
+
+Stmt *stmt_se_new(StmtArena *stmt_arena, Expr *condition, Stmt *then_do,
+    Stmt *else_do);

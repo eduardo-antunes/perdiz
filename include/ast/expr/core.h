@@ -7,7 +7,7 @@
 
 #include "utils/vec.h"
 #include "symbols/core.h"
-#include "strings/core.h"
+#include "strings/view.h"
 
 #include "operators.h"
 
@@ -28,24 +28,27 @@ typedef enum {
     NUM_EXPR,
 } TipoExpr;
 
+typedef struct {
+    struct expr *rhs;
+    UnOp op;
+} ExprUnaria;
+
+typedef struct {
+    struct expr *lhs, *rhs;
+    BinOp op;
+} ExprBinaria;
+
 typedef struct expr {
     union {
         uint64_t inteiro;
         double real;
         bool logico;
-        StringView texto; // string internalizada
+        StringView texto;    // string internalizada
         SymbolId sym;
-        GenericVec *vetor;
 
-        struct {
-            struct expr *rhs;
-            UnOp op;
-        } unaria;
-
-        struct {
-            struct expr *lhs, *rhs;
-            BinOp op;
-        } binaria;
+        GenericVec *vetor;   // ponteiros para expressões
+        ExprUnaria unaria;
+        ExprBinaria binaria;
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;

@@ -58,6 +58,9 @@ bool tipo_compat(Tipo t0, Tipo t1);
 // O tipo dado é um tipo simples específico?
 bool tipo_simples_eq(Tipo tipo, TipoSimples t);
 
+// O tipo dado é compatível com um tipo simples específico?
+bool tipo_simples_compat(Tipo tipo, TipoSimples t);
+
 // O tipo dado é numérico (i.e. inteiro ou real)?
 bool tipo_num(Tipo tipo);
 

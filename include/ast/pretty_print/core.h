@@ -4,6 +4,8 @@
 // depuração da análise sintática. Utiliza um formato simplificado para não
 // complicar demais a lógica de impressão
 
+void print_indent(int level);
+
 typedef struct expr Expr;
 typedef void (*ExprPrinter)(const Expr *, int); // impressores de expressão
 

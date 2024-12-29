@@ -39,6 +39,15 @@ bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
     return tipo.as.simples == t;
 }
 
+bool tipo_simples_compat(Tipo tipo, TipoSimples t) {
+    if(tipo.cat != CAT_simples) return false;
+    if(tipo.as.simples == TIPO_invalido
+            || t == TIPO_invalido) return true;
+    if(tipo.as.simples == TIPO_inteiro
+            && t == TIPO_real) return true;
+    return tipo.as.simples == t;
+}
+
 bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro

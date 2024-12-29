@@ -81,3 +81,6 @@ Tipo parse_tipo(ParseState *p);
 
 // Processa um bloco de instruções
 Stmt *parse_block(ParseState *p, TipoBloco bloco);
+
+// Processa uma cadeia se-senão
+Stmt *parse_se(ParseState *p);

@@ -77,7 +77,8 @@ void scope_free(Scope *s) {
     scope_init(s);
 }
 
-SymbolId scope_get(const Scope *s, StringView name) {
+SymbolId scope_get(Scope *s, StringView name) {
+    if(s->capacity == 0) alloc(s);
     size_t index = find_index(s->bindings, s->capacity, name);
     if(s->bindings[index].name.text == NULL) return NO_SYMBOL;
     return s->bindings[index].sym;

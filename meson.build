@@ -59,9 +59,10 @@ sources = files(
   'src/tipos/arena.c' ,
 
   # Análise sintática
-  'src/parser/core.c' ,
-  'src/parser/expr.c' ,
-  'src/parser/stmt.c' ,
+  'src/parser/core.c'         ,
+  'src/parser/expr.c'         ,
+  'src/parser/stmt.c'         ,
+  'src/parser/conditionals.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

@@ -20,7 +20,7 @@ Stmt *stmt_block_new(StmtArena *stmt_arena) {
 Stmt *stmt_seja_new(StmtArena *stmt_arena, SymbolId sym, Expr *init_expr) {
     Stmt *s = stmt_new(stmt_arena, STMT_seja);
     s->as.seja.sym = sym;
-    s->as.seja.init_expr = init_expr;
+    s->as.seja.expr = init_expr;
     return s;
 }
 
@@ -28,5 +28,14 @@ Stmt *stmt_atrib_new(StmtArena *stmt_arena, SymbolId sym, Expr *expr) {
     Stmt *s = stmt_new(stmt_arena, STMT_atrib);
     s->as.atrib.sym = sym;
     s->as.atrib.expr = expr;
+    return s;
+}
+
+Stmt *stmt_se_new(StmtArena *stmt_arena, Expr *condition, Stmt *then_do,
+    Stmt *else_do) {
+    Stmt *s = stmt_new(stmt_arena, STMT_se);
+    s->as.se.condition = condition;
+    s->as.se.then_do = then_do;
+    s->as.se.else_do = else_do;
     return s;
 }

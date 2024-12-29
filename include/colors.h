@@ -1,7 +1,7 @@
 #pragma once
 
-// Códigos de cor de terminais ANSI, para impressão colorida. Usado
-// principalmente na impressão de diagnósticos
+// Define códigos de cores e macros auxiliares para uma impressão mais rica e
+// agradável em terminais que seguem o padrão ANSI (basicamente todos)
 
 #define RED    "\033[1;31m"
 #define GREEN  "\033[1;32m"
