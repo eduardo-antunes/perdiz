@@ -2,7 +2,7 @@
 
 #include "memory.h"
 #include "utils/vec.h"
-#include "utils/arena.h"
+#include "utils/vec_arena.h"
 
 typedef struct vec_reg {
     struct vec_reg *next;

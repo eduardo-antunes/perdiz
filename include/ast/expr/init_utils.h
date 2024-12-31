@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "operators.h"
+#include "utils/vec.h"
 #include "symbols/core.h"
 #include "strings/view.h"
 
@@ -27,7 +28,7 @@ Expr *expr_texto_new(ExprArena *expr_arena, StringView text);
 
 Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym);
 
-Expr *expr_vetor_new(ExprArena *expr_arena);
+Expr *expr_vetor_new(ExprArena *expr_arena, GenericVec *elems);
 
 Expr *expr_unaria_new(ExprArena *expr_arena, UnOp op, Expr *rhs);
 

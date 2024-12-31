@@ -18,6 +18,7 @@
 #include "tipos/arena.h"
 #include "tipos/core.h"
 
+#include "utils/vec_arena.h"
 #include "utils/vec.h"
 
 // Expressões primárias --------------------------------------------------------
@@ -61,7 +62,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     data->loc = open_square; // localização inicial
     parse_advance_tok(p);    // consome '['
 
-    Expr *expr = expr_vetor_new(&p->exprs);
+    GenericVec *elems = vec_arena_new(&p->vecs);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
@@ -78,8 +79,8 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         ExprData val_dat;
         Expr *val = parse_expr(p, &val_dat);
         if(val == NULL) return NULL;
-        // Adicionamos a expressão ao vetor de ponteiros da expressão vetorial
-        generic_vec_push(expr->as.vetor, val);
+        generic_vec_push(elems, val);
+
         if(n == 0) {
             // O primeiro valor do vetor define qual tipo será esperado dos
             // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
@@ -112,7 +113,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
     data->tipo = tipo_vetor_get(&p->tipos, interno, n);
-    return expr;
+    return expr_vetor_new(&p->exprs, elems);
 }
 
 // Processa uma expressão entre parênteses

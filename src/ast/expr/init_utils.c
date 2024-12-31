@@ -1,3 +1,6 @@
+#include "operators.h"
+#include "utils/vec.h"
+
 #include "ast/expr/core.h"
 #include "ast/expr/arena.h"
 #include "ast/expr/init_utils.h"
@@ -39,9 +42,9 @@ Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym) {
     return expr;
 }
 
-Expr *expr_vetor_new(ExprArena *expr_arena) {
+Expr *expr_vetor_new(ExprArena *expr_arena, GenericVec *elems) {
     Expr *expr = expr_new(expr_arena, EXPR_vetor);
-    expr->as.vetor = expr_arena_new_vec(expr_arena);
+    expr->as.vetor = elems;
     return expr;
 }
 

@@ -14,8 +14,8 @@ sources = files(
   'src/loc.c'       ,
 
   # Utilitários genéricos
-  'src/utils/vec.c'   ,
-  'src/utils/arena.c' ,
+  'src/utils/vec.c'       ,
+  'src/utils/vec_arena.c' ,
 
   # Análise léxica
   'src/scanner/core.c'        ,

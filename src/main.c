@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ast/pretty_print/core.h"
-#include "diagnostics/pretty_print/core.h"
 #include "diagnostics/vec.h"
+#include "diagnostics/pretty_print/core.h"
+#include "ast/pretty_print.h"
 
 #include "debug.h"
 #include "parser.h"

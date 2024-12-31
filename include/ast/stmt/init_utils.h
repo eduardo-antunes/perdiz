@@ -4,13 +4,15 @@
 // instruções em uma arena específica. Bem conveniente
 
 #include <stddef.h>
+
+#include "utils/vec.h"
 #include "symbols/core.h"
 
-typedef struct stmt Stmt;
 typedef struct expr Expr;
+typedef struct stmt Stmt;
 typedef struct stmt_arena StmtArena;
 
-Stmt *stmt_block_new(StmtArena *stmt_arena);
+Stmt *stmt_block_new(StmtArena *stmt_arena, GenericVec *statements);
 
 Stmt *stmt_seja_new(StmtArena *stmt_arena, SymbolId sym, Expr *init_expr);
 

@@ -1,3 +1,4 @@
+#include "utils/vec.h"
 #include "symbols/core.h"
 
 #include "ast/expr/core.h"
@@ -11,9 +12,9 @@ static Stmt *stmt_new(StmtArena *stmt_arena, TipoStmt tipo) {
     return s;
 }
 
-Stmt *stmt_block_new(StmtArena *stmt_arena) {
+Stmt *stmt_block_new(StmtArena *stmt_arena, GenericVec *statements) {
     Stmt *s = stmt_new(stmt_arena, STMT_block);
-    s->as.block = stmt_arena_new_vec(stmt_arena);
+    s->as.block = statements;
     return s;
 }
 

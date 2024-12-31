@@ -1,43 +1,38 @@
 #include <stddef.h>
-#include "colors.h"
+#include <stdio.h>
+
+#include "ansi.h"
+#include "symbols/core.h"
 
 #include "ast/stmt/core.h"
-#include "ast/pretty_print/core.h"
-#include "ast/pretty_print/stmt_printers.h"
+#include "ast/pretty_print.h"
 
-void stmt_block_print(const Stmt *stmt, int level) {
+void stmt_block_print(const Stmt *stmt, int n) {
+    int inc = (n > 0) ? 1 : 0;
+    if(n > 0) printf(COLOR_ast "faça:\n" COLOR_reset);
     for(size_t i = 0; i < stmt->as.block->count; ++i)
-        stmt_pretty_print_with((Stmt *) stmt->as.block->contents[i], level);
+        stmt_pretty_print_with((Stmt *) stmt->as.block->contents[i], n + inc);
 }
 
-void stmt_seja_print(const Stmt *stmt, int level) {
-    print_indent(level);
-    printf("%sseja%s $" SYM_FMT "%s:%s\n", BLUE, RESET,
-            stmt->as.seja.sym, BLUE, RESET);
-    expr_pretty_print_with(stmt->as.seja.expr, level + 1);
+void stmt_seja_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "seja " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.seja.sym);
+    expr_pretty_print_with(stmt->as.seja.expr, n + 1);
 }
 
-void stmt_atrib_print(const Stmt *stmt, int level) {
-    print_indent(level);
-    printf("%satribui%s $" SYM_FMT "%s:%s\n", BLUE, RESET,
-            stmt->as.atrib.sym, BLUE, RESET);
-    expr_pretty_print_with(stmt->as.atrib.expr, level + 1);
+void stmt_atrib_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "atribui " COLOR_reset);
+    if(stmt->as.atrib.sym != NO_SYMBOL) printf("$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.seja.sym);
+    else printf("<símbolo-nulo>\n");
+    expr_pretty_print_with(stmt->as.seja.expr, n + 1);
 }
 
-static void print_title(const char *title, int level) {
-    print_indent(level);
-    printf("%s%s:%s\n", BLUE, title, RESET);
-}
+void stmt_se_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "se:\n" COLOR_reset);
+    expr_pretty_print_with(stmt->as.se.condition, n + 1);
+    stmt_pretty_print_with(stmt->as.se.then_do, n + 1);
 
-void stmt_se_print(const Stmt *stmt, int level) {
-    print_title("se", level);
-    expr_pretty_print_with(stmt->as.se.condition, level + 1);
-
-    print_title("então", level);
-    stmt_pretty_print_with(stmt->as.se.then_do, level + 1);
-
-    if(stmt->as.se.else_do != NULL) {
-        print_title("senão", level);
-        stmt_pretty_print_with(stmt->as.se.else_do, level + 1);
-    }
+    if(stmt->as.se.else_do != NULL)
+        stmt_pretty_print_with(stmt->as.se.else_do, n + 1);
 }

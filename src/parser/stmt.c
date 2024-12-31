@@ -17,6 +17,7 @@
 #include "ast/stmt/arena.h"
 #include "ast/stmt/init_utils.h"
 
+#include "utils/vec_arena.h"
 #include "utils/vec.h"
 
 // Processa uma declaração de variável/constante
@@ -139,7 +140,7 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
 }
 
 Stmt *parse_block(ParseState *p, TipoBloco bloco) {
-    Stmt *statements = stmt_block_new(&p->stmts);
+    GenericVec *statements = vec_arena_new(&p->vecs);
 
     // Caso o bloco não seja global, deve começar com '{' e iniciar um novo
     // escopo para amarrações próprias
@@ -162,10 +163,11 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
             continue; // passamos para a próxima
         }
         // Adicionamos a nova instrução à lista
-        generic_vec_push(statements->as.block, stmt);
+        generic_vec_push(statements, stmt);
     }
     // Caso o bloco não seja global, deve encerrar com '}' e fechar o escopo
     if(bloco != BLOCO_GLOBAL) {
+        env_exit_current_scope(&p->env);
         if(p->current_tok.tipo != TOK_close_curly) {
             if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
                     TOK_close_curly);
@@ -173,9 +175,8 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
             return NULL;
         }
         parse_advance_tok(p); // consome '}'
-        env_exit_current_scope(&p->env);
     }
-    return statements;
+    return stmt_block_new(&p->stmts, statements);
 }
 
 Stmt *parse_prog(ParseState *p) {

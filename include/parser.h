@@ -8,10 +8,10 @@
 #include "ast/expr/core.h"
 #include "ast/stmt/core.h"
 
-#include "utils/arena.h"
 #include "tipos/arena.h"
 #include "ast/expr/arena.h"
 #include "ast/stmt/arena.h"
+#include "utils/vec_arena.h"
 
 #include "strings/repo.h"
 #include "diagnostics/vec.h"

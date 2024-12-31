@@ -1,9 +1,9 @@
 #include <assert.h>
 #include <stddef.h>
 
-#include "colors.h"
+#include "ansi.h"
+#include "strings/view.h"
 #include "strings/lines.h"
-#include "strings/core.h"
 
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
@@ -33,10 +33,12 @@ const char *title_sev[] = {
 
 // Fornece a cor correspondente a um grau de severidade
 const char *color_sev[] = {
-    [ SEV_error   ] = RED    ,
-    [ SEV_warning ] = YELLOW ,
-    [ SEV_hint    ] = GREEN  ,
+    [ SEV_error   ] = COLOR_bright_red    ,
+    [ SEV_warning ] = COLOR_bright_yellow ,
+    [ SEV_hint    ] = COLOR_bright_green  ,
 };
+
+// -----------------------------------------------------------------------------
 
 // Fornece o número de dígitos de um inteiro
 static size_t num_digits(size_t n) {
@@ -48,8 +50,10 @@ static size_t num_digits(size_t n) {
     return digits;
 }
 
-// Macro simples para impressão repetida do mesmo caractere
-#define PRINT(f, n, ch) for(size_t _i = 0; _i < (n); ++_i) fputc(ch, f)
+// Imprime um caracte n vezes. Bem simples
+static inline void repeat(size_t n, char ch) {
+    for(size_t i = 0; i < n; ++i) fputc(ch, stderr);
+}
 
 // Função geral para a impressão de diagnósticos
 static void diagnostic_print(const Diagnostic *d, const char *filename,
@@ -58,11 +62,11 @@ static void diagnostic_print(const Diagnostic *d, const char *filename,
     const char *color = color_sev[d->severity];
 
     // [!] <título>: <mensagem do diagnóstico concreto>
-    fprint_color(stderr, color, "[!] %s: ", title);
+    eprintf("%s[!] %s: " COLOR_reset, color, title);
     print_diag[d->tipo](d);
 
     // --> No arquivo <nome>, linha <num_linha>, coluna <num>
-    fputs_color(stderr, color, "\n--> ");
+    eprintf("\n%s--> " COLOR_reset, color);
     eprintf("No arquivo %s, linha %zu, coluna %zu\n",
             filename, d->loc.line, d->loc.col);
 
@@ -70,12 +74,11 @@ static void diagnostic_print(const Diagnostic *d, const char *filename,
     // alinhado? Isso depende do tamanho do número da linha
     size_t align = num_digits(d->loc.line) + 2;
 
-    // '|'
-    PRINT(stderr, align, ' ');
-    fputs_color(stderr, color, "|\n");
+    repeat(align, ' ');
+    eprintf("%s|\n" COLOR_reset, color);
 
     // <num_linha> | <linha>
-    fprint_color(stderr, color, " %zu | ", d->loc.line);
+    eprintf("%s %zu | " COLOR_reset, color, d->loc.line);
     line_iter_goto(source_lines, d->loc.line);
     StringView line = line_iter_view(source_lines);
     eprintf(STR_VIEW_FMT, STR_VIEW_ARG(line));
@@ -83,15 +86,14 @@ static void diagnostic_print(const Diagnostic *d, const char *filename,
     if(!string_view_endswith_newline(line))
         eprintf("\n");
 
-    // '|'
-    PRINT(stderr, align, ' ');
-    fputs_color(stderr, color, "|");
+    repeat(align, ' ');
+    eprintf("%s|" COLOR_reset, color);
 
     // Sublinhado da parte exata que causou o problema
-    PRINT(stderr, d->loc.col, ' ');
+    repeat(d->loc.col, ' ');
     eprintf("%s", color);
-    PRINT(stderr, d->loc.visual_length, '~');
-    eprintf("%s\n", RESET);
+    repeat(d->loc.visual_length, '~');
+    eprintf("\n" COLOR_reset);
 
     // Opcionalmente, uma sugestão abaixo de tudo isso
     DiagPrinter suggest = suggest_diag[d->tipo];
@@ -100,8 +102,6 @@ static void diagnostic_print(const Diagnostic *d, const char *filename,
         eprintf("\n");
     }
 }
-
-#undef PRINT
 
 // Interface pública -----------------------------------------------------------
 

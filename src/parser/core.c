@@ -1,7 +1,7 @@
-#include "utils/arena.h"
 #include "tipos/arena.h"
 #include "ast/stmt/arena.h"
 #include "ast/expr/arena.h"
+#include "utils/vec_arena.h"
 
 #include "strings/repo.h"
 #include "symbols/core.h"
@@ -15,14 +15,12 @@
 
 void parse_init(ParseState *p, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code) {
-    // Referências para estruturas externas
     p->strings = strings;
     p->diagnostics = diagnostics;
 
-    // Alocadores de memória
     vec_arena_init(&p->vecs);
-    expr_arena_init(&p->exprs, &p->vecs);
-    stmt_arena_init(&p->stmts, &p->vecs);
+    expr_arena_init(&p->exprs);
+    stmt_arena_init(&p->stmts);
     tipo_arena_init(&p->tipos);
 
     scan_init(&p->scan, strings, diagnostics, source_code);
