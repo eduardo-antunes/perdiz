@@ -32,7 +32,7 @@ void string_push(String *str, char ch) {
 }
 
 void string_push_n(String *str, const char *text, int n) {
-    string_push_view(str, (StringView) { .text = text, .len = n });
+    string_push_view(str, string_view_from_parts(text, n));
 }
 
 void string_push_str(String *str, const char *text) {

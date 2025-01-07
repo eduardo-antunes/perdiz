@@ -17,11 +17,7 @@
 #include "ast/stmt/arena.h"
 #include "ast/stmt/init_utils.h"
 
-#include "utils/vec_arena.h"
-#include "utils/vec.h"
-
-// Processa uma declaração de variável/constante
-static Stmt *seja(ParseState *p) {
+Stmt *parse_seja(ParseState *p) {
     parse_advance_tok(p); // consome 'seja'
 
     bool is_const;
@@ -42,7 +38,7 @@ static Stmt *seja(ParseState *p) {
     Tipo tipo_anotado = parse_tipo(p); // potencial anotação de tipo
 
     if(p->current_tok.tipo != TOK_equal) {
-        if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
+        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
                 TOK_equal);
         p->panic = true;
         return NULL;
@@ -53,10 +49,10 @@ static Stmt *seja(ParseState *p) {
     Expr *expr = parse_expr(p, &expr_data);
     if(expr == NULL) return NULL; // malformação sintática
     // Checamos se o tipo é compatível com o tipo anotado
-    if(!tipo_compat(tipo_anotado, expr_data.tipo)) {
-        diag_unexpected_type2(p->diagnostics, expr_data.loc, expr_data.tipo,
+    if(!tipo_contains(tipo_anotado, expr_data.tipo)) {
+        diag_unexpected_type(p->diagnostics, expr_data.loc, expr_data.tipo,
                 tipo_anotado);
-        expr_data.tipo = TIPO_NULO; // para indicar o erro
+        expr_data.tipo = TIPO_INVAL; // para indicar o erro
     }
 
     if(!expr_data.is_const && is_const)
@@ -67,7 +63,7 @@ static Stmt *seja(ParseState *p) {
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração
-    sym = env_declare(&p->env, name, tipo_invalido(tipo_anotado)
+    sym = env_declare(&p->env, name, tipo_inval(tipo_anotado)
             ? expr_data.tipo : tipo_anotado);
     return stmt_seja_new(&p->stmts, sym, expr);
 }
@@ -82,8 +78,8 @@ static Stmt *atrib(ParseState *p, SymbolId sym, bool err) {
     // Verificação de tipos. Um erro só é reportado se outro já não tiver
     // ocorrido antes mesmo da invocação dessa função
     Tipo esperado = env_get_tipo(&p->env, sym);
-    if(!err && !tipo_compat(esperado, expr_data.tipo)) {
-        diag_unexpected_type2(p->diagnostics, expr_data.loc, expr_data.tipo,
+    if(!err && !tipo_contains(esperado, expr_data.tipo)) {
+        diag_unexpected_type(p->diagnostics, expr_data.loc, expr_data.tipo,
                 esperado);
         return NULL;
     }
@@ -93,7 +89,7 @@ static Stmt *atrib(ParseState *p, SymbolId sym, bool err) {
 
 // Processa uma instrução iniciada por um identificador ou constante
 // Pode ser tanto uma atribuição quanto uma chamada de função
-static Stmt *ident_stmt(ParseState *p) {
+Stmt *parse_ident_stmt(ParseState *p) {
     Token ident_tok = p->current_tok;
     bool is_const = (ident_tok.tipo == TOK_const);
     StringView name = p->scan.last_texto;
@@ -121,91 +117,14 @@ static Stmt *ident_stmt(ParseState *p) {
     }
 }
 
-// Processa uma instrução qualquer, de acordo com o tipo de bloco em que se encontra
-static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
-    // Por enquanto, ignoramos o tipo de bloco. Mas isso vai ser relevante no
-    // futuro, pois nem toda instrução é válida em todo lugar
-    switch(p->current_tok.tipo) {
-        case TOK_se   : return parse_se(p);
-        case TOK_seja : return seja(p);
-        case TOK_ident: return ident_stmt(p);
-        case TOK_const: return ident_stmt(p); // erro, sempre
-
-        default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
-                    "uma instrução qualquer");
-            p->panic = true;
-            return NULL;
-    }
-}
-
-Stmt *parse_block(ParseState *p, TipoBloco bloco) {
-    GenericVec *statements = vec_arena_new(&p->vecs);
-
-    // Caso o bloco não seja global, deve começar com '{' e iniciar um novo
-    // escopo para amarrações próprias
-    if(bloco != BLOCO_GLOBAL) {
-        if(p->current_tok.tipo != TOK_open_curly) {
-            if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
-                    TOK_open_curly);
-            p->panic = true;
-            return NULL;
-        }
-        parse_advance_tok(p); // consome '{'
-        env_enter_new_scope(&p->env);
-    }
-    while(p->current_tok.tipo != TOK_end && (bloco == BLOCO_GLOBAL
-                || p->current_tok.tipo != TOK_close_curly)) {
-        // Processamos cada instrução individual aqui
-        Stmt *stmt = single_stmt(p, bloco);
-        if(stmt == NULL) {
-            parse_sync(p);
-            continue; // passamos para a próxima
-        }
-        // Adicionamos a nova instrução à lista
-        generic_vec_push(statements, stmt);
-    }
-    // Caso o bloco não seja global, deve encerrar com '}' e fechar o escopo
-    if(bloco != BLOCO_GLOBAL) {
-        env_exit_current_scope(&p->env);
-        if(p->current_tok.tipo != TOK_close_curly) {
-            if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
-                    TOK_close_curly);
-            p->panic = true;
-            return NULL;
-        }
-        parse_advance_tok(p); // consome '}'
-    }
-    return stmt_block_new(&p->stmts, statements);
-}
-
-Stmt *parse_prog(ParseState *p) {
-    parse_advance_tok(p); // pega o token inicial
-    return parse_block(p, BLOCO_GLOBAL);
-}
-
-// Retorna o tipo simples apropriado para o token de tipo
-static inline TipoSimples tipo_from_tok(TipoToken tok) {
-    switch(tok) {
-        case TOK_tipo_inteiro: return TIPO_inteiro;
-        case TOK_tipo_real   : return TIPO_real;
-        case TOK_tipo_logico : return TIPO_logico;
-        case TOK_tipo_texto  : return TIPO_texto;
-        default: return TIPO_invalido;
-    }
-}
-
 Tipo parse_tipo(ParseState *p) {
     Loc open_square;
     switch(p->current_tok.tipo) {
         // Anotações de tipo simples -> palavras-chave específicas
-        case TOK_tipo_inteiro:
-        case TOK_tipo_real:
-        case TOK_tipo_logico:
-        case TOK_tipo_texto:
-            parse_advance_tok(p); // consome token de anotação
-            TipoSimples tipo = tipo_from_tok(p->current_tok.tipo);
-            return tipo_simples_get(tipo);
+        case TOK_tipo_inteiro: parse_advance_tok(p); return mk_tipo(TIPO_inteiro);
+        case TOK_tipo_real   : parse_advance_tok(p); return mk_tipo(TIPO_real);
+        case TOK_tipo_logico : parse_advance_tok(p); return mk_tipo(TIPO_logico);
+        case TOK_tipo_texto  : parse_advance_tok(p); return mk_tipo(TIPO_texto);
 
         // Anotação de tipo vetorial
         case TOK_open_square:
@@ -215,10 +134,10 @@ Tipo parse_tipo(ParseState *p) {
             // Futuramente, no entanto, a ideia é permitir qualquer expressão
             // inteira constante positiva
             if(p->current_tok.tipo != TOK_inteiro) {
-                if(!p->panic) diag_unexpected_tok2(p->diagnostics,
+                if(!p->panic) diag_unexpected_tok(p->diagnostics,
                         p->current_tok, TOK_inteiro);
                 p->panic = true;
-                return TIPO_NULO;
+                return TIPO_INVAL;
             }
             uint64_t n = p->scan.last_integral;
             if(n >= (uint64_t) SIZE_MAX) {
@@ -233,17 +152,17 @@ Tipo parse_tipo(ParseState *p) {
                 if(!p->panic) diag_message(p->diagnostics, open_square,
                         SEV_error, "colchete aberto não foi fechado");
                 p->panic = true;
-                return TIPO_NULO;
+                return TIPO_INVAL;
             }
             parse_advance_tok(p); // consome ']'
             // Anotações de vetor podem estar arbitrariamente aninhadas. Por
             // isso, essa função é recursiva
-            return tipo_vetor_get(&p->tipos, parse_tipo(p), (size_t) n);
+            return tipo_vetor_new(&p->tipos, parse_tipo(p), (size_t) n);
 
         default:
             // Anotação possivelmente foi omitida. Cabe ao invocador decidir se
             // isso é aceitável. Note que uma anotação inválida e uma omitida dá
             // basicamente na mesma
-            return TIPO_NULO;
+            return TIPO_INVAL;
     }
 }

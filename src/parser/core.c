@@ -1,17 +1,17 @@
-#include "tipos/arena.h"
-#include "ast/stmt/arena.h"
-#include "ast/expr/arena.h"
-#include "utils/vec_arena.h"
+#include <stdarg.h>
+
+#include "tokens.h"
+#include "scanner.h"
+#include "parser.h"
 
 #include "strings/repo.h"
 #include "symbols/core.h"
 #include "symbols/env.h"
 
-#include "diagnostics/init_utils.h"
-
-#include "tokens.h"
-#include "scanner.h"
-#include "parser.h"
+#include "tipos/arena.h"
+#include "ast/stmt/arena.h"
+#include "ast/expr/arena.h"
+#include "utils/vec_arena.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code) {
@@ -44,39 +44,44 @@ void parse_advance_tok(ParseState *p) {
     while(p->current_tok.tipo == TOK_erro);
 }
 
-void parse_sync(ParseState *p) {
-    if(!p->panic) return; // não estamos em pânico
-    bool ok = false;
-    parse_advance_tok(p); // consome o primeiro token incondicionalmente
-    while(!ok) {
+void parse_sync(ParseState *p, TipoBloco bloco) {
+    // NOTA: possivelmente, uma pilha de tipos de blocos poderiam ser
+    // acrescentada ao estado do processamento sintático. Isso eliminaria a
+    // a necessidade de receber isso como um parâmetro aqui
+    while(p->panic) {
         switch(p->current_tok.tipo) {
-            // Pontos de sincronização que iniciam instruções
+            // Tokens de início e finalização de blocos não globais
             case TOK_open_curly:
-            case TOK_se:
-            case TOK_seja:
-            case TOK_senao:
-            case TOK_escolha:
-            case TOK_caso:
-            case TOK_padrao:
-            case TOK_enquanto:
-            case TOK_estrutura:
-            case TOK_para:
-            case TOK_funcao:
-            case TOK_end:
-                ok = true;
-                break;
-            // Pontos de sincronização que terminam instruções (devem
-            // ser consumidos)
             case TOK_close_curly:
-            case TOK_semi:
-                parse_advance_tok(p);
-                ok = true;
+                if(bloco != BLOCO_GLOBAL) p->panic = false;
+                else parse_advance_tok(p);
                 break;
 
-            // Consome tokens enquanto não chega a um ponto de sincronização
+            // Palavras-chave válidas apenas dentro de blocos de escolha
+            case TOK_caso:
+            case TOK_padrao:
+                if(bloco == BLOCO_ESCOLHA) p->panic = false;
+                else parse_advance_tok(p);
+                break;
+
+            // Esses tokens são aqueles que iniciam instruções individuais de
+            // maneira válida. São uma escolha segura para pontos de
+            // sincronização em todos os tipos de blocos
+            case TOK_seja:
+            case TOK_se:
+            case TOK_escolha:
+            case TOK_enquanto:
+            case TOK_para:
+            case TOK_end:
+                p->panic = false;
+                break;
             default:
                 parse_advance_tok(p);
         }
     }
-    p->panic = false; // sai do pânico
+}
+
+Stmt *parse_prog(ParseState *p) {
+    parse_advance_tok(p); // pega o token inicial
+    return parse_block(p, BLOCO_GLOBAL);
 }

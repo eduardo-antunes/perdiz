@@ -65,7 +65,7 @@ void sym_table_print(const SymTable *table) {
         Tipo tipo = sym_table_get_tipo(table, sym);
         StringView name = sym_table_get_name(table, sym);
         printf(SYM_FMT ": ", sym);
-        tipo_print(stdout, tipo);
+        tipo_fprint(stdout, tipo);
         printf("\t'" STR_VIEW_FMT "'\n", STR_VIEW_ARG(name));
     }
 }

@@ -62,6 +62,7 @@ sources = files(
   'src/parser/core.c'         ,
   'src/parser/expr.c'         ,
   'src/parser/stmt.c'         ,
+  'src/parser/blocks.c'       ,
   'src/parser/conditionals.c' ,
 )
 

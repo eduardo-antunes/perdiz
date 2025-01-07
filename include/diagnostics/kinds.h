@@ -9,38 +9,36 @@
 #include "tipos/core.h"
 #include "strings/view.h"
 
-// Erros de símbolo em geral usam isso
 typedef struct {
     StringView name; // internalizado
     bool is_const;
 } SymbolErr;
 
-// Token inesperado + lista de tokens possíveis
-typedef struct {
-    const TipoToken *expected;
-    size_t num_expected;
-    TipoToken obtained;
-} UnexpectedTok;
+// Tokens inesperados ----------------------------------------------------------
 
-// Token inesperado + token possível
 typedef struct {
     TipoToken expected, obtained;
-} UnexpectedTok2;
+} UnexpectedTok;
 
-// Token inesperado + mensagem sobre possibilidades
+typedef struct {
+    const TipoToken *expected; // estático
+    size_t num_expected;
+    TipoToken obtained;
+} UnexpectedTokVar;
+
+// Possibilidades amplas quanto ao que era esperado
 typedef struct {
     const char *expected_msg;
     TipoToken obtained;
 } UnexpectedTokMsg;
 
-// Tipo inesperado + lista de tipos simples possíveis
-typedef struct {
-    const TipoSimples *expected;
-    size_t num_expected;
-    Tipo obtained;
-} UnexpectedType;
+// Tipos inesperados -----------------------------------------------------------
 
-// Tipo inesperado + tipo específico esperado
 typedef struct {
     Tipo expected, obtained;
-} UnexpectedType2;
+} UnexpectedType;
+
+typedef struct {
+    Tipo obtained;
+    TipoSimples expected;
+} UnexpectedTypeSim;

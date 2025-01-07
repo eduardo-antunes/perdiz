@@ -26,15 +26,13 @@ typedef enum {
     CAT_vetor,
 } Categoria;
 
-typedef struct tipo_vetor TipoVetor; // pré-declaração
-
 // Representação completa de um tipo. Em termos de tamanho, é só um ponteiro
 // + uma etiqueta, o que viabiliza passar valores por cópia
 typedef struct tipo {
     Categoria cat;
     union {
         TipoSimples simples;
-        TipoVetor *vetor;
+        struct tipo_vetor *vetor;
     } as;
 } Tipo;
 
@@ -44,28 +42,24 @@ typedef struct tipo_vetor {
     size_t tamanho;
 } TipoVetor;
 
-#define TIPO_NULO (Tipo){ .cat = CAT_simples, .as.simples = TIPO_invalido }
+#define mk_tipo(t_simples) (Tipo){.cat = CAT_simples, .as.simples = (t_simples)}
+#define TIPO_INVAL mk_tipo(TIPO_invalido)
 
-// Os tipos dados são iguais?
-bool tipo_eq(Tipo t0, Tipo t1);
+// -----------------------------------------------------------------------------
 
-// Os tipos dados são compatíveis? Isto é, quando sujeitos a coersão, eles vem
-// a tornar-se iguais. Também leva em consideração a propriedade do tipo
-// inválido de "desligar" a verificação de tipos. NOTA: considera-se que a
-// coersão seria aplicada a t1, então essa operação não é comutativa
-bool tipo_compat(Tipo t0, Tipo t1);
-
-// O tipo dado é um tipo simples específico?
-bool tipo_simples_eq(Tipo tipo, TipoSimples t);
-
-// O tipo dado é compatível com um tipo simples específico?
-bool tipo_simples_compat(Tipo tipo, TipoSimples t);
-
-// O tipo dado é numérico (i.e. inteiro ou real)?
+// Checa se um tipo é numérico
 bool tipo_num(Tipo tipo);
 
-// O tipo dado é inválido?
-bool tipo_invalido(Tipo tipo);
+// Checa se um tipo é inválido
+bool tipo_inval(Tipo tipo);
 
-// Imprime um tipo de forma legível e compacta
-void tipo_print(FILE *f, Tipo tipo);
+// Checa se um tipo, pensado como um conjunto de valores, contém outro. Outra
+// maneira de pensar nessa operação é que ela avalia se existe uma conversão
+// válida que transforme um valor do segundo tipo em um do primeiro
+bool tipo_contains(Tipo tipo, Tipo contido);
+
+// Igual à função anterior, o primeiro tipo é simples
+bool tipo_contains_s(TipoSimples tipo, Tipo contido);
+
+// Imprime um tipo como é escrito pelo usuário
+void tipo_fprint(FILE *out, Tipo tipo);

@@ -4,6 +4,7 @@
 #include "memory.h"
 #include "strings/hash.h"
 #include "strings/core.h"
+#include "strings/view.h"
 #include "strings/repo.h"
 
 // Aloca um vetor de baldes com baldes vazios
@@ -90,7 +91,7 @@ void string_repo_free(StringRepo *repo) {
     // uma boa?
     for(size_t i = 0; i < repo->capacity; ++i) {
         if(repo->buckets[i].text == NULL) continue;
-        free_mem((void*) repo->buckets[i].text);
+        free_mem((void *) repo->buckets[i].text);
     }
     free_mem(repo->buckets);
     string_repo_init(repo);
@@ -120,9 +121,14 @@ StringView string_repo_get_owned(StringRepo *repo, String str) {
     StringView sv = string_get_view(str);
     uint64_t hash = hash_string_view(sv);
     size_t index = find_index(repo->buckets, repo->capacity, sv, hash);
-    if(repo->buckets[index].text != NULL)
-
+    if(repo->buckets[index].text != NULL) {
+        // A chave já existe no repositório. Isso significa que a alocação de
+        // memória que foi fornecida é desnecessária. Como ela é agora de nossa
+        // propriedade, cabe-nos liberá-la aqui
+        string_free(&str);
         return repo->buckets[index];
+    }
+
     // Não há necessidade de copiar profundamente a string aqui. Simplesmente
     // copiamos ponteiros, assumindo propriedade de uma alocação anterior
     return insert(repo, sv, index, hash);

@@ -1,5 +1,6 @@
-#include "loc.h"
+#include <stddef.h>
 
+#include "loc.h"
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
 #include "diagnostics/kinds.h"
@@ -39,23 +40,23 @@ void diag_invalid_escape(DiagnosticVec *vec, Loc loc, ch32 escape_ch) {
 // -----------------------------------------------------------------------------
 
 void diag_unexpected_tok(DiagnosticVec *vec, Token obtained,
-        const TipoToken *expected, size_t num_expected) {
+        TipoToken expected) {
     Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
             DIAG_unexpected_tok);
     d->as.unexpected_tok = (UnexpectedTok) {
         .expected = expected,
-        .num_expected = num_expected,
         .obtained = obtained.tipo,
     };
 }
 
-void diag_unexpected_tok2(DiagnosticVec *vec, Token obtained,
-    TipoToken expected) {
+void diag_unexpected_tok_var(DiagnosticVec *vec, Token obtained,
+    const TipoToken *expected, size_t num_expected) {
     Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
-            DIAG_unexpected_tok2);
-    d->as.unexpected_tok2 = (UnexpectedTok2) {
-        .obtained = obtained.tipo,
+            DIAG_unexpected_tok_var);
+    d->as.unexpected_tok_var = (UnexpectedTokVar) {
         .expected = expected,
+        .num_expected = num_expected,
+        .obtained = obtained.tipo,
     };
 }
 
@@ -69,23 +70,29 @@ void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
     };
 }
 
+// -----------------------------------------------------------------------------
+
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
-    const TipoSimples *expected, size_t num_expected) {
+    Tipo expected) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type);
     d->as.unexpected_type = (UnexpectedType) {
         .expected = expected,
-        .num_expected = num_expected,
         .obtained = obtained,
     };
 }
 
-void diag_unexpected_type2(DiagnosticVec *vec, Loc loc, Tipo obtained,
-    Tipo expected) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type2);
-    d->as.unexpected_type2 = (UnexpectedType2) {
+void diag_unexpected_type_sim(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    TipoSimples expected) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_sim);
+    d->as.unexpected_type_sim = (UnexpectedTypeSim) {
         .expected = expected,
         .obtained = obtained,
     };
+}
+
+void diag_unexpected_type_num(DiagnosticVec *vec, Loc loc, Tipo obtained) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_num);
+    d->as.unexpected_type_num = obtained;
 }
 
 // -----------------------------------------------------------------------------

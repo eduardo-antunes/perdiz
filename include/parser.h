@@ -30,6 +30,7 @@ typedef struct {
 typedef enum {
     BLOCO_GLOBAL = 0,
     BLOCO_LOCAL,
+    BLOCO_ESCOLHA,
 } TipoBloco;
 
 // Estado da análise sintática
@@ -67,20 +68,28 @@ Stmt *parse_prog(ParseState *p);
 // Avança um token
 void parse_advance_tok(ParseState *p);
 
-// Sincroniza o parser, para recuperação de erros (modo de pânico)
-void parse_sync(ParseState *p);
+// Processa um bloco de instruções
+Stmt *parse_block(ParseState *p, TipoBloco bloco);
+
+// Sincroniza a análise sintática, descartando tokens até encontrar um ponto
+// de sincronização caso um erro tenha ocorrido. Depende do tipo de bloco em
+// que se encontra
+void parse_sync(ParseState *p, TipoBloco bloco);
+
+// Processa uma declaração seja
+Stmt *parse_seja(ParseState *p);
+
+// Processa uma instrução iniciada por identificador
+Stmt *parse_ident_stmt(ParseState *p);
+
+// Processa uma cadeia se-senão
+Stmt *parse_se(ParseState *p);
+
+// Processa uma anotação de tipo
+Tipo parse_tipo(ParseState *p);
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão de referência a uma variável ou constante
 Expr *parse_sym(ParseState *p, ExprData *data);
-
-// Processa uma anotação de tipo
-Tipo parse_tipo(ParseState *p);
-
-// Processa um bloco de instruções
-Stmt *parse_block(ParseState *p, TipoBloco bloco);
-
-// Processa uma cadeia se-senão
-Stmt *parse_se(ParseState *p);

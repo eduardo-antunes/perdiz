@@ -23,10 +23,12 @@ typedef enum {
     X(invalid_escape)       \
                             \
     X(unexpected_tok)       \
-    X(unexpected_tok2)      \
+    X(unexpected_tok_var)   \
     X(unexpected_tok_msg)   \
+                            \
     X(unexpected_type)      \
-    X(unexpected_type2)     \
+    X(unexpected_type_sim)  \
+    X(unexpected_type_num)  \
                             \
     X(undefined_ref)        \
     X(redeclaration)        \
@@ -54,10 +56,12 @@ typedef struct diag {
         ch32 unrecognized;  // usado para unrecognized e invalid_escape
         SymbolErr sym_err;  // erros relacionados a símbolos
 
-        UnexpectedTok unexpected_tok;
-        UnexpectedTok2 unexpected_tok2;
+        UnexpectedTok    unexpected_tok;
+        UnexpectedTokVar unexpected_tok_var;
         UnexpectedTokMsg unexpected_tok_msg;
-        UnexpectedType unexpected_type;
-        UnexpectedType2 unexpected_type2;
+
+        UnexpectedType    unexpected_type;
+        UnexpectedTypeSim unexpected_type_sim;
+        Tipo              unexpected_type_num; // esperava numérico
     } as;
 } Diagnostic;

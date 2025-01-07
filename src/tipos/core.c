@@ -1,7 +1,8 @@
 #include <stdio.h>
-#include <assert.h>
+#include <stdbool.h>
 #include "tipos/core.h"
 
+// Representações textuais dos tipos simples
 const char *tipo_simples_text [NUM_TIPOS] = {
     [ TIPO_inteiro  ] = "inteiro" ,
     [ TIPO_real     ] = "real"    ,
@@ -10,62 +11,55 @@ const char *tipo_simples_text [NUM_TIPOS] = {
     [ TIPO_invalido ] = "<inválido>" ,
 };
 
-bool tipo_eq(Tipo t0, Tipo t1) {
-    if(t0.cat != t1.cat) return false;
-    switch(t0.cat) {
-        case CAT_simples:
-            return t0.as.simples == t1.as.simples;
-        case CAT_vetor:
-            if(!tipo_eq(t0.as.vetor->tipo_interno, t1.as.vetor->tipo_interno))
-                return false;
-            return t0.as.vetor->tamanho == t1.as.vetor->tamanho;
-    }
-    assert(0);
-}
-
-bool tipo_compat(Tipo t0, Tipo t1) {
-    if(tipo_invalido(t0) || tipo_invalido(t1)) return true;
-    if(tipo_simples_eq(t0, TIPO_real) && tipo_num(t1)) return true;
-    // Outro caso de compatibilidade: se t0 for um tipo vetorial com dimensão
-    // maior que t1. Os valores "faltantes" seriam preenchidos com 0s
-    if(t0.cat == CAT_vetor && t1.cat == CAT_vetor
-            && t0.as.vetor->tamanho >= t1.as.vetor->tamanho) return true;
-
-    return tipo_eq(t0, t1);
-}
-
-bool tipo_simples_eq(Tipo tipo, TipoSimples t) {
-    if(tipo.cat != CAT_simples) return false;
-    return tipo.as.simples == t;
-}
-
-bool tipo_simples_compat(Tipo tipo, TipoSimples t) {
-    if(tipo.cat != CAT_simples) return false;
-    if(tipo.as.simples == TIPO_invalido
-            || t == TIPO_invalido) return true;
-    if(tipo.as.simples == TIPO_inteiro
-            && t == TIPO_real) return true;
-    return tipo.as.simples == t;
-}
-
 bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
         || tipo.as.simples == TIPO_real;
 }
 
-bool tipo_invalido(Tipo tipo) {
-    return tipo_simples_eq(tipo, TIPO_invalido);
+bool tipo_inval(Tipo tipo) {
+    if(tipo.cat != CAT_simples) return false;
+    return tipo.as.simples == TIPO_invalido;
 }
 
-void tipo_print(FILE *f, Tipo tipo) {
+// Checa se um tipo é igual a TIPO_INVAL
+static bool invalido(Tipo tipo) {
+    return tipo.cat == CAT_simples && tipo.as.simples == TIPO_invalido;
+}
+
+bool tipo_contains(Tipo tipo, Tipo contido) {
+    if(invalido(tipo) || invalido(contido)) return true;
+    if(tipo.cat != contido.cat) return false;
+    switch(tipo.cat) {
+        case CAT_simples:
+            if(tipo.as.simples == TIPO_real
+                    && contido.as.simples == TIPO_inteiro) return true;
+            return tipo.as.simples == contido.as.simples;
+        case CAT_vetor:
+            if(!tipo_contains(tipo.as.vetor->tipo_interno,
+                        contido.as.vetor->tipo_interno)) return false;
+            // Um vetor de tamanho menor pode ser "esticado" para um de tamanho
+            // maior. Portanto, nesse caso, há compatibilidade
+            return tipo.as.vetor->tamanho >= contido.as.vetor->tamanho;
+    }
+}
+
+bool tipo_contains_s(TipoSimples tipo, Tipo contido) {
+    if(tipo == TIPO_invalido) return true;
+    if(contido.cat != CAT_simples) return false;
+    if(contido.as.simples == TIPO_invalido) return true;
+    if(tipo == TIPO_real && contido.as.simples == TIPO_inteiro) return true;
+    return tipo == contido.as.simples;
+}
+
+void tipo_fprint(FILE *f, Tipo tipo) {
     switch(tipo.cat) {
         case CAT_simples:
             fprintf(f, "%s", tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vetor:
             fprintf(f, "[%zu]", tipo.as.vetor->tamanho);
-            tipo_print(f, tipo.as.vetor->tipo_interno);
+            tipo_fprint(f, tipo.as.vetor->tipo_interno);
             break;
     }
 }

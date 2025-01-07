@@ -25,7 +25,7 @@
 
 // Inicializa os metadados de uma expressão
 static void expr_data_init(ExprData *data, Loc loc) {
-    data->tipo = TIPO_NULO;
+    data->tipo = TIPO_INVAL;
     data->is_const = true;
     data->loc = loc;
 }
@@ -54,9 +54,9 @@ Expr *parse_sym(ParseState *p, ExprData *data) {
 
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
-    bool erro_tipo = false;   // ocorreu um erro de tipagem?
-    Tipo interno = TIPO_NULO; // tipo dos elements
-    size_t n = 0;             // número de elementos processados
+    bool erro_tipo = false;    // ocorreu um erro de tipagem?
+    Tipo interno = TIPO_INVAL; // tipo dos elements
+    size_t n = 0;              // número de elementos processados
 
     Loc open_square = p->current_tok.loc;
     data->loc = open_square; // localização inicial
@@ -68,8 +68,8 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
         if(n > 0) {
             if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok2(p->diagnostics, p->current_tok,
-                        TOK_comma);
+                if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                        p->current_tok, TOK_comma);
                 p->panic = true;
                 return NULL;
             }
@@ -86,14 +86,14 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
             // a verificação, para evitar cascatas
             interno = val_dat.tipo;
-            if(tipo_invalido(interno)) erro_tipo = true;
+            if(tipo_inval(interno)) erro_tipo = true;
         } else {
             // Verificamos se o tipo bate com o do primeiro elemento. Note que,
             // novamente, qualquer erro desliga a verificação
-            if(!erro_tipo && !tipo_invalido(val_dat.tipo)
-                    && !tipo_eq(val_dat.tipo, interno)) {
+            if(!erro_tipo && !tipo_inval(val_dat.tipo)
+                    && !tipo_contains(interno, val_dat.tipo)) {
                 erro_tipo = true;
-                diag_unexpected_type2(p->diagnostics, val_dat.loc,
+                diag_unexpected_type(p->diagnostics, val_dat.loc,
                         val_dat.tipo, interno);
             }
         }
@@ -112,7 +112,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_get(&p->tipos, interno, n);
+    data->tipo = tipo_vetor_new(&p->tipos, interno, n);
     return expr_vetor_new(&p->exprs, elems);
 }
 
@@ -154,24 +154,24 @@ static Expr *primary_expr(ParseState *p, ExprData *data) {
 
         // Literais simples e erros são tratados aqui mesmo
         case TOK_inteiro:
-            data->tipo = tipo_simples_get(TIPO_inteiro);
+            data->tipo = mk_tipo(TIPO_inteiro);
             expr = expr_inteiro_new(&p->exprs, p->scan.last_integral);
             break;
         case TOK_real:
-            data->tipo = tipo_simples_get(TIPO_real);
+            data->tipo = mk_tipo(TIPO_real);
             expr = expr_real_new(&p->exprs, p->scan.last_real);
             break;
         case TOK_logico:
-            data->tipo = tipo_simples_get(TIPO_logico);
+            data->tipo = mk_tipo(TIPO_logico);
             expr = expr_logico_new(&p->exprs, p->scan.last_integral != 0);
             break;
         case TOK_texto:
-            data->tipo = tipo_simples_get(TIPO_texto);
+            data->tipo = mk_tipo(TIPO_texto);
             expr = expr_texto_new(&p->exprs, p->scan.last_texto);
             break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
-                    p->current_tok, "um valor ou expressão entre parênteses");
+                    p->current_tok, "uma expressão");
             p->panic = true;
             return NULL;
     }
@@ -184,18 +184,16 @@ static Expr *primary_expr(ParseState *p, ExprData *data) {
 
 // Checa se um operando individual é numérico
 static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {
-    static TipoSimples numerico[] = { TIPO_inteiro, TIPO_real };
     if(!tipo_num(data->tipo)) {
-        diag_unexpected_type(diags, data->loc, data->tipo, numerico, 2);
+        diag_unexpected_type_num(diags, data->loc, data->tipo);
         *ok = false;
     }
 }
 
 // Checa se um operando individual é lógico
 static void check_log(DiagnosticVec *diags, const ExprData *data, bool *ok) {
-    static TipoSimples logico[] = { TIPO_logico };
-    if(!tipo_simples_eq(data->tipo, TIPO_logico)) {
-        diag_unexpected_type(diags, data->loc, data->tipo, logico, 1);
+    if(!tipo_contains_s(TIPO_logico, data->tipo)) {
+        diag_unexpected_type_sim(diags, data->loc, data->tipo, TIPO_logico);
         *ok = false;
     }
 }
@@ -219,7 +217,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     // Verificação estática de tipo! NOTA a presença de um tipo inválido
     // "desliga" a verificação de tipos e propaga-se pela árvore de tipos
     bool erro_tipo = false;
-    if(!tipo_invalido(rhs_dat.tipo))
+    if(!tipo_inval(rhs_dat.tipo))
         switch(op) {
             case UNOP_mais:
             case UNOP_menos:
@@ -231,7 +229,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
             default:
                 assert(0); // não deveria acontecer
         }
-    if(erro_tipo) data->tipo = TIPO_NULO;
+    if(erro_tipo) data->tipo = TIPO_INVAL;
     else data->tipo = rhs_dat.tipo;
 
     loc_extend(&data->loc, rhs_dat.loc);
@@ -282,8 +280,8 @@ static BinOp parse_binop(TipoToken tok) {
 static void bin_check_types(DiagnosticVec *diags, ExprData *lhs, BinOp op,
         const ExprData *rhs) {
     // Como em outras funções, o tipo inválido desliga a verificação
-    if(tipo_invalido(lhs->tipo) || tipo_invalido(rhs->tipo)) {
-        lhs->tipo = TIPO_NULO;
+    if(tipo_inval(lhs->tipo) || tipo_inval(rhs->tipo)) {
+        lhs->tipo = TIPO_INVAL;
         return;
     }
     bool ok = true;
@@ -305,16 +303,16 @@ static void bin_check_types(DiagnosticVec *diags, ExprData *lhs, BinOp op,
                     && rhs->tipo.cat == CAT_simples) {
                 if(lhs->tipo.as.simples != rhs->tipo.as.simples) {
                     // Espera-se que os tipos sejam simples e iguais
-                    diag_unexpected_type2(diags, rhs->loc, rhs->tipo, lhs->tipo);
+                    diag_unexpected_type(diags, rhs->loc, rhs->tipo, lhs->tipo);
                     ok = false;
                 }
             } else if(lhs->tipo.cat != CAT_simples
                     && rhs->tipo.cat == CAT_simples) {
-                diag_unexpected_type2(diags, lhs->loc, lhs->tipo, rhs->tipo);
+                diag_unexpected_type(diags, lhs->loc, lhs->tipo, rhs->tipo);
                 ok = false;
             } else if(lhs->tipo.cat == CAT_simples
                     && rhs->tipo.cat != CAT_simples) {
-                diag_unexpected_type2(diags, rhs->loc, rhs->tipo, lhs->tipo);
+                diag_unexpected_type(diags, rhs->loc, rhs->tipo, lhs->tipo);
                 ok = false;
             } else {
                 // Esse é um erro curioso. Nenhum dos tipos é adequado, então
@@ -329,7 +327,7 @@ static void bin_check_types(DiagnosticVec *diags, ExprData *lhs, BinOp op,
             break;
     }
     if(!ok) {
-        lhs->tipo = TIPO_NULO;
+        lhs->tipo = TIPO_INVAL;
         return; // erro na verificação
     }
     lhs->tipo.cat = CAT_simples;

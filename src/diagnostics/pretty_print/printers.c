@@ -62,25 +62,25 @@ void diag_unexpected_tok_print(const Diagnostic *diag) {
 
 void diag_unexpected_tok_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava ");
-    for(size_t i = 0; i < diag->as.unexpected_tok.num_expected; ++i) {
-        if(i != 0) {
-            if(i == diag->as.unexpected_tok.num_expected - 1)
-                eprintf(" ou "); // último na lista
-            else eprintf(", ");
-        }
-        print_token(diag->as.unexpected_tok.expected[i]);
-    }
+    print_token(diag->as.unexpected_tok.expected);
 }
 
-void diag_unexpected_tok2_print(const Diagnostic *diag) {
+void diag_unexpected_tok_var_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar ");
-    print_token(diag->as.unexpected_tok2.obtained);
+    print_token(diag->as.unexpected_tok_var.obtained);
     eprintf(" nessa posição");
 }
 
-void diag_unexpected_tok2_suggest(const Diagnostic *diag) {
+void diag_unexpected_tok_var_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava ");
-    print_token(diag->as.unexpected_tok2.expected);
+    for(size_t i = 0; i < diag->as.unexpected_tok_var.num_expected; ++i) {
+        if(i != 0) {
+            if(i == diag->as.unexpected_tok_var.num_expected - 1)
+                eprintf(" ou "); // último na lista
+            else eprintf(", ");
+        }
+        print_token(diag->as.unexpected_tok_var.expected[i]);
+    }
 }
 
 void diag_unexpected_tok_msg_print(const Diagnostic *diag) {
@@ -94,32 +94,38 @@ void diag_unexpected_tok_msg_suggest(const Diagnostic *diag) {
             diag->as.unexpected_tok_msg.expected_msg);
 }
 
+// -----------------------------------------------------------------------------
+
 void diag_unexpected_type_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_print(stderr, diag->as.unexpected_type.obtained);
+    tipo_fprint(stderr, diag->as.unexpected_type.obtained);
 }
+
 
 void diag_unexpected_type_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava valor do tipo ");
-    for(size_t i = 0; i < diag->as.unexpected_type.num_expected; ++i) {
-        if(i != 0) {
-            if(i == diag->as.unexpected_type.num_expected - 1)
-                eprintf(" ou "); // último na lista
-            else eprintf(", ");
-        }
-        TipoSimples t = diag->as.unexpected_type.expected[i];
-        eprintf("%s", tipo_simples_text[t]);
-    }
+    tipo_fprint(stderr, diag->as.unexpected_type.expected);
 }
 
-void diag_unexpected_type2_print(const Diagnostic *diag) {
+void diag_unexpected_type_sim_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_print(stderr, diag->as.unexpected_type2.obtained);
+    tipo_fprint(stderr, diag->as.unexpected_type_sim.obtained);
 }
 
-void diag_unexpected_type2_suggest(const Diagnostic *diag) {
-    eprintf("Em vez disso, esperava valor do tipo ");
-    tipo_print(stderr, diag->as.unexpected_type2.expected);
+
+void diag_unexpected_type_sim_suggest(const Diagnostic *diag) {
+    const char *text = tipo_simples_text[diag->as.unexpected_type_sim.expected];
+    eprintf("Em vez disso, esperava valor do tipo %s", text);
+}
+
+void diag_unexpected_type_num_print(const Diagnostic *diag) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    tipo_fprint(stderr, diag->as.unexpected_type_num);
+}
+
+
+void diag_unexpected_type_num_suggest(const Diagnostic *diag) {
+    eprintf("Em vez disso, esperava valor do tipo real ou inteiro");
 }
 
 // -----------------------------------------------------------------------------
