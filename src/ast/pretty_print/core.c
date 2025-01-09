@@ -25,15 +25,17 @@ static void print_indent(int level) {
 }
 
 void expr_pretty_print_with(const Expr *expr, int level) {
-    print_indent(level);
-    if(expr == NULL) printf("NULL\n");
-    else expr_tipo_print[expr->tipo](expr, level);
+    if(expr != NULL) {
+        print_indent(level);
+        expr_tipo_print[expr->tipo](expr, level);
+    }
 }
 
 void stmt_pretty_print_with(const Stmt *stmt, int level) {
-    print_indent(level);
-    if(stmt == NULL) printf("NULL\n");
-    else stmt_tipo_print[stmt->tipo](stmt, level);
+    if(stmt != NULL) {
+        print_indent(level);
+        stmt_tipo_print[stmt->tipo](stmt, level);
+    }
 }
 
 void stmt_pretty_print(const Stmt *stmt) {

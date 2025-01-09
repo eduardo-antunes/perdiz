@@ -60,6 +60,7 @@ sources = files(
 
   # Análise sintática
   'src/parser/core.c'         ,
+  'src/parser/sync.c'         ,
   'src/parser/expr.c'         ,
   'src/parser/stmt.c'         ,
   'src/parser/blocks.c'       ,

@@ -44,44 +44,7 @@ void parse_advance_tok(ParseState *p) {
     while(p->current_tok.tipo == TOK_erro);
 }
 
-void parse_sync(ParseState *p, TipoBloco bloco) {
-    // NOTA: possivelmente, uma pilha de tipos de blocos poderiam ser
-    // acrescentada ao estado do processamento sintático. Isso eliminaria a
-    // a necessidade de receber isso como um parâmetro aqui
-    while(p->panic) {
-        switch(p->current_tok.tipo) {
-            // Tokens de início e finalização de blocos não globais
-            case TOK_open_curly:
-            case TOK_close_curly:
-                if(bloco != BLOCO_GLOBAL) p->panic = false;
-                else parse_advance_tok(p);
-                break;
-
-            // Palavras-chave válidas apenas dentro de blocos de escolha
-            case TOK_caso:
-            case TOK_padrao:
-                if(bloco == BLOCO_ESCOLHA) p->panic = false;
-                else parse_advance_tok(p);
-                break;
-
-            // Esses tokens são aqueles que iniciam instruções individuais de
-            // maneira válida. São uma escolha segura para pontos de
-            // sincronização em todos os tipos de blocos
-            case TOK_seja:
-            case TOK_se:
-            case TOK_escolha:
-            case TOK_enquanto:
-            case TOK_para:
-            case TOK_end:
-                p->panic = false;
-                break;
-            default:
-                parse_advance_tok(p);
-        }
-    }
-}
-
 Stmt *parse_prog(ParseState *p) {
     parse_advance_tok(p); // pega o token inicial
-    return parse_block(p, BLOCO_GLOBAL);
+    return parse_block(p, BLOCO_global);
 }

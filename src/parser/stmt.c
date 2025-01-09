@@ -59,7 +59,7 @@ Stmt *parse_seja(ParseState *p) {
         // Espera-se que uma constante seja inicializada com uma expressão constante
         // TODO criar um tipo específico de diagnóstico para isso
         diag_message(p->diagnostics, expr_data.loc, SEV_error,
-                "esperava uma expressão constante aqui");
+                "esperava uma expressão constante");
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração

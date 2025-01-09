@@ -19,18 +19,11 @@
 #include "symbols/env.h"
 #include "symbols/core.h"
 
-// Metadados de uma expressão
-typedef struct {
-    Loc loc;
-    Tipo tipo;
-    bool is_const;
-} ExprData;
-
 // Tipos de blocos de instrução
 typedef enum {
-    BLOCO_GLOBAL = 0,
-    BLOCO_LOCAL,
-    BLOCO_ESCOLHA,
+    BLOCO_global = 0,
+    BLOCO_local,
+    NUM_BLOCOS,
 } TipoBloco;
 
 // Estado da análise sintática
@@ -63,18 +56,19 @@ SymTable parse_free(ParseState *p) __attribute((warn_unused_result));
 // Processa um programa completo
 Stmt *parse_prog(ParseState *p);
 
-// Utilitários privados --------------------------------------------------------
+// Sincronização ---------------------------------------------------------------
 
-// Avança um token
-void parse_advance_tok(ParseState *p);
+void parse_sync_global  (ParseState *p);
+void parse_sync_local   (ParseState *p);
+void parse_sync_escolha (ParseState *p);
+
+// Sincroniza de acordo com o tipo de bloco fornecido
+void parse_sync_b(ParseState *p, TipoBloco bloco);
+
+// Instruções ------------------------------------------------------------------
 
 // Processa um bloco de instruções
 Stmt *parse_block(ParseState *p, TipoBloco bloco);
-
-// Sincroniza a análise sintática, descartando tokens até encontrar um ponto
-// de sincronização caso um erro tenha ocorrido. Depende do tipo de bloco em
-// que se encontra
-void parse_sync(ParseState *p, TipoBloco bloco);
 
 // Processa uma declaração seja
 Stmt *parse_seja(ParseState *p);
@@ -82,14 +76,30 @@ Stmt *parse_seja(ParseState *p);
 // Processa uma instrução iniciada por identificador
 Stmt *parse_ident_stmt(ParseState *p);
 
-// Processa uma cadeia se-senão
+// Processa uma estrutura se-senão
 Stmt *parse_se(ParseState *p);
 
-// Processa uma anotação de tipo
-Tipo parse_tipo(ParseState *p);
+// Processa uma estrutura escolha-caso
+Stmt *parse_escolha(ParseState *p);
+
+// Expressões ------------------------------------------------------------------
+
+typedef struct {
+    Loc loc;
+    Tipo tipo;
+    bool is_const;
+} ExprData;
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão de referência a uma variável ou constante
 Expr *parse_sym(ParseState *p, ExprData *data);
+
+// Utilitários privados --------------------------------------------------------
+
+// Avança um token
+void parse_advance_tok(ParseState *p);
+
+// Processa uma anotação de tipo
+Tipo parse_tipo(ParseState *p);

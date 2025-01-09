@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "ansi.h"
+#include "utils/vec.h"
 #include "symbols/core.h"
 
 #include "ast/stmt/core.h"
@@ -35,4 +36,21 @@ void stmt_se_print(const Stmt *stmt, int n) {
 
     if(stmt->as.se.else_do != NULL)
         stmt_pretty_print_with(stmt->as.se.else_do, n + 1);
+}
+
+void stmt_caso_print(const Stmt *stmt, int n) {
+    bool padrao = (stmt->as.caso.condition == NULL);
+    const char *name = padrao ? "padrão" : "caso";
+    printf(COLOR_ast "%s:\n" COLOR_reset, name);
+
+    if(!padrao) expr_pretty_print_with(stmt->as.caso.condition, n + 1);
+    stmt_pretty_print_with(stmt->as.caso.then_do, n + 1);
+}
+
+void stmt_escolha_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "escolha " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.escolha.controle);
+    GenericVec *vec = stmt->as.escolha.casos;
+    for(size_t i = 0; i < vec->count; ++i)
+        stmt_pretty_print_with((Stmt *) vec->contents[i], n + 1);
 }
