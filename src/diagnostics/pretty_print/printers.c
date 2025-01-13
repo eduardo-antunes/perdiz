@@ -107,6 +107,15 @@ void diag_unexpected_type_suggest(const Diagnostic *diag) {
     tipo_fprint(stderr, diag->as.unexpected_type.expected);
 }
 
+void diag_unexpected_type_msg_print(const Diagnostic *diag) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    tipo_fprint(stderr, diag->as.unexpected_type_msg.obtained);
+}
+
+void diag_unexpected_type_msg_suggest(const Diagnostic *diag) {
+    eprintf("%s", diag->as.unexpected_type_msg.message);
+}
+
 void diag_unexpected_type_sim_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
     tipo_fprint(stderr, diag->as.unexpected_type_sim.obtained);

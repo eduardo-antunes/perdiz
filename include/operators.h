@@ -36,17 +36,20 @@ typedef enum : int {
 // Representações textuais dos operadores binários
 extern const char *binop_text [NUM_BINOP];
 
-// Classes de operadores binários (importante para a verificação de tipos em
-// expressões binárias). Nos comentários, os elementos representativos de cada
-// classe, para dar uma ideia de cada uma
+// Classes de operadores, do ponto de vista da verificação de tipos. Nos
+// comentários, elementos representativos de cada classe, para dar uma ideia
+// da natureza de cada uma
 typedef enum : int {
-    BIN_numeric = 0, // +
-    BIN_relational,  // <
-    BIN_div,         // '/'
-    BIN_idiv,        // '//'
-    BIN_log,         // 'ou'
-    BIN_eq,          // ==
-} BinClass;
+    OP_num = 0,    // +
+    OP_logico,     // ou
+    OP_relacional, // <
+    OP_eq,         // ==
+    OP_div,        // divisão
+    OP_idiv,       // divisão inteira
+} OperatorClass;
+
+// Mapeamento de operadores unários para classes
+extern OperatorClass unop_class [NUM_BINOP];
 
 // Mapeamento de operadores binários para classes
-extern BinClass binop_class [NUM_BINOP];
+extern OperatorClass binop_class [NUM_BINOP];

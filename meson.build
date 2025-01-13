@@ -37,11 +37,16 @@ sources = files(
   # Árvore sintática abstrata (pretty_print)
   'src/ast/pretty_print/core.c'          ,
   'src/ast/pretty_print/expr_printers.c' ,
+  'src/ast/pretty_print/lval_printers.c' ,
   'src/ast/pretty_print/stmt_printers.c' ,
 
   # Árvore sintática abstrata (expressões)
   'src/ast/expr/init_utils.c' ,
   'src/ast/expr/arena.c'      ,
+
+  # Árvore sintática abstrata (lvalues)
+  'src/ast/lval/init_utils.c' ,
+  'src/ast/lval/arena.c'      ,
 
   # Árvore sintática abstrata (instruções)
   'src/ast/stmt/init_utils.c' ,
@@ -61,10 +66,12 @@ sources = files(
   # Análise sintática
   'src/parser/core.c'         ,
   'src/parser/sync.c'         ,
-  'src/parser/expr.c'         ,
   'src/parser/stmt.c'         ,
   'src/parser/blocks.c'       ,
+  'src/parser/lvalues.c'      ,
   'src/parser/conditionals.c' ,
+  'src/parser/expr/core.c'    ,
+  'src/parser/expr/primary.c' ,
 )
 
 utf8proc = dependency('libutf8proc')

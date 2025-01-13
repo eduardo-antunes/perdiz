@@ -39,6 +39,11 @@ typedef struct {
 } UnexpectedType;
 
 typedef struct {
+    const char *message;
+    Tipo obtained;
+} UnexpectedTypeMsg;
+
+typedef struct {
     Tipo obtained;
     TipoSimples expected;
 } UnexpectedTypeSim;

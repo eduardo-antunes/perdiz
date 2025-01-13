@@ -27,6 +27,7 @@ typedef enum {
     X(unexpected_tok_msg)   \
                             \
     X(unexpected_type)      \
+    X(unexpected_type_msg)  \
     X(unexpected_type_sim)  \
     X(unexpected_type_num)  \
                             \
@@ -61,6 +62,7 @@ typedef struct diag {
         UnexpectedTokMsg unexpected_tok_msg;
 
         UnexpectedType    unexpected_type;
+        UnexpectedTypeMsg unexpected_type_msg;
         UnexpectedTypeSim unexpected_type_sim;
         Tipo              unexpected_type_num; // esperava numérico
     } as;

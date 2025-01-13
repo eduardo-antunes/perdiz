@@ -29,8 +29,6 @@ typedef struct {
     StringView last_texto;
 } ScanState;
 
-// Interface -------------------------------------------------------------------
-
 void scan_init(ScanState *s, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code);
 
@@ -38,7 +36,7 @@ void scan_init(ScanState *s, StringRepo *strings,
 // avançando o scaneamento no processo
 Token scan_get_token(ScanState *s);
 
-// Utilitários privados --------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 // Retorna o texto do último token emitido
 StringView scan_get_text(const ScanState *s);

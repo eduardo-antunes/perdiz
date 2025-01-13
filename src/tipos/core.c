@@ -14,7 +14,8 @@ const char *tipo_simples_text [NUM_TIPOS] = {
 bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
-        || tipo.as.simples == TIPO_real;
+        || tipo.as.simples == TIPO_real
+        || tipo.as.simples == TIPO_invalido;
 }
 
 bool tipo_inval(Tipo tipo) {

@@ -6,7 +6,6 @@
 #include <stdbool.h>
 
 #include "utils/vec.h"
-#include "symbols/core.h"
 #include "strings/view.h"
 
 #include "operators.h"
@@ -16,7 +15,7 @@
     X(real)           \
     X(logico)         \
     X(texto)          \
-    X(sym)            \
+    X(ref)            \
     X(vetor)          \
     X(unaria)         \
     X(binaria)
@@ -43,10 +42,10 @@ typedef struct expr {
         uint64_t inteiro;
         double real;
         bool logico;
-        StringView texto;    // string internalizada
-        SymbolId sym;
+        StringView texto; // string internalizada
+        struct lval *ref; // referência a um espaço de memória
 
-        GenericVec *vetor;   // ponteiros para expressões
+        GenericVec *vetor; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
     } as;

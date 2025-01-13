@@ -22,18 +22,24 @@ const char *binop_text[NUM_BINOP] = {
     [ BINOP_conj       ] = "conjunção"       ,
 };
 
-BinClass binop_class [NUM_BINOP] = {
-    [ BINOP_sum        ] = BIN_numeric,
-    [ BINOP_sub        ] = BIN_numeric,
-    [ BINOP_mul        ] = BIN_numeric,
-    [ BINOP_div        ] = BIN_div,
-    [ BINOP_idiv       ] = BIN_idiv,
-    [ BINOP_less       ] = BIN_relational,
-    [ BINOP_less_eq    ] = BIN_relational,
-    [ BINOP_greater    ] = BIN_relational,
-    [ BINOP_greater_eq ] = BIN_relational,
-    [ BINOP_eq         ] = BIN_eq,
-    [ BINOP_ne         ] = BIN_eq,
-    [ BINOP_disj       ] = BIN_log,
-    [ BINOP_conj       ] = BIN_log,
+OperatorClass binop_class [NUM_BINOP] = {
+    [ BINOP_sum        ] = OP_num,
+    [ BINOP_sub        ] = OP_num,
+    [ BINOP_mul        ] = OP_num,
+    [ BINOP_div        ] = OP_div,
+    [ BINOP_idiv       ] = OP_idiv,
+    [ BINOP_less       ] = OP_relacional,
+    [ BINOP_less_eq    ] = OP_relacional,
+    [ BINOP_greater    ] = OP_relacional,
+    [ BINOP_greater_eq ] = OP_relacional,
+    [ BINOP_eq         ] = OP_eq,
+    [ BINOP_ne         ] = OP_eq,
+    [ BINOP_disj       ] = OP_logico,
+    [ BINOP_conj       ] = OP_logico,
+};
+
+OperatorClass unop_class [NUM_BINOP] = {
+    [ UNOP_mais  ] = OP_num,
+    [ UNOP_menos ] = OP_num,
+    [ UNOP_negacao ] = OP_logico,
 };

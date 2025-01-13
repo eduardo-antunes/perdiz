@@ -81,6 +81,15 @@ void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
     };
 }
 
+void diag_unexpected_type_msg(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    const char *message) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_msg);
+    d->as.unexpected_type_msg = (UnexpectedTypeMsg) {
+        .message = message,
+        .obtained = obtained,
+    };
+}
+
 void diag_unexpected_type_sim(DiagnosticVec *vec, Loc loc, Tipo obtained,
     TipoSimples expected) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_sim);

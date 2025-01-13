@@ -26,9 +26,8 @@ void expr_texto_print(const Expr *expr, int n) {
     else printf("<string-nula>\n");
 }
 
-void expr_sym_print(const Expr *expr, int n) {
-    if(expr->as.sym != NO_SYMBOL) printf("$" SYM_FMT "\n", expr->as.sym);
-    else printf("<símbolo-nulo>\n");
+void expr_ref_print(const Expr *expr, int n) {
+    lval_pretty_print_with(expr->as.ref, n);
 }
 
 void expr_vetor_print(const Expr *expr, int n) {

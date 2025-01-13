@@ -9,6 +9,7 @@ static bool at_sync(ParseState *p) {
             // maneira válida. São uma escolha segura para pontos de
             // sincronização em todos os tipos de blocos
             case TOK_seja:
+            case TOK_open_curly:
             case TOK_se:
             case TOK_escolha:
             case TOK_enquanto:

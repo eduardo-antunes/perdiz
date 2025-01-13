@@ -14,10 +14,11 @@ static Stmt *single_stmt(ParseState *p, TipoBloco bloco) {
     // futuro, pois nem toda instrução é válida em todo lugar
     switch(p->current_tok.tipo) {
         case TOK_se     : return parse_se(p);
-        case TOK_escolha: return parse_escolha(p);
+        /*case TOK_escolha: return parse_escolha(p);*/
         case TOK_seja   : return parse_seja(p);
         case TOK_ident  : return parse_ident_stmt(p);
         case TOK_const  : return parse_ident_stmt(p);
+        case TOK_open_curly: return parse_block(p, BLOCO_local);
 
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
@@ -50,11 +51,15 @@ Stmt *parse_block(ParseState *p, TipoBloco bloco) {
     while(p->current_tok.tipo != TOK_end && (bloco == BLOCO_global
                 || p->current_tok.tipo != TOK_close_curly)) {
         // Processamos cada instrução individual aqui
-        parse_sync_b(p, bloco);
         Stmt *stmt = single_stmt(p, bloco);
-        if(stmt == NULL) continue; // passamos para a próxima
+        if(stmt == NULL) {
+            // Passamos para a próxima
+            parse_sync_b(p, bloco);
+            continue;
+        }
         // Adicionamos a nova instrução à lista
         generic_vec_push(statements, stmt);
+        parse_sync_b(p, bloco);
     }
     // Caso o bloco não seja global, deve encerrar com '}' e fechar o escopo
     if(bloco != BLOCO_global) {

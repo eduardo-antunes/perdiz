@@ -2,6 +2,7 @@
 #include "utils/vec.h"
 
 #include "ast/expr/core.h"
+#include "ast/lval/core.h"
 #include "ast/expr/arena.h"
 #include "ast/expr/init_utils.h"
 
@@ -36,9 +37,9 @@ Expr *expr_texto_new(ExprArena *expr_arena, StringView texto) {
     return expr;
 }
 
-Expr *expr_sym_new(ExprArena *expr_arena, SymbolId sym) {
-    Expr *expr = expr_new(expr_arena, EXPR_sym);
-    expr->as.sym = sym;
+Expr *expr_ref_new(ExprArena *expr_arena, Lval *ref) {
+    Expr *expr = expr_new(expr_arena, EXPR_ref);
+    expr->as.ref = ref;
     return expr;
 }
 

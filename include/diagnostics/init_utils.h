@@ -37,6 +37,9 @@ void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
 void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
     Tipo expected);
 
+void diag_unexpected_type_msg(DiagnosticVec *vec, Loc loc, Tipo obtained,
+    const char *message);
+
 void diag_unexpected_type_sim(DiagnosticVec *vec, Loc loc, Tipo obtained,
     TipoSimples expected);
 

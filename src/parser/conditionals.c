@@ -1,14 +1,17 @@
 #include <assert.h>
-#include "diagnostics/core.h"
+
 #include "parser.h"
 #include "tokens.h"
 
 #include "tipos/core.h"
+#include "symbols/core.h"
+
 #include "ast/expr/core.h"
 #include "ast/stmt/init_utils.h"
+
+#include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
-#include "symbols/core.h"
 #include "utils/vec.h"
 #include "utils/vec_arena.h"
 
@@ -87,11 +90,15 @@ static GenericVec *bloco_casos(ParseState *p, Tipo controle_t) {
     GenericVec *casos = vec_arena_new(&p->vecs);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
-        parse_sync_escolha(p);
         Stmt *caso = parse_caso(p, controle_t);
-        if(caso == NULL) continue; // passamos para o próximo
+        if(caso == NULL) {
+            // Passamos para o próximo
+            parse_sync_escolha(p);
+            continue;
+        }
         // Adicionamos o caso à lista
         generic_vec_push(casos, caso);
+        parse_sync_escolha(p);
     }
     if(p->current_tok.tipo != TOK_close_curly) {
         if(!p->panic && got_open_curly) diag_message(p->diagnostics, open_curly,
@@ -101,6 +108,7 @@ static GenericVec *bloco_casos(ParseState *p, Tipo controle_t) {
     return casos;
 }
 
+/*
 Stmt *parse_escolha(ParseState *p) {
     parse_advance_tok(p); // consome 'escolha'
     ExprData expr_data;
@@ -125,3 +133,4 @@ Stmt *parse_escolha(ParseState *p) {
     GenericVec *casos = bloco_casos(p, controle_t);
     return stmt_escolha_new(&p->stmts, controle, casos);
 }
+*/

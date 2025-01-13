@@ -20,6 +20,7 @@ void parse_init(ParseState *p, StringRepo *strings,
 
     vec_arena_init(&p->vecs);
     expr_arena_init(&p->exprs);
+    lval_arena_init(&p->lvalues);
     stmt_arena_init(&p->stmts);
     tipo_arena_init(&p->tipos);
 
@@ -33,6 +34,7 @@ SymTable parse_free(ParseState *p) {
     vec_arena_free(&p->vecs);
     expr_arena_free(&p->exprs);
     stmt_arena_free(&p->stmts);
+    lval_arena_free(&p->lvalues);
     tipo_arena_free(&p->tipos);
     // Desalocamos o contexto semântico retornando a tabela de símbolos
     return env_free(&p->env);

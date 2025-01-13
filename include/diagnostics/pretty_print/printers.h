@@ -18,6 +18,7 @@ LIST_OF_DIAGNOSTICS
     X(unexpected_tok_msg)                \
                                          \
     X(unexpected_type)                   \
+    X(unexpected_type_msg)               \
     X(unexpected_type_sim)               \
     X(unexpected_type_num)               \
 
