@@ -14,14 +14,14 @@
 
 static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {
     if(!tipo_num(data->tipo)) {
-        diag_unexpected_type_num(diags, data->loc, data->tipo);
+        diag_unexpected_type_num(diags, *data);
         *ok = false;
     }
 }
 
 static void check_log(DiagnosticVec *diags, const ExprData *data, bool *ok) {
     if(!tipo_contains_s(TIPO_logico, data->tipo)) {
-        diag_unexpected_type_sim(diags, data->loc, data->tipo, TIPO_logico);
+        diag_unexpected_type_sim(diags, *data, TIPO_logico);
         *ok = false;
     }
 }
@@ -30,7 +30,7 @@ static void check_log(DiagnosticVec *diags, const ExprData *data, bool *ok) {
 static void check_not_vec(DiagnosticVec *diags, const ExprData *data, bool *ok) {
     const char *msg = "Os operadores '==' e '!=' não funcionam para vetores";
     if(data->tipo.cat == CAT_vetor) {
-        diag_unexpected_type_msg(diags, data->loc, data->tipo, msg);
+        diag_unexpected_type_msg(diags, *data, msg);
         *ok = false;
     }
 }
@@ -61,7 +61,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     }
     data->tipo = ok ? rhs_dat.tipo : TIPO_INVAL;
     loc_extend(&data->loc, rhs_dat.loc);
-    return expr_unaria_new(&p->exprs, op, rhs);
+    return expr_unaria_new(&p->expressions, op, rhs);
 }
 
 // -----------------------------------------------------------------------------
@@ -132,8 +132,7 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
             check_not_vec(diagnostics, rhs, &ok);
             if(ok && !tipo_contains(lhs->tipo, rhs->tipo)
                     && !tipo_contains(rhs->tipo, lhs->tipo)) {
-                diag_unexpected_type(diagnostics, rhs->loc, rhs->tipo,
-                        lhs->tipo);
+                diag_unexpected_type(diagnostics, *rhs, lhs->tipo);
                 ok = false;
             }
     }
@@ -188,7 +187,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         // Verificação estática de tipos e finalização
         lhs_dat->tipo = merge_types(lhs_dat, binop_class[op], &rhs_dat,
                 p->diagnostics);
-        lhs = expr_binaria_new(&p->exprs, lhs, op, rhs);
+        lhs = expr_binaria_new(&p->expressions, lhs, op, rhs);
         loc_extend(&loc, rhs_dat.loc);
         lhs_dat->loc = loc;
     }

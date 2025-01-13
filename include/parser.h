@@ -31,9 +31,9 @@ typedef struct {
 
     // Alocadores de memória para expressões, instruções, tipos, etc.
     VecArena vecs;
-    ExprArena exprs;
+    ExprArena expressions;
     LvalArena lvalues;
-    StmtArena stmts;
+    StmtArena statements;
     TipoArena tipos;
 
     ScanState scan;    // estado da análise léxica
@@ -52,6 +52,38 @@ SymTable parse_free(ParseState *p) __attribute((warn_unused_result));
 // Processa um programa completo
 Stmt *parse_prog(ParseState *p);
 
+// Avança um token no código, ignorando erros léxicos graves
+void parse_advance_tok(ParseState *p);
+
+// -----------------------------------------------------------------------------
+
+// Processa uma declaração seja, de variável ou constante
+Stmt *parse_seja(ParseState *p);
+
+// Processa uma instrução que começa com um identificador, seja ele maiúsculo
+// ou não. Engloba atribuições e chamadas de função
+Stmt *parse_ident_stmt(ParseState *p);
+
+// Processa uma cadeia condicional se-senão
+Stmt *parse_se_senao(ParseState *p);
+
+// Processa uma estrutura condicional escolha-caso
+Stmt *parse_escolha(ParseState *p);
+
+// -----------------------------------------------------------------------------
+
+// Processa o bloco global
+Stmt *parse_block_global(ParseState *p);
+
+// Processa um bloco local, entre {}
+Stmt *parse_block_local(ParseState *p);
+
+// Sincroniza em um bloco global
+void parse_sync_global(ParseState *p);
+
+// Sincroniza em um bloco local
+void parse_sync_local(ParseState *p);
+
 // -----------------------------------------------------------------------------
 
 typedef struct {
@@ -63,47 +95,13 @@ typedef struct {
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);
 
-// Processa uma referência a um espaço de memória:
-// variável, constante, posição de um vetor, etc.
-Lval *parse_ref(ParseState *p, ExprData *data);
+// Processa uma referência a um espaço de memória, i.e. acessos a constantes,
+// variáveis, posições de vetor, etc. São elementos análogos a expressões,
+// possuindo os mesmos metadados
+Lval *parse_lvalue(ParseState *p, ExprData *data);
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
-
-// -----------------------------------------------------------------------------
-
-void parse_advance_tok(ParseState *p);
-
-// Coisas que eu planejo refatorar em breve ------------------------------------
-
-// Tipos de blocos de instrução
-typedef enum {
-    BLOCO_global = 0,
-    BLOCO_local,
-    NUM_BLOCOS,
-} TipoBloco;
-
-void parse_sync_global  (ParseState *p);
-void parse_sync_local   (ParseState *p);
-void parse_sync_escolha (ParseState *p);
-
-// Sincroniza de acordo com o tipo de bloco fornecido
-void parse_sync_b(ParseState *p, TipoBloco bloco);
-
-// Processa um bloco de instruções
-Stmt *parse_block(ParseState *p, TipoBloco bloco);
-
-// Processa uma declaração seja
-Stmt *parse_seja(ParseState *p);
-
-// Processa uma instrução iniciada por identificador
-Stmt *parse_ident_stmt(ParseState *p);
-
-// Processa uma estrutura se-senão
-Stmt *parse_se(ParseState *p);
-
-// Processa uma estrutura escolha-caso
-Stmt *parse_escolha(ParseState *p);
 
 // Processa uma anotação de tipo
 Tipo parse_tipo(ParseState *p);

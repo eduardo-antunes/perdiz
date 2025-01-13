@@ -10,6 +10,10 @@
 #include "strings/view.h"
 
 typedef struct {
+    const char *message, *suggestion;
+} Message_s;
+
+typedef struct {
     StringView name; // internalizado
     bool is_const;
 } SymbolErr;

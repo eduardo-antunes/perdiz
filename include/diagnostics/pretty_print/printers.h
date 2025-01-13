@@ -13,6 +13,7 @@ LIST_OF_DIAGNOSTICS
 // diagnósticos. Nem todo tipo específico define tais funções
 
 #define LIST_OF_DIAGNOSTICS_WITH_SUGGEST \
+    X(message_s)                         \
     X(unexpected_tok)                    \
     X(unexpected_tok_var)                \
     X(unexpected_tok_msg)                \

@@ -58,8 +58,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             if(!erro_tipo && !tipo_inval(val_dat.tipo)
                     && !tipo_contains(interno, val_dat.tipo)) {
                 erro_tipo = true;
-                diag_unexpected_type(p->diagnostics, val_dat.loc,
-                        val_dat.tipo, interno);
+                diag_unexpected_type(p->diagnostics, val_dat, interno);
             }
         }
         if(!val_dat.is_const) data->is_const = false;
@@ -78,13 +77,13 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
     data->tipo = tipo_vetor_new(&p->tipos, interno, n);
-    return expr_vetor_new(&p->exprs, elems);
+    return expr_vetor_new(&p->expressions, elems);
 }
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
-static Expr *reference(ParseState *p, ExprData *data) {
-    Lval *ref = parse_ref(p, data);
-    return ref != NULL ? expr_ref_new(&p->exprs, ref) : NULL;
+static Expr *ref_expr(ParseState *p, ExprData *data) {
+    Lval *ref = parse_lvalue(p, data);
+    return ref != NULL ? expr_ref_new(&p->expressions, ref) : NULL;
 }
 
 // Processa uma expressão entre parênteses
@@ -123,8 +122,8 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
     expr_data_init(data, p->current_tok.loc);
     switch(p->current_tok.tipo) {
         // Expressões primárias mais "sofisticadas"
-        case TOK_ident      : return reference  (p, data);
-        case TOK_const      : return reference  (p, data);
+        case TOK_ident      : return ref_expr   (p, data);
+        case TOK_const      : return ref_expr   (p, data);
         case TOK_open_paren : return paren_expr (p, data);
         case TOK_open_square: return vetor_expr (p, data);
 
@@ -132,19 +131,19 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         case TOK_inteiro:
             data->tipo = mk_tipo(TIPO_inteiro);
             parse_advance_tok(p);
-            return expr_inteiro_new(&p->exprs, p->scan.last_integral);
+            return expr_inteiro_new(&p->expressions, p->scan.last_integral);
         case TOK_real:
             data->tipo = mk_tipo(TIPO_real);
             parse_advance_tok(p);
-            return expr_real_new(&p->exprs, p->scan.last_real);
+            return expr_real_new(&p->expressions, p->scan.last_real);
         case TOK_logico:
             data->tipo = mk_tipo(TIPO_logico);
             parse_advance_tok(p);
-            return expr_logico_new(&p->exprs, p->scan.last_integral != 0);
+            return expr_logico_new(&p->expressions, p->scan.last_integral != 0);
         case TOK_texto:
             data->tipo = mk_tipo(TIPO_texto);
             parse_advance_tok(p);
-            return expr_texto_new(&p->exprs, p->scan.last_texto);
+            return expr_texto_new(&p->expressions, p->scan.last_texto);
         // Caso de erro padrão
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,

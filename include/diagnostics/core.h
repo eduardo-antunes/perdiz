@@ -18,6 +18,7 @@ typedef enum {
 // interessante do preprocessador: uma X-macro, que permite evitar repetição
 #define LIST_OF_DIAGNOSTICS \
     X(message)              \
+    X(message_s)            \
     X(utf8_error)           \
     X(unrecognized)         \
     X(invalid_escape)       \
@@ -32,14 +33,12 @@ typedef enum {
     X(unexpected_type_num)  \
                             \
     X(undefined_ref)        \
-    X(redeclaration)        \
-    X(const_atrib)
+    X(redeclaration)
 
 typedef enum {
 # define X(name) DIAG_##name,
     LIST_OF_DIAGNOSTICS
 # undef X
-
     NUM_DIAGS,
 } TipoDiagnostic;
 
@@ -53,6 +52,7 @@ typedef struct diag {
     // em outros arquivos
     union {
         const char *message;
+        Message_s message_s;
         utf8_err utf8_error;
         ch32 unrecognized;  // usado para unrecognized e invalid_escape
         SymbolErr sym_err;  // erros relacionados a símbolos

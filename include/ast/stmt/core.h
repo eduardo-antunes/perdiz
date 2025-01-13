@@ -5,6 +5,7 @@
 #include "utils/vec.h"
 #include "symbols/core.h"
 #include "ast/expr/core.h"
+#include "ast/lval/core.h"
 
 #define LIST_OF_STATEMENTS \
     X(block)               \
@@ -24,7 +25,12 @@ typedef enum {
 typedef struct {
     Expr *expr;
     SymbolId sym;
-} StmtSym;
+} StmtSeja;
+
+typedef struct {
+    Lval *lval;
+    Expr *expr;
+} StmtAtrib;
 
 typedef struct {
     Expr *condition;
@@ -37,14 +43,15 @@ typedef struct {
 } StmtCaso; // caso individual
 
 typedef struct {
-    SymbolId controle;
+    Lval *controle;
     GenericVec *casos;
 } StmtEscolha;
 
 typedef struct stmt {
     union {
         GenericVec *block;   // ponteiros para Stmt
-        StmtSym seja, atrib;
+        StmtSeja seja;
+        StmtAtrib atrib;
         StmtSe se;
         StmtEscolha escolha;
         StmtCaso caso;

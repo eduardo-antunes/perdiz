@@ -35,7 +35,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     return lval_sym_new(&p->lvalues, sym);
 }
 
-Lval *parse_ref(ParseState *p, ExprData *data) {
+Lval *parse_lvalue(ParseState *p, ExprData *data) {
     Lval *base = sym_ref(p, data), *ref = base;
 
     // No momento, a única forma de acesso mais sofisticada que um acesso
@@ -52,18 +52,19 @@ Lval *parse_ref(ParseState *p, ExprData *data) {
         // indexada deve ser de um tipo vetorial e o índice deve ser uma
         // expressão do tipo inteiro
         if(ok && data->tipo.cat != CAT_vetor) {
-            diag_unexpected_type_msg(p->diagnostics, data->loc,
-                    data->tipo, "Apenas vetores podem ser indexados");
-            ok = false;
+            if(!tipo_inval(data->tipo)) {
+                diag_unexpected_type_msg(p->diagnostics, *data,
+                        "Apenas vetores podem ser indexados");
+                ok = false;
+            }
             vet = false;
         }
         if(ok && !tipo_contains_s(TIPO_inteiro, index_dat.tipo)) {
-            diag_unexpected_type_msg(p->diagnostics, index_dat.loc,
-                    index_dat.tipo, "Apenas expressões inteiras podem ser "
-                    "usadas como índices de vetores");
+            diag_unexpected_type_msg(p->diagnostics, index_dat,
+                    "Apenas expressões inteiras podem ser usadas como índices "
+                    "de vetores");
             ok = false;
         }
-
         // Calculando a localização a partir dos componentes
         loc_extend(&data->loc, open_square);
         loc_extend(&data->loc, index_dat.loc);
@@ -71,16 +72,16 @@ Lval *parse_ref(ParseState *p, ExprData *data) {
             if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
                     "colchete aberto não foi fechado");
             p->panic = true;
+            return NULL;
         } else {
             loc_extend(&data->loc, p->current_tok.loc);
             parse_advance_tok(p); // consome ']'
         }
 
         // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
-        // ocorrido algum erro de tipagem. Além disso, um acesso a uma posição
-        // de um vetor nunca é considerado constante. Tendo tudo isso em mente,
-        // computa-se também a referência final
-        data->is_const = false;
+        // ocorrido algum erro de tipagem. O acesso é considerado constante
+        // caso ambos vetor e índice são constantes
+        data->is_const = (data->is_const && index_dat.is_const);
         data->tipo = vet ? data->tipo.as.vetor->tipo_interno : TIPO_INVAL;
         ref = lval_arr_position_new(&p->lvalues, ref, index);
     }

@@ -64,14 +64,15 @@ sources = files(
   'src/tipos/arena.c' ,
 
   # Análise sintática
-  'src/parser/core.c'         ,
-  'src/parser/sync.c'         ,
-  'src/parser/stmt.c'         ,
-  'src/parser/blocks.c'       ,
-  'src/parser/lvalues.c'      ,
-  'src/parser/conditionals.c' ,
-  'src/parser/expr/core.c'    ,
-  'src/parser/expr/primary.c' ,
+  'src/parser/core.c'                ,
+  'src/parser/expr/core.c'           ,
+  'src/parser/expr/primary.c'        ,
+  'src/parser/stmt/core.c'           ,
+  'src/parser/stmt/conditionals.c'   ,
+  'src/parser/stmt/blocks.c'         ,
+  'src/parser/stmt/error_recovery.c' ,
+  'src/parser/misc/lvalues.c'        ,
+  'src/parser/misc/tipos.c'          ,
 )
 
 utf8proc = dependency('libutf8proc')

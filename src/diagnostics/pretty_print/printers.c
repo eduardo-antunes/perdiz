@@ -14,6 +14,14 @@ void diag_message_print(const Diagnostic *diag) {
     eprintf("%s", diag->as.message);
 }
 
+void diag_message_s_print(const Diagnostic *diag) {
+    eprintf("%s", diag->as.message_s.message);
+}
+
+void diag_message_s_suggest(const Diagnostic *diag) {
+    eprintf("%s", diag->as.message_s.suggestion);
+}
+
 void diag_utf8_error_print(const Diagnostic *diag) {
     const char *msg = unicode_error_msg(diag->as.utf8_error);
     eprintf("codificação utf-8 inválida (erro: %s)", msg);
@@ -153,9 +161,4 @@ void diag_redeclaration_print(const Diagnostic *d) {
     const char *desc = desc_sym(d->as.sym_err.is_const);
     eprintf("redeclaração da %s '" STR_VIEW_FMT "'", desc,
             STR_VIEW_ARG(d->as.sym_err.name));
-}
-
-void diag_const_atrib_print(const Diagnostic *d) {
-    eprintf("tentativa inválida de alterar o valor da constante '"
-            STR_VIEW_FMT "'", STR_VIEW_ARG(d->as.sym_err.name));
 }

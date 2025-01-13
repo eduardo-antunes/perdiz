@@ -22,11 +22,9 @@ void stmt_seja_print(const Stmt *stmt, int n) {
 }
 
 void stmt_atrib_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "atribui " COLOR_reset);
-    if(stmt->as.atrib.sym != NO_SYMBOL) printf("$" SYM_FMT
-            COLOR_ast ":\n" COLOR_reset, stmt->as.seja.sym);
-    else printf("<símbolo-nulo>\n");
-    expr_pretty_print_with(stmt->as.seja.expr, n + 1);
+    printf(COLOR_ast "atribui:\n" COLOR_reset);
+    lval_pretty_print_with(stmt->as.atrib.lval, n + 1);
+    expr_pretty_print_with(stmt->as.atrib.expr, n + 1);
 }
 
 void stmt_se_print(const Stmt *stmt, int n) {
@@ -48,8 +46,8 @@ void stmt_caso_print(const Stmt *stmt, int n) {
 }
 
 void stmt_escolha_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "escolha " COLOR_reset "$" SYM_FMT
-            COLOR_ast ":\n" COLOR_reset, stmt->as.escolha.controle);
+    printf(COLOR_ast "escolha:\n" COLOR_reset);
+    lval_pretty_print_with(stmt->as.escolha.controle, n + 1);
     GenericVec *vec = stmt->as.escolha.casos;
     for(size_t i = 0; i < vec->count; ++i)
         stmt_pretty_print_with((Stmt *) vec->contents[i], n + 1);

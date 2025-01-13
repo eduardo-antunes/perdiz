@@ -4,6 +4,7 @@
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
 #include "diagnostics/kinds.h"
+#include "parser.h"
 #include "diagnostics/init_utils.h"
 
 // Inicializa os atributos básicos de um diagnóstico após adicioná-lo ao vetor
@@ -20,6 +21,13 @@ void diag_message(DiagnosticVec *vec, Loc loc, Severity sev,
         const char *message) {
     Diagnostic *d = diag_push(vec, loc, sev, DIAG_message);
     d->as.message = message;
+}
+
+void diag_message_s(DiagnosticVec *vec, Loc loc, Severity sev,
+    const char *message, const char *suggestion) {
+    Diagnostic *d = diag_push(vec, loc, sev, DIAG_message_s);
+    d->as.message_s.message = message;
+    d->as.message_s.suggestion = suggestion;
 }
 
 void diag_utf8_error(DiagnosticVec *vec, Loc loc, utf8_err error_code) {
@@ -72,36 +80,39 @@ void diag_unexpected_tok_msg(DiagnosticVec *vec, Token obtained,
 
 // -----------------------------------------------------------------------------
 
-void diag_unexpected_type(DiagnosticVec *vec, Loc loc, Tipo obtained,
-    Tipo expected) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type);
+void diag_unexpected_type(DiagnosticVec *vec, ExprData obtained, Tipo expected) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type);
     d->as.unexpected_type = (UnexpectedType) {
         .expected = expected,
-        .obtained = obtained,
+        .obtained = obtained.tipo,
     };
 }
 
-void diag_unexpected_type_msg(DiagnosticVec *vec, Loc loc, Tipo obtained,
+void diag_unexpected_type_msg(DiagnosticVec *vec, ExprData obtained,
     const char *message) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_msg);
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type_msg);
     d->as.unexpected_type_msg = (UnexpectedTypeMsg) {
         .message = message,
-        .obtained = obtained,
+        .obtained = obtained.tipo,
     };
 }
 
-void diag_unexpected_type_sim(DiagnosticVec *vec, Loc loc, Tipo obtained,
+void diag_unexpected_type_sim(DiagnosticVec *vec, ExprData obtained,
     TipoSimples expected) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_sim);
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type_sim);
     d->as.unexpected_type_sim = (UnexpectedTypeSim) {
         .expected = expected,
-        .obtained = obtained,
+        .obtained = obtained.tipo,
     };
 }
 
-void diag_unexpected_type_num(DiagnosticVec *vec, Loc loc, Tipo obtained) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unexpected_type_num);
-    d->as.unexpected_type_num = obtained;
+void diag_unexpected_type_num(DiagnosticVec *vec, ExprData obtained) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type_num);
+    d->as.unexpected_type_num = obtained.tipo;
 }
 
 // -----------------------------------------------------------------------------
@@ -118,10 +129,4 @@ void diag_redeclaration(DiagnosticVec *vec, Loc loc, StringView name,
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
     d->as.sym_err.name = name;
     d->as.sym_err.is_const = is_const;
-}
-
-void diag_const_atrib(DiagnosticVec *vec, Loc loc, StringView name) {
-    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_const_atrib);
-    d->as.sym_err.name = name;
-    d->as.sym_err.is_const = true;
 }

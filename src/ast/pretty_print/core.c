@@ -33,7 +33,7 @@ static void print_indent(int n) {
 
 void expr_pretty_print_with(const Expr *expr, int n) {
     if(expr != NULL) {
-        print_indent(n);
+        if(expr->tipo != EXPR_ref) print_indent(n);
         expr_tipo_print[expr->tipo](expr, n);
     }
 }

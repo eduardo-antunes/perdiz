@@ -31,6 +31,10 @@ void expr_ref_print(const Expr *expr, int n) {
 }
 
 void expr_vetor_print(const Expr *expr, int n) {
+    if(expr->as.vetor->count == 0) {
+        printf("vetor-vazio\n");
+        return;
+    }
     printf(COLOR_ast "vetor:\n" COLOR_reset);
     for(size_t i = 0; i < expr->as.vetor->count; ++i)
         expr_pretty_print_with((Expr *) expr->as.vetor->contents[i], n + 1);
