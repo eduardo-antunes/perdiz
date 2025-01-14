@@ -52,3 +52,17 @@ void stmt_escolha_print(const Stmt *stmt, int n) {
     for(size_t i = 0; i < vec->count; ++i)
         stmt_pretty_print_with((Stmt *) vec->contents[i], n + 1);
 }
+
+void stmt_enquanto_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "enquanto:\n" COLOR_reset);
+    expr_pretty_print_with(stmt->as.enquanto.condition, n + 1);
+    stmt_pretty_print_with(stmt->as.enquanto.body, n + 1);
+}
+
+void stmt_chega_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "chega\n" COLOR_reset);
+}
+
+void stmt_proximo_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "próximo\n" COLOR_reset);
+}

@@ -43,6 +43,13 @@ Stmt *stmt_se_new(StmtArena *arena, Expr *condition, Stmt *then_do,
     return s;
 }
 
+Stmt *stmt_caso_new(StmtArena *arena, Expr *condition, Stmt *then_do) {
+    Stmt *s = stmt_new(arena, STMT_caso);
+    s->as.caso.condition = condition;
+    s->as.caso.then_do = then_do;
+    return s;
+}
+
 Stmt *stmt_escolha_new(StmtArena *arena, Lval *controle, GenericVec *casos) {
     Stmt *s = stmt_new(arena, STMT_escolha);
     s->as.escolha.controle = controle;
@@ -50,9 +57,17 @@ Stmt *stmt_escolha_new(StmtArena *arena, Lval *controle, GenericVec *casos) {
     return s;
 }
 
-Stmt *stmt_caso_new(StmtArena *arena, Expr *condition, Stmt *then_do) {
-    Stmt *s = stmt_new(arena, STMT_caso);
-    s->as.caso.condition = condition;
-    s->as.caso.then_do = then_do;
+Stmt *stmt_enquanto_new(StmtArena *arena, Expr *condition, Stmt *body) {
+    Stmt *s = stmt_new(arena, STMT_enquanto);
+    s->as.enquanto.condition = condition;
+    s->as.enquanto.body = body;
     return s;
+}
+
+Stmt *stmt_chega_new(StmtArena *arena) {
+    return stmt_new(arena, STMT_chega);
+}
+
+Stmt *stmt_proximo_new(StmtArena *arena) {
+    return stmt_new(arena, STMT_proximo);
 }

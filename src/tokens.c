@@ -49,6 +49,8 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_de        ] = "de"        ,
     [ TOK_ate       ] = "até"       ,
     [ TOK_passo     ] = "passo"     ,
+    [ TOK_chega     ] = "chega"     ,
+    [ TOK_proximo   ] = "próximo"   ,
     [ TOK_funcao    ] = "função"    ,
 
     // Não são de fato usados em mensagens
@@ -108,6 +110,8 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_de        ] = "de"        ,
     [ TOK_ate       ] = "ate"       ,
     [ TOK_passo     ] = "passo"     ,
+    [ TOK_chega     ] = "chega"     ,
+    [ TOK_proximo   ] = "próximo"   ,
     [ TOK_funcao    ] = "funcao"    ,
 
     [ TOK_tipo_inteiro ] = "tipo_inteiro" ,

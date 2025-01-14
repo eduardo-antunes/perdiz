@@ -69,6 +69,7 @@ sources = files(
   'src/parser/expr/primary.c'        ,
   'src/parser/stmt/core.c'           ,
   'src/parser/stmt/conditionals.c'   ,
+  'src/parser/stmt/loops.c'          ,
   'src/parser/stmt/blocks.c'         ,
   'src/parser/stmt/error_recovery.c' ,
   'src/parser/misc/lvalues.c'        ,

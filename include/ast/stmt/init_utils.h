@@ -22,6 +22,12 @@ Stmt *stmt_atrib_new(StmtArena *arena, Lval *lval, Expr *expr);
 Stmt *stmt_se_new(StmtArena *arena, Expr *condition, Stmt *then_do,
     Stmt *else_do);
 
+Stmt *stmt_caso_new(StmtArena *arena, Expr *condition, Stmt *then_do);
+
 Stmt *stmt_escolha_new(StmtArena *arena, Lval *controle, GenericVec *casos);
 
-Stmt *stmt_caso_new(StmtArena *arena, Expr *condition, Stmt *then_do);
+Stmt *stmt_enquanto_new(StmtArena *arena, Expr *condition, Stmt *body);
+
+Stmt *stmt_chega_new(StmtArena *arena);
+
+Stmt *stmt_proximo_new(StmtArena *arena);

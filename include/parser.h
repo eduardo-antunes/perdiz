@@ -40,6 +40,7 @@ typedef struct {
     Token current_tok; // token atual (último emitido pelo scanner)
     Env env;           // contexto semântico, i.e. ambiente de amarração
     bool panic;        // estamos em modo de pânico?
+    int loop_depth;    // profundidade de aninhamento de laços
 } ParseState;
 
 void parse_init(ParseState *p, StringRepo *strings,
@@ -70,6 +71,9 @@ Stmt *parse_se_senao(ParseState *p);
 // Processa uma estrutura condicional escolha-caso
 Stmt *parse_escolha(ParseState *p);
 
+// Processa um laço enquanto
+Stmt *parse_enquanto(ParseState *p);
+
 // -----------------------------------------------------------------------------
 
 // Processa o bloco global
@@ -77,6 +81,10 @@ Stmt *parse_block_global(ParseState *p);
 
 // Processa um bloco local, entre {}
 Stmt *parse_block_local(ParseState *p);
+
+// Processa um bloco local de laço, permitindo o uso das instruções pare e
+// continue. Ajusta o nível de aninhamento de laços
+Stmt *parse_block_loop(ParseState *p);
 
 // Sincroniza em um bloco global
 void parse_sync_global(ParseState *p);

@@ -80,8 +80,7 @@ static TipoToken logic_value(ScanState *s, bool val) {
 // Processa identificadores que começam com 'c', que podem ser as palavras
 // reservadas 'cada' ou 'caso'
 static TipoToken starts_with_c(ScanState *s) {
-    // Não pode ser 'cada' nem 'caso'
-    if(!match(s, 'a')) return lower_ident(s);
+    if(!match(s, 'a')) return reserved(s, "hega", TOK_chega);
     char ch = scan_advance(s);
     switch(ch) {
         case 'd': return reserved(s, "a", TOK_cada );
@@ -120,10 +119,9 @@ static TipoToken starts_with_f(ScanState *s) {
 }
 
 // Processa identificadores que começam com 'p', que podem ser as palavras
-// reservadas 'padrão', 'para' ou 'passo'
+// reservadas 'padrão', 'para', 'passo' e próximo
 static TipoToken starts_with_p(ScanState *s) {
-    // Não pode ser 'padrão', 'para' nem 'passo'
-    if(!match(s, 'a')) return lower_ident(s);
+    if(!match(s, 'a')) return reserved(s, "róximo", TOK_proximo);
     char ch = scan_advance(s);
     switch(ch) {
         case 'd': return reserved(s, "rão", TOK_padrao );

@@ -13,7 +13,10 @@
     X(atrib)               \
     X(se)                  \
     X(caso)                \
-    X(escolha)
+    X(escolha)             \
+    X(enquanto)            \
+    X(chega)               \
+    X(proximo)
 
 typedef enum {
 # define X(name) STMT_##name,
@@ -47,14 +50,20 @@ typedef struct {
     GenericVec *casos;
 } StmtEscolha;
 
+typedef struct {
+    Expr *condition;
+    struct stmt *body;
+} StmtEnquanto;
+
 typedef struct stmt {
     union {
-        GenericVec *block;   // ponteiros para Stmt
+        GenericVec *block; // ponteiros para Stmt
         StmtSeja seja;
         StmtAtrib atrib;
         StmtSe se;
         StmtEscolha escolha;
         StmtCaso caso;
+        StmtEnquanto enquanto;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;

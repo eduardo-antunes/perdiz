@@ -25,6 +25,7 @@ void parse_init(ParseState *p, StringRepo *strings,
     p->current_tok.tipo = TOK_end; // cache não é feito de imediato
     env_init(&p->env);
     p->panic = false;
+    p->loop_depth = 0;
 }
 
 SymTable parse_free(ParseState *p) {
@@ -40,7 +41,7 @@ SymTable parse_free(ParseState *p) {
     stmt_arena_free(&p->statements);
     tipo_arena_free(&p->tipos);
 
-    // Desalocando contexto léxico e semântico, retornando table a de símbolos
+    // Desalocando contexto léxico e semântico, retornando a tabela de símbolos
     p->current_tok.tipo = TOK_end;
     return env_free(&p->env);
 }
