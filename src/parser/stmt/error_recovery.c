@@ -29,17 +29,4 @@ void parse_sync_global(ParseState *p) {
     }
 }
 
-void parse_sync_local(ParseState *p) {
-    while(p->panic) {
-        switch(p->current_tok.tipo) {
-            case BASE_SYNC_POINT:
-            case TOK_close_curly:
-                p->panic = false;
-                break;
-            default:
-                parse_advance_tok(p);
-        }
-    }
-}
-
 #undef BASE_SYNC_POINT

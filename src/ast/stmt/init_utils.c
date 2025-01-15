@@ -71,3 +71,25 @@ Stmt *stmt_chega_new(StmtArena *arena) {
 Stmt *stmt_proximo_new(StmtArena *arena) {
     return stmt_new(arena, STMT_proximo);
 }
+
+Stmt *stmt_para_new(StmtArena *arena, SymbolId controle, Expr *init,
+        Expr *condition, Stmt *post, Stmt *body) {
+    Stmt *s = stmt_new(arena, STMT_para);
+    s->as.para.controle = controle;
+    s->as.para.init = init;
+    s->as.para.condition = condition;
+    s->as.para.post = post;
+    s->as.para.body = body;
+    return s;
+}
+
+Stmt *stmt_para_pascal_new(StmtArena *arena, SymbolId controle, Expr *start,
+        Expr *end, Expr *passo, Stmt *body) {
+    Stmt *s = stmt_new(arena, STMT_para_pascal);
+    s->as.para_pascal.controle = controle;
+    s->as.para_pascal.start = start;
+    s->as.para_pascal.end = end;
+    s->as.para_pascal.passo = passo;
+    s->as.para_pascal.body = body;
+    return s;
+}

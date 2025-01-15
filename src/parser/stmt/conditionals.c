@@ -15,24 +15,21 @@ Stmt *parse_se_senao(ParseState *p) {
     parse_advance_tok(p); // consome 'se'
     ExprData cond_data;
     Expr *cond = parse_expr(p, &cond_data);
-    if(cond == NULL) parse_sync_local(p); // recuperação
-    else if(!tipo_contains_s(TIPO_logico, cond_data.tipo))
+    if(!tipo_contains_s(TIPO_logico, cond_data.tipo))
         // Espera-se que a condição seja do tipo lógico
         diag_unexpected_type_sim(p->diagnostics, cond_data, TIPO_logico);
 
-    Stmt *then_do = parse_block_local(p), *else_do = NULL;
-    if(p->current_tok.tipo == TOK_senao) {
-        parse_advance_tok(p); // consome 'senão'
+    Stmt *then_do = parse_block(p), *else_do = NULL;
+    if(parse_advance_if(p, TOK_senao)) {
         else_do = (p->current_tok.tipo == TOK_se) ?
-            parse_se_senao(p) : parse_block_local(p);
+            parse_se_senao(p) : parse_block(p);
     }
     return stmt_se_new(&p->statements, cond, then_do, else_do);
 }
 
 // -----------------------------------------------------------------------------
 
-// Sincroniza em um bloco de escolha
-static void sync_escolha(ParseState *p) {
+static void escolha_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
             case TOK_caso:
@@ -48,8 +45,7 @@ static void sync_escolha(ParseState *p) {
     }
 }
 
-// Processa uma "instrução" de um bloco escolha, i.e. um caso
-static Stmt *escolha_statement(ParseState *p, Tipo controle, bool *prev_padrao) {
+static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
     bool has_cond = false;
     Loc padrao_loc;
     static TipoToken kw[] = { TOK_caso, TOK_padrao, TOK_open_curly };
@@ -80,7 +76,7 @@ static Stmt *escolha_statement(ParseState *p, Tipo controle, bool *prev_padrao) 
     if(has_cond) {
         ExprData cond_dat;
         cond = parse_expr(p, &cond_dat);
-        if(cond == NULL) sync_escolha(p); // recuperação
+        if(cond == NULL) escolha_sync(p); // recuperação
         else if(!tipo_contains(controle, cond_dat.tipo))
             diag_unexpected_type(p->diagnostics, cond_dat, controle);
         else if(!cond_dat.is_const)
@@ -96,14 +92,14 @@ static Stmt *escolha_statement(ParseState *p, Tipo controle, bool *prev_padrao) 
         *prev_padrao = true;
     }
     Stmt *then_do = (p->current_tok.tipo == TOK_open_curly) ?
-        parse_block_local(p) : NULL;
+        parse_block(p) : NULL;
     return stmt_caso_new(&p->statements, cond, then_do);
 }
 
-// Processa um bloco de escolha
-static GenericVec *block_escolha(ParseState *p, Tipo controle) {
+static GenericVec *escolha_block(ParseState *p, Tipo controle) {
     Loc open_curly;
     bool had_open_curly = false;
+    escolha_sync(p); // saímos do modo de pânico
     if(p->current_tok.tipo == TOK_open_curly) {
         had_open_curly = true;
         open_curly = p->current_tok.loc;
@@ -118,13 +114,13 @@ static GenericVec *block_escolha(ParseState *p, Tipo controle) {
     GenericVec *casos = vec_arena_new(&p->vecs);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
-        Stmt *caso = escolha_statement(p, controle, &prev_padrao);
+        Stmt *caso = escolha_stmt(p, controle, &prev_padrao);
         if(caso == NULL) {
-            sync_escolha(p);
+            escolha_sync(p);
             continue;
         }
         generic_vec_push(casos, caso);
-        sync_escolha(p);
+        escolha_sync(p);
     }
     if(p->current_tok.tipo != TOK_close_curly) {
         if(!p->panic) {
@@ -142,10 +138,6 @@ Stmt *parse_escolha(ParseState *p) {
     parse_advance_tok(p); // consome 'escolha'
     ExprData controle_dat;
     Lval *controle = parse_lvalue(p, &controle_dat);
-    if(controle == NULL) {
-        sync_escolha(p); // recuperação
-        controle_dat.tipo = TIPO_INVAL;
-    }
-    GenericVec *casos = block_escolha(p, controle_dat.tipo);
+    GenericVec *casos = escolha_block(p, controle_dat.tipo);
     return stmt_escolha_new(&p->statements, controle, casos);
 }

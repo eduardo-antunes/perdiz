@@ -59,6 +59,24 @@ void stmt_enquanto_print(const Stmt *stmt, int n) {
     stmt_pretty_print_with(stmt->as.enquanto.body, n + 1);
 }
 
+void stmt_para_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "para " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.para.controle);
+    expr_pretty_print_with(stmt->as.para.init, n + 1);
+    expr_pretty_print_with(stmt->as.para.condition, n + 1);
+    stmt_pretty_print_with(stmt->as.para.post, n + 1);
+    stmt_pretty_print_with(stmt->as.para.body, n + 1);
+}
+
+void stmt_para_pascal_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "para-pascal " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.para_pascal.controle);
+    expr_pretty_print_with(stmt->as.para_pascal.start, n + 1);
+    expr_pretty_print_with(stmt->as.para_pascal.end, n + 1);
+    expr_pretty_print_with(stmt->as.para_pascal.passo, n + 1);
+    stmt_pretty_print_with(stmt->as.para_pascal.body, n + 1);
+}
+
 void stmt_chega_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "chega\n" COLOR_reset);
 }

@@ -6,13 +6,13 @@
 
 #include <stdint.h>
 
-#include "operators.h"
 #include "utils/vec.h"
+#include "operators.h"
 #include "strings/view.h"
 #include "ast/lval/core.h"
 
-typedef struct expr Expr;
-typedef struct expr_arena ExprArena;
+#include "ast/expr/core.h"
+#include "ast/expr/arena.h"
 
 Expr *expr_inteiro_new(ExprArena *arena, uint64_t inteiro);
 

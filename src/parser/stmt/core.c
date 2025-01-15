@@ -27,14 +27,7 @@ Stmt *parse_seja(ParseState *p) {
     // Anotação de tipo é completamente opcional
     Tipo tipo_anotado = parse_tipo(p);
 
-    if(p->current_tok.tipo != TOK_equal) {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
-                TOK_equal);
-        p->panic = true;
-        return NULL;
-    }
-    parse_advance_tok(p); // consome '='
-
+    if(!parse_advance_expect(p, TOK_equal)) return NULL;
     ExprData expr_data;
     Expr *expr = parse_expr(p, &expr_data);
     if(expr == NULL) return NULL; // má formação sintática
@@ -70,17 +63,24 @@ static Stmt *atrib(ParseState *p, Lval *lval, const ExprData *lval_data) {
     return stmt_atrib_new(&p->statements, lval, expr);
 }
 
-Stmt *parse_ident_stmt(ParseState *p) {
-    Token id = p->current_tok;
+Stmt *parse_atrib_or_funcall(ParseState *p) {
+    const char *err_msg = "uma atribuição ou chamada de função";
+    if(p->current_tok.tipo != TOK_ident
+            && p->current_tok.tipo != TOK_const) {
+        if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+                p->current_tok, err_msg);
+        p->panic = true;
+        return NULL;
+    }
     ExprData lval_data;
+    Token id = p->current_tok;
     Lval *lval = parse_lvalue(p, &lval_data);
     if(lval == NULL) return NULL;
     switch(p->current_tok.tipo) {
         case TOK_equal:
             return atrib(p, lval, &lval_data);
         default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics, id,
-                    "uma instrução qualquer");
+            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics, id, err_msg);
             p->panic = true;
             return NULL;
     }

@@ -9,36 +9,18 @@
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
-// Processamento de blocos globais e locais. Define quais tipos de instruções
-// são reconhecidos em cada um. Todas as funções públicas aqui começam com o
-// prefixo parse_block, para manter um padrão consistente
-
-static Stmt *loop_statement(ParseState *p) {
-    Stmt *res = NULL;
-    bool chega = (p->current_tok.tipo == TOK_chega);
-    const char *message = chega ?
-        "instrução 'chega' só faz algo dentro de um laço"  :
-        "instrução 'próximo' só faz algo dentro de um laço";
-    if(p->loop_depth == 0)
-        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
-                message, "Instrução será ignorada");
-    else res = chega ? stmt_chega_new(&p->statements)
-        : stmt_proximo_new(&p->statements);
-    parse_advance_tok(p); // consome o token da instrução
-    return res;
-}
-
-static Stmt *global_statement(ParseState *p) {
+static Stmt *local_stmt(ParseState *p) {
     switch(p->current_tok.tipo) {
         case TOK_seja       : return parse_seja(p);
-        case TOK_ident      : return parse_ident_stmt(p);
-        case TOK_const      : return parse_ident_stmt(p);
+        case TOK_ident      : return parse_atrib_or_funcall(p);
+        case TOK_const      : return parse_atrib_or_funcall(p);
         case TOK_se         : return parse_se_senao(p);
         case TOK_escolha    : return parse_escolha(p);
         case TOK_enquanto   : return parse_enquanto(p);
-        case TOK_open_curly : return parse_block_local(p);
-        case TOK_chega      : return loop_statement(p);
-        case TOK_proximo    : return loop_statement(p);
+        case TOK_para       : return parse_para(p);
+        case TOK_open_curly : return parse_block(p);
+        case TOK_chega      : return parse_chega(p);
+        case TOK_proximo    : return parse_proximo(p);
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma instrução qualquer");
@@ -47,30 +29,29 @@ static Stmt *global_statement(ParseState *p) {
     }
 }
 
-static Stmt *local_statement(ParseState *p) {
-    return global_statement(p); // temporário
-}
-
-// -----------------------------------------------------------------------------
-
-Stmt *parse_block_global(ParseState *p) {
-    GenericVec *statements = vec_arena_new(&p->vecs);
-    while(p->current_tok.tipo != TOK_end) {
-        Stmt *stmt = global_statement(p);
-        if(stmt == NULL) {
-            parse_sync_global(p);
-            continue;
+static void local_sync(ParseState *p) {
+    while(p->panic) {
+        switch(p->current_tok.tipo) {
+            case TOK_open_curly:
+            case TOK_seja:
+            case TOK_se:
+            case TOK_escolha:
+            case TOK_enquanto:
+            case TOK_para:
+            case TOK_end:
+            case TOK_close_curly:
+                p->panic = false;
+                break;
+            default:
+                parse_advance_tok(p);
         }
-        generic_vec_push(statements, stmt);
-        parse_sync_global(p);
     }
-    return stmt_block_new(&p->statements, statements);
 }
 
-Stmt *parse_block_local(ParseState *p) {
+Stmt *parse_block_noscope(ParseState *p) {
     Loc open_curly;
     bool had_open_curly = false;
-    parse_sync_local(p); // saímos do modo de pânico
+    local_sync(p); // saímos do modo de pânico
     if(p->current_tok.tipo == TOK_open_curly) {
         had_open_curly = true;
         open_curly = p->current_tok.loc;
@@ -80,20 +61,18 @@ Stmt *parse_block_local(ParseState *p) {
                 TOK_open_curly);
         p->panic = true;
     }
-    env_enter_new_scope(&p->env); // começamos novo escopo
     // Processamos a lista de instruções até que o bloco feche
     GenericVec *statements = vec_arena_new(&p->vecs);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
-        Stmt *stmt = local_statement(p);
+        Stmt *stmt = local_stmt(p);
         if(stmt == NULL) {
-            parse_sync_local(p);
+            local_sync(p);
             continue;
         }
         generic_vec_push(statements, stmt);
-        parse_sync_local(p);
+        local_sync(p);
     }
-    env_exit_current_scope(&p->env); // saímos do novo escopo
     if(p->current_tok.tipo != TOK_close_curly) {
         if(!p->panic) {
             if(had_open_curly) diag_message(p->diagnostics, open_curly,
@@ -106,9 +85,9 @@ Stmt *parse_block_local(ParseState *p) {
     return stmt_block_new(&p->statements, statements);
 }
 
-Stmt *parse_block_loop(ParseState *p) {
-    p->loop_depth += 1;
-    Stmt *block = parse_block_local(p);
-    p->loop_depth -= 1;
+Stmt *parse_block(ParseState *p) {
+    env_enter_new_scope(&p->env);
+    Stmt *block = parse_block_noscope(p);
+    env_exit_current_scope(&p->env);
     return block;
 }

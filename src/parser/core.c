@@ -2,11 +2,17 @@
 #include "scanner.h"
 
 #include "symbols/env.h"
+#include "diagnostics/init_utils.h"
 
+#include "tokens.h"
+#include "utils/vec.h"
 #include "utils/vec_arena.h"
+
 #include "ast/expr/arena.h"
 #include "ast/lval/arena.h"
+
 #include "ast/stmt/arena.h"
+#include "ast/stmt/init_utils.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code) {
@@ -24,8 +30,8 @@ void parse_init(ParseState *p, StringRepo *strings,
     scan_init(&p->scan, strings, diagnostics, source_code);
     p->current_tok.tipo = TOK_end; // cache não é feito de imediato
     env_init(&p->env);
-    p->panic = false;
     p->loop_depth = 0;
+    p->panic = false;
 }
 
 SymTable parse_free(ParseState *p) {
@@ -46,12 +52,67 @@ SymTable parse_free(ParseState *p) {
     return env_free(&p->env);
 }
 
-Stmt *parse_prog(ParseState *p) {
-    parse_advance_tok(p); // inicializa cache de token
-    return parse_block_global(p);
-}
+// -----------------------------------------------------------------------------
 
 void parse_advance_tok(ParseState *p) {
     do p->current_tok = scan_get_token(&p->scan);
     while(p->current_tok.tipo == TOK_erro);
+}
+
+bool parse_advance_if(ParseState *p, TipoToken tok) {
+    if(p->current_tok.tipo == tok) {
+        parse_advance_tok(p); // consome token
+        return true;
+    }
+    return false;
+}
+
+bool parse_advance_expect(ParseState *p, TipoToken tok) {
+    if(!parse_advance_if(p, tok)) {
+        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok, tok);
+        p->panic = true;
+        return false;
+    }
+    return true;
+}
+
+// -----------------------------------------------------------------------------
+
+static Stmt *global_stmt(ParseState *p) {
+    switch(p->current_tok.tipo) {
+        // Eventualmente haverão mais possibilidades de instrução aqui
+        case TOK_open_curly : return parse_block(p);
+        default:
+            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+                    p->current_tok, "um bloco entre chaves");
+            p->panic = true;
+            return NULL;
+    }
+}
+
+static void global_sync(ParseState *p) {
+    while(p->panic) {
+        switch(p->current_tok.tipo) {
+            case TOK_open_curly:
+                p->panic = false;
+                break;
+            default:
+                parse_advance_tok(p);
+        }
+    }
+}
+
+Stmt *parse_prog(ParseState *p) {
+    parse_advance_tok(p); // inicializa cache de token
+    GenericVec *statements = vec_arena_new(&p->vecs);
+    while(p->current_tok.tipo != TOK_end) {
+        Stmt *s = global_stmt(p);
+        if(s == NULL) {
+            global_sync(p);
+            continue;
+        }
+        generic_vec_push(statements, s);
+        global_sync(p);
+    }
+    return stmt_block_new(&p->statements, statements);
 }

@@ -15,6 +15,8 @@
     X(caso)                \
     X(escolha)             \
     X(enquanto)            \
+    X(para)                \
+    X(para_pascal)         \
     X(chega)               \
     X(proximo)
 
@@ -25,45 +27,44 @@ typedef enum {
    NUM_STATEMENTS,
 } TipoStmt;
 
-typedef struct {
-    Expr *expr;
-    SymbolId sym;
-} StmtSeja;
-
-typedef struct {
-    Lval *lval;
-    Expr *expr;
-} StmtAtrib;
-
-typedef struct {
-    Expr *condition;
-    struct stmt *then_do, *else_do;
-} StmtSe;
-
-typedef struct {
-    Expr *condition;
-    struct stmt *then_do;
-} StmtCaso; // caso individual
-
-typedef struct {
-    Lval *controle;
-    GenericVec *casos;
-} StmtEscolha;
-
-typedef struct {
-    Expr *condition;
-    struct stmt *body;
-} StmtEnquanto;
-
-typedef struct stmt {
+typedef struct stmt Stmt;
+struct stmt {
     union {
-        GenericVec *block; // ponteiros para Stmt
-        StmtSeja seja;
-        StmtAtrib atrib;
-        StmtSe se;
-        StmtEscolha escolha;
-        StmtCaso caso;
-        StmtEnquanto enquanto;
+        GenericVec *block;
+        struct {
+            Expr *expr;
+            SymbolId sym;
+        } seja;
+        struct {
+            Lval *lval;
+            Expr *expr;
+        } atrib;
+        struct {
+            Expr *condition;
+            Stmt *then_do, *else_do;
+        } se;
+        struct {
+            Expr *condition;
+            Stmt *then_do;
+        } caso;
+        struct {
+            Lval *controle;
+            GenericVec *casos;
+        } escolha;
+        struct {
+            Expr *condition;
+            Stmt *body;
+        } enquanto;
+        struct {
+            Expr *init, *condition;
+            Stmt *post, *body;
+            SymbolId controle;
+        } para;
+        struct {
+            Expr *start, *end, *passo;
+            Stmt *body;
+            SymbolId controle;
+        } para_pascal;
     } as;
     TipoStmt tipo; // etiqueta de tipo
-} Stmt;
+};

@@ -32,24 +32,21 @@ static void print_indent(int n) {
 }
 
 void expr_pretty_print_with(const Expr *expr, int n) {
-    if(expr != NULL) {
-        if(expr->tipo != EXPR_ref) print_indent(n);
-        expr_tipo_print[expr->tipo](expr, n);
-    }
+    if(expr == NULL) return;
+    if(expr->tipo != EXPR_ref) print_indent(n);
+    expr_tipo_print[expr->tipo](expr, n);
 }
 
 void lval_pretty_print_with(const Lval *lval, int n) {
-    if(lval != NULL) {
-        print_indent(n);
-        lval_tipo_print[lval->tipo](lval, n);
-    }
+    if(lval == NULL) return;
+    print_indent(n);
+    lval_tipo_print[lval->tipo](lval, n);
 }
 
 void stmt_pretty_print_with(const Stmt *stmt, int n) {
-    if(stmt != NULL) {
-        print_indent(n);
-        stmt_tipo_print[stmt->tipo](stmt, n);
-    }
+    if(stmt == NULL) return;
+    print_indent(n);
+    stmt_tipo_print[stmt->tipo](stmt, n);
 }
 
 void stmt_pretty_print(const Stmt *stmt) {

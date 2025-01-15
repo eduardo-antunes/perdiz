@@ -39,8 +39,8 @@ typedef struct {
     ScanState scan;    // estado da análise léxica
     Token current_tok; // token atual (último emitido pelo scanner)
     Env env;           // contexto semântico, i.e. ambiente de amarração
-    bool panic;        // estamos em modo de pânico?
     int loop_depth;    // profundidade de aninhamento de laços
+    bool panic;        // estamos em modo de pânico?
 } ParseState;
 
 void parse_init(ParseState *p, StringRepo *strings,
@@ -56,6 +56,13 @@ Stmt *parse_prog(ParseState *p);
 // Avança um token no código, ignorando erros léxicos graves
 void parse_advance_tok(ParseState *p);
 
+// Checa se o token atual é igual ao esperado, consumindo-o caso seja
+bool parse_advance_if(ParseState *p, TipoToken tok);
+
+// Checa se o token atual é igual ao esperado, consumindo-o caso seja e
+// retornando falso e reportando um erro caso não seja
+bool parse_advance_expect(ParseState *p, TipoToken tok);
+
 // -----------------------------------------------------------------------------
 
 // Processa uma declaração seja, de variável ou constante
@@ -63,7 +70,7 @@ Stmt *parse_seja(ParseState *p);
 
 // Processa uma instrução que começa com um identificador, seja ele maiúsculo
 // ou não. Engloba atribuições e chamadas de função
-Stmt *parse_ident_stmt(ParseState *p);
+Stmt *parse_atrib_or_funcall(ParseState *p);
 
 // Processa uma cadeia condicional se-senão
 Stmt *parse_se_senao(ParseState *p);
@@ -74,23 +81,22 @@ Stmt *parse_escolha(ParseState *p);
 // Processa um laço enquanto
 Stmt *parse_enquanto(ParseState *p);
 
+// Processa um laço para
+Stmt *parse_para(ParseState *p);
+
+// Processa uma instrução chega (válida em laços apenas)
+Stmt *parse_chega(ParseState *p);
+
+// Processa uma instrução próximo (válida em laços apenas)
+Stmt *parse_proximo(ParseState *p);
+
 // -----------------------------------------------------------------------------
 
-// Processa o bloco global
-Stmt *parse_block_global(ParseState *p);
+// Processa um bloco local {}
+Stmt *parse_block(ParseState *p);
 
-// Processa um bloco local, entre {}
-Stmt *parse_block_local(ParseState *p);
-
-// Processa um bloco local de laço, permitindo o uso das instruções pare e
-// continue. Ajusta o nível de aninhamento de laços
-Stmt *parse_block_loop(ParseState *p);
-
-// Sincroniza em um bloco global
-void parse_sync_global(ParseState *p);
-
-// Sincroniza em um bloco local
-void parse_sync_local(ParseState *p);
+// Processa um bloco local sem escopo; usado em laços para
+Stmt *parse_block_noscope(ParseState *p);
 
 // -----------------------------------------------------------------------------
 

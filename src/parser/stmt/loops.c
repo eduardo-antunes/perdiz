@@ -1,17 +1,153 @@
 #include "parser.h"
+#include "symbols/core.h"
+#include "symbols/env.h"
+#include "tokens.h"
 
 #include "tipos/core.h"
+#include "strings/view.h"
 #include "ast/stmt/init_utils.h"
+
+#include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
+
+Stmt *parse_chega(ParseState *p) {
+    Loc loc = p->current_tok.loc;
+    parse_advance_tok(p); // consome 'chega'
+    if(p->loop_depth == 0) {
+        diag_message_s(p->diagnostics, loc, SEV_warning,
+                "instrução chega só faz alguma coisa dentro de um laço",
+                "A instrução será ignorada");
+        return NULL;
+    }
+    return stmt_chega_new(&p->statements);
+}
+
+Stmt *parse_proximo(ParseState *p) {
+    Loc loc = p->current_tok.loc;
+    parse_advance_tok(p); // consome 'próximo'
+    if(p->loop_depth == 0) {
+        diag_message_s(p->diagnostics, loc, SEV_warning,
+                "instrução próximo só faz alguma coisa dentro de um laço",
+                "A instrução será ignorada");
+        return NULL;
+    }
+    return stmt_proximo_new(&p->statements);
+}
 
 Stmt *parse_enquanto(ParseState *p) {
     parse_advance_tok(p); // consome 'enquanto'
     ExprData cond_dat;
     Expr *cond = parse_expr(p, &cond_dat);
-    if(cond == NULL) parse_sync_local(p); // recuperação
-    else if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
+    if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
         // Espera-se que a condição seja do tipo lógico
         diag_unexpected_type_sim(p->diagnostics, cond_dat, TIPO_logico);
-    Stmt *body = parse_block_loop(p);
+
+    p->loop_depth += 1;
+    Stmt *body = parse_block(p);
+    p->loop_depth -= 1;
     return stmt_enquanto_new(&p->statements, cond, body);
+}
+
+// -----------------------------------------------------------------------------
+
+static Stmt *para_estilo_c(ParseState *p, StringView name) {
+    parse_advance_tok(p); // consome '='
+
+    ExprData init_dat;
+    bool erro_tipo = false;
+    Expr *init = parse_expr(p, &init_dat);
+    if(!tipo_contains_s(TIPO_inteiro, init_dat.tipo)) {
+        diag_unexpected_type_sim(p->diagnostics, init_dat, TIPO_inteiro);
+        erro_tipo = true;
+    }
+    env_enter_new_scope(&p->env); // escopo do laço
+    SymbolId controle = env_declare(&p->env, name, erro_tipo ?
+            TIPO_INVAL : init_dat.tipo);
+
+    if(!parse_advance_expect(p, TOK_semi)) {
+        env_exit_current_scope(&p->env);
+        return NULL;
+    }
+    ExprData cond_dat;
+    Expr *cond = parse_expr(p, &cond_dat);
+    if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
+        diag_unexpected_type_sim(p->diagnostics, cond_dat, TIPO_logico);
+
+    if(!parse_advance_expect(p, TOK_semi)) {
+        env_exit_current_scope(&p->env);
+        return NULL;
+    }
+    Stmt *post_instruction = parse_atrib_or_funcall(p);
+    if(post_instruction == NULL) {
+        env_exit_current_scope(&p->env);
+        return NULL;
+    }
+    p->loop_depth += 1;
+    Stmt *body = parse_block_noscope(p);
+    p->loop_depth -= 1;
+    env_exit_current_scope(&p->env); // fecha escopo do laço
+    return stmt_para_new(&p->statements, controle, init, cond,
+            post_instruction, body);
+}
+
+static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
+    parse_advance_tok(p); // consome 'de'
+
+    ExprData start_dat;
+    bool erro_tipo = false;
+    Expr *start = parse_expr(p, &start_dat);
+    if(!tipo_contains_s(TIPO_inteiro, start_dat.tipo)) {
+        diag_unexpected_type_sim(p->diagnostics, start_dat, TIPO_inteiro);
+        erro_tipo = true;
+    }
+    env_enter_new_scope(&p->env); // escopo do laço
+    SymbolId controle = env_declare(&p->env, name, erro_tipo ?
+            TIPO_INVAL : start_dat.tipo);
+
+    if(!parse_advance_expect(p, TOK_ate)) {
+        env_exit_current_scope(&p->env);
+        return NULL;
+    }
+    ExprData end_dat;
+    Expr *end = parse_expr(p, &end_dat);
+    if(!tipo_contains_s(TIPO_inteiro, end_dat.tipo))
+        diag_unexpected_type_sim(p->diagnostics, end_dat, TIPO_inteiro);
+
+    Expr *passo = NULL;
+    if(parse_advance_if(p, TOK_passo)) {
+        ExprData passo_dat;
+        passo = parse_expr(p, &passo_dat);
+        if(!tipo_contains_s(TIPO_inteiro, passo_dat.tipo))
+            diag_unexpected_type_sim(p->diagnostics, passo_dat, TIPO_inteiro);
+    }
+    p->loop_depth += 1;
+    Stmt *body = parse_block_noscope(p);
+    p->loop_depth -= 1;
+    env_exit_current_scope(&p->env); // fecha escopo do laço
+    return stmt_para_pascal_new(&p->statements, controle, start, end,
+            passo, body);
+}
+
+Stmt *parse_para(ParseState *p) {
+    parse_advance_tok(p); // consome 'para'
+    if(p->current_tok.tipo != TOK_ident && p->current_tok.tipo != TOK_const) {
+        if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+                p->current_tok, "um identificador");
+        p->panic = true;
+        return NULL;
+    }
+    StringView name = p->scan.last_texto;
+    parse_advance_tok(p); // consome identificador
+
+    // No momento, o único laço para implementado é o estilo C
+    static TipoToken para_inicio[] = { TOK_equal, TOK_de };
+    switch(p->current_tok.tipo) {
+        case TOK_equal : return para_estilo_c(p, name);
+        case TOK_de    : return para_estilo_pascal(p, name);
+        default:
+            if(!p->panic) diag_unexpected_tok_var(p->diagnostics,
+                    p->current_tok, para_inicio, 2);
+            p->panic = true;
+            return NULL;
+    }
 }

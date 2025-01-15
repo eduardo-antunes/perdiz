@@ -187,6 +187,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         // Verificação estática de tipos e finalização
         lhs_dat->tipo = merge_types(lhs_dat, binop_class[op], &rhs_dat,
                 p->diagnostics);
+        lhs_dat->is_const = (lhs_dat->is_const && rhs_dat.is_const);
         lhs = expr_binaria_new(&p->expressions, lhs, op, rhs);
         loc_extend(&loc, rhs_dat.loc);
         lhs_dat->loc = loc;
