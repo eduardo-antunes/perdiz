@@ -18,3 +18,5 @@ void expr_arena_init(ExprArena *a);
 void expr_arena_free(ExprArena *a);
 
 Expr *expr_arena_new(ExprArena *a);
+
+void expr_arena_pop(ExprArena *a, size_t n);

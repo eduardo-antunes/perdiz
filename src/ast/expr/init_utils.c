@@ -3,6 +3,8 @@
 
 #include "ast/expr/core.h"
 #include "ast/lval/core.h"
+
+#include "ast/expr/fold.h"
 #include "ast/expr/arena.h"
 #include "ast/expr/init_utils.h"
 
@@ -50,14 +52,20 @@ Expr *expr_vetor_new(ExprArena *expr_arena, GenericVec *elems) {
 }
 
 Expr *expr_unaria_new(ExprArena *expr_arena, UnOp op, Expr *rhs) {
-    Expr *expr = expr_new(expr_arena, EXPR_unaria);
+    Expr *expr = expr_fold_una(expr_arena, op, rhs);
+    if(expr != NULL) return expr;
+
+    expr = expr_new(expr_arena, EXPR_unaria);
     expr->as.unaria.rhs = rhs;
     expr->as.unaria.op = op;
     return expr;
 }
 
 Expr *expr_binaria_new(ExprArena *expr_arena, Expr *lhs, BinOp op, Expr *rhs) {
-    Expr *expr = expr_new(expr_arena, EXPR_binaria);
+    Expr *expr = expr_fold_bin(expr_arena, lhs, op, rhs);
+    if(expr != NULL) return expr;
+
+    expr = expr_new(expr_arena, EXPR_binaria);
     expr->as.binaria.lhs = lhs;
     expr->as.binaria.rhs = rhs;
     expr->as.binaria.op = op;

@@ -42,6 +42,7 @@ sources = files(
 
   # Árvore sintática abstrata (expressões)
   'src/ast/expr/init_utils.c' ,
+  'src/ast/expr/fold.c'       ,
   'src/ast/expr/arena.c'      ,
 
   # Árvore sintática abstrata (lvalues)
@@ -72,8 +73,8 @@ sources = files(
   'src/parser/stmt/loops.c'          ,
   'src/parser/stmt/blocks.c'         ,
   'src/parser/stmt/error_recovery.c' ,
-  'src/parser/misc/lvalues.c'        ,
-  'src/parser/misc/tipos.c'          ,
+  'src/parser/etc/lvalues.c'         ,
+  'src/parser/etc/tipos.c'           ,
 )
 
 utf8proc = dependency('libutf8proc')

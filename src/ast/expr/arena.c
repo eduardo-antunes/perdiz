@@ -69,3 +69,9 @@ Expr *expr_arena_new(ExprArena *a) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+void expr_arena_pop(ExprArena *a, size_t n) {
+    if(a->last == NULL) return;
+    if(a->last->count <= n) a->last->count = 0;
+    else a->last->count -= n;
+}
