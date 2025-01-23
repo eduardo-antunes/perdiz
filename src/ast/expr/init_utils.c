@@ -1,3 +1,4 @@
+#include "valor.h"
 #include "operators.h"
 #include "utils/vec.h"
 
@@ -15,7 +16,7 @@ static Expr *expr_new(ExprArena *expr_arena, TipoExpr tipo) {
     return expr;
 }
 
-Expr *expr_inteiro_new(ExprArena *expr_arena, uint64_t inteiro) {
+Expr *expr_inteiro_new(ExprArena *expr_arena, int64_t inteiro) {
     Expr *expr = expr_new(expr_arena, EXPR_inteiro);
     expr->as.inteiro = inteiro;
     return expr;
@@ -31,6 +32,15 @@ Expr *expr_logico_new(ExprArena *expr_arena, bool logico) {
     Expr *expr = expr_new(expr_arena, EXPR_logico);
     expr->as.logico = logico;
     return expr;
+}
+
+Expr *expr_valor_new(ExprArena *arena, Valor val) {
+    switch(val.tipo) {
+        case VALOR_inteiro: return expr_inteiro_new(arena, val.as.inteiro);
+        case VALOR_real: return expr_real_new(arena, val.as.real);
+        case VALOR_logico: return expr_logico_new(arena, val.as.logico);
+        default: return NULL;
+    }
 }
 
 Expr *expr_texto_new(ExprArena *expr_arena, StringView texto) {

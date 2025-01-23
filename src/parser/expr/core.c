@@ -59,6 +59,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
         case OP_logico: check_log(p->diagnostics, &rhs_dat, &ok); break;
         default: assert(0);
     }
+    data->is_const = rhs_dat.is_const;
     data->tipo = ok ? rhs_dat.tipo : TIPO_INVAL;
     loc_extend(&data->loc, rhs_dat.loc);
     return expr_unaria_new(&p->expressions, op, rhs);

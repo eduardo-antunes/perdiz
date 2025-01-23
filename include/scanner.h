@@ -25,7 +25,7 @@ typedef struct {
 
     // Valores concretos associados aos últimos tokens literais processados
     double last_real;
-    uint64_t last_integral;
+    int64_t last_integral;
     StringView last_texto;
 } ScanState;
 

@@ -1,20 +1,22 @@
 #include <assert.h>
 
 #include "loc.h"
+#include "valor.h"
 #include "tokens.h"
 #include "parser.h"
+
+#include "utils/vec.h"
+#include "utils/vec_arena.h"
+
+#include "tipos/core.h"
+#include "symbols/core.h"
+#include "symbols/env.h"
 
 #include "ast/expr/arena.h"
 #include "ast/expr/init_utils.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
-
-#include "tipos/arena.h"
-#include "tipos/core.h"
-
-#include "utils/vec.h"
-#include "utils/vec_arena.h"
 
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
@@ -26,7 +28,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     data->loc = open_square; // localização inicial
     parse_advance_tok(p);    // consome '['
 
-    data->is_const = true;
+    data->is_const = false; // vetores não são constantes!
     GenericVec *elems = vec_arena_new(&p->vecs);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
@@ -61,7 +63,6 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
                 diag_unexpected_type(p->diagnostics, val_dat, interno);
             }
         }
-        if(!val_dat.is_const) data->is_const = false;
         loc_extend(&data->loc, val_dat.loc);
         n += 1;
     }
@@ -80,8 +81,33 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     return expr_vetor_new(&p->expressions, elems);
 }
 
+// Obtém e retorna o valor de uma constante como um nó de expressão
+static Expr *const_expr(ParseState *p, ExprData *data) {
+    SymbolId sym = env_resolve(&p->env, p->scan.last_texto);
+    if(sym == NO_SYMBOL) return NULL;
+
+    Valor val = env_get_const(&p->env, sym);
+    if(val.tipo == VALOR_nulo) return NULL;
+
+    data->is_const = true;
+    data->loc = p->current_tok.loc;
+    data->tipo = env_get_tipo(&p->env, sym);
+    return expr_valor_new(&p->expressions, val);
+}
+
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
 static Expr *ref_expr(ParseState *p, ExprData *data) {
+    // Propagação de constantes significa substituir o valor de constantes
+    // previamente declaradas nos pontos onde elas são usadas como expressões.
+    // Isso significa que tal substituição deve ocorrer aqui
+    if(p->current_tok.tipo == TOK_const) {
+        Expr *prop = const_expr(p, data);
+        if(prop != NULL) {
+            parse_advance_tok(p); // consome constante
+            return prop;
+        }
+    }
+
     Lval *ref = parse_lvalue(p, data);
     return ref != NULL ? expr_ref_new(&p->expressions, ref) : NULL;
 }
@@ -112,7 +138,7 @@ static Expr *paren_expr(ParseState *p, ExprData *data) {
 // Inicializa os dados básicos de uma expressão
 static void expr_data_init(ExprData *data, Loc loc) {
     data->tipo = TIPO_INVAL;
-    data->is_const= true;
+    data->is_const = true;
     data->loc = loc;
 }
 

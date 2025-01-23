@@ -1,7 +1,8 @@
 #include "parser.h"
-#include "tipos/core.h"
 #include "tokens.h"
 
+#include "valor.h"
+#include "tipos/core.h"
 #include "ast/stmt/init_utils.h"
 
 #include "diagnostics/core.h"
@@ -37,16 +38,19 @@ Stmt *parse_seja(ParseState *p) {
         expr_data.tipo = TIPO_INVAL; // para indicar o erro
     }
 
-    if(!expr_data.is_const && is_const)
+    Valor const_val = VALOR_NULO;
+    if(is_const) {
         // Espera-se que uma constante seja inicializada com uma expressão constante
-        // TODO criar um tipo específico de diagnóstico para isso
-        diag_message(p->diagnostics, expr_data.loc, SEV_error,
-                "esperava uma expressão constante");
+        if(!expr_data.is_const)
+            diag_message(p->diagnostics, expr_data.loc, SEV_error,
+                    "esperava uma expressão constante");
+        else valor_from_expr(&const_val, expr); // pega valor calculado
+    }
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração
     sym = env_declare(&p->env, name, tipo_inval(tipo_anotado)
-            ? expr_data.tipo : tipo_anotado);
+            ? expr_data.tipo : tipo_anotado, const_val);
     return stmt_seja_new(&p->statements, sym, expr);
 }
 

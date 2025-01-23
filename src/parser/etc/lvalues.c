@@ -79,9 +79,8 @@ Lval *parse_lvalue(ParseState *p, ExprData *data) {
         }
 
         // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
-        // ocorrido algum erro de tipagem. O acesso é considerado constante
-        // caso ambos vetor e índice são constantes
-        data->is_const = (data->is_const && index_dat.is_const);
+        // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
+        data->is_const = false;
         data->tipo = vet ? data->tipo.as.vetor->tipo_interno : TIPO_INVAL;
         ref = lval_arr_position_new(&p->lvalues, ref, index);
     }

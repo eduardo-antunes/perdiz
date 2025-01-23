@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <inttypes.h>
 
+#include "valor.h"
 #include "tipos/core.h"
 #include "strings/view.h"
 
@@ -24,10 +25,14 @@ void sym_table_init(SymTable *table);
 void sym_table_free(SymTable *table);
 
 // Insere um novo símbolo, retornando seu ID na tabela
-SymbolId sym_table_push(SymTable *table, StringView name, Tipo tipo);
+SymbolId sym_table_push(SymTable *table, StringView name,
+        Tipo tipo, Valor const_val);
 
 // Retorna o nome de um símbolo dado seu ID
 StringView sym_table_get_name(const SymTable *table, SymbolId id);
 
 // Retorna o tipo de um símbolo dado seu ID
 Tipo sym_table_get_tipo(const SymTable *table, SymbolId id);
+
+// Retorna o valor constante de um símbolo dado seu ID
+Valor sym_table_get_const(const SymTable *table, SymbolId id);

@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "parser.h"
 #include "tokens.h"
 
@@ -9,25 +10,32 @@
 
 // Processa uma anotação de tipo vetorial
 static Tipo vetorial(ParseState *p) {
+    int64_t n = 0;
+    bool err = false;
     Loc open_square = p->current_tok.loc;
     parse_advance_tok(p); // consome '['
-    // No momento, apenas literais inteiros são aceitos aqui. No futuro,
-    // a ideia é permitir qualquer expressão inteira
-    if(p->current_tok.tipo != TOK_inteiro) {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                p->current_tok, TOK_inteiro);
-        p->panic = true;
-        return TIPO_INVAL;
+
+    // Para a especificação do tamanho, qualquer expressão constante e inteira
+    // é aceita. A ideia é também permitir a omissão do tamanho
+    ExprData tam_dat;
+    Expr *tam = parse_expr(p, &tam_dat);
+    if(!tipo_contains_s(TIPO_inteiro, tam_dat.tipo) || !tam_dat.is_const) {
+        diag_unexpected_type_msg(p->diagnostics, tam_dat,
+                "O tamanho do vetor deve ser especificado por uma expressão "
+                "inteira e constante");
+        err = true;
+    } else {
+        n = tam->as.inteiro; // aproveita propagação de constantes
+        if(n < 0) {
+            err = true;
+            diag_message(p->diagnostics, tam_dat.loc, SEV_error,
+                    "o tamanho do vetor não pode ser negativo");
+        } else if((uint64_t) n >= (uint64_t) SIZE_MAX) {
+            err = true;
+            diag_message(p->diagnostics, tam_dat.loc, SEV_error,
+                    "o tamanho do vetor é grande demais para essa arquitetura");
+        }
     }
-    uint64_t n = p->scan.last_integral;
-    if(n >= (uint64_t) SIZE_MAX) {
-        // Esse é um erro extremamente raro na prática, mas que ainda
-        // assim vale a pena tratar. Afinal de contas, vai que acontece
-        diag_message(p->diagnostics, p->current_tok.loc, SEV_error,
-                "tamanho grande demais para um vetor nessa arquitetura");
-        n = 0; // apenas para manter a compilação funcionando
-    }
-    parse_advance_tok(p); // consome inteiro
     if(p->current_tok.tipo != TOK_close_square) {
         if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
                 "colchete aberto não foi fechado");
@@ -35,7 +43,8 @@ static Tipo vetorial(ParseState *p) {
         return TIPO_INVAL;
     }
     parse_advance_tok(p); // consome ']'
-    return tipo_vetor_new(&p->tipos, parse_tipo(p), (size_t) n);
+    Tipo interno = parse_tipo(p); // recursão aqui
+    return err ? TIPO_INVAL : tipo_vetor_new(&p->tipos, interno, (size_t) n);
 }
 
 Tipo parse_tipo(ParseState *p) {

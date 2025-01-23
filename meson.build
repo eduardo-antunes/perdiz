@@ -12,6 +12,7 @@ sources = files(
   'src/operators.c' ,
   'src/unicode.c'   ,
   'src/loc.c'       ,
+  'src/valor.c'     ,
 
   # Utilitários genéricos
   'src/utils/vec.c'       ,

@@ -45,12 +45,12 @@ void env_exit_current_scope(Env *env) {
     env->count -= 1;
 }
 
-SymbolId env_declare(Env *env, StringView name, Tipo tipo) {
+SymbolId env_declare(Env *env, StringView name, Tipo tipo, Valor const_val) {
     if(env->count == 0) env_enter_new_scope(env);
     scope_insert(&env->scope_stack[env->count - 1], name, env->next_sym);
     // A inserção do símbolo na tabela associa um ID sequencial ao nome
     // inserido; esse refletimos isso nos dados do ambiente
-    sym_table_push(&env->table, name, tipo);
+    sym_table_push(&env->table, name, tipo, const_val);
     return env->next_sym++;
 }
 
@@ -73,7 +73,9 @@ SymbolId env_resolve_current(const Env *env, StringView name) {
 }
 
 Tipo env_get_tipo(const Env *env, SymbolId sym) {
-    assert(sym < env->next_sym && "[?] Símbolo inválido");
-    if(sym == NO_SYMBOL) return TIPO_INVAL;
     return sym_table_get_tipo(&env->table, sym);
+}
+
+Valor env_get_const(const Env *env, SymbolId sym) {
+    return sym_table_get_const(&env->table, sym);
 }

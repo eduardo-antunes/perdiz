@@ -1,14 +1,15 @@
+#include "valor.h"
 #include "parser.h"
-#include "symbols/core.h"
-#include "symbols/env.h"
 #include "tokens.h"
 
 #include "tipos/core.h"
+#include "symbols/core.h"
+#include "symbols/env.h"
 #include "strings/view.h"
-#include "ast/stmt/init_utils.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
+#include "ast/stmt/init_utils.h"
 
 Stmt *parse_chega(ParseState *p) {
     Loc loc = p->current_tok.loc;
@@ -62,7 +63,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     }
     env_enter_new_scope(&p->env); // escopo do laço
     SymbolId controle = env_declare(&p->env, name, erro_tipo ?
-            TIPO_INVAL : init_dat.tipo);
+            TIPO_INVAL : init_dat.tipo, VALOR_NULO);
 
     if(!parse_advance_expect(p, TOK_semi)) {
         env_exit_current_scope(&p->env);
@@ -102,7 +103,7 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     }
     env_enter_new_scope(&p->env); // escopo do laço
     SymbolId controle = env_declare(&p->env, name, erro_tipo ?
-            TIPO_INVAL : start_dat.tipo);
+            TIPO_INVAL : start_dat.tipo, VALOR_NULO);
 
     if(!parse_advance_expect(p, TOK_ate)) {
         env_exit_current_scope(&p->env);

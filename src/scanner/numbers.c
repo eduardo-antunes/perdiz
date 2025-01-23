@@ -25,7 +25,7 @@ static double decimal_part(ScanState *s) {
 
 // Processa tokens inteiros e reais
 Token scan_number(ScanState *s) {
-    uint64_t num = 0;
+    int64_t num = 0;
     bool ok = true;
     while(ok && scan_peek(s) != END) {
         char ch = scan_peek(s);

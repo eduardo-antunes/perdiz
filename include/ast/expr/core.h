@@ -39,7 +39,7 @@ typedef struct {
 
 typedef struct expr {
     union {
-        uint64_t inteiro;
+        int64_t inteiro;
         double real;
         bool logico;
         StringView texto; // string internalizada

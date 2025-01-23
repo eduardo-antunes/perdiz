@@ -1,5 +1,6 @@
 #include "memory.h"
 
+#include "valor.h"
 #include "tipos/core.h"
 #include "strings/view.h"
 #include "symbols/core.h"
@@ -9,13 +10,15 @@
 // que é traduzido em IDs diferentes
 typedef struct sym {
     StringView name;
+    Valor const_val;
     Tipo tipo;
 } Symbol;
 
 // Inicializa um símbolo
-static void sym_init(Symbol *sym, StringView name, Tipo tipo) {
+static void sym_init(Symbol *sym, StringView name, Tipo tipo, Valor const_val) {
     sym->name = name;
     sym->tipo = tipo;
+    sym->const_val = const_val;
 }
 
 #define INITIAL_CAP   32
@@ -31,7 +34,8 @@ void sym_table_free(SymTable *table) {
     sym_table_init(table);
 }
 
-SymbolId sym_table_push(SymTable *table, StringView name, Tipo tipo) {
+SymbolId sym_table_push(SymTable *table, StringView name,
+        Tipo tipo, Valor const_val) {
     if(table->count + 1 > table->capacity) {
         int64_t cap = (table->capacity == 0) ?
             INITIAL_CAP : table->capacity * GROWTH_FACTOR;
@@ -39,7 +43,7 @@ SymbolId sym_table_push(SymTable *table, StringView name, Tipo tipo) {
         table->capacity = cap;
     }
     SymbolId id = table->count++;
-    sym_init(&table->contents[id], name, tipo);
+    sym_init(&table->contents[id], name, tipo, const_val);
     return id;
 }
 
@@ -55,4 +59,9 @@ StringView sym_table_get_name(const SymTable *table, SymbolId id) {
 Tipo sym_table_get_tipo(const SymTable *table, SymbolId id) {
     if(id < 0 || id >= table->count) return TIPO_INVAL;
     return table->contents[id].tipo;
+}
+
+Valor sym_table_get_const(const SymTable *table, SymbolId id) {
+    if(id < 0 || id >= table->count) return VALOR_NULO;
+    return table->contents[id].const_val;
 }
