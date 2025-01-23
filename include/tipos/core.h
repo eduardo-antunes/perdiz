@@ -63,3 +63,11 @@ bool tipo_contains_s(TipoSimples tipo, Tipo contido);
 
 // Imprime um tipo como é escrito pelo usuário
 void tipo_fprint(FILE *out, Tipo tipo);
+
+// -----------------------------------------------------------------------------
+
+// Checa se um tipo é vetorial
+bool tipo_vetor(Tipo tipo);
+
+// Obtém o tipo interno de um tipo vetorial
+Tipo tipo_vetor_get_interno(Tipo tipo);

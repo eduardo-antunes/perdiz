@@ -69,12 +69,19 @@ void stmt_para_print(const Stmt *stmt, int n) {
 }
 
 void stmt_para_pascal_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "para-pascal " COLOR_reset "$" SYM_FMT
+    printf(COLOR_ast "para_pascal " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.para_pascal.controle);
     expr_pretty_print_with(stmt->as.para_pascal.start, n + 1);
     expr_pretty_print_with(stmt->as.para_pascal.end, n + 1);
     expr_pretty_print_with(stmt->as.para_pascal.passo, n + 1);
     stmt_pretty_print_with(stmt->as.para_pascal.body, n + 1);
+}
+
+void stmt_para_cada_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "para_cada " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.para_cada.iter_sym);
+    expr_pretty_print_with(stmt->as.para_cada.collection, n + 1);
+    stmt_pretty_print_with(stmt->as.para_cada.body, n + 1);
 }
 
 void stmt_chega_print(const Stmt *stmt, int n) {

@@ -1,3 +1,4 @@
+#include "ast/stmt/arena.h"
 #include "valor.h"
 #include "parser.h"
 #include "tokens.h"
@@ -51,6 +52,62 @@ Stmt *parse_enquanto(ParseState *p) {
 
 // -----------------------------------------------------------------------------
 
+// Processa o corpo de um bloco para, i.e. sem criação de escopo e ajustando
+// a profundidade de laço corretamente
+static Stmt *para_block(ParseState *p) {
+    p->loop_depth += 1;
+    Stmt *body = parse_block_noscope(p);
+    p->loop_depth -= 1;
+    return body;
+}
+
+// Processa um identificador, retornando seu nome, ou retorna nulo e entra em
+// pânico caso ele não esteja presente
+static StringView expect_ident(ParseState *p) {
+    if(p->current_tok.tipo != TOK_ident
+            && p->current_tok.tipo != TOK_const) {
+        if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+                p->current_tok, "um identificador");
+        p->panic = true;
+        return string_view_from_parts(NULL, 0);
+    }
+    StringView name = p->scan.last_texto;
+    parse_advance_tok(p); // consome identificador
+    return name;
+}
+
+static Stmt *para_cada(ParseState *p) {
+    parse_advance_tok(p); // consome 'cada'
+
+    bool err = false;
+    if(p->current_tok.tipo == TOK_const) {
+        diag_message(p->diagnostics, p->current_tok.loc, SEV_error,
+                "a variável de iteração em um laço 'para cada' não pode ser "
+                "constante, pois muda a cada iteração");
+        err = true;
+    }
+    StringView name = expect_ident(p);
+    if(name.text == NULL) return NULL;
+    if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
+
+    ExprData col_dat;
+    Expr *collection = parse_expr(p, &col_dat);
+    if(!tipo_vetor(col_dat.tipo)) {
+        diag_unexpected_type_msg(p->diagnostics, col_dat,
+                "Esperava um vetor de qualquer tipo ou valor do tipo texto");
+        err = true;
+    }
+
+    env_enter_new_scope(&p->env);
+    // A variável de iteração é declarada dentro do escopo do próprio laço
+    Tipo iter_t = err ? TIPO_INVAL : tipo_vetor_get_interno(col_dat.tipo);
+    SymbolId sym = env_declare(&p->env, name, iter_t, VALOR_NULO);
+
+    Stmt *body = para_block(p);
+    env_exit_current_scope(&p->env);
+    return stmt_para_cada_new(&p->statements, sym, collection, body);
+}
+
 static Stmt *para_estilo_c(ParseState *p, StringView name) {
     parse_advance_tok(p); // consome '='
 
@@ -83,9 +140,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
-    p->loop_depth += 1;
-    Stmt *body = parse_block_noscope(p);
-    p->loop_depth -= 1;
+    Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
     return stmt_para_new(&p->statements, controle, init, cond,
             post_instruction, body);
@@ -121,9 +176,7 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
         if(!tipo_contains_s(TIPO_inteiro, passo_dat.tipo))
             diag_unexpected_type_sim(p->diagnostics, passo_dat, TIPO_inteiro);
     }
-    p->loop_depth += 1;
-    Stmt *body = parse_block_noscope(p);
-    p->loop_depth -= 1;
+    Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
     return stmt_para_pascal_new(&p->statements, controle, start, end,
             passo, body);
@@ -131,16 +184,12 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
 
 Stmt *parse_para(ParseState *p) {
     parse_advance_tok(p); // consome 'para'
-    if(p->current_tok.tipo != TOK_ident && p->current_tok.tipo != TOK_const) {
-        if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
-                p->current_tok, "um identificador");
-        p->panic = true;
-        return NULL;
-    }
-    StringView name = p->scan.last_texto;
-    parse_advance_tok(p); // consome identificador
+    if(p->current_tok.tipo == TOK_cada)
+        return para_cada(p);
 
-    // No momento, o único laço para implementado é o estilo C
+    StringView name = expect_ident(p);
+    if(name.text == NULL) return NULL;
+
     static TipoToken para_inicio[] = { TOK_equal, TOK_de };
     switch(p->current_tok.tipo) {
         case TOK_equal : return para_estilo_c(p, name);

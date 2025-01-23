@@ -36,3 +36,6 @@ Stmt *stmt_para_new(StmtArena *arena, SymbolId controle, Expr *init,
 
 Stmt *stmt_para_pascal_new(StmtArena *arena, SymbolId controle, Expr *start,
         Expr *end, Expr *passo, Stmt *body);
+
+Stmt *stmt_para_cada_new(StmtArena *arena, SymbolId iter_sym, Expr *collection,
+        Stmt *body);

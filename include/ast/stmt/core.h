@@ -17,6 +17,7 @@
     X(enquanto)            \
     X(para)                \
     X(para_pascal)         \
+    X(para_cada)           \
     X(chega)               \
     X(proximo)
 
@@ -65,6 +66,11 @@ struct stmt {
             Stmt *body;
             SymbolId controle;
         } para_pascal;
+        struct {
+            Expr *collection;
+            Stmt *body;
+            SymbolId iter_sym;
+        } para_cada;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 };

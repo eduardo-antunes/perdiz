@@ -2,10 +2,13 @@
 #include <stdbool.h>
 
 #include "loc.h"
+#include "valor.h"
 #include "tokens.h"
 #include "parser.h"
 
 #include "tipos/core.h"
+#include "symbols/env.h"
+#include "strings/view.h"
 
 #include "ast/lval/init_utils.h"
 #include "diagnostics/init_utils.h"
@@ -22,12 +25,17 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
             p->panic = true;
             return NULL;
     }
-    SymbolId sym = env_resolve(&p->env, p->scan.last_texto);
+    StringView name = p->scan.last_texto;
+    SymbolId sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
         diag_undefined_ref(p->diagnostics, p->current_tok.loc,
                 p->scan.last_texto, data->is_const);
         data->tipo = TIPO_INVAL;
+
+        // Para previnir cascatas de erros relacionadas ao mesmo símbolo,
+        // nós o declaramos no escopo atual com tipo inválido
+        env_declare(&p->env, name, TIPO_INVAL, VALOR_NULO);
     } else data->tipo = env_get_tipo(&p->env, sym);
 
     data->loc = p->current_tok.loc;

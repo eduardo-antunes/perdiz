@@ -93,3 +93,12 @@ Stmt *stmt_para_pascal_new(StmtArena *arena, SymbolId controle, Expr *start,
     s->as.para_pascal.body = body;
     return s;
 }
+
+Stmt *stmt_para_cada_new(StmtArena *arena, SymbolId iter_sym, Expr *collection,
+        Stmt *body) {
+    Stmt *s = stmt_new(arena, STMT_para_cada);
+    s->as.para_cada.iter_sym = iter_sym;
+    s->as.para_cada.collection = collection;
+    s->as.para_cada.body = body;
+    return s;
+}

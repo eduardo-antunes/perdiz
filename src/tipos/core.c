@@ -64,3 +64,15 @@ void tipo_fprint(FILE *f, Tipo tipo) {
             break;
     }
 }
+
+// -----------------------------------------------------------------------------
+
+bool tipo_vetor(Tipo tipo) {
+    if(tipo_inval(tipo)) return true;
+    return tipo.cat == CAT_vetor;
+}
+
+Tipo tipo_vetor_get_interno(Tipo tipo) {
+    if(tipo.cat != CAT_vetor) return TIPO_INVAL;
+    return tipo.as.vetor->tipo_interno;
+}
