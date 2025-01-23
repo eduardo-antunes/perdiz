@@ -11,10 +11,26 @@
 #include "strings/view.h"
 #include "diagnostics/init_utils.h"
 
-// Útil para tokens que começam da mesma forma
-static TipoToken accept(ScanState *s, TipoToken a, char ch, TipoToken b) {
+static inline Token get1(ScanState *s, TipoToken t1) {
     scan_advance(s);
-    return scan_peek(s) == ch ? b : a;
+    return scan_make_token(s, t1);
+}
+
+static inline Token get2(ScanState *s, TipoToken t1,
+        char c2, TipoToken t2) {
+    scan_advance(s);
+    TipoToken tok = t1;
+    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
+    return scan_make_token(s, tok);
+}
+
+static inline Token get3(ScanState *s, TipoToken t1,
+        char c2, TipoToken t2, char c3, TipoToken t3) {
+    scan_advance(s);
+    TipoToken tok = t1;
+    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
+    else if(scan_peek(s) == c3) { scan_advance(s); tok = t3; }
+    return scan_make_token(s, tok);
 }
 
 // Interface pública -----------------------------------------------------------
@@ -30,42 +46,37 @@ void scan_init(ScanState *s, StringRepo *strings,
 }
 
 Token scan_get_token(ScanState *s) {
-    scan_sync(s); // vamos para o começo do próximo token
-
-    TipoToken tok;
-    bool ok = true;
+    scan_sync(s); // avançamos para o início do próximo token
     char ch = scan_peek(s);
     switch(ch) {
-        case '(': tok = TOK_open_paren;   break;
-        case ')': tok = TOK_close_paren;  break;
-        case '[': tok = TOK_open_square;  break;
-        case ']': tok = TOK_close_square; break;
-        case '{': tok = TOK_open_curly;   break;
-        case '}': tok = TOK_close_curly;  break;
-        case ';': tok = TOK_semi;         break;
-        case ',': tok = TOK_comma;        break;
-        case '+': tok = TOK_plus;         break;
-        case '-': tok = TOK_minus;        break;
-        case '*': tok = TOK_star;         break;
-        case '%': tok = TOK_percent;      break;
+        case '(': return get1(s, TOK_open_paren);
+        case ')': return get1(s, TOK_close_paren);
+        case '[': return get1(s, TOK_open_square);
+        case ']': return get1(s, TOK_close_square);
+        case '{': return get1(s, TOK_open_curly);
+        case '}': return get1(s, TOK_close_curly);
+        case ';': return get1(s, TOK_semi);
+        case ',': return get1(s, TOK_comma);
+        case '+': return get1(s, TOK_plus);
+        case '*': return get1(s, TOK_star);
+        case '%': return get1(s, TOK_percent);
 
-        case '/': tok = accept(s, TOK_slash,   '/', TOK_dslash);     break;
-        case '<': tok = accept(s, TOK_less,    '=', TOK_less_eq);    break;
-        case '>': tok = accept(s, TOK_greater, '=', TOK_greater_eq); break;
-        case '=': tok = accept(s, TOK_equal,   '=', TOK_equal_eq);   break;
-        case '!': tok = accept(s, TOK_erro,    '=', TOK_bang_eq);    break;
+        case '-': return get2(s, TOK_minus,   '>', TOK_right_arrow);
+        case '/': return get2(s, TOK_slash,   '/', TOK_dslash);
+        case '>': return get2(s, TOK_greater, '=', TOK_greater_eq);
+        case '=': return get2(s, TOK_equal,   '=', TOK_equal_eq);
+        case '!': return get2(s, TOK_erro,    '=', TOK_bang_eq);
 
-        case '"': return scan_text_literal(s);
-        case END: tok = TOK_end; break;
-        default: ok = false;
+        case '<': return get3(s, TOK_less,
+                          '=', TOK_less_eq,
+                          '-', TOK_left_arrow);
+
+        case '"': return scan_text_literal(s); // literais textuais
+        case END: return scan_make_token(s, TOK_end); // fim do código
     }
-    if(ok) {
-        scan_advance(s); // consome o caractere
-        return scan_make_token(s, tok);
-    }
-    if(isdigit(ch)) return scan_number(s); // números
+    if(isdigit(ch)) return scan_number(s); // literais numéricos
 
-    // Identificadores / palavras reservadas
+    // Identificadores ou palavras reservadas
     ch32 c = scan_peek32(s);
     if(ch == '_' || unicode_alpha(c))
         return scan_identifier(s, c);

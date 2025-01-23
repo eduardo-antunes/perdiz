@@ -94,6 +94,7 @@ static void global_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
             case TOK_open_curly:
+            case TOK_end:
                 p->panic = false;
                 break;
             default:
