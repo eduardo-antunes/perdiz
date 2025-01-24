@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 
+#include "tipos/core.h"
 #include "tokens.h"
 #include "scanner.h"
 
@@ -95,7 +96,7 @@ Stmt *parse_proximo(ParseState *p);
 // Processa um bloco local {}
 Stmt *parse_block(ParseState *p);
 
-// Processa um bloco local sem escopo; usado em laços para
+// Processa um bloco local sem escopo; usado em laços para, principalmente
 Stmt *parse_block_noscope(ParseState *p);
 
 // -----------------------------------------------------------------------------
@@ -117,5 +118,14 @@ Lval *parse_lvalue(ParseState *p, ExprData *data);
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
 
-// Processa uma anotação de tipo
-Tipo parse_tipo(ParseState *p);
+// -----------------------------------------------------------------------------
+
+// Qualificação da anotação de tipo processada
+typedef enum {
+    ANOTA_completa = 0,
+    ANOTA_parcial,
+    ANOTA_ausente,
+} TipoAnota;
+
+// Processa uma anotação de tipo, qualificando-a
+Tipo parse_tipo(ParseState *p, TipoAnota *anota);

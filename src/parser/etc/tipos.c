@@ -9,14 +9,20 @@
 #include "diagnostics/init_utils.h"
 
 // Processa uma anotação de tipo vetorial
-static Tipo vetorial(ParseState *p) {
+static Tipo vetorial(ParseState *p, TipoAnota *anota) {
     int64_t n = 0;
     bool err = false;
     Loc open_square = p->current_tok.loc;
     parse_advance_tok(p); // consome '['
 
-    // Para a especificação do tamanho, qualquer expressão constante e inteira
-    // é aceita. A ideia é também permitir a omissão do tamanho
+    // O tamanho do vetor pode ser omitido, o que torna a anotação incompleta
+    if(p->current_tok.tipo == TOK_close_square) {
+        if(anota != NULL) *anota = ANOTA_parcial;
+        goto close_square; // oh meu deus, um goto. Queime o herege!
+    }
+
+    // Caso não tenha havido omissão, uma expressão inteira e constante é
+    // esperada, e a propagação de constantes é aproveitada
     ExprData tam_dat;
     Expr *tam = parse_expr(p, &tam_dat);
     if(!tipo_contains_s(TIPO_inteiro, tam_dat.tipo) || !tam_dat.is_const) {
@@ -42,26 +48,35 @@ static Tipo vetorial(ParseState *p) {
         p->panic = true;
         return TIPO_INVAL;
     }
-    parse_advance_tok(p); // consome ']'
-    Tipo interno = parse_tipo(p); // recursão aqui
+close_square: parse_advance_tok(p); // consome ']'
+
+    TipoAnota anota_interno;
+    Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
+    if(anota_interno != ANOTA_completa) {
+        // A anotação do tipo aqui é absolutamente obrigatória
+        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+                "uma anotação de tipo completa e válida");
+        err = true;
+    }
     return err ? TIPO_INVAL : tipo_vetor_new(&p->tipos, interno, (size_t) n);
 }
 
-Tipo parse_tipo(ParseState *p) {
+Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
+    // Anotação é considerada completa até que se prove o contrário
+    if(anota != NULL) *anota = ANOTA_completa;
+
     switch(p->current_tok.tipo) {
-// Daqui uns meses vou olhar esse trechinho de código e não entender. Que pena!
-// Caso você por acaso não seja eu, sinto muito
-#  define R(t)                \
-    case TOK_tipo_##t:        \
-        parse_advance_tok(p); \
-        return mk_tipo(TIPO_##t)
-        R(inteiro); R(real); R(logico); R(texto);
-#  undef R
-    case TOK_open_square:
-        return vetorial(p);
-    default:
-        // Anotação de tipo foi omitida; cabe ao invocador decidir se isso é
-        // ou não aceitável, então não reportamos erro nenhum aqui
-        return TIPO_INVAL;
+        // Tipos simples correspondem a tokens (palavras-chave) específicos
+        case TOK_tipo_inteiro : parse_advance_tok(p); return mk_tipo(TIPO_inteiro);
+        case TOK_tipo_real    : parse_advance_tok(p); return mk_tipo(TIPO_real);
+        case TOK_tipo_logico  : parse_advance_tok(p); return mk_tipo(TIPO_logico);
+        case TOK_tipo_texto   : parse_advance_tok(p); return mk_tipo(TIPO_texto);
+
+        case TOK_open_square: return vetorial(p, anota);
+        default:
+            // Anotação de tipo foi omitida. Cabe ao invocador decidir se isso é
+            // aceitável no seu contexto específico
+            if(anota != NULL) *anota = ANOTA_ausente;
+            return TIPO_INVAL;
     }
 }

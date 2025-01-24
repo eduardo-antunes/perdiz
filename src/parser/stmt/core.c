@@ -25,13 +25,20 @@ Stmt *parse_seja(ParseState *p) {
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name, is_const);
     parse_advance_tok(p); // consome identificador
-    // Anotação de tipo é completamente opcional
-    Tipo tipo_anotado = parse_tipo(p);
 
+    // Anotação de tipo é completamente opcional. No entanto, quando é dada uma
+    // anotação parcial, é necessário guardar essa informação para completá-la
+    TipoAnota anota;
+    Tipo tipo_anotado = parse_tipo(p, &anota);
     if(!parse_advance_expect(p, TOK_equal)) return NULL;
+
     ExprData expr_data;
     Expr *expr = parse_expr(p, &expr_data);
     if(expr == NULL) return NULL; // má formação sintática
+    // Aqui, completamos o tipo anotado caso necessário
+    if(anota == ANOTA_parcial && tipo_vetor(expr_data.tipo))
+        tipo_anotado = expr_data.tipo;
+
     // Checamos se o tipo é compatível com o tipo anotado
     if(!tipo_contains(tipo_anotado, expr_data.tipo)) {
         diag_unexpected_type(p->diagnostics, expr_data, tipo_anotado);
