@@ -2,6 +2,7 @@
 #include <inttypes.h>
 
 #include "ansi.h"
+#include "unicode.h"
 #include "operators.h"
 #include "strings/view.h"
 
@@ -24,6 +25,12 @@ void expr_texto_print(const Expr *expr, int n) {
     StringView str = expr->as.texto;
     if(str.text != NULL) printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(str));
     else printf("<string-nula>\n");
+}
+
+void expr_carac_print(const Expr *expr, int n) {
+    char enc[5];
+    unicode_encode_utf8(expr->as.carac, enc);
+    printf("'%s'\n", enc);
 }
 
 void expr_ref_print(const Expr *expr, int n) {

@@ -170,6 +170,10 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
             data->tipo = mk_tipo(TIPO_texto);
             parse_advance_tok(p);
             return expr_texto_new(&p->expressions, p->scan.last_texto);
+        case TOK_carac:
+            data->tipo = mk_tipo(TIPO_carac);
+            parse_advance_tok(p);
+            return expr_carac_new(&p->expressions, p->scan.last_carac);
         // Caso de erro padrão
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,

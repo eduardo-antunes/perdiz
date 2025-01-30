@@ -43,6 +43,12 @@ Expr *expr_valor_new(ExprArena *arena, Valor val) {
     }
 }
 
+Expr *expr_carac_new(ExprArena *arena, ch32 ch) {
+    Expr *expr = expr_new(arena, EXPR_carac);
+    expr->as.carac = ch;
+    return expr;
+}
+
 Expr *expr_texto_new(ExprArena *expr_arena, StringView texto) {
     Expr *expr = expr_new(expr_arena, EXPR_texto);
     expr->as.texto = texto;

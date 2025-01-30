@@ -12,6 +12,7 @@ typedef enum {
     TIPO_real,
     TIPO_logico,
     TIPO_texto,
+    TIPO_carac,
 
     TIPO_invalido,
     NUM_TIPOS,
@@ -55,7 +56,7 @@ bool tipo_inval(Tipo tipo);
 
 // Checa se um tipo, pensado como um conjunto de valores, contém outro. Outra
 // maneira de pensar nessa operação é que ela avalia se existe uma conversão
-// válida que transforme um valor do segundo tipo em um do primeiro
+// implícita que transforme um valor do segundo tipo em um do primeiro
 bool tipo_contains(Tipo tipo, Tipo contido);
 
 // Igual à função anterior, o primeiro tipo é simples

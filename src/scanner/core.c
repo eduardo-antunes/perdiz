@@ -33,7 +33,7 @@ static inline Token get3(ScanState *s, TipoToken t1,
     return scan_make_token(s, tok);
 }
 
-// Interface pública -----------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 void scan_init(ScanState *s, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code) {
@@ -71,8 +71,9 @@ Token scan_get_token(ScanState *s) {
                           '=', TOK_less_eq,
                           '-', TOK_left_arrow);
 
-        case '"': return scan_text_literal(s); // literais textuais
-        case END: return scan_make_token(s, TOK_end); // fim do código
+        case '"' : return scan_text_literal(s);
+        case '\'': return scan_char_literal(s);
+        case END : return scan_make_token(s, TOK_end);
     }
     if(isdigit(ch)) return scan_number(s); // literais numéricos
 

@@ -71,6 +71,7 @@ Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
         case TOK_tipo_real    : parse_advance_tok(p); return mk_tipo(TIPO_real);
         case TOK_tipo_logico  : parse_advance_tok(p); return mk_tipo(TIPO_logico);
         case TOK_tipo_texto   : parse_advance_tok(p); return mk_tipo(TIPO_texto);
+        case TOK_tipo_carac   : parse_advance_tok(p); return mk_tipo(TIPO_carac);
 
         case TOK_open_square: return vetorial(p, anota);
         default:

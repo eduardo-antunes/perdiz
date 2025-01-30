@@ -9,6 +9,7 @@ typedef enum {
     TOK_real,    // reais
     TOK_logico,  // verdadeiro ou falso
     TOK_texto,   // literais de texto
+    TOK_carac,   // literais de caractere
     TOK_ident,   // identificadores
     TOK_const,   // constantes
 
@@ -61,6 +62,7 @@ typedef enum {
     TOK_tipo_real,    // 'real'
     TOK_tipo_logico,  // 'lógico'
     TOK_tipo_texto,   // 'texto'
+    TOK_tipo_carac,   // 'caractere'
 
     TOK_erro, // erro léxico ocorreu
     NUM_TOKENS,

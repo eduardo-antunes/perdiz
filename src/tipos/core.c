@@ -4,11 +4,12 @@
 
 // Representações textuais dos tipos simples
 const char *tipo_simples_text [NUM_TIPOS] = {
-    [ TIPO_inteiro  ] = "inteiro" ,
-    [ TIPO_real     ] = "real"    ,
-    [ TIPO_logico   ] = "lógico"  ,
-    [ TIPO_texto    ] = "texto"   ,
-    [ TIPO_invalido ] = "<inválido>" ,
+    [ TIPO_inteiro  ] = "inteiro"     ,
+    [ TIPO_real     ] = "real"        ,
+    [ TIPO_logico   ] = "lógico"      ,
+    [ TIPO_texto    ] = "texto"       ,
+    [ TIPO_carac    ] = "caractere"   ,
+    [ TIPO_invalido ] = "<inválido>"  ,
 };
 
 bool tipo_num(Tipo tipo) {
@@ -73,6 +74,13 @@ bool tipo_vetor(Tipo tipo) {
 }
 
 Tipo tipo_vetor_get_interno(Tipo tipo) {
-    if(tipo.cat != CAT_vetor) return TIPO_INVAL;
+    if(tipo.cat != CAT_vetor) {
+        if(tipo.cat == CAT_simples
+                && tipo.as.simples == TIPO_texto)
+            // Um texto pode ser tratado como um vetor de caracteres dentro de
+            // certos contextos específicos
+            return mk_tipo(TIPO_carac);
+        return TIPO_INVAL;
+    }
     return tipo.as.vetor->tipo_interno;
 }

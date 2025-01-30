@@ -85,6 +85,7 @@ static TipoToken starts_with_c(ScanState *s) {
     switch(ch) {
         case 'd': return reserved(s, "a", TOK_cada );
         case 's': return reserved(s, "o", TOK_caso );
+        case 'r': return reserved(s, "actere", TOK_tipo_carac);
     }
     return lower_ident(s);
 }

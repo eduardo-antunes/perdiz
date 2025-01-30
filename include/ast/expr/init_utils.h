@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include "valor.h"
+#include "unicode.h"
 #include "operators.h"
 #include "utils/vec.h"
 
@@ -23,6 +24,8 @@ Expr *expr_real_new(ExprArena *arena, double real);
 Expr *expr_logico_new(ExprArena *arena, bool logico);
 
 Expr *expr_valor_new(ExprArena *arena, Valor val);
+
+Expr *expr_carac_new(ExprArena *arena, ch32 ch);
 
 Expr *expr_texto_new(ExprArena *arena, StringView text);
 

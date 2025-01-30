@@ -8,12 +8,14 @@
 #include "utils/vec.h"
 #include "strings/view.h"
 
+#include "unicode.h"
 #include "operators.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
     X(real)           \
     X(logico)         \
+    X(carac)          \
     X(texto)          \
     X(ref)            \
     X(vetor)          \
@@ -42,6 +44,7 @@ typedef struct expr {
         int64_t inteiro;
         double real;
         bool logico;
+        ch32 carac;
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
 

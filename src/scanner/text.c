@@ -41,6 +41,22 @@ static char interpret_escape(ScanState *s) {
     return 0;
 }
 
+Token scan_char_literal(ScanState *s) {
+    scan_advance(s); // consome aspa simples aberta
+    s->last_carac = scan_peek32(s);
+    if(s->last_carac == '\\')
+        s->last_carac = interpret_escape(s);
+    else scan_advance(s); // consome o caractere interno
+
+    if(scan_peek(s) != '\'') {
+        diag_message(s->diagnostics, scan_loc(s), SEV_error,
+                "aspa aberta não foi fechada (literal de caractere inválido)");
+    } else scan_advance(s); // consome aspa simples fechada
+    return scan_make_token(s, TOK_carac);
+}
+
+// -----------------------------------------------------------------------------
+
 // Processa um lexema textual individual. Pela lógica de justaposição, um mesmo
 // token de texto pode reunir múltiplos lexemas. Reporta diagnósticos e retorna
 // um código diferente de 0 para sinalizar erros

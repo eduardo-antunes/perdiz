@@ -41,9 +41,9 @@ int main(int argc, char *argv[]) {
     if(argc > 1) filename = argv[1];
 
     char *source = read_file(filename);
-    section("Tokens e diagnósticos léxicos");
-    tokenize(source, filename); // para testes do scanner
-    section("\nÁrvore sintática abstrata");
+    // section("Tokens e diagnósticos léxicos");
+    // tokenize(source, filename); // para testes do scanner
+    section("Árvore sintática abstrata");
 
     ParseState parse;
     StringRepo strings;

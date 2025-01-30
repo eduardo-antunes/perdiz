@@ -24,6 +24,7 @@ typedef struct {
     size_t col, end_col; // colunas de início e fim do token atual
 
     // Valores concretos associados aos últimos tokens literais processados
+    ch32 last_carac;
     double last_real;
     int64_t last_integral;
     StringView last_texto;
@@ -64,6 +65,8 @@ Token scan_make_token(const ScanState *s, TipoToken tok);
 size_t scan_sync(ScanState *s);
 
 Token scan_number(ScanState *s);
+
+Token scan_char_literal(ScanState *s);
 
 Token scan_text_literal(ScanState *s);
 
