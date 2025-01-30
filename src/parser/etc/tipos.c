@@ -52,13 +52,16 @@ close_square: parse_advance_tok(p); // consome ']'
 
     TipoAnota anota_interno;
     Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
-    if(anota_interno != ANOTA_completa) {
-        // A anotação do tipo aqui é absolutamente obrigatória
+    if(anota_interno == ANOTA_ausente) *anota = ANOTA_parcial;
+    else if(anota_interno == ANOTA_parcial) {
+        // Anotações internas não podem ser parciais. Podem apenas ser completas
+        // ou omitidas (nesse caso, a anotação como um todo é incompleta)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo completa e válida");
         err = true;
     }
-    return err ? TIPO_INVAL : tipo_vetor_new(&p->tipos, interno, (size_t) n);
+    if(err) return TIPO_INVAL;
+    return tipo_vetor_new(&p->tipos, interno, (size_t) n);
 }
 
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {

@@ -79,15 +79,18 @@ bool parse_advance_expect(ParseState *p, TipoToken tok) {
 // -----------------------------------------------------------------------------
 
 static Stmt *global_stmt(ParseState *p) {
+    Stmt *stmt;
     switch(p->current_tok.tipo) {
         // Eventualmente haverão mais possibilidades de instrução aqui
-        case TOK_open_curly : return parse_block(p);
+        case TOK_open_curly : stmt = parse_block(p); break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "um bloco entre chaves");
             p->panic = true;
             return NULL;
     }
+    while(p->current_tok.tipo == TOK_semi) parse_advance_tok(p);
+    return stmt;
 }
 
 static void global_sync(ParseState *p) {

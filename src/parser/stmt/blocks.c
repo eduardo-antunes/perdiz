@@ -10,23 +10,26 @@
 #include "diagnostics/init_utils.h"
 
 static Stmt *local_stmt(ParseState *p) {
+    Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : return parse_seja(p);
-        case TOK_ident      : return parse_atrib_or_funcall(p);
-        case TOK_const      : return parse_atrib_or_funcall(p);
-        case TOK_se         : return parse_se_senao(p);
-        case TOK_escolha    : return parse_escolha(p);
-        case TOK_enquanto   : return parse_enquanto(p);
-        case TOK_para       : return parse_para(p);
-        case TOK_open_curly : return parse_block(p);
-        case TOK_chega      : return parse_chega(p);
-        case TOK_proximo    : return parse_proximo(p);
+        case TOK_seja       : stmt = parse_seja(p);             break;
+        case TOK_ident      : stmt = parse_atrib_or_funcall(p); break;
+        case TOK_const      : stmt = parse_atrib_or_funcall(p); break;
+        case TOK_se         : stmt = parse_se_senao(p);         break;
+        case TOK_escolha    : stmt = parse_escolha(p);          break;
+        case TOK_enquanto   : stmt = parse_enquanto(p);         break;
+        case TOK_para       : stmt = parse_para(p);             break;
+        case TOK_open_curly : stmt = parse_block(p);            break;
+        case TOK_chega      : stmt = parse_chega(p);            break;
+        case TOK_proximo    : stmt = parse_proximo(p);          break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma instrução qualquer");
             p->panic = true;
             return NULL;
     }
+    while(p->current_tok.tipo == TOK_semi) parse_advance_tok(p);
+    return stmt;
 }
 
 static void local_sync(ParseState *p) {
