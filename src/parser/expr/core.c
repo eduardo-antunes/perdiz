@@ -7,9 +7,7 @@
 #include "operators.h"
 #include "tipos/core.h"
 
-#include "ast/expr/arena.h"
-#include "ast/expr/init_utils.h"
-
+#include "ast/expr.h"
 #include "diagnostics/init_utils.h"
 
 static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {

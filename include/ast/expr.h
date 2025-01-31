@@ -10,6 +10,7 @@
 
 #include "unicode.h"
 #include "operators.h"
+#include "ast/lval/core.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -54,3 +55,34 @@ typedef struct expr {
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
+
+// -----------------------------------------------------------------------------
+
+typedef struct expr_arena {
+    struct expr_region *first, *last;
+    size_t total_capacity;
+} ExprArena;
+
+void expr_arena_init(ExprArena *a);
+
+void expr_arena_free(ExprArena *a);
+
+// -----------------------------------------------------------------------------
+
+Expr *expr_inteiro_new(ExprArena *a, int64_t inteiro);
+
+Expr *expr_real_new(ExprArena *a, double real);
+
+Expr *expr_logico_new(ExprArena *a, bool logico);
+
+Expr *expr_carac_new(ExprArena *a, ch32 ch);
+
+Expr *expr_texto_new(ExprArena *a, StringView text);
+
+Expr *expr_ref_new(ExprArena *a, Lval *ref);
+
+Expr *expr_vetor_new(ExprArena *a, GenericVec *elems);
+
+Expr *expr_unaria_new(ExprArena *a, UnOp op, Expr *rhs);
+
+Expr *expr_binaria_new(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs);

@@ -8,7 +8,7 @@
 #include "utils/vec.h"
 #include "utils/vec_arena.h"
 
-#include "ast/expr/arena.h"
+#include "ast/expr.h"
 #include "ast/lval/arena.h"
 
 #include "ast/stmt/arena.h"

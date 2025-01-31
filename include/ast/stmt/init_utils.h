@@ -5,7 +5,7 @@
 
 #include "utils/vec.h"
 #include "symbols/core.h"
-#include "ast/expr/core.h"
+#include "ast/expr.h"
 #include "ast/lval/core.h"
 
 #include "ast/stmt/core.h"

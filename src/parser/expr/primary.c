@@ -12,8 +12,7 @@
 #include "symbols/core.h"
 #include "symbols/env.h"
 
-#include "ast/expr/arena.h"
-#include "ast/expr/init_utils.h"
+#include "ast/expr.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
@@ -92,7 +91,7 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
     data->is_const = true;
     data->loc = p->current_tok.loc;
     data->tipo = env_get_tipo(&p->env, sym);
-    return expr_valor_new(&p->expressions, val);
+    return valor_to_expr(&p->expressions, val);
 }
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias

@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "ast/stmt/core.h"
-#include "ast/expr/core.h"
+#include "ast/expr.h"
 #include "ast/pretty_print.h"
 
 typedef void (*ExprPrinter)(const Expr *expr, int n);

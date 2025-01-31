@@ -6,8 +6,7 @@
 #include "tokens.h"
 #include "scanner.h"
 
-#include "ast/expr/core.h"
-#include "ast/expr/arena.h"
+#include "ast/expr.h"
 
 #include "ast/lval/core.h"
 #include "ast/lval/arena.h"

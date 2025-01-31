@@ -51,7 +51,7 @@ Stmt *parse_seja(ParseState *p) {
         if(!expr_data.is_const)
             diag_message(p->diagnostics, expr_data.loc, SEV_error,
                     "esperava uma expressão constante");
-        else valor_from_expr(&const_val, expr); // pega valor calculado
+        else const_val = valor_from_expr(expr); // pega valor calculado
     }
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão

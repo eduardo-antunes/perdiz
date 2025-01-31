@@ -4,7 +4,7 @@
 
 #include "utils/vec.h"
 #include "symbols/core.h"
-#include "ast/expr/core.h"
+#include "ast/expr.h"
 #include "ast/lval/core.h"
 
 #define LIST_OF_STATEMENTS \

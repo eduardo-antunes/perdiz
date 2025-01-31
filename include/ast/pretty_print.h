@@ -4,7 +4,7 @@
 // depuração da análise sintática. Utiliza um formato simplificado para não
 // complicar demais a lógica de impressão
 
-#include "ast/expr/core.h"
+#include "ast/expr.h"
 #include "ast/lval/core.h"
 #include "ast/stmt/core.h"
 

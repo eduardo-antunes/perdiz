@@ -1,0 +1,270 @@
+#include <stddef.h>
+#include <stdint.h>
+
+#include "memory.h"
+#include "operators.h"
+#include "ast/expr.h"
+
+// Definição do alocador estilo arena ------------------------------------------
+
+typedef struct expr_region {
+    struct expr_region *next;
+    size_t count, capacity;
+    Expr contents[];
+} ExprRegion;
+
+static ExprRegion *expr_region_new(size_t capacity) {
+    ExprRegion *r = reallocate(NULL, 1, sizeof(ExprRegion)
+            + capacity * sizeof(Expr)); // alocação do vetor de expressões
+    r->next = NULL;
+    r->count = 0;
+    r->capacity = capacity;
+    return r;
+}
+
+static void expr_region_free(ExprRegion *r) {
+    free_mem(r);
+}
+
+// -----------------------------------------------------------------------------
+
+void expr_arena_init(ExprArena *a) {
+    a->first = a->last = NULL;
+    a->total_capacity = 0;
+}
+
+void expr_arena_free(ExprArena *a) {
+    ExprRegion *ptr = a->first, *aux;
+    while(ptr != NULL) {
+        aux = ptr->next;
+        expr_region_free(ptr);
+        ptr = aux;
+    }
+    expr_arena_init(a);
+}
+
+#define EXPR_INITIAL_CAP   32
+#define EXPR_GROWTH_FACTOR 2
+
+static Expr *expr_arena_new(ExprArena *a, TipoExpr tipo) {
+    // Verificamos se há memória suficiente para a nova alocação. Caso não
+    // haja, alocamos uma nova região ao final da lista encadeada
+    if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
+        size_t new_cap = (a->total_capacity == 0) ? EXPR_INITIAL_CAP
+            : (EXPR_GROWTH_FACTOR - 1) * a->total_capacity;
+        ExprRegion *r = expr_region_new(new_cap);
+
+        if(a->last != NULL) {
+            a->last->next = r;
+            a->last = r;
+        } else a->first = a->last = r;
+        a->total_capacity += new_cap;
+    }
+    // Alocamos a nova expressão do final da última região
+    Expr *e = &a->last->contents[a->last->count++];
+    e->tipo = tipo;
+    return e;
+}
+
+#undef EXPR_INITIAL_CAP
+#undef EXPR_GROWTH_FACTOR
+
+static void expr_arena_pop(ExprArena *a) {
+    if(a->last != NULL && a->last->count > 0)
+        --a->last->count;
+}
+
+static void expr_arena_pop2(ExprArena *a) {
+    if(a->last != NULL && a->last->count > 1)
+        a->last->count -= 2;
+}
+
+// Funções de inicialização ----------------------------------------------------
+
+static Expr *expr_unaria_calcula(ExprArena *, UnOp, Expr *);
+static Expr *expr_binaria_calcula(ExprArena *, Expr *, BinOp, Expr *);
+
+Expr *expr_inteiro_new(ExprArena *a, int64_t inteiro) {
+    Expr *e = expr_arena_new(a, EXPR_inteiro);
+    e->as.inteiro = inteiro;
+    return e;
+}
+
+Expr *expr_real_new(ExprArena *a, double real) {
+    Expr *e = expr_arena_new(a, EXPR_real);
+    e->as.real = real;
+    return e;
+}
+
+Expr *expr_logico_new(ExprArena *a, bool logico) {
+    Expr *e = expr_arena_new(a, EXPR_logico);
+    e->as.logico = logico;
+    return e;
+}
+
+Expr *expr_carac_new(ExprArena *arena, ch32 ch) {
+    Expr *e = expr_arena_new(arena, EXPR_carac);
+    e->as.carac = ch;
+    return e;
+}
+
+Expr *expr_texto_new(ExprArena *a, StringView texto) {
+    Expr *e = expr_arena_new(a, EXPR_texto);
+    e->as.texto = texto;
+    return e;
+}
+
+Expr *expr_ref_new(ExprArena *a, Lval *ref) {
+    Expr *e = expr_arena_new(a, EXPR_ref);
+    e->as.ref = ref;
+    return e;
+}
+
+Expr *expr_vetor_new(ExprArena *a, GenericVec *elems) {
+    Expr *e = expr_arena_new(a, EXPR_vetor);
+    e->as.vetor = elems;
+    return e;
+}
+
+Expr *expr_unaria_new(ExprArena *a, UnOp op, Expr *rhs) {
+    Expr *e = expr_unaria_calcula(a, op, rhs);
+    if(e != NULL) return e;
+
+    e = expr_arena_new(a, EXPR_unaria);
+    e->as.unaria.rhs = rhs;
+    e->as.unaria.op = op;
+    return e;
+}
+
+Expr *expr_binaria_new(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) {
+    Expr *e = expr_binaria_calcula(a, lhs, op, rhs);
+    if(e != NULL) return e;
+
+    e = expr_arena_new(a, EXPR_binaria);
+    e->as.binaria.lhs = lhs;
+    e->as.binaria.rhs = rhs;
+    e->as.binaria.op = op;
+    return e;
+}
+
+// Dobra de constantes unária --------------------------------------------------
+
+#define F(op, tipo)                                  \
+    if(tipo_rhs == EXPR_##tipo) {                    \
+        expr_arena_pop(a);                           \
+        res = expr_##tipo##_new(a, op rhs->as.tipo); \
+    }
+
+static Expr *expr_unaria_calcula(ExprArena *a, UnOp op, Expr *rhs) {
+    Expr *res = NULL;
+    TipoExpr tipo_rhs = rhs->tipo;
+    switch(op) {
+        case UNOP_mais:
+            if(tipo_rhs == EXPR_inteiro || tipo_rhs == EXPR_real) res = rhs;
+            break;
+        case UNOP_menos:
+            F(-, inteiro)
+            else F(-, real);
+            break;
+        case UNOP_negacao:
+            F(!, logico);
+            break;
+        case NUM_UNOP: break;
+    }
+    return res;
+}
+
+#undef F
+
+// Dobra de constantes binária -------------------------------------------------
+
+#define F(tipo_esq, op, tipo_dir, tipo_res)                                   \
+    if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) {          \
+        expr_arena_pop2(a);                                                   \
+        res = expr_##tipo_res##_new(a, lhs->as.tipo_esq op rhs->as.tipo_dir); \
+    }
+
+#define G(tipo_esq, tipo_dir, tipo_res, t)                           \
+    if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) { \
+        expr_arena_pop2(a);                                          \
+        res = expr_##tipo_res##_new(a, (t) lhs->as.tipo_esq          \
+                / (t) rhs->as.tipo_dir);                             \
+    }
+
+#define NUM(op)                      \
+    F(inteiro, op, inteiro, inteiro) \
+    else F(real, op, inteiro, real)  \
+    else F(inteiro, op, real, real)  \
+    else F(real, op, real, real)
+
+
+#define RELATIONAL(op)                \
+    F(inteiro, op, inteiro, logico)   \
+    else F(real, op, inteiro, logico) \
+    else F(inteiro, op, real, logico) \
+    else F(real, op, real, logico)
+
+#define DIV(tipo_res, t)               \
+    G(inteiro, inteiro, tipo_res, t)   \
+    else G(real, inteiro, tipo_res, t) \
+    else G(inteiro, real, tipo_res, t) \
+    else G(real, real, tipo_res, t)
+
+
+static Expr *expr_binaria_calcula(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) {
+    Expr *res = NULL;
+    TipoExpr tipo_lhs = lhs->tipo, tipo_rhs = rhs->tipo;
+    switch(op) {
+        case BINOP_sum:
+            NUM(+);
+            break;
+        case BINOP_sub:
+            NUM(-);
+            break;
+        case BINOP_mul:
+            NUM(*);
+            break;
+        case BINOP_less:
+            RELATIONAL(<);
+            break;
+        case BINOP_less_eq:
+            RELATIONAL(<=);
+            break;
+        case BINOP_greater:
+            RELATIONAL(>);
+            break;
+        case BINOP_greater_eq:
+            RELATIONAL(>=);
+            break;
+        case BINOP_eq:
+            RELATIONAL(==)
+            else F(logico, ==, logico, logico)
+            else F(carac, ==, carac, logico);
+            break;
+        case BINOP_ne:
+            RELATIONAL(!=)
+            else F(logico, !=, logico, logico)
+            else F(carac, !=, carac, logico);
+            break;
+        case BINOP_div:
+            DIV(real, double);
+            break;
+        case BINOP_idiv:
+            DIV(inteiro, int64_t);
+            break;
+        case BINOP_disj:
+            F(logico, ||, logico, logico);
+            break;
+        case BINOP_conj:
+            F(logico, &&, logico, logico);
+            break;
+        case NUM_BINOP: break;
+    }
+    return res;
+}
+
+#undef F
+#undef G
+#undef NUM
+#undef RELATIONAL
+#undef DIV

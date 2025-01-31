@@ -6,7 +6,7 @@
 #include "operators.h"
 #include "strings/view.h"
 
-#include "ast/expr/core.h"
+#include "ast/expr.h"
 #include "ast/pretty_print.h"
 
 void expr_inteiro_print(const Expr *expr, int n) {
