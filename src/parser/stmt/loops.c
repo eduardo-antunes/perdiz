@@ -1,4 +1,4 @@
-#include "ast/stmt/arena.h"
+#include "ast/stmt.h"
 #include "valor.h"
 #include "parser.h"
 #include "tokens.h"
@@ -10,7 +10,6 @@
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
-#include "ast/stmt/init_utils.h"
 
 Stmt *parse_chega(ParseState *p) {
     Loc loc = p->current_tok.loc;

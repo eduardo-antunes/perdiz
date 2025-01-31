@@ -10,8 +10,7 @@
 
 #include "ast/lval.h"
 
-#include "ast/stmt/core.h"
-#include "ast/stmt/arena.h"
+#include "ast/stmt.h"
 
 #include "tipos/arena.h"
 #include "utils/vec_arena.h"

@@ -9,7 +9,7 @@
 #include "diagnostics/init_utils.h"
 
 #include "ast/lval.h"
-#include "ast/stmt/init_utils.h"
+#include "ast/stmt.h"
 
 Stmt *parse_se_senao(ParseState *p) {
     parse_advance_tok(p); // consome 'se'

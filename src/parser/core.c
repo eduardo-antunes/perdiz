@@ -11,8 +11,7 @@
 #include "ast/expr.h"
 #include "ast/lval.h"
 
-#include "ast/stmt/arena.h"
-#include "ast/stmt/init_utils.h"
+#include "ast/stmt.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
         DiagnosticVec *diagnostics, const char *source_code) {

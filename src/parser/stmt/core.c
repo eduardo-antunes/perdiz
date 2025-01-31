@@ -3,7 +3,7 @@
 
 #include "valor.h"
 #include "tipos/core.h"
-#include "ast/stmt/init_utils.h"
+#include "ast/stmt.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"

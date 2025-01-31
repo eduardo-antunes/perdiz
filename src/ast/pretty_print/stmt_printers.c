@@ -5,7 +5,7 @@
 #include "utils/vec.h"
 #include "symbols/core.h"
 
-#include "ast/stmt/core.h"
+#include "ast/stmt.h"
 #include "ast/pretty_print.h"
 
 void stmt_block_print(const Stmt *stmt, int n) {

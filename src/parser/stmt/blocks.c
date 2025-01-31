@@ -4,7 +4,7 @@
 
 #include "utils/vec.h"
 #include "utils/vec_arena.h"
-#include "ast/stmt/init_utils.h"
+#include "ast/stmt.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"

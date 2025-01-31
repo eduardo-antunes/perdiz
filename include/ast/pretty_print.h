@@ -6,7 +6,7 @@
 
 #include "ast/expr.h"
 #include "ast/lval.h"
-#include "ast/stmt/core.h"
+#include "ast/stmt.h"
 
 #define X(name) void expr_##name##_print(const Expr *expr, int n);
 LIST_OF_EXPRS

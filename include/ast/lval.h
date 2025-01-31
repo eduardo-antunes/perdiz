@@ -32,7 +32,7 @@ typedef struct lval {
 
 // -----------------------------------------------------------------------------
 
-typedef struct lval_arena {
+typedef struct {
     struct lval_region *first, *last;
     size_t total_capacity;
 } LvalArena;

@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "ast/stmt/core.h"
+#include "ast/stmt.h"
 #include "ast/expr.h"
 #include "ast/pretty_print.h"
 
