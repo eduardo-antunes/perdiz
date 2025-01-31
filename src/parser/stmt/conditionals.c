@@ -8,7 +8,7 @@
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
-#include "ast/lval/core.h"
+#include "ast/lval.h"
 #include "ast/stmt/init_utils.h"
 
 Stmt *parse_se_senao(ParseState *p) {

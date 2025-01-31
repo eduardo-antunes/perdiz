@@ -5,9 +5,7 @@ sources_ast = files(
   'pretty_print/stmt_printers.c' ,
 
   'expr.c',
-
-  'lval/init_utils.c' ,
-  'lval/arena.c'      ,
+  'lval.c',
 
   'stmt/init_utils.c' ,
   'stmt/arena.c'      ,

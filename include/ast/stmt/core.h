@@ -5,7 +5,7 @@
 #include "utils/vec.h"
 #include "symbols/core.h"
 #include "ast/expr.h"
-#include "ast/lval/core.h"
+#include "ast/lval.h"
 
 #define LIST_OF_STATEMENTS \
     X(block)               \

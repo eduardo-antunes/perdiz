@@ -3,7 +3,9 @@
 
 #include "memory.h"
 #include "operators.h"
+
 #include "ast/expr.h"
+#include "ast/lval.h"
 
 // Definição do alocador estilo arena ------------------------------------------
 

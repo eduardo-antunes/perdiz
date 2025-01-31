@@ -3,10 +3,10 @@
 #include "ansi.h"
 #include "symbols/core.h"
 
-#include "ast/lval/core.h"
+#include "ast/lval.h"
 #include "ast/pretty_print.h"
 
-void lval_sym_print(const Lval *lval, int n) {
+void lval_symbol_print(const Lval *lval, int n) {
     if(lval->as.sym == NO_SYMBOL) printf("$-1\n");
     else printf("$" SYM_FMT "\n", lval->as.sym);
 }

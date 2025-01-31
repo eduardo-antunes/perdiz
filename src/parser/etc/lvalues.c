@@ -10,7 +10,7 @@
 #include "symbols/env.h"
 #include "strings/view.h"
 
-#include "ast/lval/init_utils.h"
+#include "ast/lval.h"
 #include "diagnostics/init_utils.h"
 
 // Processa uma referência consistindo em um único símbolo, i.e um acesso a uma
@@ -40,7 +40,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
 
     data->loc = p->current_tok.loc;
     parse_advance_tok(p); // consome o token do símbolo
-    return lval_sym_new(&p->lvalues, sym);
+    return lval_symbol_new(&p->lvalues, sym);
 }
 
 Lval *parse_lvalue(ParseState *p, ExprData *data) {

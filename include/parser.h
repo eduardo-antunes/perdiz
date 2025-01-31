@@ -8,8 +8,7 @@
 
 #include "ast/expr.h"
 
-#include "ast/lval/core.h"
-#include "ast/lval/arena.h"
+#include "ast/lval.h"
 
 #include "ast/stmt/core.h"
 #include "ast/stmt/arena.h"

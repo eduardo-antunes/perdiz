@@ -10,7 +10,7 @@
 
 #include "unicode.h"
 #include "operators.h"
-#include "ast/lval/core.h"
+#include "ast/lval.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \

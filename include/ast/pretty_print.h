@@ -5,7 +5,7 @@
 // complicar demais a lógica de impressão
 
 #include "ast/expr.h"
-#include "ast/lval/core.h"
+#include "ast/lval.h"
 #include "ast/stmt/core.h"
 
 #define X(name) void expr_##name##_print(const Expr *expr, int n);
@@ -13,7 +13,7 @@ LIST_OF_EXPRS
 #undef X
 
 #define X(name) void lval_##name##_print(const Lval *lval, int n);
-LIST_OF_LVALUES
+LIST_OF_LVALS
 #undef X
 
 #define X(name) void stmt_##name##_print(const Stmt *stmt, int n);

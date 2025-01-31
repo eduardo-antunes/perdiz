@@ -16,7 +16,7 @@ static const ExprPrinter expr_tipo_print[NUM_EXPR] = {
 
 static const LvalPrinter lval_tipo_print[NUM_LVAL] = {
 # define X(name) [ LVAL_##name ] = lval_##name##_print,
-    LIST_OF_LVALUES
+    LIST_OF_LVALS
 # undef X
 };
 
