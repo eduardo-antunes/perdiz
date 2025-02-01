@@ -53,7 +53,7 @@ int main(int argc, char *argv[]) {
     parse_init(&parse, &strings, &diagnostics, source);
 
     Stmt *program = parse_prog(&parse);
-    stmt_pretty_print(program);
+    ast_pretty_print(program);
 
     SymTable symbols = parse_free(&parse);
     if(symbols.count > 0) {

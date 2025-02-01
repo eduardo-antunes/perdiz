@@ -1,10 +1,6 @@
 sources_ast = files(
-  'pretty_print/core.c'          ,
-  'pretty_print/expr_printers.c' ,
-  'pretty_print/lval_printers.c' ,
-  'pretty_print/stmt_printers.c' ,
-
-  'expr.c' ,
-  'lval.c' ,
-  'stmt.c' ,
+  'expr.c'         ,
+  'lval.c'         ,
+  'stmt.c'         ,
+  'pretty_print.c' ,
 )
