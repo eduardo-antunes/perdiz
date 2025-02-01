@@ -1,17 +1,15 @@
 sources = files(
-  'debug.c'     ,
-  'main.c'      ,
-  'memory.c'    ,
-  'tokens.c'    ,
-  'operators.c' ,
-  'unicode.c'   ,
-  'loc.c'       ,
-  'valor.c'     ,
-
-  'utils/vec.c'       ,
-  'utils/vec_arena.c' ,
-  'tipos/core.c'      ,
-  'tipos/arena.c'     ,
+  'debug.c'       ,
+  'main.c'        ,
+  'memory.c'      ,
+  'tokens.c'      ,
+  'operators.c'   ,
+  'unicode.c'     ,
+  'loc.c'         ,
+  'valor.c'       ,
+  'generic_vec.c' ,
+  'tipos/core.c'  ,
+  'tipos/arena.c' ,
 
 )
 subdir('ast')

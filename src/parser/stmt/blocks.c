@@ -1,11 +1,9 @@
 #include "parser.h"
-#include "symbols/env.h"
 #include "tokens.h"
+#include "generic_vec.h"
+#include "symbols/env.h"
 
-#include "utils/vec.h"
-#include "utils/vec_arena.h"
 #include "ast/stmt.h"
-
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 

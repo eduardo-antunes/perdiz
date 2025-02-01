@@ -2,18 +2,16 @@
 
 #include <stdbool.h>
 
-#include "tipos/core.h"
 #include "tokens.h"
 #include "scanner.h"
+#include "generic_vec.h"
 
 #include "ast/expr.h"
-
 #include "ast/lval.h"
-
 #include "ast/stmt.h"
 
+#include "tipos/core.h"
 #include "tipos/arena.h"
-#include "utils/vec_arena.h"
 
 #include "strings/repo.h"
 #include "diagnostics/vec.h"

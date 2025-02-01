@@ -4,6 +4,7 @@
 #include "memory.h"
 #include "operators.h"
 
+#include "generic_vec.h"
 #include "ast/expr.h"
 #include "ast/lval.h"
 

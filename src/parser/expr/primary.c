@@ -4,9 +4,7 @@
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
-
-#include "utils/vec.h"
-#include "utils/vec_arena.h"
+#include "generic_vec.h"
 
 #include "tipos/core.h"
 #include "symbols/core.h"

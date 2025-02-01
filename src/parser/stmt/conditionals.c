@@ -1,8 +1,6 @@
 #include "parser.h"
 #include "tokens.h"
-
-#include "utils/vec.h"
-#include "utils/vec_arena.h"
+#include "generic_vec.h"
 
 #include "tipos/core.h"
 #include "diagnostics/core.h"

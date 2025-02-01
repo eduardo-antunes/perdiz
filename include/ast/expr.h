@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "utils/vec.h"
+#include "generic_vec.h"
 #include "strings/view.h"
 
 #include "unicode.h"

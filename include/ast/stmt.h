@@ -3,7 +3,7 @@
 // Define a forma de representação geral utilizada para instruções na AST
 
 #include <stddef.h>
-#include "utils/vec.h"
+#include "generic_vec.h"
 #include "symbols/core.h"
 
 #include "ast/expr.h"

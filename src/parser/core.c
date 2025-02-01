@@ -5,12 +5,10 @@
 #include "diagnostics/init_utils.h"
 
 #include "tokens.h"
-#include "utils/vec.h"
-#include "utils/vec_arena.h"
+#include "generic_vec.h"
 
 #include "ast/expr.h"
 #include "ast/lval.h"
-
 #include "ast/stmt.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
