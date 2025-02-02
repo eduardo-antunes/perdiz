@@ -255,6 +255,9 @@ static Expr *expr_binaria_calcula(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) 
         case BINOP_idiv:
             DIV(inteiro, int64_t);
             break;
+        case BINOP_mod:
+            F(inteiro, %, inteiro, inteiro);
+            break;
         case BINOP_disj:
             F(logico, ||, logico, logico);
             break;

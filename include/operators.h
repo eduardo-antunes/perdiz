@@ -22,6 +22,7 @@ typedef enum : int {
     BINOP_mul,        // *
     BINOP_div,        // '/'
     BINOP_idiv,       // '//'
+    BINOP_mod,        // %
     BINOP_less,       // <
     BINOP_less_eq,    // <=
     BINOP_greater,    // >
@@ -41,6 +42,7 @@ extern const char *binop_text [NUM_BINOP];
 // da natureza de cada uma
 typedef enum : int {
     OP_num = 0,    // +
+    OP_inteiro,    // %
     OP_logico,     // ou
     OP_relacional, // <
     OP_eq,         // ==

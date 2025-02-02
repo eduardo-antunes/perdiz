@@ -2,14 +2,14 @@
 #include "tokens.h"
 
 #include "valor.h"
-#include "tipos/core.h"
 #include "ast/stmt.h"
+#include "tipos/core.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
 Stmt *parse_seja(ParseState *p) {
-    bool is_const;
+    bool is_const, first = true;
     parse_advance_tok(p); // consome 'seja'
     switch(p->current_tok.tipo) {
         case TOK_ident: is_const = false; break;

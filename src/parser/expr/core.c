@@ -17,21 +17,25 @@ static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {
     }
 }
 
-static void check_log(DiagnosticVec *diags, const ExprData *data, bool *ok) {
-    if(!tipo_contains_s(TIPO_logico, data->tipo)) {
-        diag_unexpected_type_sim(diags, *data, TIPO_logico);
+static void check_s(DiagnosticVec *diags, const ExprData *data,
+        bool *ok, TipoSimples t) {
+    if(!tipo_contains_s(t, data->tipo)) {
+        diag_unexpected_type_sim(diags, *data, t);
         *ok = false;
     }
 }
 
 // Usado especificamente na verificação de operadores de igualdade
-static void check_not_vec(DiagnosticVec *diags, const ExprData *data, bool *ok) {
+static void check_not_vec(DiagnosticVec *diags, const ExprData *data,
+        bool *ok) {
     const char *msg = "Os operadores '==' e '!=' não funcionam para vetores";
     if(data->tipo.cat == CAT_vetor) {
         diag_unexpected_type_msg(diags, *data, msg);
         *ok = false;
     }
 }
+
+// -----------------------------------------------------------------------------
 
 // Processa expressões unárias
 static Expr *unary_expr(ParseState *p, ExprData *data) {
@@ -53,8 +57,12 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     // operação. Apenas operadores numéricos e lógicos são reconhecidos
     bool ok = true;
     switch(unop_class[op]) {
-        case OP_num   : check_num(p->diagnostics, &rhs_dat, &ok); break;
-        case OP_logico: check_log(p->diagnostics, &rhs_dat, &ok); break;
+        case OP_num:
+            check_num(p->diagnostics, &rhs_dat, &ok);
+            break;
+        case OP_logico:
+            check_s(p->diagnostics, &rhs_dat, &ok, TIPO_logico);
+            break;
         default: assert(0);
     }
     data->is_const = rhs_dat.is_const;
@@ -81,6 +89,7 @@ static const int precedence_values[] = {
     [ BINOP_mul        ] = 5,
     [ BINOP_div        ] = 5,
     [ BINOP_idiv       ] = 5,
+    [ BINOP_mod        ] = 5,
 };
 
 // Reconhece tokens de operadores binários, retornando -1 caso não o tipo de
@@ -93,6 +102,7 @@ static BinOp binop_from_token(TipoToken tok) {
         R( TOK_star       , BINOP_mul        )
         R( TOK_slash      , BINOP_div        )
         R( TOK_dslash     , BINOP_idiv       )
+        R( TOK_percent    , BINOP_mod        )
         R( TOK_less       , BINOP_less       )
         R( TOK_less_eq    , BINOP_less_eq    )
         R( TOK_greater    , BINOP_greater    )
@@ -120,12 +130,16 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
             check_num(diagnostics, lhs, &ok);
             check_num(diagnostics, rhs, &ok);
             break;
+        case OP_inteiro:
+            check_s(diagnostics, lhs, &ok, TIPO_inteiro);
+            check_s(diagnostics, rhs, &ok, TIPO_inteiro);
+            break;
         case OP_logico:
-            check_log(diagnostics, lhs, &ok);
-            check_log(diagnostics, rhs, &ok);
+            check_s(diagnostics, lhs, &ok, TIPO_logico);
+            check_s(diagnostics, rhs, &ok, TIPO_logico);
             break;
         case OP_eq:
-            // Operadores de igualdade não funcionam com vetores e esperando
+            // Operadores de igualdade não funcionam com vetores e esperam
             // operandos com tipos devidamente compatíveis entre si
             check_not_vec(diagnostics, lhs, &ok);
             check_not_vec(diagnostics, rhs, &ok);
@@ -144,6 +158,9 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
             t.as.simples = (lhs->tipo.as.simples == TIPO_real
                     || rhs->tipo.as.simples == TIPO_real) ?
                 TIPO_real : TIPO_inteiro;
+            break;
+        case OP_inteiro:
+            t.as.simples = TIPO_inteiro;
             break;
         case OP_relacional:
         case OP_logico:
