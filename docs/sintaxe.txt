@@ -1,0 +1,68 @@
+programa = {instrução_global};
+instrução_global = declaração_seja
+                 | declaração_função
+                 | estrutura
+                 ;
+
+bloco = '{' {instrução} [ 'retorne' expressão ] '}';
+identificadores = ID { ',' ID };
+tipo = 'inteiro'
+     | 'real'
+     | 'lógico'
+     | 'caractere'
+     | 'texto'
+     | ID
+     | '[' expressão ']' tipo
+     ;
+valor_esq = ID
+          | valor_esq '[' expressão ']'
+          | valor_esq '.' ID
+          ;
+
+declaração_função = 'função' ID '(' parâmetros ')' tipo bloco;
+parâmetros = identificadores tipo { ',' identificadores tipo };
+
+estrutura = 'estrutura' '{' atributos '}';
+atributos = { identificadores tipo };
+
+instrução = declaração_seja
+          | atribuição
+          | chamada_função
+          | 'para' regra_para bloco
+          | 'enquanto' expressão bloco
+          | 'escolha' valor_esq casos
+          | condicional
+          | bloco
+          ;
+
+seja_decl = ID [ tipo ] '=' expressão;
+declaração_seja = 'seja' seja_decl { ',' seja_decl };
+
+atribuição = valor_esq '=' expressão;
+
+chamada_função = valor_esq '(' expressão { ',' expressão } ')';
+
+regra_para = ID 'de' expressão 'até' expressão ['passo' expressão]
+           | ID '=' expressão ',' expressão ',' (atribuição | chamada_função)
+           | 'cada' ID '<-' expressão
+           ;
+
+casos = '{' {caso} '}';
+caso = 'caso' expressão [bloco]
+     | 'padrão' [bloco]
+     ;
+
+condicional = 'se' expressão bloco { 'senão' 'se' expressão bloco } ['senão' bloco];
+
+expressão = operador_una expressão
+          | expressão operador_bin  expressão
+          | chamada_função
+          | valor_esq
+          | LITERAL
+          ;
+
+operador_una = '+' | '-' | 'não';
+operador_bin = '+' | '-' | '*' | '/' | '//' | '%'
+             | '<' | '>' | '<=' | '>='
+             | '!=' | '=='
+             | 'e' | 'ou';
