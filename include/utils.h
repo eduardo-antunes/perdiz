@@ -1,7 +1,10 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdbool.h>
+#include "tipos/core.h"
 
+// Localização no código-fonte
 typedef struct {
     size_t line, col;
     size_t visual_length;
@@ -18,3 +21,10 @@ int loc_compare(Loc a, Loc b);
 // computar a localização de uma expressão a partir das localizações de suas
 // partes integrantes
 void loc_extend(Loc *recv, Loc src);
+
+// Dados de uma expressão
+typedef struct {
+    Loc loc;
+    Tipo tipo;
+    bool is_const;
+} ExprData;

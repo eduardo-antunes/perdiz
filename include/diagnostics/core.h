@@ -4,7 +4,7 @@
 // localização e severidade; cada tipo específico possui dados adicionais que
 // permitem dar uma descrição detalhada do erro
 
-#include "loc.h"
+#include "utils.h"
 #include "unicode.h"
 #include "diagnostics/kinds.h"
 

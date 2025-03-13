@@ -1,10 +1,10 @@
 #include <ctype.h>
 #include <stdbool.h>
 
-#include "strings/repo.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
+#include "strings/repo.h"
 
 // Checa se o codepoint pode fazer parte de um identificador
 static inline bool is_ident(ch32 c) {

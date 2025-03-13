@@ -1,6 +1,6 @@
 #pragma once
 
-#include "loc.h"
+#include "utils.h"
 
 // Tipos de tokens reconhecidos na linguagem
 typedef enum {
@@ -79,3 +79,7 @@ typedef struct {
     TipoToken tipo;
     Loc loc;
 } Token;
+
+// Teste da tokenização do código-fonte, implementada pelo scanner
+// Imprime os tokens correspondentes a um código
+void tokenize(const char *source, const char *filename);

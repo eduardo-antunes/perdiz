@@ -1,14 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "diagnostics/vec.h"
-#include "diagnostics/pretty_print/core.h"
-#include "ast/pretty_print.h"
-
-#include "debug.h"
 #include "parser.h"
+
 #include "strings/repo.h"
 #include "symbols/core.h"
+#include "ast/pretty_print.h"
+
+#include "diagnostics/vec.h"
+#include "diagnostics/pretty_print.h"
+
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);

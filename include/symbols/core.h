@@ -36,3 +36,6 @@ Tipo sym_table_get_tipo(const SymTable *table, SymbolId id);
 
 // Retorna o valor constante de um símbolo dado seu ID
 Valor sym_table_get_const(const SymTable *table, SymbolId id);
+
+// Imprime a tabela de símbolos de maneira legível
+void sym_table_print(const SymTable *table);

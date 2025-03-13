@@ -1,11 +1,10 @@
 sources = files(
-  'debug.c'       ,
   'main.c'        ,
   'memory.c'      ,
   'tokens.c'      ,
   'operators.c'   ,
   'unicode.c'     ,
-  'loc.c'         ,
+  'utils.c'       ,
   'valor.c'       ,
   'generic_vec.c' ,
   'tipos/core.c'  ,

@@ -6,6 +6,7 @@ sources_parser = files(
   'expr/primary.c' ,
 
   'stmt/core.c'         ,
+  'stmt/seja.c'         ,
   'stmt/blocks.c'       ,
   'stmt/conditionals.c' ,
   'stmt/loops.c'        ,

@@ -7,9 +7,7 @@
 
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
-
-#include "diagnostics/pretty_print/core.h"
-#include "diagnostics/pretty_print/printers.h"
+#include "diagnostics/pretty_print.h"
 
 static const DiagPrinter print_diag[NUM_DIAGS] = {
 # define X(name) [ DIAG_##name ] = diag_##name##_print,

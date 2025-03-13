@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "loc.h"
+#include "utils.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"

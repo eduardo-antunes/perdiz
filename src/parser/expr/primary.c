@@ -1,6 +1,6 @@
 #include <assert.h>
 
-#include "loc.h"
+#include "utils.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"

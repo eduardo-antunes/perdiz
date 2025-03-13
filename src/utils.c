@@ -1,4 +1,4 @@
-#include "loc.h"
+#include "utils.h"
 
 Loc loc_from_parts(size_t line, size_t col, size_t visual_length) {
     return (Loc) { .line = line, .col = col, .visual_length = visual_length };

@@ -1,10 +1,9 @@
 #include <stddef.h>
+#include "utils.h"
 
-#include "loc.h"
 #include "diagnostics/vec.h"
 #include "diagnostics/core.h"
 #include "diagnostics/kinds.h"
-#include "parser.h"
 #include "diagnostics/init_utils.h"
 
 // Inicializa os atributos básicos de um diagnóstico após adicioná-lo ao vetor

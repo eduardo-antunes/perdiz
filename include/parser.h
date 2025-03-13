@@ -96,12 +96,6 @@ Stmt *parse_block_noscope(ParseState *p);
 
 // -----------------------------------------------------------------------------
 
-typedef struct {
-    Loc loc;
-    Tipo tipo;
-    bool is_const;
-} ExprData;
-
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);
 

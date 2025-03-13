@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "loc.h"
+#include "utils.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"

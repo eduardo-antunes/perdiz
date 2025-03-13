@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#include "loc.h"
+#include "utils.h"
 #include "tokens.h"
 #include "unicode.h"
 #include "diagnostics/vec.h"

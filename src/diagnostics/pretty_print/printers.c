@@ -1,14 +1,12 @@
 #include <stdio.h>
 
 #include "unicode.h"
-#include "strings/view.h"
 #include "tipos/core.h"
+#include "strings/view.h"
 
 #include "diagnostics/core.h"
 #include "diagnostics/kinds.h"
-
-#include "diagnostics/pretty_print/core.h"
-#include "diagnostics/pretty_print/printers.h"
+#include "diagnostics/pretty_print.h"
 
 void diag_message_print(const Diagnostic *diag) {
     eprintf("%s", diag->as.message);
