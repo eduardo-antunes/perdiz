@@ -21,7 +21,8 @@
     X(para_pascal)         \
     X(para_cada)           \
     X(chega)               \
-    X(proximo)
+    X(proximo)             \
+    X(func_decl)
 
 typedef enum {
 # define X(name) STMT_##name,
@@ -72,6 +73,10 @@ typedef struct stmt {
             struct stmt *body;
             SymbolId iter_sym;
         } para_cada;
+        struct {
+            struct stmt *body;
+            SymbolId sym;
+        } func_decl;
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;
@@ -117,3 +122,5 @@ Stmt *stmt_para_pascal_new(StmtArena *a, SymbolId controle, Expr *start,
 
 Stmt *stmt_para_cada_new(StmtArena *a, SymbolId iter_sym, Expr *collection,
         Stmt *body);
+
+Stmt *stmt_func_decl_new(StmtArena *a, SymbolId sym, Stmt *body);

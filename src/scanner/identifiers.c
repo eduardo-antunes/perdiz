@@ -4,7 +4,6 @@
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
-#include "strings/repo.h"
 
 // Checa se o codepoint pode fazer parte de um identificador
 static inline bool is_ident(ch32 c) {
@@ -81,11 +80,16 @@ static TipoToken logic_value(ScanState *s, bool val) {
 // reservadas 'cada' ou 'caso'
 static TipoToken starts_with_c(ScanState *s) {
     if(!match(s, 'a')) return reserved(s, "hega", TOK_chega);
-    char ch = scan_advance(s);
-    switch(ch) {
-        case 'd': return reserved(s, "a", TOK_cada );
-        case 's': return reserved(s, "o", TOK_caso );
-        case 'r': return reserved(s, "actere", TOK_tipo_carac);
+    switch(scan_peek(s)) {
+        case 'd':
+            scan_advance(s);
+            return reserved(s, "a", TOK_cada );
+        case 's':
+            scan_advance(s);
+            return reserved(s, "o", TOK_caso );
+        case 'r':
+            scan_advance(s);
+            return reserved(s, "actere", TOK_tipo_carac);
     }
     return lower_ident(s);
 }
@@ -94,16 +98,23 @@ static TipoToken starts_with_c(ScanState *s) {
 // reservadas 'e', 'enquanto', 'escolha' ou 'estrutura'
 static TipoToken starts_with_e(ScanState *s) {
     if(!is_ident(scan_peek32(s))) return TOK_conj; // acabaram as letras
-    char ch = scan_advance(s);
-    switch(ch) {
-        case 's': break; // mais possibilidades
-        case 'n': return reserved(s, "quanto", TOK_enquanto );
+    switch(scan_peek(s)) {
+        case 's':
+            // Mais possibilidades...
+            scan_advance(s);
+            break;
+        case 'n':
+            scan_advance(s);
+            return reserved(s, "quanto", TOK_enquanto );
         default: return lower_ident(s);
     }
-    ch = scan_advance(s);
-    switch(ch) {
-        case 'c': return reserved(s, "olha"  , TOK_escolha   );
-        case 't': return reserved(s, "rutura", TOK_estrutura );
+    switch(scan_peek(s)) {
+        case 'c':
+            scan_advance(s);
+            return reserved(s, "olha"  , TOK_escolha   );
+        case 't':
+            scan_advance(s);
+            return reserved(s, "rutura", TOK_estrutura );
     }
     return lower_ident(s);
 }
@@ -111,10 +122,13 @@ static TipoToken starts_with_e(ScanState *s) {
 // Processa identificadores que começam com 'f', que podem ser as palavras
 // reservadas 'falso' (valor lógico 0) ou 'função'
 static TipoToken starts_with_f(ScanState *s) {
-    char ch = scan_advance(s);
-    switch(ch) {
-        case 'a': return logic_value(s, false);
-        case 'u': return reserved(s, "nção", TOK_funcao);
+    switch(scan_peek(s)) {
+        case 'a':
+            scan_advance(s);
+            return logic_value(s, false);
+        case 'u':
+            scan_advance(s);
+            return reserved(s, "nção", TOK_funcao);
     }
     return lower_ident(s);
 }
@@ -123,11 +137,16 @@ static TipoToken starts_with_f(ScanState *s) {
 // reservadas 'padrão', 'para', 'passo' e próximo
 static TipoToken starts_with_p(ScanState *s) {
     if(!match(s, 'a')) return reserved(s, "róximo", TOK_proximo);
-    char ch = scan_advance(s);
-    switch(ch) {
-        case 'd': return reserved(s, "rão", TOK_padrao );
-        case 'r': return reserved(s, "a"  , TOK_para   );
-        case 's': return reserved(s, "so" , TOK_passo  );
+    switch(scan_peek(s)) {
+        case 'd':
+            scan_advance(s);
+            return reserved(s, "rão", TOK_padrao );
+        case 'r':
+            scan_advance(s);
+            return reserved(s, "a"  , TOK_para   );
+        case 's':
+            scan_advance(s);
+            return reserved(s, "so" , TOK_passo  );
     }
     return lower_ident(s);
 }
@@ -138,10 +157,13 @@ static TipoToken starts_with_s(ScanState *s) {
     // Não pode ser 'se', 'seja' nem 'senão'
     if(!match(s, 'e')) return lower_ident(s);
     if(!is_ident(scan_peek32(s))) return TOK_se; // acabaram as letras
-    char ch = scan_advance(s);
-    switch(ch) {
-        case 'j': return reserved(s, "a" , TOK_seja  );
-        case 'n': return reserved(s, "ão", TOK_senao );
+    switch(scan_peek(s)) {
+        case 'j':
+            scan_advance(s);
+            return reserved(s, "a" , TOK_seja  );
+        case 'n':
+            scan_advance(s);
+            return reserved(s, "ão", TOK_senao );
     }
     return lower_ident(s);
 }

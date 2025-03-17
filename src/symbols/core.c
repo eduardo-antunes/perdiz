@@ -104,8 +104,10 @@ StringView sym_table_get_name(const SymTable *table, SymbolId id) {
 }
 
 Tipo sym_table_get_tipo(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count || table->contents[id].is_func)
+    if(id < 0 || id >= table->count)
         return TIPO_INVAL;
+    if(table->contents[id].is_func)
+        return table->contents[id].as.func.retorno;
     return table->contents[id].as.comum.tipo;
 }
 

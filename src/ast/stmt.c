@@ -155,3 +155,10 @@ Stmt *stmt_para_cada_new(StmtArena *a, SymbolId iter_sym, Expr *collection,
     s->as.para_cada.body = body;
     return s;
 }
+
+Stmt *stmt_func_decl_new(StmtArena *a, SymbolId sym, Stmt *body) {
+    Stmt *s = stmt_arena_new(a, STMT_func_decl);
+    s->as.func_decl.sym = sym;
+    s->as.func_decl.body = body;
+    return s;
+}

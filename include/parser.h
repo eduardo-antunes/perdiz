@@ -92,8 +92,12 @@ Stmt *parse_proximo(ParseState *p);
 // Processa um bloco local {}
 Stmt *parse_block(ParseState *p);
 
-// Processa um bloco local sem escopo; usado em laços para, principalmente
+// Processa um bloco local sem escopo; usado em laços para e em declarações
+// de função, cujos escopos se estendem além de {}
 Stmt *parse_block_noscope(ParseState *p);
+
+// Processa uma declaração de função
+Stmt *parse_func_decl(ParseState *p);
 
 // -----------------------------------------------------------------------------
 

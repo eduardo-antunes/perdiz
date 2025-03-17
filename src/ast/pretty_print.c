@@ -168,6 +168,12 @@ static void stmt_proximo_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "próximo\n" COLOR_reset);
 }
 
+static void stmt_func_decl_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "declara-função " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.func_decl.sym);
+    stmt_pretty_print_with(stmt->as.func_decl.body, n + 1);
+}
+
 // Impressão geral -------------------------------------------------------------
 
 static const ExprPrinter expr_tipo_print[NUM_EXPR] = {

@@ -9,6 +9,7 @@ const char *tipo_simples_text [NUM_TIPOS] = {
     [ TIPO_logico   ] = "lógico"      ,
     [ TIPO_texto    ] = "texto"       ,
     [ TIPO_carac    ] = "caractere"   ,
+    [ TIPO_vazio    ] = "vazio"       ,
     [ TIPO_invalido ] = "<inválido>"  ,
 };
 
@@ -44,6 +45,7 @@ bool tipo_contains(Tipo tipo, Tipo contido) {
             // maior. Portanto, nesse caso, há compatibilidade
             return tipo.as.vetor->tamanho >= contido.as.vetor->tamanho;
     }
+    return false; // unreachable!
 }
 
 bool tipo_contains_s(TipoSimples tipo, Tipo contido) {

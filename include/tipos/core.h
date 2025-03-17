@@ -13,6 +13,7 @@ typedef enum {
     TIPO_logico,
     TIPO_texto,
     TIPO_carac,
+    TIPO_vazio, // função sem retorno
 
     TIPO_invalido,
     NUM_TIPOS,
