@@ -1,8 +1,11 @@
 #include <assert.h>
+
 #include "memory.h"
+#include "strings/view.h"
 
 #include "symbols/env.h"
 #include "symbols/core.h"
+#include "symbols/params.h"
 #include "symbols/scope.h"
 
 void env_init(Env *env) {
@@ -49,8 +52,15 @@ SymbolId env_declare(Env *env, StringView name, Tipo tipo, Valor const_val) {
     if(env->count == 0) env_enter_new_scope(env);
     scope_insert(&env->scope_stack[env->count - 1], name, env->next_sym);
     // A inserção do símbolo na tabela associa um ID sequencial ao nome
-    // inserido; esse refletimos isso nos dados do ambiente
+    // inserido; refletimos isso nos dados do ambiente
     sym_table_push(&env->table, name, tipo, const_val);
+    return env->next_sym++;
+}
+
+SymbolId env_declare_func(Env *env, StringView name) {
+    if(env->count == 0) env_enter_new_scope(env);
+    scope_insert(&env->scope_stack[env->count - 1], name, env->next_sym);
+    sym_table_push_func(&env->table, name);
     return env->next_sym++;
 }
 
@@ -78,4 +88,12 @@ Tipo env_get_tipo(const Env *env, SymbolId sym) {
 
 Valor env_get_const(const Env *env, SymbolId sym) {
     return sym_table_get_const(&env->table, sym);
+}
+
+Params *env_get_func_params(Env *env, SymbolId func_sym) {
+    return sym_table_get_func_params(&env->table, func_sym);
+}
+
+bool env_set_func_return(Env *env, SymbolId func_sym, Tipo tipo_retorno) {
+    return sym_table_set_func_return(&env->table, func_sym, tipo_retorno);
 }

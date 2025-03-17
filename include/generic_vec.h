@@ -18,8 +18,6 @@ void generic_vec_free(GenericVec *vec);
 
 void generic_vec_push(GenericVec *vec, void *ptr);
 
-// -----------------------------------------------------------------------------
-
 typedef struct {
     struct vec_region *first, *last;
     size_t total_capacity;

@@ -1,0 +1,103 @@
+#include <stddef.h>
+
+#include "memory.h"
+#include "tipos/core.h"
+#include "strings/view.h"
+#include "symbols/params.h"
+
+typedef struct param_bind {
+    StringView name;
+    Tipo tipo;
+} ParamBind;
+
+void params_init(Params *params) {
+    params->contents = NULL;
+    params->count = params->capacity = 0;
+}
+
+void params_free(Params *params) {
+    free_mem(params->contents);
+    params_init(params);
+}
+
+#define PARAMS_INITIAL_CAP   8
+#define PARAMS_GROWTH_FACTOR 2
+
+void params_push(Params *params, StringView name, Tipo tipo) {
+    if(params->count + 1 > params->capacity) {
+        size_t cap = (params->capacity == 0) ?
+            PARAMS_INITIAL_CAP : params->capacity * PARAMS_GROWTH_FACTOR;
+        params->contents = reallocate(params->contents, cap, sizeof(void*));
+        params->capacity = cap;
+    }
+    params->contents[params->count].name = name;
+    params->contents[params->count].tipo = tipo;
+    params->count += 1;
+}
+
+#undef PARAMS_INITIAL_CAP
+#undef PARAMS_GROWTH_FACTOR
+
+// -----------------------------------------------------------------------------
+
+typedef struct params_region {
+    struct params_region *next;
+    size_t count, capacity;
+    Params contents[];
+} ParamsRegion;
+
+static ParamsRegion *params_region_new(size_t capacity) {
+    ParamsRegion *r = reallocate(NULL, 1, sizeof(ParamsRegion)
+            + capacity * sizeof(Params));
+    r->next = NULL;
+    r->count = 0;
+    r->capacity = capacity;
+    return r;
+}
+
+static void params_region_free(ParamsRegion *r) {
+    for(size_t i = 0; i < r->count; ++i)
+        params_free(&r->contents[i]);
+    free_mem(r);
+}
+
+void params_arena_init(ParamsArena *p) {
+    p->first = p->last = NULL;
+    p->total_capacity = 0;
+}
+
+void params_arena_free(ParamsArena *p) {
+    ParamsRegion *ptr = p->first, *aux;
+    while(ptr != NULL) {
+        aux = ptr->next;
+        params_region_free(ptr);
+        ptr = aux;
+    }
+    params_arena_init(p);
+}
+
+#define PARAMS_ARENA_INITIAL_CAP   8
+#define PARAMS_ARENA_GROWTH_FACTOR 2
+
+Params *params_arena_new(ParamsArena *p) {
+    // Verificamos se há memória suficiente para a nova alocação. Caso não
+    // haja, alocamos uma nova região ao final da lista encadeada
+    if(p->last == NULL || p->last->count + 1 > p->last->capacity) {
+        size_t new_cap = (p->total_capacity == 0) ? PARAMS_ARENA_INITIAL_CAP
+            : (PARAMS_ARENA_GROWTH_FACTOR - 1) * p->total_capacity;
+        ParamsRegion *r = params_region_new(new_cap);
+
+        if(p->last != NULL) {
+            p->last->next = r;
+            p->last = r;
+        } else p->first = p->last = r;
+        p->total_capacity += new_cap;
+    }
+    // Alocamos o novo vetor genérico do final da última região
+    Params *params = &p->last->contents[p->last->count++];
+    params_init(params);
+    return params;
+}
+
+#undef PARAMS_ARENA_INITIAL_CAP
+#undef PARAMS_ARENA_GROWTH_FACTOR

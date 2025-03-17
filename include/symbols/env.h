@@ -12,6 +12,7 @@
 
 #include "symbols/core.h"
 #include "symbols/scope.h"
+#include "symbols/params.h"
 
 typedef struct {
     SymTable table;
@@ -35,6 +36,9 @@ void env_exit_current_scope(Env *env);
 // Declara um novo identificador no escopo atual
 SymbolId env_declare(Env *env, StringView name, Tipo tipo, Valor const_val);
 
+// Declara uma nova função no escopo atual
+SymbolId env_declare_func(Env *env, StringView name);
+
 // Resolve um identificador considerando todas as amarrações no ambiente
 SymbolId env_resolve(const Env *env, StringView name);
 
@@ -46,3 +50,10 @@ Tipo env_get_tipo(const Env *env, SymbolId sym);
 
 // Retorna o valor constante de um símbolo dado seu ID
 Valor env_get_const(const Env *env, SymbolId sym);
+
+// Retorna um ponteiro para os parâmetros de uma função declarada na tabela,
+// para fins de modificação e inspeção
+Params *env_get_func_params(Env *env, SymbolId func_sym);
+
+// Define o tipo de retorno de uma função declarada na tabela
+bool env_set_func_return(Env *env, SymbolId func_sym, Tipo tipo_retorno);
