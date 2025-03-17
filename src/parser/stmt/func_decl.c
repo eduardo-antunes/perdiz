@@ -19,9 +19,8 @@ static void const_error(ParseState *p, const char *suggestion) {
             suggestion);
 }
 
-// Processa um único parâmetro e adiciona-o à lista. No momento, para manter a
-// simplicidade, cada um deve ter a forma <nome> <tipo>
-static void parameter(ParseState *p, Params *params) {
+// Processa um único parâmetro e adiciona-o à lista
+static void single_parameter(ParseState *p, Params *params) {
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
@@ -65,7 +64,7 @@ static void parameter_list(ParseState *p, Params *params) {
             parse_advance_tok(p); // consome ','
         } else first = false;
 
-        parameter(p, params);
+        single_parameter(p, params);
     }
     if(!parse_advance_if(p, TOK_close_paren))
         diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_close_paren);

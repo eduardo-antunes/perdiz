@@ -1,13 +1,19 @@
 #include "parser.h"
-#include "diagnostics/init_utils.h"
+#include "tokens.h"
 
-// Processamento do escopo global de um programa
+#include "diagnostics/init_utils.h"
 
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        // Eventualmente haverão mais possibilidades de instrução aqui
         case TOK_funcao : stmt = parse_func_decl(p); break;
+        case TOK_open_curly:
+            // Um bloco solto no código é um erro, mas, em termos sintáticos,
+            // pode perfeitamente ser analisado
+            diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+                    "uma declaração de função");
+            stmt = parse_block(p);
+            break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma declaração de função");

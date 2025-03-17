@@ -171,7 +171,8 @@ static void stmt_proximo_print(const Stmt *stmt, int n) {
 static void stmt_func_decl_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "declara-função " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.func_decl.sym);
-    stmt_pretty_print_with(stmt->as.func_decl.body, n + 1);
+    stmt_pretty_print_with(stmt->as.func_decl.body, n);
+    printf("\n");
 }
 
 // Impressão geral -------------------------------------------------------------
