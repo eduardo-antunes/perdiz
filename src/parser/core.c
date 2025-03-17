@@ -6,22 +6,24 @@
 
 #include "tokens.h"
 #include "generic_vec.h"
+#include "tipos/arena.h"
 
 #include "ast/expr.h"
 #include "ast/lval.h"
 #include "ast/stmt.h"
 
 void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics, const char *source_code) {
+        DiagnosticVec *diagnostics, TipoArena *tipos,
+        const char *source_code) {
     p->strings = strings;
     p->diagnostics = diagnostics;
+    p->tipos = tipos;
 
     // Inicializando alocadores de memória
     vec_arena_init(&p->vecs);
     expr_arena_init(&p->expressions);
     lval_arena_init(&p->lvalues);
     stmt_arena_init(&p->statements);
-    tipo_arena_init(&p->tipos);
 
     // Inicializando contexto léxico e semântico
     scan_init(&p->scan, strings, diagnostics, source_code);
@@ -34,6 +36,7 @@ void parse_init(ParseState *p, StringRepo *strings,
 SymTable parse_free(ParseState *p) {
     p->strings = NULL;
     p->diagnostics = NULL;
+    p->tipos = NULL;
 
     // Desalocando alocadores de memória. Isso também desaloca toda a AST. Por
     // essa razão, é algo que mudará no futuro para permitir que ela sobreviva
@@ -42,7 +45,6 @@ SymTable parse_free(ParseState *p) {
     expr_arena_free(&p->expressions);
     lval_arena_free(&p->lvalues);
     stmt_arena_free(&p->statements);
-    tipo_arena_free(&p->tipos);
 
     // Desalocando contexto léxico e semântico, retornando a tabela de símbolos
     p->current_tok.tipo = TOK_end;

@@ -61,7 +61,7 @@ close_square: parse_advance_tok(p); // consome ']'
         err = true;
     }
     if(err) return TIPO_INVAL;
-    return tipo_vetor_new(&p->tipos, interno, (size_t) n);
+    return tipo_vetor_new(p->tipos, interno, (size_t) n);
 }
 
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {

@@ -3,6 +3,7 @@
 
 #include "parser.h"
 
+#include "tipos/arena.h"
 #include "strings/repo.h"
 #include "symbols/core.h"
 #include "ast/pretty_print.h"
@@ -46,12 +47,14 @@ int main(int argc, char *argv[]) {
     // tokenize(source, filename); // para testes do scanner
     section("Árvore sintática abstrata");
 
-    ParseState parse;
-    StringRepo strings;
+    ParseState    parse;
+    StringRepo    strings;
     DiagnosticVec diagnostics;
+    TipoArena     tipos;
     string_repo_init(&strings);
     diagnostic_vec_init(&diagnostics);
-    parse_init(&parse, &strings, &diagnostics, source);
+    tipo_arena_init(&tipos);
+    parse_init(&parse, &strings, &diagnostics, &tipos, source);
 
     Stmt *program = parse_prog(&parse);
     ast_pretty_print(program);
@@ -69,6 +72,7 @@ int main(int argc, char *argv[]) {
     }
     diagnostic_vec_free(&diagnostics);
 
+    tipo_arena_free(&tipos);
     string_repo_free(&strings);
     free(source);
     return 0;

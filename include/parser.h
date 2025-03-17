@@ -24,13 +24,13 @@ typedef struct {
     // Referências para estruturas que existem externamente
     StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão diagnósticos
+    TipoArena *tipos; // para alocação de tipos
 
     // Alocadores de memória para expressões, instruções, tipos, etc.
     VecArena vecs;
     ExprArena expressions;
     LvalArena lvalues;
     StmtArena statements;
-    TipoArena tipos;
 
     ScanState scan;    // estado da análise léxica
     Token current_tok; // token atual (último emitido pelo scanner)
@@ -40,7 +40,8 @@ typedef struct {
 } ParseState;
 
 void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics, const char *source_code);
+        DiagnosticVec *diagnostics, TipoArena *tipos,
+        const char *source_code);
 
 // Desaloca a memória associada ao estado da análise sintática, retornando a
 // tabela de símbolos produzida na análise
