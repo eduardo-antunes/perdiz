@@ -43,13 +43,7 @@ void tipo_arena_free(TipoArena *a) {
     tipo_arena_init(a);
 }
 
-static void tipo_vetor_init(TipoVetor *t, Tipo tipo_interno, size_t tamanho) {
-    t->tipo_interno = tipo_interno;
-    t->tamanho = tamanho;
-}
-
- Tipo tipo_vetor_new(TipoArena *a, Tipo tipo_interno,
-        size_t tamanho) {
+static TipoVetor *vetor_new(TipoArena *a) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais
         // espaço. Alocamos uma nova região para aumentar a capacidade
@@ -66,10 +60,23 @@ static void tipo_vetor_init(TipoVetor *t, Tipo tipo_interno, size_t tamanho) {
         }
         a->total_capacity += cap; // capacidade total aumentou
     }
-    // Retornamos e inicializamos um ponteiro para o último espaço livre
-     TipoVetor *t = &a->last->contents[a->last->count++];
-     tipo_vetor_init(t, tipo_interno, tamanho);
-     return (Tipo) { .cat = CAT_vetor, .as.vetor = t };
+    return &a->last->contents[a->last->count++];
+}
+
+Tipo tipo_vetor_estatico_new(TipoArena *a, Tipo tipo_interno,
+        size_t tamanho) {
+    TipoVetor *t = vetor_new(a);
+    t->tipo_interno = tipo_interno;
+    t->tamanho = tamanho;
+    t->estatico = true;
+    return (Tipo) { .cat = CAT_vetor, .as.vetor = t };
+}
+
+Tipo tipo_vetor_dinamico_new(TipoArena *a, Tipo tipo_interno) {
+    TipoVetor *t = vetor_new(a);
+    t->tipo_interno = tipo_interno;
+    t->estatico = false;
+    return (Tipo) { .cat = CAT_vetor, .as.vetor = t };
 }
 
 #undef INITIAL_CAP

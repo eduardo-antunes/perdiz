@@ -21,6 +21,8 @@ void params_free(Params *params);
 // última é definida de maneira implícita, pela ordem de chamada da função push
 void params_push(Params *params, StringView name, Tipo tipo);
 
+void params_print(const Params *params);
+
 typedef struct {
     struct params_region *first, *last;
     size_t total_capacity;

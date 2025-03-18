@@ -42,6 +42,7 @@ typedef struct tipo {
 typedef struct tipo_vetor {
     Tipo tipo_interno;
     size_t tamanho;
+    bool estatico; // tamanho fixo e determinado
 } TipoVetor;
 
 #define mk_tipo(t_simples) (Tipo){.cat = CAT_simples, .as.simples = (t_simples)}
@@ -62,6 +63,9 @@ bool tipo_contains(Tipo tipo, Tipo contido);
 
 // Igual à função anterior, o primeiro tipo é simples
 bool tipo_contains_s(TipoSimples tipo, Tipo contido);
+
+// Copia um tipo vetorial para outro, observando certas ressalvas
+void tipo_vetor_copia(Tipo *destino, Tipo src);
 
 // Imprime um tipo como é escrito pelo usuário
 void tipo_fprint(FILE *out, Tipo tipo);

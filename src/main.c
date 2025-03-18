@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
 
     SymTable symbols = parse_free(&parse);
     if(symbols.count > 0) {
-        section("\nTabela de símbolos");
+        section("Tabela de símbolos");
         sym_table_print(&symbols);
     }
     sym_table_free(&symbols);

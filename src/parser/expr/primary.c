@@ -74,7 +74,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_new(p->tipos, interno, n);
+    data->tipo = tipo_vetor_estatico_new(p->tipos, interno, n);
     return expr_vetor_new(&p->expressions, elems);
 }
 

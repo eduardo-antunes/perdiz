@@ -11,12 +11,14 @@
 // Processa uma anotação de tipo vetorial
 static Tipo vetorial(ParseState *p, TipoAnota *anota) {
     int64_t n = 0;
-    bool err = false;
+    bool err = false, estatico = true;
     Loc open_square = p->current_tok.loc;
     parse_advance_tok(p); // consome '['
 
     // O tamanho do vetor pode ser omitido, o que torna a anotação incompleta
+    // e o tipo, consequentemente, não-estático
     if(p->current_tok.tipo == TOK_close_square) {
+        estatico = false;
         if(anota != NULL) *anota = ANOTA_parcial;
         goto close_square; // oh meu deus, um goto. Queime o herege!
     }
@@ -53,15 +55,9 @@ close_square: parse_advance_tok(p); // consome ']'
     TipoAnota anota_interno;
     Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
     if(anota_interno == ANOTA_ausente) *anota = ANOTA_parcial;
-    else if(anota_interno == ANOTA_parcial) {
-        // Anotações internas não podem ser parciais. Podem apenas ser completas
-        // ou omitidas (nesse caso, a anotação como um todo é incompleta)
-        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
-                "uma anotação de tipo completa e válida");
-        err = true;
-    }
     if(err) return TIPO_INVAL;
-    return tipo_vetor_new(p->tipos, interno, (size_t) n);
+    return estatico ? tipo_vetor_estatico_new(p->tipos, interno, (size_t) n)
+        : tipo_vetor_dinamico_new(p->tipos, interno);
 }
 
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {

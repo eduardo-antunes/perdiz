@@ -38,6 +38,14 @@ void params_push(Params *params, StringView name, Tipo tipo) {
 #undef PARAMS_INITIAL_CAP
 #undef PARAMS_GROWTH_FACTOR
 
+void params_print(const Params *params) {
+    for(size_t i = 0; i < params->count; ++i) {
+        if(i != 0) printf(", ");
+        printf(STR_VIEW_FMT " ", STR_VIEW_ARG(params->contents[i].name));
+        tipo_fprint(stdout, params->contents[i].tipo);
+    }
+}
+
 // -----------------------------------------------------------------------------
 
 typedef struct params_region {

@@ -1,10 +1,11 @@
-#include "memory.h"
-
-#include "symbols/params.h"
 #include "valor.h"
+#include "memory.h"
 #include "tipos/core.h"
 #include "strings/view.h"
+
 #include "symbols/core.h"
+#include "symbols/params.h"
+#include <stdio.h>
 
 // Um símbolo comum (variável ou constante) pode ser descrito por seu nome e seu
 // tipo. Nomes não necessariamente precisam ser únicos. Constantes trazem também
@@ -45,9 +46,6 @@ static void sym_func_init(Symbol *sym, StringView name) {
 
 // -----------------------------------------------------------------------------
 
-#define INITIAL_CAP   32
-#define GROWTH_FACTOR 2
-
 void sym_table_init(SymTable *table) {
     table->contents = NULL;
     table->count = table->capacity = 0;
@@ -59,6 +57,9 @@ void sym_table_free(SymTable *table) {
     params_arena_free(&table->params_arena);
     sym_table_init(table);
 }
+
+#define INITIAL_CAP   32
+#define GROWTH_FACTOR 2
 
 static SymbolId new_symbol_id(SymTable *table) {
     if(table->count + 1 > table->capacity) {
@@ -87,19 +88,30 @@ SymbolId sym_table_push_func(SymTable *table, StringView name) {
 #undef GROWTH_FACTOR
 
 void sym_table_print(const SymTable *table) {
-    for(SymbolId sym = 0; sym < table->count; ++sym) {
-        Tipo tipo = sym_table_get_tipo(table, sym);
-        StringView name = sym_table_get_name(table, sym);
-        printf(SYM_FMT ": ", sym);
-        tipo_fprint(stdout, tipo);
-        printf("\t'" STR_VIEW_FMT "'\n", STR_VIEW_ARG(name));
+    for(SymbolId id = 0; id < table->count; ++id) {
+        Symbol *sym_info = &table->contents[id];
+        printf("%2" PRId64 ": " STR_VIEW_FMT "\t", id,
+                STR_VIEW_ARG(sym_info->name));
+        if(!sym_info->is_func) {
+            // Para variáveis e constantes, simplesmente imprimimos o tipo
+            tipo_fprint(stdout, sym_info->as.comum.tipo);
+            printf("\n");
+            continue;
+        }
+        // Para funções, imprimimos os nomes dos parâmetros e seus tipos
+        printf("função (");
+        params_print(sym_info->as.func.parametros);
+        printf(") ");
+        tipo_fprint(stdout, sym_info->as.func.retorno);
+        printf("\n");
     }
 }
 
 // -----------------------------------------------------------------------------
 
 StringView sym_table_get_name(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count) return string_view_from_parts(NULL, 0);
+    if(id < 0 || id >= table->count)
+        return string_view_from_parts(NULL, 0);
     return table->contents[id].name;
 }
 

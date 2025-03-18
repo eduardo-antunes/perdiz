@@ -41,6 +41,8 @@ bool tipo_contains(Tipo tipo, Tipo contido) {
         case CAT_vetor:
             if(!tipo_contains(tipo.as.vetor->tipo_interno,
                         contido.as.vetor->tipo_interno)) return false;
+            if(!tipo.as.vetor->estatico || !contido.as.vetor->estatico)
+                return true;
             // Um vetor de tamanho menor pode ser "esticado" para um de tamanho
             // maior. Portanto, nesse caso, há compatibilidade
             return tipo.as.vetor->tamanho >= contido.as.vetor->tamanho;
@@ -56,13 +58,22 @@ bool tipo_contains_s(TipoSimples tipo, Tipo contido) {
     return tipo == contido.as.simples;
 }
 
+void tipo_vetor_copia(Tipo *destino, Tipo src) {
+    destino->as.vetor->estatico = src.as.vetor->estatico;
+    destino->as.vetor->tamanho = src.as.vetor->tamanho;
+    if(!tipo_inval(src.as.vetor->tipo_interno))
+        destino->as.vetor->tipo_interno = src.as.vetor->tipo_interno;
+}
+
 void tipo_fprint(FILE *f, Tipo tipo) {
     switch(tipo.cat) {
         case CAT_simples:
             fprintf(f, "%s", tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vetor:
-            fprintf(f, "[%zu]", tipo.as.vetor->tamanho);
+            if(tipo.as.vetor->estatico)
+                fprintf(f, "[%zu]", tipo.as.vetor->tamanho);
+            else fprintf(f, "[]"); // tamanho não especificado
             tipo_fprint(f, tipo.as.vetor->tipo_interno);
             break;
     }

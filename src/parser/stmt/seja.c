@@ -36,7 +36,7 @@ static Stmt *seja_decl(ParseState *p) {
     if(expr == NULL) return NULL; // má formação sintática
     // Aqui, completamos o tipo anotado caso necessário
     if(anota == ANOTA_parcial && tipo_vetor(expr_data.tipo))
-        tipo_anotado = expr_data.tipo;
+        tipo_vetor_copia(&tipo_anotado, expr_data.tipo);
 
     // Checamos se o tipo é compatível com o tipo anotado
     if(!tipo_contains(tipo_anotado, expr_data.tipo)) {
