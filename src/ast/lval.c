@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "memory.h"
+#include "ast/core.h"
 #include "ast/lval.h"
 
 // Definição do alocador estilo arena ------------------------------------------
@@ -68,14 +69,14 @@ static Lval *lval_arena_new(LvalArena *a, TipoLval tipo) {
 
 // Funções de inicialização ----------------------------------------------------
 
-Lval *lval_symbol_new(LvalArena *a, SymbolId sym) {
-    Lval *val = lval_arena_new(a, LVAL_symbol);
+Lval *lval_symbol_new(Ast *ast, SymbolId sym) {
+    Lval *val = lval_arena_new(&ast->lvals, LVAL_symbol);
     val->as.sym = sym;
     return val;
 }
 
-Lval *lval_arr_position_new(LvalArena *a, Lval *arr, Expr *index) {
-    Lval *val = lval_arena_new(a, LVAL_arr_position);
+Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index) {
+    Lval *val = lval_arena_new(&ast->lvals, LVAL_arr_position);
     val->as.arr_position.arr = arr;
     val->as.arr_position.index = index;
     return val;

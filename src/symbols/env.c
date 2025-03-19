@@ -15,13 +15,18 @@ void env_init(Env *env) {
     env->next_sym = 0;
 }
 
-SymTable env_free(Env *env) {
-    // Idealmente, temos aqui no máximo um escopo
+void env_free(Env *env) {
     for(size_t i = 0; i < env->count; ++i)
         scope_free(&env->scope_stack[i]);
     free_mem(env->scope_stack);
-    SymTable table = env->table;
+    sym_table_free(&env->table);
     env_init(env);
+}
+
+SymTable env_move_symbols(Env *env) {
+    SymTable table = env->table;
+    sym_table_init(&env->table);
+    env_free(env);
     return table;
 }
 

@@ -20,7 +20,7 @@ Stmt *parse_chega(ParseState *p) {
                 "A instrução será ignorada");
         return NULL;
     }
-    return stmt_chega_new(&p->statements);
+    return stmt_chega_new(&p->ast);
 }
 
 Stmt *parse_proximo(ParseState *p) {
@@ -32,7 +32,7 @@ Stmt *parse_proximo(ParseState *p) {
                 "A instrução será ignorada");
         return NULL;
     }
-    return stmt_proximo_new(&p->statements);
+    return stmt_proximo_new(&p->ast);
 }
 
 Stmt *parse_enquanto(ParseState *p) {
@@ -46,7 +46,7 @@ Stmt *parse_enquanto(ParseState *p) {
     p->loop_depth += 1;
     Stmt *body = parse_block(p);
     p->loop_depth -= 1;
-    return stmt_enquanto_new(&p->statements, cond, body);
+    return stmt_enquanto_new(&p->ast, cond, body);
 }
 
 // -----------------------------------------------------------------------------
@@ -105,7 +105,7 @@ static Stmt *para_cada(ParseState *p) {
 
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env);
-    return stmt_para_cada_new(&p->statements, sym, collection, body);
+    return stmt_para_cada_new(&p->ast, sym, collection, body);
 }
 
 static Stmt *para_estilo_c(ParseState *p, StringView name) {
@@ -142,8 +142,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     }
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
-    return stmt_para_new(&p->statements, controle, init, cond,
-            post_instruction, body);
+    return stmt_para_new(&p->ast, controle, init, cond, post_instruction, body);
 }
 
 static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
@@ -178,8 +177,7 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     }
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
-    return stmt_para_pascal_new(&p->statements, controle, start, end,
-            passo, body);
+    return stmt_para_pascal_new(&p->ast, controle, start, end, passo, body);
 }
 
 Stmt *parse_para(ParseState *p) {

@@ -1,9 +1,7 @@
 #include <stdio.h>
 
 #include "ansi.h"
-#include "ast/expr.h"
-#include "ast/lval.h"
-#include "ast/stmt.h"
+#include "ast/core.h"
 
 #define COLOR_ast COLOR_blue
 
@@ -220,6 +218,6 @@ static void stmt_pretty_print_with(const Stmt *stmt, int n) {
 
 // Interface pública -----------------------------------------------------------
 
-void ast_pretty_print(const Stmt *stmt) {
-    stmt_pretty_print_with(stmt, 0);
+void ast_pretty_print(const Ast *ast) {
+    stmt_pretty_print_with(ast->program, 0);
 }

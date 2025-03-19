@@ -35,10 +35,13 @@ static inline Token get3(ScanState *s, TipoToken t1,
 
 // -----------------------------------------------------------------------------
 
-void scan_init(ScanState *s, StringRepo *strings,
-        DiagnosticVec *diagnostics, const char *source_code) {
-    s->strings = strings;
-    s->diagnostics = diagnostics;
+void scan_init(ScanState *s, StringRepo *str, DiagnosticVec *diags) {
+    s->strings = str;
+    s->diagnostics = diags;
+    scan_set_source(s, NULL);
+}
+
+void scan_set_source(ScanState *s, const char *source_code) {
     s->start = source_code;
     s->length = 0;
     s->line = 1;
@@ -46,6 +49,7 @@ void scan_init(ScanState *s, StringRepo *strings,
 }
 
 Token scan_get_token(ScanState *s) {
+    if(s->start == NULL) return scan_make_token(s, TOK_end);
     scan_sync(s); // avançamos para o início do próximo token
     char ch = scan_peek(s);
     switch(ch) {

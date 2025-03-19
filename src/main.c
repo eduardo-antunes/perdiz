@@ -3,10 +3,9 @@
 
 #include "parser.h"
 
-#include "tipos/arena.h"
+#include "ast/core.h"
 #include "strings/repo.h"
 #include "symbols/core.h"
-#include "ast/pretty_print.h"
 
 #include "diagnostics/vec.h"
 #include "diagnostics/pretty_print.h"
@@ -50,21 +49,18 @@ int main(int argc, char *argv[]) {
     ParseState    parse;
     StringRepo    strings;
     DiagnosticVec diagnostics;
-    TipoArena     tipos;
     string_repo_init(&strings);
     diagnostic_vec_init(&diagnostics);
-    tipo_arena_init(&tipos);
-    parse_init(&parse, &strings, &diagnostics, &tipos, source);
+    parse_init(&parse, &strings, &diagnostics);
 
-    Stmt *program = parse_prog(&parse);
-    ast_pretty_print(program);
+    ParseResult res = parse_prog(&parse, source);
+    parse_free(&parse);
 
-    SymTable symbols = parse_free(&parse);
-    if(symbols.count > 0) {
+    ast_pretty_print(&res.ast);
+    if(res.symbols.count > 0) {
         section("Tabela de símbolos");
-        sym_table_print(&symbols);
+        sym_table_print(&res.symbols);
     }
-    sym_table_free(&symbols);
 
     if(diagnostic_vec_size(&diagnostics) > 0) {
         section("\nDiagnósticos");
@@ -72,7 +68,7 @@ int main(int argc, char *argv[]) {
     }
     diagnostic_vec_free(&diagnostics);
 
-    tipo_arena_free(&tipos);
+    parse_result_free(&res);
     string_repo_free(&strings);
     free(source);
     return 0;

@@ -41,6 +41,8 @@ void lval_arena_init(LvalArena *a);
 
 void lval_arena_free(LvalArena *a);
 
-Lval *lval_symbol_new(LvalArena *arena, SymbolId sym);
+typedef struct ast Ast;
 
-Lval *lval_arr_position_new(LvalArena *arena, Lval *arr, Expr *index);
+Lval *lval_symbol_new(Ast *ast, SymbolId sym);
+
+Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index);

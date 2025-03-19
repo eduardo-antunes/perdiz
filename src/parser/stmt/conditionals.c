@@ -1,3 +1,4 @@
+#include "ast/core.h"
 #include "parser.h"
 #include "tokens.h"
 #include "generic_vec.h"
@@ -22,7 +23,7 @@ Stmt *parse_se_senao(ParseState *p) {
         else_do = (p->current_tok.tipo == TOK_se) ?
             parse_se_senao(p) : parse_block(p);
     }
-    return stmt_se_new(&p->statements, cond, then_do, else_do);
+    return stmt_se_new(&p->ast, cond, then_do, else_do);
 }
 
 // -----------------------------------------------------------------------------
@@ -91,7 +92,7 @@ static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
     }
     Stmt *then_do = (p->current_tok.tipo == TOK_open_curly) ?
         parse_block(p) : NULL;
-    return stmt_caso_new(&p->statements, cond, then_do);
+    return stmt_caso_new(&p->ast, cond, then_do);
 }
 
 static GenericVec *escolha_block(ParseState *p, Tipo controle) {
@@ -109,7 +110,7 @@ static GenericVec *escolha_block(ParseState *p, Tipo controle) {
     }
     // Processamos a lista de casos até que o bloco feche
     bool prev_padrao = false;
-    GenericVec *casos = vec_arena_new(&p->vecs);
+    GenericVec *casos = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
         Stmt *caso = escolha_stmt(p, controle, &prev_padrao);
@@ -137,5 +138,5 @@ Stmt *parse_escolha(ParseState *p) {
     ExprData controle_dat;
     Lval *controle = parse_lvalue(p, &controle_dat);
     GenericVec *casos = escolha_block(p, controle_dat.tipo);
-    return stmt_escolha_new(&p->statements, controle, casos);
+    return stmt_escolha_new(&p->ast, controle, casos);
 }

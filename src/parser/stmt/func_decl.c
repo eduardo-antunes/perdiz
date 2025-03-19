@@ -122,5 +122,5 @@ Stmt *parse_func_decl(ParseState *p) {
     // Finalmente, processamos o corpo da função
     Stmt *body = parse_block_noscope(p);
     env_exit_current_scope(&p->env);
-    return stmt_func_decl_new(&p->statements, func_sym, body);
+    return stmt_func_decl_new(&p->ast, func_sym, body);
 }

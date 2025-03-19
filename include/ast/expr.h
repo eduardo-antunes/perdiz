@@ -69,20 +69,22 @@ void expr_arena_free(ExprArena *a);
 
 // -----------------------------------------------------------------------------
 
-Expr *expr_inteiro_new(ExprArena *a, int64_t inteiro);
+typedef struct ast Ast;
 
-Expr *expr_real_new(ExprArena *a, double real);
+Expr *expr_inteiro_new(Ast *ast, int64_t inteiro);
 
-Expr *expr_logico_new(ExprArena *a, bool logico);
+Expr *expr_real_new(Ast *ast, double real);
 
-Expr *expr_carac_new(ExprArena *a, ch32 ch);
+Expr *expr_logico_new(Ast *ast, bool logico);
 
-Expr *expr_texto_new(ExprArena *a, StringView text);
+Expr *expr_carac_new(Ast *ast, ch32 ch);
 
-Expr *expr_ref_new(ExprArena *a, Lval *ref);
+Expr *expr_texto_new(Ast *ast, StringView text);
 
-Expr *expr_vetor_new(ExprArena *a, GenericVec *elems);
+Expr *expr_ref_new(Ast *ast, Lval *ref);
 
-Expr *expr_unaria_new(ExprArena *a, UnOp op, Expr *rhs);
+Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
 
-Expr *expr_binaria_new(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs);
+Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
+
+Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);

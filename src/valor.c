@@ -21,13 +21,3 @@ Valor valor_from_expr(Expr *expr) {
     }
     return val;
 }
-
-Expr *valor_to_expr(ExprArena *a, Valor val) {
-    switch(val.tipo) {
-        case VALOR_inteiro : return expr_inteiro_new(a, val.as.inteiro);
-        case VALOR_real    : return expr_real_new(a, val.as.real);
-        case VALOR_logico  : return expr_logico_new(a, val.as.logico);
-        case VALOR_nulo    : return NULL;
-    }
-    __builtin_unreachable(); // gcc
-}

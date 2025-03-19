@@ -32,5 +32,3 @@ typedef struct {
 #define VALOR_NULO (Valor){.tipo=VALOR_nulo}
 
 Valor valor_from_expr(Expr *expr);
-
-Expr *valor_to_expr(ExprArena *a, Valor val);

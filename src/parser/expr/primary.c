@@ -1,5 +1,6 @@
 #include <assert.h>
 
+#include "ast/core.h"
 #include "utils.h"
 #include "valor.h"
 #include "tokens.h"
@@ -26,7 +27,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     parse_advance_tok(p);    // consome '['
 
     data->is_const = false; // vetores não são constantes!
-    GenericVec *elems = vec_arena_new(&p->vecs);
+    GenericVec *elems = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
@@ -74,8 +75,19 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_estatico_new(p->tipos, interno, n);
-    return expr_vetor_new(&p->expressions, elems);
+    data->tipo = tipo_vetor_estatico_new(&p->tipos, interno, n);
+    return expr_vetor_new(&p->ast, elems);
+}
+
+// Converte um valor para uma expressão
+static Expr *valor_to_expr(Ast *ast, Valor val) {
+    switch(val.tipo) {
+        case VALOR_inteiro : return expr_inteiro_new(ast, val.as.inteiro);
+        case VALOR_real    : return expr_real_new(ast, val.as.real);
+        case VALOR_logico  : return expr_logico_new(ast, val.as.logico);
+        case VALOR_nulo    : return NULL;
+    }
+    __builtin_unreachable(); // gcc
 }
 
 // Obtém e retorna o valor de uma constante como um nó de expressão
@@ -89,7 +101,7 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
     data->is_const = true;
     data->loc = p->current_tok.loc;
     data->tipo = env_get_tipo(&p->env, sym);
-    return valor_to_expr(&p->expressions, val);
+    return valor_to_expr(&p->ast, val);
 }
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
@@ -106,7 +118,7 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
     }
 
     Lval *ref = parse_lvalue(p, data);
-    return ref != NULL ? expr_ref_new(&p->expressions, ref) : NULL;
+    return ref != NULL ? expr_ref_new(&p->ast, ref) : NULL;
 }
 
 // Processa uma expressão entre parênteses
@@ -154,23 +166,23 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         case TOK_inteiro:
             data->tipo = mk_tipo(TIPO_inteiro);
             parse_advance_tok(p);
-            return expr_inteiro_new(&p->expressions, p->scan.last_integral);
+            return expr_inteiro_new(&p->ast, p->scan.last_integral);
         case TOK_real:
             data->tipo = mk_tipo(TIPO_real);
             parse_advance_tok(p);
-            return expr_real_new(&p->expressions, p->scan.last_real);
+            return expr_real_new(&p->ast, p->scan.last_real);
         case TOK_logico:
             data->tipo = mk_tipo(TIPO_logico);
             parse_advance_tok(p);
-            return expr_logico_new(&p->expressions, p->scan.last_integral != 0);
+            return expr_logico_new(&p->ast, p->scan.last_integral != 0);
         case TOK_texto:
             data->tipo = mk_tipo(TIPO_texto);
             parse_advance_tok(p);
-            return expr_texto_new(&p->expressions, p->scan.last_texto);
+            return expr_texto_new(&p->ast, p->scan.last_texto);
         case TOK_carac:
             data->tipo = mk_tipo(TIPO_carac);
             parse_advance_tok(p);
-            return expr_carac_new(&p->expressions, p->scan.last_carac);
+            return expr_carac_new(&p->ast, p->scan.last_carac);
         // Caso de erro padrão
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,

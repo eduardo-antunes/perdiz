@@ -1,54 +1,38 @@
 #include "parser.h"
 #include "scanner.h"
 
+#include "symbols/core.h"
 #include "symbols/env.h"
 #include "diagnostics/init_utils.h"
 
 #include "tokens.h"
-#include "generic_vec.h"
+#include "ast/core.h"
 #include "tipos/arena.h"
 
-#include "ast/expr.h"
-#include "ast/lval.h"
-#include "ast/stmt.h"
+void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags) {
+    p->strings = str;
+    p->diagnostics = diags;
 
-void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics, TipoArena *tipos,
-        const char *source_code) {
-    p->strings = strings;
-    p->diagnostics = diagnostics;
-    p->tipos = tipos;
-
-    // Inicializando alocadores de memória
-    vec_arena_init(&p->vecs);
-    expr_arena_init(&p->expressions);
-    lval_arena_init(&p->lvalues);
-    stmt_arena_init(&p->statements);
-
-    // Inicializando contexto léxico e semântico
-    scan_init(&p->scan, strings, diagnostics, source_code);
-    p->current_tok.tipo = TOK_end; // cache não é feito de imediato
+    tipo_arena_init(&p->tipos);
     env_init(&p->env);
+    ast_init(&p->ast);
+
+    scan_init(&p->scan, str, diags);
     p->loop_depth = 0;
     p->panic = false;
 }
 
-SymTable parse_free(ParseState *p) {
-    p->strings = NULL;
-    p->diagnostics = NULL;
-    p->tipos = NULL;
+void parse_free(ParseState *p) {
+    tipo_arena_free(&p->tipos);
+    env_free(&p->env);
+    ast_free(&p->ast);
+    parse_init(p, p->strings, p->diagnostics);
+}
 
-    // Desalocando alocadores de memória. Isso também desaloca toda a AST. Por
-    // essa razão, é algo que mudará no futuro para permitir que ela sobreviva
-    // e seja usada em fases posteriores
-    vec_arena_free(&p->vecs);
-    expr_arena_free(&p->expressions);
-    lval_arena_free(&p->lvalues);
-    stmt_arena_free(&p->statements);
-
-    // Desalocando contexto léxico e semântico, retornando a tabela de símbolos
-    p->current_tok.tipo = TOK_end;
-    return env_free(&p->env);
+void parse_result_free(ParseResult *res) {
+    ast_free(&res->ast);
+    sym_table_free(&res->symbols);
+    tipo_arena_free(&res->tipos);
 }
 
 // -----------------------------------------------------------------------------

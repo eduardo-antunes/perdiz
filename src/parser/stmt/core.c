@@ -16,7 +16,7 @@ static Stmt *atrib(ParseState *p, Lval *lval, const ExprData *lval_data) {
                 "tentativa inválida de alterar o valor de uma constante");
     else if(!tipo_contains(lval_data->tipo, expr_data.tipo))
         diag_unexpected_type(p->diagnostics, expr_data, lval_data->tipo);
-    return stmt_atrib_new(&p->statements, lval, expr);
+    return stmt_atrib_new(&p->ast, lval, expr);
 }
 
 Stmt *parse_atrib_or_funcall(ParseState *p) {

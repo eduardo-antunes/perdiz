@@ -19,7 +19,7 @@ static Tipo vetorial(ParseState *p, TipoAnota *anota) {
     // e o tipo, consequentemente, não-estático
     if(p->current_tok.tipo == TOK_close_square) {
         estatico = false;
-        if(anota != NULL) *anota = ANOTA_parcial;
+        *anota = ANOTA_parcial;
         goto close_square; // oh meu deus, um goto. Queime o herege!
     }
 
@@ -56,8 +56,8 @@ close_square: parse_advance_tok(p); // consome ']'
     Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
     if(anota_interno == ANOTA_ausente) *anota = ANOTA_parcial;
     if(err) return TIPO_INVAL;
-    return estatico ? tipo_vetor_estatico_new(p->tipos, interno, (size_t) n)
-        : tipo_vetor_dinamico_new(p->tipos, interno);
+    return estatico ? tipo_vetor_estatico_new(&p->tipos, interno, (size_t) n)
+        : tipo_vetor_dinamico_new(&p->tipos, interno);
 }
 
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {

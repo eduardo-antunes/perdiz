@@ -40,7 +40,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
 
     data->loc = p->current_tok.loc;
     parse_advance_tok(p); // consome o token do símbolo
-    return lval_symbol_new(&p->lvalues, sym);
+    return lval_symbol_new(&p->ast, sym);
 }
 
 Lval *parse_lvalue(ParseState *p, ExprData *data) {
@@ -90,7 +90,7 @@ Lval *parse_lvalue(ParseState *p, ExprData *data) {
         // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
         data->is_const = false;
         data->tipo = vet ? data->tipo.as.vetor->tipo_interno : TIPO_INVAL;
-        ref = lval_arr_position_new(&p->lvalues, ref, index);
+        ref = lval_arr_position_new(&p->ast, ref, index);
     }
     return ref;
 }

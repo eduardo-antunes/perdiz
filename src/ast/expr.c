@@ -3,8 +3,9 @@
 
 #include "memory.h"
 #include "operators.h"
-
 #include "generic_vec.h"
+
+#include "ast/core.h"
 #include "ast/expr.h"
 #include "ast/lval.h"
 
@@ -84,66 +85,66 @@ static void expr_arena_pop2(ExprArena *a) {
 
 // Funções de inicialização ----------------------------------------------------
 
-static Expr *expr_unaria_calcula(ExprArena *, UnOp, Expr *);
-static Expr *expr_binaria_calcula(ExprArena *, Expr *, BinOp, Expr *);
+static Expr *expr_unaria_calcula(Ast *, UnOp, Expr *);
+static Expr *expr_binaria_calcula(Ast *, Expr *, BinOp, Expr *);
 
-Expr *expr_inteiro_new(ExprArena *a, int64_t inteiro) {
-    Expr *e = expr_arena_new(a, EXPR_inteiro);
+Expr *expr_inteiro_new(Ast *ast, int64_t inteiro) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_inteiro);
     e->as.inteiro = inteiro;
     return e;
 }
 
-Expr *expr_real_new(ExprArena *a, double real) {
-    Expr *e = expr_arena_new(a, EXPR_real);
+Expr *expr_real_new(Ast *ast, double real) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_real);
     e->as.real = real;
     return e;
 }
 
-Expr *expr_logico_new(ExprArena *a, bool logico) {
-    Expr *e = expr_arena_new(a, EXPR_logico);
+Expr *expr_logico_new(Ast *ast, bool logico) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_logico);
     e->as.logico = logico;
     return e;
 }
 
-Expr *expr_carac_new(ExprArena *arena, ch32 ch) {
-    Expr *e = expr_arena_new(arena, EXPR_carac);
+Expr *expr_carac_new(Ast *ast, ch32 ch) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_carac);
     e->as.carac = ch;
     return e;
 }
 
-Expr *expr_texto_new(ExprArena *a, StringView texto) {
-    Expr *e = expr_arena_new(a, EXPR_texto);
+Expr *expr_texto_new(Ast *ast, StringView texto) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_texto);
     e->as.texto = texto;
     return e;
 }
 
-Expr *expr_ref_new(ExprArena *a, Lval *ref) {
-    Expr *e = expr_arena_new(a, EXPR_ref);
+Expr *expr_ref_new(Ast *ast, Lval *ref) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_ref);
     e->as.ref = ref;
     return e;
 }
 
-Expr *expr_vetor_new(ExprArena *a, GenericVec *elems) {
-    Expr *e = expr_arena_new(a, EXPR_vetor);
+Expr *expr_vetor_new(Ast *ast, GenericVec *elems) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_vetor);
     e->as.vetor = elems;
     return e;
 }
 
-Expr *expr_unaria_new(ExprArena *a, UnOp op, Expr *rhs) {
-    Expr *e = expr_unaria_calcula(a, op, rhs);
+Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs) {
+    Expr *e = expr_unaria_calcula(ast, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_arena_new(a, EXPR_unaria);
+    e = expr_arena_new(&ast->exprs, EXPR_unaria);
     e->as.unaria.rhs = rhs;
     e->as.unaria.op = op;
     return e;
 }
 
-Expr *expr_binaria_new(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) {
-    Expr *e = expr_binaria_calcula(a, lhs, op, rhs);
+Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
+    Expr *e = expr_binaria_calcula(ast, lhs, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_arena_new(a, EXPR_binaria);
+    e = expr_arena_new(&ast->exprs, EXPR_binaria);
     e->as.binaria.lhs = lhs;
     e->as.binaria.rhs = rhs;
     e->as.binaria.op = op;
@@ -152,13 +153,13 @@ Expr *expr_binaria_new(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) {
 
 // Dobra de constantes unária --------------------------------------------------
 
-#define F(op, tipo)                                  \
-    if(tipo_rhs == EXPR_##tipo) {                    \
-        expr_arena_pop(a);                           \
-        res = expr_##tipo##_new(a, op rhs->as.tipo); \
+#define F(op, tipo)                                    \
+    if(tipo_rhs == EXPR_##tipo) {                      \
+        expr_arena_pop(&ast->exprs);                   \
+        res = expr_##tipo##_new(ast, op rhs->as.tipo); \
     }
 
-static Expr *expr_unaria_calcula(ExprArena *a, UnOp op, Expr *rhs) {
+static Expr *expr_unaria_calcula(Ast *ast, UnOp op, Expr *rhs) {
     Expr *res = NULL;
     TipoExpr tipo_rhs = rhs->tipo;
     switch(op) {
@@ -181,16 +182,17 @@ static Expr *expr_unaria_calcula(ExprArena *a, UnOp op, Expr *rhs) {
 
 // Dobra de constantes binária -------------------------------------------------
 
-#define F(tipo_esq, op, tipo_dir, tipo_res)                                   \
-    if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) {          \
-        expr_arena_pop2(a);                                                   \
-        res = expr_##tipo_res##_new(a, lhs->as.tipo_esq op rhs->as.tipo_dir); \
+#define F(tipo_esq, op, tipo_dir, tipo_res)                          \
+    if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) { \
+        expr_arena_pop2(&ast->exprs);                                \
+        res = expr_##tipo_res##_new(ast, lhs->as.tipo_esq            \
+                op rhs->as.tipo_dir);                                \
     }
 
 #define G(tipo_esq, tipo_dir, tipo_res, t)                           \
     if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) { \
-        expr_arena_pop2(a);                                          \
-        res = expr_##tipo_res##_new(a, (t) lhs->as.tipo_esq          \
+        expr_arena_pop2(&ast->exprs);                                \
+        res = expr_##tipo_res##_new(ast, (t) lhs->as.tipo_esq        \
                 / (t) rhs->as.tipo_dir);                             \
     }
 
@@ -214,7 +216,7 @@ static Expr *expr_unaria_calcula(ExprArena *a, UnOp op, Expr *rhs) {
     else G(real, real, tipo_res, t)
 
 
-static Expr *expr_binaria_calcula(ExprArena *a, Expr *lhs, BinOp op, Expr *rhs) {
+static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
     Expr *res = NULL;
     TipoExpr tipo_lhs = lhs->tipo, tipo_rhs = rhs->tipo;
     switch(op) {

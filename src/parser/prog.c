@@ -1,4 +1,7 @@
+#include "ast/core.h"
 #include "parser.h"
+#include "scanner.h"
+#include "symbols/env.h"
 #include "tokens.h"
 
 #include "diagnostics/init_utils.h"
@@ -37,9 +40,10 @@ static void global_sync(ParseState *p) {
     }
 }
 
-Stmt *parse_prog(ParseState *p) {
+ParseResult parse_prog(ParseState *p, const char *source_code) {
+    scan_set_source(&p->scan, source_code);
     parse_advance_tok(p); // inicializa cache de token
-    GenericVec *statements = vec_arena_new(&p->vecs);
+    GenericVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end) {
         Stmt *s = global_stmt(p);
         if(s == NULL) {
@@ -49,5 +53,19 @@ Stmt *parse_prog(ParseState *p) {
         generic_vec_push(statements, s);
         global_sync(p);
     }
-    return stmt_block_new(&p->statements, statements);
+    p->ast.program = stmt_block_new(&p->ast, statements);
+    scan_init(&p->scan, p->strings, p->diagnostics); // "limpa" scanner
+
+    ParseResult res = {
+        .tipos = p->tipos,
+        .symbols = env_move_symbols(&p->env),
+        .ast = p->ast,
+    };
+    // Essas chamadas de inicialização são essenciais para "limpar" o estado do
+    // parser, garantindo que ele não guarde nenhuma referência às estruturas que
+    // são aqui retornadas. Isso previne que elas sejam desalocadas pelo parser ao
+    // chamar parser_free, de modo que possam continuar a ser utilizadas externamente
+    tipo_arena_init(&p->tipos);
+    ast_init(&p->ast);
+    return res;
 }

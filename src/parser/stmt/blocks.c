@@ -63,7 +63,7 @@ Stmt *parse_block_noscope(ParseState *p) {
         p->panic = true;
     }
     // Processamos a lista de instruções até que o bloco feche
-    GenericVec *statements = vec_arena_new(&p->vecs);
+    GenericVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
         Stmt *stmt = local_stmt(p);
@@ -83,7 +83,7 @@ Stmt *parse_block_noscope(ParseState *p) {
         }
         p->panic = true;
     } else parse_advance_tok(p); // consome '}'
-    return stmt_block_new(&p->statements, statements);
+    return stmt_block_new(&p->ast, statements);
 }
 
 Stmt *parse_block(ParseState *p) {

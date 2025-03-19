@@ -23,9 +23,12 @@ typedef struct {
 
 void env_init(Env *env);
 
-// Desaloca o ambiente de referenciamento, retornando a tabela de símbolos
-// utilizada. O invocador assume propriedade de memória da tabela
-SymTable env_free(Env *env) __attribute((warn_unused_result));
+void env_free(Env *env);
+
+// Fornece a tabela de símbolos inerente ao ambiente. Essa é uma operação
+// que consome o ambiente, i.e. ele se desaloca e reinicializa quando ela é
+// chamada
+SymTable env_move_symbols(Env *env);
 
 // Adiciona um novo escopo vazio à pilha
 void env_enter_new_scope(Env *env);

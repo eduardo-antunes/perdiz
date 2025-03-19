@@ -30,8 +30,9 @@ typedef struct {
     StringView last_texto;
 } ScanState;
 
-void scan_init(ScanState *s, StringRepo *strings,
-        DiagnosticVec *diagnostics, const char *source_code);
+void scan_init(ScanState *s, StringRepo *str, DiagnosticVec *diags);
+
+void scan_set_source(ScanState *s, const char *source_code);
 
 // Analisa o código a partir da posição atual e produz um único token,
 // avançando o scaneamento no processo

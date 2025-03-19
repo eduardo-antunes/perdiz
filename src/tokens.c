@@ -144,7 +144,8 @@ void tokenize(const char *source, const char *filename) {
     string_repo_init(&strings);
 
     ScanState scan;
-    scan_init(&scan, &strings, &diags, source);
+    scan_init(&scan, &strings, &diags);
+    scan_set_source(&scan, source);
 
     StringView sv;
     bool first = true;

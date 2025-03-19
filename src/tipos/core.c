@@ -47,7 +47,7 @@ bool tipo_contains(Tipo tipo, Tipo contido) {
             // maior. Portanto, nesse caso, há compatibilidade
             return tipo.as.vetor->tamanho >= contido.as.vetor->tamanho;
     }
-    return false; // unreachable!
+    __builtin_unreachable(); // gcc
 }
 
 bool tipo_contains_s(TipoSimples tipo, Tipo contido) {

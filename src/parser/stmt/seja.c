@@ -1,3 +1,4 @@
+#include "ast/core.h"
 #include "generic_vec.h"
 #include "parser.h"
 #include "tokens.h"
@@ -57,7 +58,7 @@ static Stmt *seja_decl(ParseState *p) {
     // processada e retornamos a declaração
     sym = env_declare(&p->env, name, tipo_inval(tipo_anotado)
             ? expr_data.tipo : tipo_anotado, const_val);
-    return stmt_seja_new(&p->statements, sym, expr);
+    return stmt_seja_new(&p->ast, sym, expr);
 }
 
 Stmt *parse_seja(ParseState *p) {
@@ -67,12 +68,12 @@ Stmt *parse_seja(ParseState *p) {
         return declara; // declaração seja simples
 
     // Declaração seja múltipla
-    GenericVec *decls = vec_arena_new(&p->vecs);
+    GenericVec *decls = ast_vec_new(&p->ast);
     generic_vec_push(decls, declara);
     do {
         declara = seja_decl(p);
         if(declara == NULL) return NULL;
         generic_vec_push(decls, declara);
     } while(parse_advance_if(p, TOK_comma));
-    return stmt_block_new(&p->statements, decls);
+    return stmt_block_new(&p->ast, decls);
 }

@@ -4,11 +4,8 @@
 
 #include "tokens.h"
 #include "scanner.h"
-#include "generic_vec.h"
+#include "ast/core.h"
 
-#include "ast/expr.h"
-#include "ast/lval.h"
-#include "ast/stmt.h"
 
 #include "tipos/core.h"
 #include "tipos/arena.h"
@@ -21,34 +18,36 @@
 
 // Estado da análise sintática
 typedef struct {
-    // Referências para estruturas que existem externamente
     StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão diagnósticos
-    TipoArena *tipos; // para alocação de tipos
 
-    // Alocadores de memória para expressões, instruções, tipos, etc.
-    VecArena vecs;
-    ExprArena expressions;
-    LvalArena lvalues;
-    StmtArena statements;
+    TipoArena tipos; // para alocação de tipos
+    Env env;         // contexto semântico, i.e. ambiente de amarração
+    Ast ast;         // árvore sintática abstrata em construção
 
     ScanState scan;    // estado da análise léxica
     Token current_tok; // token atual (último emitido pelo scanner)
-    Env env;           // contexto semântico, i.e. ambiente de amarração
     int loop_depth;    // profundidade de aninhamento de laços
     bool panic;        // estamos em modo de pânico?
 } ParseState;
 
-void parse_init(ParseState *p, StringRepo *strings,
-        DiagnosticVec *diagnostics, TipoArena *tipos,
-        const char *source_code);
+// Resultado da análise sintática
+typedef struct {
+    TipoArena tipos;
+    SymTable symbols;
+    Ast ast;
+} ParseResult;
 
-// Desaloca a memória associada ao estado da análise sintática, retornando a
-// tabela de símbolos produzida na análise
-SymTable parse_free(ParseState *p) __attribute((warn_unused_result));
+void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags);
 
-// Processa um programa completo
-Stmt *parse_prog(ParseState *p);
+void parse_free(ParseState *p);
+
+void parse_result_free(ParseResult *res);
+
+// Processa um programa completo, retornando sua AST, símbolos e tipos
+ParseResult parse_prog(ParseState *p, const char *source_code);
+
+// -----------------------------------------------------------------------------
 
 // Avança um token no código, ignorando erros léxicos graves
 void parse_advance_tok(ParseState *p);
