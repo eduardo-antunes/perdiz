@@ -87,6 +87,16 @@ SymbolId env_resolve_current(const Env *env, StringView name) {
     return scope_get(&env->scope_stack[env->count - 1], name);
 }
 
+// -----------------------------------------------------------------------------
+
+bool env_is_func(Env *env, SymbolId sym) {
+    return sym_table_is_func(&env->table, sym);
+}
+
+StringView env_get_name(const Env *env, SymbolId sym) {
+    return sym_table_get_name(&env->table, sym);
+}
+
 Tipo env_get_tipo(const Env *env, SymbolId sym) {
     return sym_table_get_tipo(&env->table, sym);
 }

@@ -38,6 +38,11 @@ void params_push(Params *params, StringView name, Tipo tipo) {
 #undef PARAMS_INITIAL_CAP
 #undef PARAMS_GROWTH_FACTOR
 
+Tipo params_get_tipo(const Params *params, size_t pos) {
+    if(pos >= params->count) return TIPO_INVAL;
+    return params->contents[pos].tipo;
+}
+
 void params_print(const Params *params) {
     for(size_t i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");

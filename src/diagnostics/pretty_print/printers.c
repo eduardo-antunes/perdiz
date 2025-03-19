@@ -160,3 +160,14 @@ void diag_redeclaration_print(const Diagnostic *d) {
     eprintf("redeclaração da %s '" STR_VIEW_FMT "'", desc,
             STR_VIEW_ARG(d->as.sym_err.name));
 }
+
+void diag_incorrect_arg_count_print(const Diagnostic *d) {
+    eprintf("número incorreto de argumentos para a função " STR_VIEW_FMT,
+            STR_VIEW_ARG(d->as.incorrect_arg_count.name));
+}
+
+void diag_incorrect_arg_count_suggest(const Diagnostic *d) {
+    eprintf("Esperava %zu argumentos, obtive %zu",
+            d->as.incorrect_arg_count.expected,
+            d->as.incorrect_arg_count.obtained);
+}

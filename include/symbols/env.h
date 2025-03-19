@@ -48,11 +48,19 @@ SymbolId env_resolve(const Env *env, StringView name);
 // Resolve um identificador considerando apenas o escopo atual
 SymbolId env_resolve_current(const Env *env, StringView name);
 
+// -----------------------------------------------------------------------------
+
+// Fornece o nome de um símbolo dado seu ID
+StringView env_get_name(const Env *env, SymbolId sym);
+
 // Retorna o tipo de um símbolo dado seu ID
 Tipo env_get_tipo(const Env *env, SymbolId sym);
 
 // Retorna o valor constante de um símbolo dado seu ID
 Valor env_get_const(const Env *env, SymbolId sym);
+
+// Checa se o símbolo é uma função
+bool env_is_func(Env *env, SymbolId sym);
 
 // Retorna um ponteiro para os parâmetros de uma função declarada na tabela,
 // para fins de modificação e inspeção

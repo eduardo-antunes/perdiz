@@ -18,6 +18,11 @@ typedef struct {
     bool is_const;
 } SymbolErr;
 
+typedef struct {
+    StringView name; // internalizado
+    size_t expected, obtained;
+} IncorrectArgCount;
+
 // Tokens inesperados ----------------------------------------------------------
 
 typedef struct {

@@ -84,6 +84,11 @@ SymbolId sym_table_push_func(SymTable *table, StringView name) {
     return id;
 }
 
+bool sym_table_is_func(SymTable *table, SymbolId id) {
+    if(id < 0 || id >= table->count) return false;
+    return table->contents[id].is_func;
+}
+
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 

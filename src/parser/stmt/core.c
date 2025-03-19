@@ -1,8 +1,9 @@
 #include "parser.h"
 #include "tokens.h"
-#include "ast/stmt.h"
 
-#include "tipos/core.h"
+#include "ast/stmt.h"
+#include "ast/func_call.h"
+
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
@@ -28,6 +29,7 @@ Stmt *parse_atrib_or_funcall(ParseState *p) {
         p->panic = true;
         return NULL;
     }
+    FunCall f;
     ExprData lval_data;
     Token id = p->current_tok;
     Lval *lval = parse_lvalue(p, &lval_data);
@@ -35,6 +37,10 @@ Stmt *parse_atrib_or_funcall(ParseState *p) {
     switch(p->current_tok.tipo) {
         case TOK_equal:
             return atrib(p, lval, &lval_data);
+        case TOK_open_paren:
+            f = parse_func_call(p, lval, lval_data.loc);
+            return stmt_func_call_new(&p->ast, f);
+
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics, id, err_msg);
             p->panic = true;

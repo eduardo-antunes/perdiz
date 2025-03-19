@@ -4,8 +4,9 @@
 
 #include "tokens.h"
 #include "scanner.h"
-#include "ast/core.h"
 
+#include "ast/core.h"
+#include "ast/func_call.h"
 
 #include "tipos/core.h"
 #include "tipos/arena.h"
@@ -122,3 +123,6 @@ typedef enum {
 
 // Processa uma anotação de tipo, qualificando-a
 Tipo parse_tipo(ParseState *p, TipoAnota *anota);
+
+// Processa uma chamada de função, dado o lvalue de seu identificador
+FunCall parse_func_call(ParseState *p, Lval *lval, Loc lval_loc);

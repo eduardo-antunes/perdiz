@@ -56,3 +56,6 @@ void diag_undefined_ref(DiagnosticVec *vec, Loc loc, StringView name,
 
 void diag_redeclaration(DiagnosticVec *vec, Loc loc, StringView name,
         bool is_const);
+
+void diag_incorrect_arg_count(DiagnosticVec *vec, Loc loc, StringView name,
+        size_t expected, size_t obtained);

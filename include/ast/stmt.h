@@ -4,6 +4,7 @@
 
 #include <stddef.h>
 
+#include "ast/func_call.h"
 #include "generic_vec.h"
 #include "symbols/core.h"
 
@@ -23,7 +24,8 @@
     X(para_cada)           \
     X(chega)               \
     X(proximo)             \
-    X(func_decl)
+    X(func_decl)           \
+    X(func_call)
 
 typedef enum {
 # define X(name) STMT_##name,
@@ -89,6 +91,8 @@ typedef struct stmt {
             SymbolId sym;
         } func_decl;
 
+        FunCall func_call;
+
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;
@@ -138,3 +142,5 @@ Stmt *stmt_para_cada_new(Ast *ast, SymbolId iter_sym, Expr *collection,
         Stmt *body);
 
 Stmt *stmt_func_decl_new(Ast *ast, SymbolId sym, Stmt *body);
+
+Stmt *stmt_func_call_new(Ast *ast, FunCall funcall);

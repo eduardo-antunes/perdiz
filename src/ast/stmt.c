@@ -1,3 +1,5 @@
+#include "ast/func_call.h"
+#include "generic_vec.h"
 #include "memory.h"
 #include "ast/core.h"
 #include "ast/stmt.h"
@@ -159,5 +161,11 @@ Stmt *stmt_func_decl_new(Ast *ast, SymbolId sym, Stmt *body) {
     Stmt *s = stmt_arena_new(&ast->statements, STMT_func_decl);
     s->as.func_decl.sym = sym;
     s->as.func_decl.body = body;
+    return s;
+}
+
+Stmt *stmt_func_call_new(Ast *ast, FunCall funcall) {
+    Stmt *s = stmt_arena_new(&ast->statements, STMT_func_call);
+    s->as.func_call = funcall;
     return s;
 }

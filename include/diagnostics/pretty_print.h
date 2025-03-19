@@ -31,6 +31,8 @@ LIST_OF_DIAGNOSTICS
     X(unexpected_type_msg)               \
     X(unexpected_type_sim)               \
     X(unexpected_type_num)               \
+                                         \
+    X(incorrect_arg_count)
 
 #define X(name) void diag_##name##_suggest(const Diagnostic *diag);
 LIST_OF_DIAGNOSTICS_WITH_SUGGEST

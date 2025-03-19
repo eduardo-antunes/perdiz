@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "strings/view.h"
 #include "utils.h"
 
 #include "diagnostics/vec.h"
@@ -128,4 +129,12 @@ void diag_redeclaration(DiagnosticVec *vec, Loc loc, StringView name,
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
     d->as.sym_err.name = name;
     d->as.sym_err.is_const = is_const;
+}
+
+void diag_incorrect_arg_count(DiagnosticVec *vec, Loc loc, StringView name,
+        size_t expected, size_t obtained) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_incorrect_arg_count);
+    d->as.incorrect_arg_count.name = name;
+    d->as.incorrect_arg_count.expected = expected;
+    d->as.incorrect_arg_count.obtained = obtained;
 }

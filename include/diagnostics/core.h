@@ -7,6 +7,7 @@
 #include "utils.h"
 #include "unicode.h"
 #include "diagnostics/kinds.h"
+#include <stddef.h>
 
 typedef enum {
     SEV_error = 0,
@@ -33,7 +34,8 @@ typedef enum {
     X(unexpected_type_num)  \
                             \
     X(undefined_ref)        \
-    X(redeclaration)
+    X(redeclaration)        \
+    X(incorrect_arg_count)
 
 typedef enum {
 # define X(name) DIAG_##name,
@@ -65,5 +67,7 @@ typedef struct diag {
         UnexpectedTypeMsg unexpected_type_msg;
         UnexpectedTypeSim unexpected_type_sim;
         Tipo              unexpected_type_num; // esperava numérico
+
+        IncorrectArgCount incorrect_arg_count;
     } as;
 } Diagnostic;

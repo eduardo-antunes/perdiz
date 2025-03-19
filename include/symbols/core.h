@@ -35,6 +35,9 @@ SymbolId sym_table_push(SymTable *table, StringView name,
 // Já o tipo de retorno deve ser definido com sym_table_set_func_return
 SymbolId sym_table_push_func(SymTable *table, StringView name);
 
+// Checa se o símbolo é uma função
+bool sym_table_is_func(SymTable *table, SymbolId id);
+
 // Imprime a tabela de símbolos de maneira legível
 void sym_table_print(const SymTable *table);
 

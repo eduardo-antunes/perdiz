@@ -1,7 +1,10 @@
+#include <stddef.h>
 #include <stdio.h>
 
 #include "ansi.h"
 #include "ast/core.h"
+#include "generic_vec.h"
+#include "symbols/core.h"
 
 #define COLOR_ast COLOR_blue
 
@@ -171,6 +174,19 @@ static void stmt_func_decl_print(const Stmt *stmt, int n) {
             COLOR_ast ":\n" COLOR_reset, stmt->as.func_decl.sym);
     stmt_pretty_print_with(stmt->as.func_decl.body, n);
     printf("\n");
+}
+
+static void stmt_func_call_print(const Stmt *stmt, int n) {
+    if(stmt->as.func_call.sym == NO_SYMBOL) {
+        printf("<função-inválida>\n");
+        return;
+    }
+    printf(COLOR_ast "chama-função " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, stmt->as.func_call.sym);
+
+    GenericVec *args = stmt->as.func_call.args;
+    for(size_t i = 0; i < args->count; ++i)
+        expr_pretty_print_with(args->contents[i], n + 1);
 }
 
 // Impressão geral -------------------------------------------------------------

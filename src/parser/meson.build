@@ -1,10 +1,11 @@
 sources_parser = files(
-  'core.c'         ,
-  'prog.c'         ,
-  'etc/lvalues.c'  ,
-  'etc/tipos.c'    ,
-  'expr/core.c'    ,
-  'expr/primary.c' ,
+  'core.c'          ,
+  'prog.c'          ,
+  'etc/lvalues.c'   ,
+  'etc/tipos.c'     ,
+  'etc/func_call.c' ,
+  'expr/core.c'     ,
+  'expr/primary.c'  ,
 
   'stmt/core.c'         ,
   'stmt/seja.c'         ,
