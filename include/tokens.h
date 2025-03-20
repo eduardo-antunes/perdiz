@@ -56,6 +56,7 @@ typedef enum {
     TOK_passo,     // passo
     TOK_chega,     // chega
     TOK_proximo,   // próximo
+    TOK_retorne,   // retorne
     TOK_funcao,    // função
 
     TOK_tipo_inteiro, // 'inteiro'

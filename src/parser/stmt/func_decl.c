@@ -10,6 +10,7 @@
 
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
+#include "utils.h"
 #include "valor.h"
 
 // Acusa um erro de uso inadequado de constante no token atual
@@ -120,7 +121,23 @@ Stmt *parse_func_decl(ParseState *p) {
     env_set_func_return(&p->env, func_sym, retorno);
 
     // Finalmente, processamos o corpo da função
+    p->func = func_sym;
     Stmt *body = parse_block_noscope(p);
+    p->func = NO_SYMBOL;
+
     env_exit_current_scope(&p->env);
     return stmt_func_decl_new(&p->ast, func_sym, body);
+}
+
+Stmt *parse_retorne(ParseState *p) {
+    parse_advance_tok(p); // consome 'retorne'
+    Tipo esperado = env_get_tipo(&p->env, p->func);
+    if(tipo_contains_s(TIPO_vazio, esperado))
+        return stmt_retorne_new(&p->ast, NULL);
+
+    ExprData ret_dat;
+    Expr *ret = parse_expr(p, &ret_dat);
+    if(!tipo_contains(esperado, ret_dat.tipo))
+        diag_unexpected_type(p->diagnostics, ret_dat, esperado);
+    return stmt_retorne_new(&p->ast, ret);
 }

@@ -20,6 +20,7 @@ static Stmt *local_stmt(ParseState *p) {
         case TOK_open_curly : stmt = parse_block(p);            break;
         case TOK_chega      : stmt = parse_chega(p);            break;
         case TOK_proximo    : stmt = parse_proximo(p);          break;
+        case TOK_retorne    : stmt = parse_retorne(p);          break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma instrução qualquer");

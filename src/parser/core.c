@@ -12,6 +12,7 @@
 void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags) {
     p->strings = str;
     p->diagnostics = diags;
+    p->func = NO_SYMBOL;
 
     tipo_arena_init(&p->tipos);
     env_init(&p->env);

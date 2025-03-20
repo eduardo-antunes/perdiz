@@ -22,6 +22,7 @@ typedef struct {
     StringRepo *strings; // strings internalizadas
     DiagnosticVec *diagnostics; // para emissão diagnósticos
 
+    SymbolId func;   // símbolo da função sendo processada
     TipoArena tipos; // para alocação de tipos
     Env env;         // contexto semântico, i.e. ambiente de amarração
     Ast ast;         // árvore sintática abstrata em construção
@@ -86,6 +87,9 @@ Stmt *parse_chega(ParseState *p);
 
 // Processa uma instrução próximo (válida em laços apenas)
 Stmt *parse_proximo(ParseState *p);
+
+// Processa um retorno de função
+Stmt *parse_retorne(ParseState *p);
 
 // -----------------------------------------------------------------------------
 

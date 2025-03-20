@@ -151,6 +151,21 @@ static TipoToken starts_with_p(ScanState *s) {
     return lower_ident(s);
 }
 
+// Processa identificadores que começam com 'r', que podem ser palavras
+// reservadas 'real' ou 'retorne'
+static TipoToken starts_with_r(ScanState *s) {
+    if(!match(s, 'e')) return lower_ident(s);
+    switch(scan_peek(s)) {
+        case 'a':
+            scan_advance(s);
+            return reserved(s, "l", TOK_tipo_real);
+        case 't':
+            scan_advance(s);
+            return reserved(s, "orne", TOK_retorne);
+    }
+    return lower_ident(s);
+}
+
 // Processa identificadores que começam com 's', que podem ser palavras
 // reservadas 'se', 'seja' ou 'senão'
 static TipoToken starts_with_s(ScanState *s) {
@@ -192,7 +207,6 @@ Token scan_identifier(ScanState *s, ch32 start) {
         case 'l': tok = reserved(s, "ógico" , TOK_tipo_logico  ); break;
         case 'n': tok = reserved(s, "ão"    , TOK_neg          ); break;
         case 'o': tok = reserved(s, "u"     , TOK_disj         ); break;
-        case 'r': tok = reserved(s, "eal"   , TOK_tipo_real    ); break;
         case 't': tok = reserved(s, "exto"  , TOK_tipo_texto   ); break;
         case 'v': tok = logic_value(s, true); break;
 
@@ -201,6 +215,7 @@ Token scan_identifier(ScanState *s, ch32 start) {
         case 'e': tok = starts_with_e(s); break;
         case 'f': tok = starts_with_f(s); break;
         case 'p': tok = starts_with_p(s); break;
+        case 'r': tok = starts_with_r(s); break;
         case 's': tok = starts_with_s(s); break;
         case '_': tok = starts_with_underscore(s); break;
 

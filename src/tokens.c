@@ -54,6 +54,7 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_passo     ] = "passo"     ,
     [ TOK_chega     ] = "chega"     ,
     [ TOK_proximo   ] = "próximo"   ,
+    [ TOK_retorne   ] = "retorne"   ,
     [ TOK_funcao    ] = "função"    ,
 
     // Não são de fato usados em mensagens
@@ -118,7 +119,8 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_ate       ] = "ate"       ,
     [ TOK_passo     ] = "passo"     ,
     [ TOK_chega     ] = "chega"     ,
-    [ TOK_proximo   ] = "próximo"   ,
+    [ TOK_proximo   ] = "proximo"   ,
+    [ TOK_retorne   ] = "retorne"   ,
     [ TOK_funcao    ] = "funcao"    ,
 
     [ TOK_tipo_inteiro ] = "tipo_inteiro" ,
