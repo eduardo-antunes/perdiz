@@ -124,6 +124,12 @@ Expr *expr_ref_new(Ast *ast, Lval *ref) {
     return e;
 }
 
+Expr *expr_func_call_new(Ast *ast, FunCall func_call) {
+    Expr *e = expr_arena_new(&ast->exprs, EXPR_func_call);
+    e->as.func_call = func_call;
+    return e;
+}
+
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems) {
     Expr *e = expr_arena_new(&ast->exprs, EXPR_vetor);
     e->as.vetor = elems;

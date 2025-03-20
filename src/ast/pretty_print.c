@@ -2,15 +2,30 @@
 #include <stdio.h>
 
 #include "ansi.h"
-#include "ast/core.h"
 #include "generic_vec.h"
 #include "symbols/core.h"
 
+#include "ast/core.h"
+#include "ast/func_call.h"
+
 #define COLOR_ast COLOR_blue
 
-static void expr_pretty_print_with(const Expr *, int);
-static void lval_pretty_print_with(const Lval *, int);
-static void stmt_pretty_print_with(const Stmt *, int);
+static void expr_print(const Expr *, int);
+static void lval_print(const Lval *, int);
+static void stmt_print(const Stmt *, int);
+
+static void func_call_print(FunCall func_call, int n) {
+    if(func_call.sym == NO_SYMBOL) {
+        printf("chama-função $-1\n");
+        return;
+    }
+    printf(COLOR_ast "chama-função " COLOR_reset "$" SYM_FMT
+            COLOR_ast ":\n" COLOR_reset, func_call.sym);
+
+    GenericVec *args = func_call.args;
+    for(size_t i = 0; i < args->count; ++i)
+        expr_print(args->contents[i], n + 1);
+}
 
 // Impressão de expressões -----------------------------------------------------
 
@@ -30,8 +45,11 @@ static void expr_logico_print(const Expr *expr, int n) {
 
 static void expr_texto_print(const Expr *expr, int n) {
     StringView str = expr->as.texto;
-    if(str.text != NULL) printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(str));
-    else printf("<string-nula>\n");
+    if(str.text == NULL) {
+        printf("<string-nula>\n");
+        return;
+    }
+    printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(str));
 }
 
 static void expr_carac_print(const Expr *expr, int n) {
@@ -41,7 +59,11 @@ static void expr_carac_print(const Expr *expr, int n) {
 }
 
 static void expr_ref_print(const Expr *expr, int n) {
-    lval_pretty_print_with(expr->as.ref, n);
+    lval_print(expr->as.ref, n);
+}
+
+static void expr_func_call_print(const Expr *expr, int n) {
+    func_call_print(expr->as.func_call, n);
 }
 
 static void expr_vetor_print(const Expr *expr, int n) {
@@ -49,21 +71,22 @@ static void expr_vetor_print(const Expr *expr, int n) {
         printf(COLOR_ast "vetor" COLOR_reset "[0]\n");
         return;
     }
+
     printf(COLOR_ast "vetor" COLOR_reset "[%zu]"
             COLOR_ast ":\n" COLOR_reset, expr->as.vetor->count);
     for(size_t i = 0; i < expr->as.vetor->count; ++i)
-        expr_pretty_print_with((Expr *) expr->as.vetor->contents[i], n + 1);
+        expr_print((Expr *) expr->as.vetor->contents[i], n + 1);
 }
 
 static void expr_unaria_print(const Expr *expr, int n) {
     printf(COLOR_ast "%s:\n" COLOR_reset, unop_text[expr->as.unaria.op]);
-    expr_pretty_print_with(expr->as.unaria.rhs, n + 1);
+    expr_print(expr->as.unaria.rhs, n + 1);
 }
 
 static void expr_binaria_print(const Expr *expr, int n) {
     printf(COLOR_ast "%s:\n" COLOR_reset, binop_text[expr->as.binaria.op]);
-    expr_pretty_print_with(expr->as.binaria.lhs, n + 1);
-    expr_pretty_print_with(expr->as.binaria.rhs, n + 1);
+    expr_print(expr->as.binaria.lhs, n + 1);
+    expr_print(expr->as.binaria.rhs, n + 1);
 }
 
 // Impressão de lvalues --------------------------------------------------------
@@ -77,8 +100,8 @@ static void lval_symbol_print(const Lval *lval, int n) {
 
 static void lval_arr_position_print(const Lval *lval, int n) {
     printf(COLOR_ast "acesso-vetor:\n" COLOR_reset);
-    lval_pretty_print_with(lval->as.arr_position.arr,   n + 1);
-    expr_pretty_print_with(lval->as.arr_position.index, n + 1);
+    lval_print(lval->as.arr_position.arr,   n + 1);
+    expr_print(lval->as.arr_position.index, n + 1);
 }
 
 // Impressão de instruções -----------------------------------------------------
@@ -89,28 +112,28 @@ static void stmt_block_print(const Stmt *stmt, int n) {
     int inc = (n > 0) ? 1 : 0;
     if(n > 0) printf(COLOR_ast "faça:\n" COLOR_reset);
     for(size_t i = 0; i < stmt->as.block->count; ++i)
-        stmt_pretty_print_with((Stmt *) stmt->as.block->contents[i], n + inc);
+        stmt_print((Stmt *) stmt->as.block->contents[i], n + inc);
 }
 
 static void stmt_seja_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "seja " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.seja.sym);
-    expr_pretty_print_with(stmt->as.seja.expr, n + 1);
+    expr_print(stmt->as.seja.expr, n + 1);
 }
 
 static void stmt_atrib_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "atribui:\n" COLOR_reset);
-    lval_pretty_print_with(stmt->as.atrib.lval, n + 1);
-    expr_pretty_print_with(stmt->as.atrib.expr, n + 1);
+    lval_print(stmt->as.atrib.lval, n + 1);
+    expr_print(stmt->as.atrib.expr, n + 1);
 }
 
 static void stmt_se_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "se:\n" COLOR_reset);
-    expr_pretty_print_with(stmt->as.se.condition, n + 1);
-    stmt_pretty_print_with(stmt->as.se.then_do,   n + 1);
+    expr_print(stmt->as.se.condition, n + 1);
+    stmt_print(stmt->as.se.then_do,   n + 1);
 
     if(stmt->as.se.else_do != NULL)
-        stmt_pretty_print_with(stmt->as.se.else_do, n + 1);
+        stmt_print(stmt->as.se.else_do, n + 1);
 }
 
 static void stmt_caso_print(const Stmt *stmt, int n) {
@@ -118,47 +141,47 @@ static void stmt_caso_print(const Stmt *stmt, int n) {
     const char *name = padrao ? "padrão" : "caso";
     printf(COLOR_ast "%s:\n" COLOR_reset, name);
 
-    if(!padrao) expr_pretty_print_with(stmt->as.caso.condition, n + 1);
-    stmt_pretty_print_with(stmt->as.caso.then_do,               n + 1);
+    if(!padrao) expr_print(stmt->as.caso.condition, n + 1);
+    stmt_print(stmt->as.caso.then_do,               n + 1);
 }
 
 static void stmt_escolha_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "escolha:\n" COLOR_reset);
-    lval_pretty_print_with(stmt->as.escolha.controle, n + 1);
+    lval_print(stmt->as.escolha.controle, n + 1);
     GenericVec *vec = stmt->as.escolha.casos;
     for(size_t i = 0; i < vec->count; ++i)
-        stmt_pretty_print_with((Stmt *) vec->contents[i], n + 1);
+        stmt_print((Stmt *) vec->contents[i], n + 1);
 }
 
 static void stmt_enquanto_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "enquanto:\n" COLOR_reset);
-    expr_pretty_print_with(stmt->as.enquanto.condition, n + 1);
-    stmt_pretty_print_with(stmt->as.enquanto.body,      n + 1);
+    expr_print(stmt->as.enquanto.condition, n + 1);
+    stmt_print(stmt->as.enquanto.body,      n + 1);
 }
 
 static void stmt_para_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "para " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.para.controle);
-    expr_pretty_print_with(stmt->as.para.init,      n + 1);
-    expr_pretty_print_with(stmt->as.para.condition, n + 1);
-    stmt_pretty_print_with(stmt->as.para.post,      n + 1);
-    stmt_pretty_print_with(stmt->as.para.body,      n + 1);
+    expr_print(stmt->as.para.init,      n + 1);
+    expr_print(stmt->as.para.condition, n + 1);
+    stmt_print(stmt->as.para.post,      n + 1);
+    stmt_print(stmt->as.para.body,      n + 1);
 }
 
 static void stmt_para_pascal_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "para_pascal " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.para_pascal.controle);
-    expr_pretty_print_with(stmt->as.para_pascal.start, n + 1);
-    expr_pretty_print_with(stmt->as.para_pascal.end,   n + 1);
-    expr_pretty_print_with(stmt->as.para_pascal.passo, n + 1);
-    stmt_pretty_print_with(stmt->as.para_pascal.body,  n + 1);
+    expr_print(stmt->as.para_pascal.start, n + 1);
+    expr_print(stmt->as.para_pascal.end,   n + 1);
+    expr_print(stmt->as.para_pascal.passo, n + 1);
+    stmt_print(stmt->as.para_pascal.body,  n + 1);
 }
 
 static void stmt_para_cada_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "para_cada " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.para_cada.iter_sym);
-    expr_pretty_print_with(stmt->as.para_cada.collection, n + 1);
-    stmt_pretty_print_with(stmt->as.para_cada.body,       n + 1);
+    expr_print(stmt->as.para_cada.collection, n + 1);
+    stmt_print(stmt->as.para_cada.body,       n + 1);
 }
 
 static void stmt_chega_print(const Stmt *stmt, int n) {
@@ -169,24 +192,20 @@ static void stmt_proximo_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "próximo\n" COLOR_reset);
 }
 
+static void stmt_retorne_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "retorne:\n" COLOR_reset);
+    expr_print(stmt->as.retorne, n + 1);
+}
+
 static void stmt_func_decl_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "declara-função " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.func_decl.sym);
-    stmt_pretty_print_with(stmt->as.func_decl.body, n);
+    stmt_print(stmt->as.func_decl.body, n);
     printf("\n");
 }
 
 static void stmt_func_call_print(const Stmt *stmt, int n) {
-    if(stmt->as.func_call.sym == NO_SYMBOL) {
-        printf("<função-inválida>\n");
-        return;
-    }
-    printf(COLOR_ast "chama-função " COLOR_reset "$" SYM_FMT
-            COLOR_ast ":\n" COLOR_reset, stmt->as.func_call.sym);
-
-    GenericVec *args = stmt->as.func_call.args;
-    for(size_t i = 0; i < args->count; ++i)
-        expr_pretty_print_with(args->contents[i], n + 1);
+    func_call_print(stmt->as.func_call, n);
 }
 
 // Impressão geral -------------------------------------------------------------
@@ -214,19 +233,19 @@ static void print_indent(int n) {
     for(int i = 0; i < n; ++i) printf("%s", indent_str);
 }
 
-static void expr_pretty_print_with(const Expr *expr, int n) {
+static void expr_print(const Expr *expr, int n) {
     if(expr == NULL) return;
     if(expr->tipo != EXPR_ref) print_indent(n);
     expr_tipo_print[expr->tipo](expr, n);
 }
 
-static void lval_pretty_print_with(const Lval *lval, int n) {
+static void lval_print(const Lval *lval, int n) {
     if(lval == NULL) return;
     print_indent(n);
     lval_tipo_print[lval->tipo](lval, n);
 }
 
-static void stmt_pretty_print_with(const Stmt *stmt, int n) {
+static void stmt_print(const Stmt *stmt, int n) {
     if(stmt == NULL) return;
     print_indent(n);
     stmt_tipo_print[stmt->tipo](stmt, n);
@@ -235,5 +254,5 @@ static void stmt_pretty_print_with(const Stmt *stmt, int n) {
 // Interface pública -----------------------------------------------------------
 
 void ast_pretty_print(const Ast *ast) {
-    stmt_pretty_print_with(ast->program, 0);
+    stmt_print(ast->program, 0);
 }

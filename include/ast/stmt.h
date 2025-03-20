@@ -24,6 +24,7 @@
     X(para_cada)           \
     X(chega)               \
     X(proximo)             \
+    X(retorne)             \
     X(func_decl)           \
     X(func_call)
 
@@ -86,6 +87,8 @@ typedef struct stmt {
             SymbolId iter_sym;
         } para_cada;
 
+        Expr *retorne;
+
         struct {
             struct stmt *body;
             SymbolId sym;
@@ -126,10 +129,6 @@ Stmt *stmt_escolha_new(Ast *ast, Lval *controle, GenericVec *casos);
 
 Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body);
 
-Stmt *stmt_chega_new(Ast *ast);
-
-Stmt *stmt_proximo_new(Ast *ast);
-
 Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body);
 
 Stmt *stmt_para_new(Ast *ast, SymbolId controle, Expr *init,
@@ -140,6 +139,12 @@ Stmt *stmt_para_pascal_new(Ast *ast, SymbolId controle, Expr *start,
 
 Stmt *stmt_para_cada_new(Ast *ast, SymbolId iter_sym, Expr *collection,
         Stmt *body);
+
+Stmt *stmt_chega_new(Ast *ast);
+
+Stmt *stmt_proximo_new(Ast *ast);
+
+Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno);
 
 Stmt *stmt_func_decl_new(Ast *ast, SymbolId sym, Stmt *body);
 

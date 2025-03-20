@@ -5,12 +5,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "unicode.h"
+#include "operators.h"
 #include "generic_vec.h"
 #include "strings/view.h"
 
-#include "unicode.h"
-#include "operators.h"
 #include "ast/lval.h"
+#include "ast/func_call.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -19,6 +20,7 @@
     X(carac)          \
     X(texto)          \
     X(ref)            \
+    X(func_call)      \
     X(vetor)          \
     X(unaria)         \
     X(binaria)
@@ -48,6 +50,7 @@ typedef struct expr {
         ch32 carac;
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
+        FunCall func_call;
 
         GenericVec *vetor; // ponteiros para expressões
         ExprUnaria unaria;
@@ -80,6 +83,8 @@ Expr *expr_logico_new(Ast *ast, bool logico);
 Expr *expr_carac_new(Ast *ast, ch32 ch);
 
 Expr *expr_texto_new(Ast *ast, StringView text);
+
+Expr *expr_func_call_new(Ast *ast, FunCall func_call);
 
 Expr *expr_ref_new(Ast *ast, Lval *ref);
 

@@ -118,14 +118,6 @@ Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body) {
     return s;
 }
 
-Stmt *stmt_chega_new(Ast *ast) {
-    return stmt_arena_new(&ast->statements, STMT_chega);
-}
-
-Stmt *stmt_proximo_new(Ast *ast) {
-    return stmt_arena_new(&ast->statements, STMT_proximo);
-}
-
 Stmt *stmt_para_new(Ast *ast, SymbolId controle, Expr *init,
         Expr *condition, Stmt *post, Stmt *body) {
     Stmt *s = stmt_arena_new(&ast->statements, STMT_para);
@@ -154,6 +146,20 @@ Stmt *stmt_para_cada_new(Ast *ast, SymbolId iter_sym, Expr *collection,
     s->as.para_cada.iter_sym = iter_sym;
     s->as.para_cada.collection = collection;
     s->as.para_cada.body = body;
+    return s;
+}
+
+Stmt *stmt_chega_new(Ast *ast) {
+    return stmt_arena_new(&ast->statements, STMT_chega);
+}
+
+Stmt *stmt_proximo_new(Ast *ast) {
+    return stmt_arena_new(&ast->statements, STMT_proximo);
+}
+
+Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno) {
+    Stmt *s = stmt_arena_new(&ast->statements, STMT_retorne);
+    s->as.retorne = expr_retorno;
     return s;
 }
 

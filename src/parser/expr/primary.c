@@ -1,6 +1,7 @@
 #include <assert.h>
 
 #include "ast/core.h"
+#include "ast/func_call.h"
 #include "utils.h"
 #include "valor.h"
 #include "tokens.h"
@@ -116,8 +117,15 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
             return prop;
         }
     }
-
     Lval *ref = parse_lvalue(p, data);
+    if(p->current_tok.tipo == TOK_open_paren) {
+        // Invocação de função! O tipo da expressão é o retorno da função
+        // TODO localização da expressão aqui
+        FunCall f = parse_func_call(p, ref, data->loc);
+        Expr *call_expr = expr_func_call_new(&p->ast, f);
+        data->tipo = env_get_tipo(&p->env, f.sym);
+        return call_expr;
+    }
     return ref != NULL ? expr_ref_new(&p->ast, ref) : NULL;
 }
 
