@@ -7,7 +7,7 @@
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
-static Stmt *local_stmt(ParseState *p) {
+static Stmt *local_stmt(ParseState *p, bool *retorne) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
         case TOK_seja       : stmt = parse_seja(p);             break;
@@ -20,7 +20,20 @@ static Stmt *local_stmt(ParseState *p) {
         case TOK_open_curly : stmt = parse_block(p);            break;
         case TOK_chega      : stmt = parse_chega(p);            break;
         case TOK_proximo    : stmt = parse_proximo(p);          break;
-        case TOK_retorne    : stmt = parse_retorne(p);          break;
+        case TOK_retorne:
+            // A instrução retorne apresenta uma peculiaridade; pode apenas ser
+            // a última instrução em um bloco. Isso tem a função de evitar
+            // ambiguidade, como é feito na linguagem lua.
+            if(*retorne) {
+                if(!p->panic) diag_message(p->diagnostics,
+                        p->current_tok.loc, SEV_error,
+                        "a instrução 'retorne' só pode aparecer como "
+                        "a última instrução em um bloco");
+            }
+            stmt = parse_retorne(p);
+            if(*retorne) p->panic = true;
+            else *retorne = true;
+            break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma instrução qualquer");
@@ -52,7 +65,7 @@ static void local_sync(ParseState *p) {
 
 Stmt *parse_block_noscope(ParseState *p) {
     Loc open_curly;
-    bool had_open_curly = false;
+    bool had_open_curly = false, retorne = false;
     local_sync(p); // saímos do modo de pânico
     if(p->current_tok.tipo == TOK_open_curly) {
         had_open_curly = true;
@@ -67,7 +80,7 @@ Stmt *parse_block_noscope(ParseState *p) {
     GenericVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
-        Stmt *stmt = local_stmt(p);
+        Stmt *stmt = local_stmt(p, &retorne);
         if(stmt == NULL) {
             local_sync(p);
             continue;

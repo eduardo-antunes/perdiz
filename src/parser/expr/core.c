@@ -1,12 +1,12 @@
 #include <assert.h>
 
 #include "utils.h"
+#include "tipos.h"
 #include "tokens.h"
 #include "parser.h"
 #include "operators.h"
 
 #include "ast/expr.h"
-#include "tipos.h"
 #include "diagnostics/init_utils.h"
 
 static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {

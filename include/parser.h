@@ -18,14 +18,15 @@ typedef struct {
     StringRepo *strings;
     DiagnosticVec *diagnostics;
 
-    SymbolId func;   // símbolo da função sendo processada
-    int loop_depth;  // profundidade de aninhamento de laços atual
     TipoArena tipos; // arena de alocação de tipos
+    int loop_depth;  // profundidade de aninhamento de laços atual
+    SymbolId func;   // símbolo da função sendo processada
     Env env;         // contexto semântico, i.e. ambiente de amarração
     Ast ast;         // árvore sintática abstrata em construção
 
     ScanState scan;    // estado da análise léxica
-    Token current_tok; // token atual (último emitido pelo scanner)
+    Token current_tok; // token atual
+    Token next_tok;    // token seguinte
     bool panic;        // estamos pânico?
 } ParseState;
 

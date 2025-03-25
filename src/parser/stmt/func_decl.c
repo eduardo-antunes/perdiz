@@ -129,15 +129,40 @@ Stmt *parse_func_decl(ParseState *p) {
     return stmt_func_decl_new(&p->ast, func_sym, body);
 }
 
+
+static bool is_expr_beggining(TipoToken tok) {
+    switch(tok) {
+        case TOK_inteiro:
+        case TOK_real:
+        case TOK_logico:
+        case TOK_texto:
+        case TOK_carac:
+        case TOK_ident:
+        case TOK_const:
+            return true;
+        default:
+            return false;
+    }
+}
 Stmt *parse_retorne(ParseState *p) {
+    Loc ret_loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'retorne'
     Tipo esperado = env_get_tipo(&p->env, p->func);
-    if(tipo_contains_s(TIPO_vazio, esperado))
-        return stmt_retorne_new(&p->ast, NULL);
 
-    ExprData ret_dat;
-    Expr *ret = parse_expr(p, &ret_dat);
-    if(!tipo_contains(esperado, ret_dat.tipo))
-        diag_unexpected_type(p->diagnostics, ret_dat, esperado);
-    return stmt_retorne_new(&p->ast, ret);
+    if(is_expr_beggining(p->current_tok.tipo)) {
+        ExprData ret_dat;
+        Expr *ret = parse_expr(p, &ret_dat);
+        if(tipo_contains_s(TIPO_vazio, esperado))
+            diag_message_s(p->diagnostics, ret_dat.loc, SEV_error,
+                    "não esperava expressão aqui",
+                    "A função foi declarada sem valor de retorno");
+        else if(!tipo_contains(esperado, ret_dat.tipo))
+            diag_unexpected_type(p->diagnostics, ret_dat, esperado);
+        return stmt_retorne_new(&p->ast, ret);
+    }
+    // Expressão foi omitida. A função tem retorno vazio?
+    if(!tipo_contains_s(TIPO_vazio, esperado))
+        diag_message(p->diagnostics, ret_loc, SEV_error,
+                "esperava uma expressão após a palavra-chave 'retorne'");
+    return stmt_retorne_new(&p->ast, NULL);
 }
