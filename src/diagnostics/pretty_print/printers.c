@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "unicode.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 
 #include "diagnostics/core.h"
@@ -104,18 +104,18 @@ void diag_unexpected_tok_msg_suggest(const Diagnostic *diag) {
 
 void diag_unexpected_type_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_fprint(stderr, diag->as.unexpected_type.obtained);
+    tipo_print(stderr, diag->as.unexpected_type.obtained);
 }
 
 
 void diag_unexpected_type_suggest(const Diagnostic *diag) {
     eprintf("Em vez disso, esperava valor do tipo ");
-    tipo_fprint(stderr, diag->as.unexpected_type.expected);
+    tipo_print(stderr, diag->as.unexpected_type.expected);
 }
 
 void diag_unexpected_type_msg_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_fprint(stderr, diag->as.unexpected_type_msg.obtained);
+    tipo_print(stderr, diag->as.unexpected_type_msg.obtained);
 }
 
 void diag_unexpected_type_msg_suggest(const Diagnostic *diag) {
@@ -124,7 +124,7 @@ void diag_unexpected_type_msg_suggest(const Diagnostic *diag) {
 
 void diag_unexpected_type_sim_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_fprint(stderr, diag->as.unexpected_type_sim.obtained);
+    tipo_print(stderr, diag->as.unexpected_type_sim.obtained);
 }
 
 
@@ -135,7 +135,7 @@ void diag_unexpected_type_sim_suggest(const Diagnostic *diag) {
 
 void diag_unexpected_type_num_print(const Diagnostic *diag) {
     eprintf("não esperava encontrar um valor do tipo ");
-    tipo_fprint(stderr, diag->as.unexpected_type_num);
+    tipo_print(stderr, diag->as.unexpected_type_num);
 }
 
 

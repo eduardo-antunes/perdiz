@@ -7,7 +7,7 @@
 #include <stddef.h>
 
 #include "valor.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 
 #include "symbols/core.h"

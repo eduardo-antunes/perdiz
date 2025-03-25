@@ -7,7 +7,7 @@
 
 #include "tokens.h"
 #include "ast/core.h"
-#include "tipos/arena.h"
+#include "tipos.h"
 
 void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags) {
     p->strings = str;

@@ -1,6 +1,6 @@
 #include "valor.h"
 #include "memory.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 
 #include "symbols/core.h"
@@ -99,7 +99,7 @@ void sym_table_print(const SymTable *table) {
                 STR_VIEW_ARG(sym_info->name));
         if(!sym_info->is_func) {
             // Para variáveis e constantes, simplesmente imprimimos o tipo
-            tipo_fprint(stdout, sym_info->as.comum.tipo);
+            tipo_print(stdout, sym_info->as.comum.tipo);
             printf("\n");
             continue;
         }
@@ -107,7 +107,7 @@ void sym_table_print(const SymTable *table) {
         printf("função (");
         params_print(sym_info->as.func.parametros);
         printf(") ");
-        tipo_fprint(stdout, sym_info->as.func.retorno);
+        tipo_print(stdout, sym_info->as.func.retorno);
         printf("\n");
     }
 }

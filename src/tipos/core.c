@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
-#include "tipos/core.h"
+
+#include "tipos.h"
 
 // Representações textuais dos tipos simples
 const char *tipo_simples_text [NUM_TIPOS] = {
@@ -13,25 +14,27 @@ const char *tipo_simples_text [NUM_TIPOS] = {
     [ TIPO_invalido ] = "<inválido>"  ,
 };
 
-bool tipo_num(Tipo tipo) {
+bool tipo_is_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
         || tipo.as.simples == TIPO_real
         || tipo.as.simples == TIPO_invalido;
 }
 
-bool tipo_inval(Tipo tipo) {
+bool tipo_is_inval(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_invalido;
 }
 
-// Checa se um tipo é igual a TIPO_INVAL
-static bool invalido(Tipo tipo) {
-    return tipo.cat == CAT_simples && tipo.as.simples == TIPO_invalido;
+bool tipo_is_vetor(Tipo tipo) {
+    if(tipo_is_inval(tipo)) return true;
+    return tipo.cat == CAT_vetor;
 }
 
+// -----------------------------------------------------------------------------
+
 bool tipo_contains(Tipo tipo, Tipo contido) {
-    if(invalido(tipo) || invalido(contido)) return true;
+    if(tipo_is_inval(tipo) || tipo_is_inval(contido)) return true;
     if(tipo.cat != contido.cat) return false;
     switch(tipo.cat) {
         case CAT_simples:
@@ -61,29 +64,22 @@ bool tipo_contains_s(TipoSimples tipo, Tipo contido) {
 void tipo_vetor_copia(Tipo *destino, Tipo src) {
     destino->as.vetor->estatico = src.as.vetor->estatico;
     destino->as.vetor->tamanho = src.as.vetor->tamanho;
-    if(!tipo_inval(src.as.vetor->tipo_interno))
+    if(!tipo_is_inval(src.as.vetor->tipo_interno))
         destino->as.vetor->tipo_interno = src.as.vetor->tipo_interno;
 }
 
-void tipo_fprint(FILE *f, Tipo tipo) {
+void tipo_print(FILE *out, Tipo tipo) {
     switch(tipo.cat) {
         case CAT_simples:
-            fprintf(f, "%s", tipo_simples_text[tipo.as.simples]);
+            fprintf(out, "%s", tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vetor:
             if(tipo.as.vetor->estatico)
-                fprintf(f, "[%zu]", tipo.as.vetor->tamanho);
-            else fprintf(f, "[]"); // tamanho não especificado
-            tipo_fprint(f, tipo.as.vetor->tipo_interno);
+                fprintf(out, "[%zu]", tipo.as.vetor->tamanho);
+            else fprintf(out, "[]"); // tamanho não especificado
+            tipo_print(out, tipo.as.vetor->tipo_interno);
             break;
     }
-}
-
-// -----------------------------------------------------------------------------
-
-bool tipo_vetor(Tipo tipo) {
-    if(tipo_inval(tipo)) return true;
-    return tipo.cat == CAT_vetor;
 }
 
 Tipo tipo_vetor_get_interno(Tipo tipo) {
@@ -92,7 +88,7 @@ Tipo tipo_vetor_get_interno(Tipo tipo) {
                 && tipo.as.simples == TIPO_texto)
             // Um texto pode ser tratado como um vetor de caracteres dentro de
             // certos contextos específicos
-            return mk_tipo(TIPO_carac);
+            return tipo_from_simples(TIPO_carac);
         return TIPO_INVAL;
     }
     return tipo.as.vetor->tipo_interno;

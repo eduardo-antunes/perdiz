@@ -6,7 +6,7 @@
 #include <stdbool.h>
 
 #include "tokens.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 
 typedef struct {

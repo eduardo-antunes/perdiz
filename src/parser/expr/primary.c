@@ -8,7 +8,7 @@
 #include "parser.h"
 #include "generic_vec.h"
 
-#include "tipos/core.h"
+#include "tipos.h"
 #include "symbols/core.h"
 #include "symbols/env.h"
 
@@ -52,11 +52,11 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
             // a verificação, para evitar cascatas
             interno = val_dat.tipo;
-            if(tipo_inval(interno)) erro_tipo = true;
+            if(tipo_is_inval(interno)) erro_tipo = true;
         } else {
             // Verificamos se o tipo bate com o do primeiro elemento. Note que,
             // novamente, qualquer erro desliga a verificação
-            if(!erro_tipo && !tipo_inval(val_dat.tipo)
+            if(!erro_tipo && !tipo_is_inval(val_dat.tipo)
                     && !tipo_contains(interno, val_dat.tipo)) {
                 erro_tipo = true;
                 diag_unexpected_type(p->diagnostics, val_dat, interno);
@@ -172,23 +172,23 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
 
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:
-            data->tipo = mk_tipo(TIPO_inteiro);
+            data->tipo = tipo_from_simples(TIPO_inteiro);
             parse_advance_tok(p);
             return expr_inteiro_new(&p->ast, p->scan.last_integral);
         case TOK_real:
-            data->tipo = mk_tipo(TIPO_real);
+            data->tipo = tipo_from_simples(TIPO_real);
             parse_advance_tok(p);
             return expr_real_new(&p->ast, p->scan.last_real);
         case TOK_logico:
-            data->tipo = mk_tipo(TIPO_logico);
+            data->tipo = tipo_from_simples(TIPO_logico);
             parse_advance_tok(p);
             return expr_logico_new(&p->ast, p->scan.last_integral != 0);
         case TOK_texto:
-            data->tipo = mk_tipo(TIPO_texto);
+            data->tipo = tipo_from_simples(TIPO_texto);
             parse_advance_tok(p);
             return expr_texto_new(&p->ast, p->scan.last_texto);
         case TOK_carac:
-            data->tipo = mk_tipo(TIPO_carac);
+            data->tipo = tipo_from_simples(TIPO_carac);
             parse_advance_tok(p);
             return expr_carac_new(&p->ast, p->scan.last_carac);
         // Caso de erro padrão

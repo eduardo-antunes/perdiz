@@ -45,35 +45,48 @@ typedef struct tipo_vetor {
     bool estatico; // tamanho fixo e determinado
 } TipoVetor;
 
-#define mk_tipo(t_simples) (Tipo){.cat = CAT_simples, .as.simples = (t_simples)}
-#define TIPO_INVAL mk_tipo(TIPO_invalido)
+#define tipo_from_simples(t) (Tipo){.cat = CAT_simples, .as.simples = (t)}
+#define TIPO_INVAL tipo_from_simples(TIPO_invalido)
 
 // -----------------------------------------------------------------------------
 
-// Checa se um tipo é numérico
-bool tipo_num(Tipo tipo);
-
-// Checa se um tipo é inválido
-bool tipo_inval(Tipo tipo);
+bool tipo_is_num   (Tipo tipo);
+bool tipo_is_vetor (Tipo tipo);
+bool tipo_is_inval (Tipo tipo);
 
 // Checa se um tipo, pensado como um conjunto de valores, contém outro. Outra
 // maneira de pensar nessa operação é que ela avalia se existe uma conversão
 // implícita que transforme um valor do segundo tipo em um do primeiro
 bool tipo_contains(Tipo tipo, Tipo contido);
 
-// Igual à função anterior, o primeiro tipo é simples
+// Igual à função anterior, mas o primeiro tipo é simples. Conveniência
 bool tipo_contains_s(TipoSimples tipo, Tipo contido);
-
-// Copia um tipo vetorial para outro, observando certas ressalvas
-void tipo_vetor_copia(Tipo *destino, Tipo src);
-
-// Imprime um tipo como é escrito pelo usuário
-void tipo_fprint(FILE *out, Tipo tipo);
 
 // -----------------------------------------------------------------------------
 
-// Checa se um tipo é vetorial
-bool tipo_vetor(Tipo tipo);
+// Copia um tipo vetorial para outro de forma rasa
+void tipo_vetor_copia(Tipo *destino, Tipo src);
+
+// Imprime um tipo como é escrito pelo usuário
+void tipo_print(FILE *out, Tipo tipo);
 
 // Obtém o tipo interno de um tipo vetorial
 Tipo tipo_vetor_get_interno(Tipo tipo);
+
+// -----------------------------------------------------------------------------
+
+typedef struct {
+    struct tipo_vetor_region *first, *last;
+    size_t total_capacity;
+} TipoArena;
+
+void tipo_arena_init(TipoArena *a);
+
+void tipo_arena_free(TipoArena *a);
+
+// Aloca um novo tipo vetorial, inicializa-o e retorna-o como parte de uma
+// representação completa de um tipo. O tamanho está estaticamente determinado
+Tipo tipo_vetor_estatico_new(TipoArena *a, Tipo tipo_interno, size_t tamanho);
+
+// Aloca um novo tipo vetorial, dinâmico (incompleto)
+Tipo tipo_vetor_dinamico_new(TipoArena *a, Tipo tipo_interno);

@@ -6,11 +6,11 @@
 #include "operators.h"
 
 #include "ast/expr.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "diagnostics/init_utils.h"
 
 static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {
-    if(!tipo_num(data->tipo)) {
+    if(!tipo_is_num(data->tipo)) {
         diag_unexpected_type_num(diags, *data);
         *ok = false;
     }

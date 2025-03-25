@@ -5,7 +5,7 @@
 
 #include <stddef.h>
 
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 
 typedef struct {

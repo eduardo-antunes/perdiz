@@ -3,7 +3,7 @@
 #include "tokens.h"
 #include "generic_vec.h"
 
-#include "tipos/core.h"
+#include "tipos.h"
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 

@@ -1,10 +1,9 @@
+#include "tipos.h"
 #include "memory.h"
-#include "tipos/core.h"
-#include "tipos/arena.h"
 
 // Região de memória para tipos vetoriais
-typedef struct tipo_reg {
-    struct tipo_reg *next;
+typedef struct tipo_vetor_region {
+    struct tipo_vetor_region *next;
     size_t count, capacity;
     TipoVetor contents[];
 } TipoVetorRegion;
@@ -24,9 +23,6 @@ static void region_free(TipoVetorRegion *r) {
     free_mem(r);
 }
 
-#define INITIAL_CAP   16
-#define GROWTH_FACTOR 2
-
 void tipo_arena_init(TipoArena *a) {
     a->first = a->last = NULL;
     a->total_capacity = 0;
@@ -42,6 +38,9 @@ void tipo_arena_free(TipoArena *a) {
     }
     tipo_arena_init(a);
 }
+
+#define INITIAL_CAP   16
+#define GROWTH_FACTOR 2
 
 static TipoVetor *vetor_new(TipoArena *a) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
@@ -63,6 +62,9 @@ static TipoVetor *vetor_new(TipoArena *a) {
     return &a->last->contents[a->last->count++];
 }
 
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
+
 Tipo tipo_vetor_estatico_new(TipoArena *a, Tipo tipo_interno,
         size_t tamanho) {
     TipoVetor *t = vetor_new(a);
@@ -78,6 +80,3 @@ Tipo tipo_vetor_dinamico_new(TipoArena *a, Tipo tipo_interno) {
     t->estatico = false;
     return (Tipo) { .cat = CAT_vetor, .as.vetor = t };
 }
-
-#undef INITIAL_CAP
-#undef GROWTH_FACTOR

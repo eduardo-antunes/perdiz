@@ -2,35 +2,31 @@
 
 #include <stdbool.h>
 
+#include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 
 #include "ast/core.h"
 #include "ast/func_call.h"
 
-#include "tipos/core.h"
-#include "tipos/arena.h"
-
-#include "strings/repo.h"
-#include "diagnostics/vec.h"
-
 #include "symbols/env.h"
 #include "symbols/core.h"
+#include "diagnostics/vec.h"
 
 // Estado da análise sintática
 typedef struct {
-    StringRepo *strings; // strings internalizadas
-    DiagnosticVec *diagnostics; // para emissão diagnósticos
+    StringRepo *strings;
+    DiagnosticVec *diagnostics;
 
     SymbolId func;   // símbolo da função sendo processada
-    TipoArena tipos; // para alocação de tipos
+    int loop_depth;  // profundidade de aninhamento de laços atual
+    TipoArena tipos; // arena de alocação de tipos
     Env env;         // contexto semântico, i.e. ambiente de amarração
     Ast ast;         // árvore sintática abstrata em construção
 
     ScanState scan;    // estado da análise léxica
     Token current_tok; // token atual (último emitido pelo scanner)
-    int loop_depth;    // profundidade de aninhamento de laços
-    bool panic;        // estamos em modo de pânico?
+    bool panic;        // estamos pânico?
 } ParseState;
 
 // Resultado da análise sintática
@@ -97,7 +93,7 @@ Stmt *parse_retorne(ParseState *p);
 Stmt *parse_block(ParseState *p);
 
 // Processa um bloco local sem escopo; usado em laços para e em declarações
-// de função, cujos escopos se estendem além de {}
+// de função, cujos escopos se estendem além das chaves
 Stmt *parse_block_noscope(ParseState *p);
 
 // Processa uma declaração de função
@@ -107,11 +103,6 @@ Stmt *parse_func_decl(ParseState *p);
 
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);
-
-// Processa uma referência a um espaço de memória, i.e. acessos a constantes,
-// variáveis, posições de vetor, etc. São elementos análogos a expressões,
-// possuindo os mesmos metadados
-Lval *parse_lvalue(ParseState *p, ExprData *data);
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
@@ -125,8 +116,13 @@ typedef enum {
     ANOTA_ausente,
 } TipoAnota;
 
+// Processa uma referência a um espaço de memória, i.e. acessos a constantes,
+// variáveis, posições de vetor, etc. São elementos análogos a expressões,
+// possuindo os mesmos metadados
+Lval *parse_lvalue(ParseState *p, ExprData *data);
+
 // Processa uma anotação de tipo, qualificando-a
 Tipo parse_tipo(ParseState *p, TipoAnota *anota);
 
 // Processa uma chamada de função, dado o lvalue de seu identificador
-FunCall parse_func_call(ParseState *p, Lval *lval, Loc lval_loc);
+FunCall parse_func_call(ParseState *p, Lval *name, Loc loc);

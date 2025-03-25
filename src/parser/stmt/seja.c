@@ -4,7 +4,7 @@
 #include "tokens.h"
 #include "ast/stmt.h"
 
-#include "tipos/core.h"
+#include "tipos.h"
 #include "diagnostics/core.h"
 #include "diagnostics/init_utils.h"
 
@@ -36,7 +36,7 @@ static Stmt *seja_decl(ParseState *p) {
     Expr *expr = parse_expr(p, &expr_data);
     if(expr == NULL) return NULL; // má formação sintática
     // Aqui, completamos o tipo anotado caso necessário
-    if(anota == ANOTA_parcial && tipo_vetor(expr_data.tipo))
+    if(anota == ANOTA_parcial && tipo_is_vetor(expr_data.tipo))
         tipo_vetor_copia(&tipo_anotado, expr_data.tipo);
 
     // Checamos se o tipo é compatível com o tipo anotado
@@ -56,7 +56,7 @@ static Stmt *seja_decl(ParseState *p) {
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração
-    sym = env_declare(&p->env, name, tipo_inval(tipo_anotado)
+    sym = env_declare(&p->env, name, tipo_is_inval(tipo_anotado)
             ? expr_data.tipo : tipo_anotado, const_val);
     return stmt_seja_new(&p->ast, sym, expr);
 }

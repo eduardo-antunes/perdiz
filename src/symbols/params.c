@@ -1,7 +1,7 @@
 #include <stddef.h>
 
 #include "memory.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "strings/view.h"
 #include "symbols/params.h"
 
@@ -47,7 +47,7 @@ void params_print(const Params *params) {
     for(size_t i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");
         printf(STR_VIEW_FMT " ", STR_VIEW_ARG(params->contents[i].name));
-        tipo_fprint(stdout, params->contents[i].tipo);
+        tipo_print(stdout, params->contents[i].tipo);
     }
 }
 

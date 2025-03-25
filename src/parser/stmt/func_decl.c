@@ -1,6 +1,6 @@
 #include "ast/stmt.h"
 #include "parser.h"
-#include "tipos/core.h"
+#include "tipos.h"
 #include "tokens.h"
 #include "strings/view.h"
 
@@ -117,7 +117,7 @@ Stmt *parse_func_decl(ParseState *p) {
     Tipo retorno = parse_tipo(p, &anota_retorno);
     if(anota_retorno == ANOTA_ausente)
         // Se a anotação for omitida, a função não tem retorno
-        retorno = mk_tipo(TIPO_vazio);
+        retorno = tipo_from_simples(TIPO_vazio);
     env_set_func_return(&p->env, func_sym, retorno);
 
     // Finalmente, processamos o corpo da função

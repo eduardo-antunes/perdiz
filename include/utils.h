@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "tipos/core.h"
+#include "tipos.h"
 
 // Localização no código-fonte
 typedef struct {
