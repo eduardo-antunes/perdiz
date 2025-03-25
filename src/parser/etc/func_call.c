@@ -96,7 +96,7 @@ FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data) {
                 "parênteses aberto não foi fechado");
         p->panic = true;
     } else {
-        loc_extend(&data->loc, p->current_tok.loc);
+        if(data != NULL) loc_extend(&data->loc, p->current_tok.loc);
         parse_advance_tok(p); // consome ')'
     }
     return call;
