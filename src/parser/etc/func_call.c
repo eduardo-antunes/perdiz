@@ -21,7 +21,7 @@
 
 // Processa a lista de argumentos da chamada
 static void parse_args(ParseState *p, const Params *params,
-        FunCall call, Loc func_loc) {
+        FunCall call, Loc func_loc, ExprData *data) {
     bool first = true;
     size_t num_args = 0;
     while(p->current_tok.tipo != TOK_close_paren
@@ -42,6 +42,8 @@ static void parse_args(ParseState *p, const Params *params,
         // por enquanto
         ExprData arg_dat;
         Expr *arg = parse_expr(p, &arg_dat);
+        if(arg == NULL) return; // algo deu muito errado
+        if(data != NULL) loc_extend(&data->loc, arg_dat.loc);
         Tipo esperado = (params != NULL) ?
             params_get_tipo(params, num_args)
             : TIPO_INVAL;
@@ -58,11 +60,16 @@ static void parse_args(ParseState *p, const Params *params,
     }
 }
 
-FunCall parse_func_call(ParseState *p, Lval *name, Loc loc) {
+FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data) {
     const Params *params = NULL;
     FunCall call = { .sym = NO_SYMBOL, .args = NULL };
-
+    Loc open_paren = p->current_tok.loc;
+    if(data != NULL) {
+        data->is_const = false;
+        data->loc = loc;
+    }
     parse_advance_tok(p); // consome '('
+                          //
     // Sob as limitações atuais da linguagem (e isso não é algo que eu planejo
     // mudar no futuro), funções são representadas apenas por símbolos simples,
     // não podendo ser elementos de vetores nem campos de estruturas
@@ -78,11 +85,19 @@ FunCall parse_func_call(ParseState *p, Lval *name, Loc loc) {
             call.sym = name->as.sym;
             call.args = ast_vec_new(&p->ast);
             params = env_get_func_params(&p->env, call.sym);
+            if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
         }
     }
 
     // Mesmo se a função não existir, processamos os argumentos
-    parse_args(p, params, call, loc);
-    parse_advance_expect(p, TOK_close_paren);
+    parse_args(p, params, call, loc, data);
+    if(p->current_tok.tipo != TOK_close_paren) {
+        if(!p->panic) diag_message(p->diagnostics, open_paren, SEV_error,
+                "parênteses aberto não foi fechado");
+        p->panic = true;
+    } else {
+        loc_extend(&data->loc, p->current_tok.loc);
+        parse_advance_tok(p); // consome ')'
+    }
     return call;
 }

@@ -121,7 +121,7 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
     if(p->current_tok.tipo == TOK_open_paren) {
         // Invocação de função! O tipo da expressão é o retorno da função
         // TODO localização da expressão aqui
-        FunCall f = parse_func_call(p, ref, data->loc);
+        FunCall f = parse_func_call(p, ref, data->loc, data);
         Expr *call_expr = expr_func_call_new(&p->ast, f);
         data->tipo = env_get_tipo(&p->env, f.sym);
         return call_expr;

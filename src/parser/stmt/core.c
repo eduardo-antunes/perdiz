@@ -38,7 +38,7 @@ Stmt *parse_atrib_or_funcall(ParseState *p) {
         case TOK_equal:
             return atrib(p, lval, &lval_data);
         case TOK_open_paren:
-            f = parse_func_call(p, lval, lval_data.loc);
+            f = parse_func_call(p, lval, lval_data.loc, NULL);
             return stmt_func_call_new(&p->ast, f);
 
         default:

@@ -12,6 +12,7 @@
 #include "symbols/env.h"
 #include "symbols/core.h"
 #include "diagnostics/vec.h"
+#include "utils.h"
 
 // Estado da análise sintática
 typedef struct {
@@ -25,9 +26,8 @@ typedef struct {
     Ast ast;         // árvore sintática abstrata em construção
 
     ScanState scan;    // estado da análise léxica
-    Token current_tok; // token atual
-    Token next_tok;    // token seguinte
-    bool panic;        // estamos pânico?
+    Token current_tok; // cache do token atual (para lookahead)
+    bool panic;        // estamos em modo de pânico?
 } ParseState;
 
 // Resultado da análise sintática
@@ -126,4 +126,4 @@ Lval *parse_lvalue(ParseState *p, ExprData *data);
 Tipo parse_tipo(ParseState *p, TipoAnota *anota);
 
 // Processa uma chamada de função, dado o lvalue de seu identificador
-FunCall parse_func_call(ParseState *p, Lval *name, Loc loc);
+FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data);
