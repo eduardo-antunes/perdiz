@@ -8,5 +8,5 @@
 // quanto como simples instruções cujo valor de retorno é ignorado
 typedef struct {
     SymbolId sym;
-    GenericVec *args; // expressões
+    GenericVec *args; // expressões (por valor) ou lvals (por referência)
 } FunCall;

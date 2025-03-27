@@ -1,13 +1,17 @@
 #include <stddef.h>
+#include <stdbool.h>
+#include <stdio.h>
 
-#include "memory.h"
 #include "tipos.h"
+#include "memory.h"
+
 #include "strings/view.h"
 #include "symbols/params.h"
 
 typedef struct param_bind {
     StringView name;
     Tipo tipo;
+    bool ref;
 } ParamBind;
 
 void params_init(Params *params) {
@@ -23,16 +27,17 @@ void params_free(Params *params) {
 #define PARAMS_INITIAL_CAP   8
 #define PARAMS_GROWTH_FACTOR 2
 
-void params_push(Params *params, StringView name, Tipo tipo) {
+void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
     if(params->count + 1 > params->capacity) {
         size_t cap = (params->capacity == 0) ?
             PARAMS_INITIAL_CAP : params->capacity * PARAMS_GROWTH_FACTOR;
         params->contents = reallocate(params->contents, cap, sizeof(void*));
         params->capacity = cap;
     }
-    params->contents[params->count].name = name;
-    params->contents[params->count].tipo = tipo;
-    params->count += 1;
+    ParamBind *bind = &params->contents[params->count++];
+    bind->name = name;
+    bind->tipo = tipo;
+    bind->ref = ref;
 }
 
 #undef PARAMS_INITIAL_CAP
@@ -43,10 +48,16 @@ Tipo params_get_tipo(const Params *params, size_t pos) {
     return params->contents[pos].tipo;
 }
 
+bool params_is_ref(const Params *params, size_t pos) {
+    if(pos >= params->count) return false; // oh no, cringe
+    return params->contents[pos].ref;
+}
+
 void params_print(const Params *params) {
     for(size_t i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");
         printf(STR_VIEW_FMT " ", STR_VIEW_ARG(params->contents[i].name));
+        if(params->contents[i].ref) printf("&");
         tipo_print(stdout, params->contents[i].tipo);
     }
 }

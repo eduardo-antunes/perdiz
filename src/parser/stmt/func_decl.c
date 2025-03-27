@@ -36,13 +36,22 @@ static void single_parameter(ParseState *p, Params *params) {
     StringView name = p->scan.last_texto;
     parse_advance_tok(p); // consome identificador
 
+    Loc param_loc = p->current_tok.loc;
+    bool ref = parse_advance_if(p, TOK_ampersand);
     TipoAnota anota;
     Tipo tipo = parse_tipo(p, &anota);
     if(anota == ANOTA_ausente) {
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
     }
-    params_push(params, name, tipo);
+    if(ref && tipo_vetor(tipo)) {
+        loc_extend(&param_loc, p->current_tok.loc);
+        diag_message_s(p->diagnostics, param_loc, SEV_warning,
+                "símbolo '&' redundante",
+                "Vetores são sempre passados por referência");
+    }
+    params_push(params, name, tipo, ref);
+
     // Cada parâmetro é imediatamente declarado no escopo da função, para que
     // seu uso dentro do corpo da mesma seja reconhecido
     env_declare(&p->env, name, tipo, VALOR_NULO);

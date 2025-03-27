@@ -65,7 +65,7 @@ Stmt *parse_seja(ParseState *p);
 
 // Processa uma instrução que começa com um identificador, seja ele maiúsculo
 // ou não. Engloba atribuições e chamadas de função
-Stmt *parse_atrib_or_funcall(ParseState *p);
+Stmt *parse_atrib_or_func_call(ParseState *p);
 
 // Processa uma cadeia condicional se-senão
 Stmt *parse_se_senao(ParseState *p);
@@ -125,5 +125,6 @@ Lval *parse_lvalue(ParseState *p, ExprData *data);
 // Processa uma anotação de tipo, qualificando-a
 Tipo parse_tipo(ParseState *p, TipoAnota *anota);
 
-// Processa uma chamada de função, dado o lvalue de seu identificador
+// Processa uma chamada de função, independentemente do contexto em que aparece
+// (como expressão ou instrução)
 FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data);

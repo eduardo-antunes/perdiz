@@ -14,27 +14,27 @@ const char *tipo_simples_text [NUM_TIPOS] = {
     [ TIPO_invalido ] = "<inválido>"  ,
 };
 
-bool tipo_is_num(Tipo tipo) {
+bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
         || tipo.as.simples == TIPO_real
         || tipo.as.simples == TIPO_invalido;
 }
 
-bool tipo_is_inval(Tipo tipo) {
+bool tipo_inval(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_invalido;
 }
 
-bool tipo_is_vetor(Tipo tipo) {
-    if(tipo_is_inval(tipo)) return true;
+bool tipo_vetor(Tipo tipo) {
+    if(tipo_inval(tipo)) return true;
     return tipo.cat == CAT_vetor;
 }
 
 // -----------------------------------------------------------------------------
 
 bool tipo_contains(Tipo tipo, Tipo contido) {
-    if(tipo_is_inval(tipo) || tipo_is_inval(contido)) return true;
+    if(tipo_inval(tipo) || tipo_inval(contido)) return true;
     if(tipo.cat != contido.cat) return false;
     switch(tipo.cat) {
         case CAT_simples:
@@ -64,7 +64,7 @@ bool tipo_contains_s(TipoSimples tipo, Tipo contido) {
 void tipo_vetor_copia(Tipo *destino, Tipo src) {
     destino->as.vetor->estatico = src.as.vetor->estatico;
     destino->as.vetor->tamanho = src.as.vetor->tamanho;
-    if(!tipo_is_inval(src.as.vetor->tipo_interno))
+    if(!tipo_inval(src.as.vetor->tipo_interno))
         destino->as.vetor->tipo_interno = src.as.vetor->tipo_interno;
 }
 

@@ -11,8 +11,8 @@ static Stmt *local_stmt(ParseState *p, bool *retorne) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
         case TOK_seja       : stmt = parse_seja(p);             break;
-        case TOK_ident      : stmt = parse_atrib_or_funcall(p); break;
-        case TOK_const      : stmt = parse_atrib_or_funcall(p); break;
+        case TOK_ident      : stmt = parse_atrib_or_func_call(p); break;
+        case TOK_const      : stmt = parse_atrib_or_func_call(p); break;
         case TOK_se         : stmt = parse_se_senao(p);         break;
         case TOK_escolha    : stmt = parse_escolha(p);          break;
         case TOK_enquanto   : stmt = parse_enquanto(p);         break;

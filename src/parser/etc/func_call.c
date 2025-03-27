@@ -38,19 +38,30 @@ static void parse_args(ParseState *p, const Params *params,
         } else first = false;
 
         // Processamento de cada argumento individual. Deve haver validação com
-        // o tipo na assinatura da função. NOTA apenas argumentos posicionais
-        // por enquanto
+        // o tipo na assinatura da função, bem como se ele é esperado como
+        // referência ou não
         ExprData arg_dat;
-        Expr *arg = parse_expr(p, &arg_dat);
-        if(arg == NULL) return; // algo deu muito errado
+        bool ref = false;
+        if(parse_advance_if(p, TOK_ampersand)) {
+            ref = true;
+            Lval *lval = parse_lvalue(p, &arg_dat);
+            if(lval == NULL) return; // algo deu errado
+            if(call.args != NULL) generic_vec_push(call.args, lval);
+        } else {
+            Expr *arg = parse_expr(p, &arg_dat);
+            if(arg == NULL) return; // algo deu errado
+            if(call.args != NULL) generic_vec_push(call.args, arg);
+        }
         if(data != NULL) loc_extend(&data->loc, arg_dat.loc);
         Tipo esperado = (params != NULL) ?
             params_get_tipo(params, num_args)
             : TIPO_INVAL;
         if(!tipo_contains(esperado, arg_dat.tipo))
             diag_unexpected_type(p->diagnostics, arg_dat, esperado);
+        if(!ref && params_is_ref(params, num_args))
+            diag_message(p->diagnostics, arg_dat.loc, SEV_error,
+                    "esperava uma referência nessa posição");
 
-        if(call.args != NULL) generic_vec_push(call.args, arg);
         num_args += 1;
     }
     if(params != NULL && num_args != params->count) {

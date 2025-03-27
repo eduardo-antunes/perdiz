@@ -52,11 +52,11 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
             // a verificação, para evitar cascatas
             interno = val_dat.tipo;
-            if(tipo_is_inval(interno)) erro_tipo = true;
+            if(tipo_inval(interno)) erro_tipo = true;
         } else {
             // Verificamos se o tipo bate com o do primeiro elemento. Note que,
             // novamente, qualquer erro desliga a verificação
-            if(!erro_tipo && !tipo_is_inval(val_dat.tipo)
+            if(!erro_tipo && !tipo_inval(val_dat.tipo)
                     && !tipo_contains(interno, val_dat.tipo)) {
                 erro_tipo = true;
                 diag_unexpected_type(p->diagnostics, val_dat, interno);

@@ -91,7 +91,7 @@ static Stmt *para_cada(ParseState *p) {
 
     ExprData col_dat;
     Expr *collection = parse_expr(p, &col_dat);
-    if(!tipo_is_vetor(col_dat.tipo)
+    if(!tipo_vetor(col_dat.tipo)
             && !tipo_contains_s(TIPO_texto, col_dat.tipo)) {
         diag_unexpected_type_msg(p->diagnostics, col_dat,
                 "Esperava um vetor de qualquer tipo ou valor do tipo texto");
@@ -135,7 +135,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
-    Stmt *post_instruction = parse_atrib_or_funcall(p);
+    Stmt *post_instruction = parse_atrib_or_func_call(p);
     if(post_instruction == NULL) {
         env_exit_current_scope(&p->env);
         return NULL;

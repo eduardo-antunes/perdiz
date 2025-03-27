@@ -50,9 +50,9 @@ typedef struct tipo_vetor {
 
 // -----------------------------------------------------------------------------
 
-bool tipo_is_num   (Tipo tipo);
-bool tipo_is_vetor (Tipo tipo);
-bool tipo_is_inval (Tipo tipo);
+bool tipo_num   (Tipo tipo);
+bool tipo_vetor (Tipo tipo);
+bool tipo_inval (Tipo tipo);
 
 // Checa se um tipo, pensado como um conjunto de valores, contém outro. Outra
 // maneira de pensar nessa operação é que ela avalia se existe uma conversão

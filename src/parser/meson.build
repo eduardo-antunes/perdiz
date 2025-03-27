@@ -7,8 +7,7 @@ sources_parser = files(
   'expr/core.c'     ,
   'expr/primary.c'  ,
 
-  'stmt/core.c'         ,
-  'stmt/seja.c'         ,
+  'stmt/misc.c'         ,
   'stmt/blocks.c'       ,
   'stmt/func_decl.c'    ,
   'stmt/conditionals.c' ,

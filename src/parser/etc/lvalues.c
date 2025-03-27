@@ -60,7 +60,7 @@ Lval *parse_lvalue(ParseState *p, ExprData *data) {
         // indexada deve ser de um tipo vetorial e o índice deve ser uma
         // expressão do tipo inteiro
         if(ok && data->tipo.cat != CAT_vetor) {
-            if(!tipo_is_inval(data->tipo)) {
+            if(!tipo_inval(data->tipo)) {
                 diag_unexpected_type_msg(p->diagnostics, *data,
                         "Apenas vetores podem ser indexados");
                 ok = false;

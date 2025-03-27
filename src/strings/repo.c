@@ -87,11 +87,10 @@ void string_repo_init(StringRepo *repo) {
 
 void string_repo_free(StringRepo *repo) {
     // O repositório tem propriedade de memória de todas as strings, que devem
-    // portanto ser desalocadas aqui. NOTA talvez um alocador de arena seja
-    // uma boa?
+    // portanto ser desalocadas aqui
     for(size_t i = 0; i < repo->capacity; ++i) {
         if(repo->buckets[i].text == NULL) continue;
-        free_mem((void *) repo->buckets[i].text);
+        free_mem((void *)repo->buckets[i].text);
     }
     free_mem(repo->buckets);
     string_repo_init(repo);

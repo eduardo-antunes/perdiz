@@ -19,6 +19,7 @@ typedef enum {
     TOK_close_square, // ]
     TOK_open_curly,   // {
     TOK_close_curly,  // }
+    TOK_ampersand,    // &
     TOK_left_arrow,   // <-
     TOK_right_arrow,  // ->
     TOK_semi,         // ;

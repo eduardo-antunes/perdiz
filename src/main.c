@@ -2,14 +2,12 @@
 #include <stdlib.h>
 
 #include "parser.h"
-
 #include "ast/core.h"
 #include "strings/repo.h"
 #include "symbols/core.h"
 
 #include "diagnostics/vec.h"
 #include "diagnostics/pretty_print.h"
-
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
@@ -69,7 +67,7 @@ int main(int argc, char *argv[]) {
     diagnostic_vec_free(&diagnostics);
 
     parse_result_free(&res);
-    string_repo_free(&strings);
     free(source);
+    //string_repo_free(&strings); // TODO consertar esse bug bizarro
     return 0;
 }
