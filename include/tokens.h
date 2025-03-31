@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils.h"
+#include "loc.h"
 
 // Tipos de tokens reconhecidos na linguagem
 typedef enum {

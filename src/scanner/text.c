@@ -1,14 +1,13 @@
 #include <stdbool.h>
 
-#include "diagnostics/core.h"
-#include "strings/view.h"
+#include "string/core.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
 
-#include "strings/core.h"
-#include "strings/repo.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
+#include "string/core.h"
+#include "string/repo.h"
 
 // Checa se um caractere finaliza o literal de texto
 static bool end_text(char ch) {
@@ -107,7 +106,7 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            s->last_texto = string_view_from_parts(NULL, 0);
+            s->last_texto = sv_init(NULL, 0);
             return scan_make_token(s, TOK_texto);
         }
 
@@ -124,8 +123,7 @@ Token scan_text_literal(ScanState *s) {
         if(s->line > loc.line) first_line = false;
     }
     // A string resultante desse processo todo é internalizada
-    // NOTA a propriedade de memória de str é transferida para o repositório
-    // de strings, de modo que não se deve chamar string_free aqui
-    s->last_texto = string_repo_get_owned(s->strings, str);
+    s->last_texto = string_repo_get(s->strings, string_get_view(str));
+    string_free(&str);
     return (Token) { .tipo = TOK_texto, .loc = loc };
 }

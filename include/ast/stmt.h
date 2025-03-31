@@ -6,7 +6,7 @@
 
 #include "ast/func_call.h"
 #include "generic_vec.h"
-#include "symbols/core.h"
+#include "sym/core.h"
 
 #include "ast/expr.h"
 #include "ast/lval.h"

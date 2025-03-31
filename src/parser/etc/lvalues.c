@@ -1,17 +1,17 @@
 #include <assert.h>
 #include <stdbool.h>
 
-#include "utils.h"
+#include "loc.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
 
 #include "tipos.h"
-#include "symbols/env.h"
-#include "strings/view.h"
+#include "sym/env.h"
+#include "string/view.h"
 
 #include "ast/lval.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
 // Processa uma referência consistindo em um único símbolo, i.e um acesso a uma
 // constante ou variável
@@ -30,7 +30,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
         diag_undefined_ref(p->diagnostics, p->current_tok.loc,
-                p->scan.last_texto, data->is_const);
+                p->scan.last_texto);
         data->tipo = TIPO_INVAL;
 
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,

@@ -3,11 +3,11 @@
 
 #include "parser.h"
 #include "ast/core.h"
-#include "strings/repo.h"
-#include "symbols/core.h"
+#include "string/repo.h"
+#include "sym/core.h"
 
-#include "diagnostics/vec.h"
-#include "diagnostics/pretty_print.h"
+#include "diag/vec.h"
+#include "diag/print.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
@@ -46,9 +46,9 @@ int main(int argc, char *argv[]) {
 
     ParseState    parse;
     StringRepo    strings;
-    DiagnosticVec diagnostics;
+    DiagVec diagnostics;
     string_repo_init(&strings);
-    diagnostic_vec_init(&diagnostics);
+    diag_vec_init(&diagnostics);
     parse_init(&parse, &strings, &diagnostics);
 
     ParseResult res = parse_prog(&parse, source);
@@ -60,14 +60,14 @@ int main(int argc, char *argv[]) {
         sym_table_print(&res.symbols);
     }
 
-    if(diagnostic_vec_size(&diagnostics) > 0) {
+    if(diag_vec_size(&diagnostics) > 0) {
         section("\nDiagnósticos");
-        diagnostics_pretty_print(&diagnostics, filename, source);
+        diag_vec_print(&diagnostics, filename, source);
     }
-    diagnostic_vec_free(&diagnostics);
+    diag_vec_free(&diagnostics);
 
     parse_result_free(&res);
     free(source);
-    //string_repo_free(&strings); // TODO consertar esse bug bizarro
+    string_repo_free(&strings);
     return 0;
 }

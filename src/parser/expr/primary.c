@@ -1,21 +1,20 @@
 #include <assert.h>
 
-#include "ast/core.h"
-#include "ast/func_call.h"
-#include "utils.h"
+#include "loc.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
 #include "generic_vec.h"
 
 #include "tipos.h"
-#include "symbols/core.h"
-#include "symbols/env.h"
+#include "sym/core.h"
+#include "sym/env.h"
 
 #include "ast/expr.h"
+#include "ast/core.h"
+#include "ast/func_call.h"
 
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
@@ -172,27 +171,27 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
 
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:
-            data->tipo = tipo_from_simples(TIPO_inteiro);
             parse_advance_tok(p);
+            data->tipo = tipo_simples_new(TIPO_inteiro);
             return expr_inteiro_new(&p->ast, p->scan.last_integral);
         case TOK_real:
-            data->tipo = tipo_from_simples(TIPO_real);
             parse_advance_tok(p);
+            data->tipo = tipo_simples_new(TIPO_real);
             return expr_real_new(&p->ast, p->scan.last_real);
         case TOK_logico:
-            data->tipo = tipo_from_simples(TIPO_logico);
             parse_advance_tok(p);
+            data->tipo = tipo_simples_new(TIPO_logico);
             return expr_logico_new(&p->ast, p->scan.last_integral != 0);
         case TOK_texto:
-            data->tipo = tipo_from_simples(TIPO_texto);
             parse_advance_tok(p);
+            data->tipo = tipo_simples_new(TIPO_texto);
             return expr_texto_new(&p->ast, p->scan.last_texto);
         case TOK_carac:
-            data->tipo = tipo_from_simples(TIPO_carac);
             parse_advance_tok(p);
+            data->tipo = tipo_simples_new(TIPO_carac);
             return expr_carac_new(&p->ast, p->scan.last_carac);
-        // Caso de erro padrão
         default:
+            // Caso de erro padrão
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                     p->current_tok, "uma expressão");
             p->panic = true;

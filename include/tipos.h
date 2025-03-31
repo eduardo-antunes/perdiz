@@ -45,8 +45,8 @@ typedef struct tipo_vetor {
     bool estatico; // tamanho fixo e determinado
 } TipoVetor;
 
-#define tipo_from_simples(t) (Tipo){.cat = CAT_simples, .as.simples = (t)}
-#define TIPO_INVAL tipo_from_simples(TIPO_invalido)
+#define tipo_simples_new(t) (Tipo){.cat = CAT_simples, .as.simples = (t)}
+#define TIPO_INVAL tipo_simples_new(TIPO_invalido)
 
 // -----------------------------------------------------------------------------
 

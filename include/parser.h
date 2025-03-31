@@ -2,22 +2,26 @@
 
 #include <stdbool.h>
 
+#include "loc.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
 
+#include "string/repo.h"
+
 #include "ast/core.h"
 #include "ast/func_call.h"
 
-#include "symbols/env.h"
-#include "symbols/core.h"
-#include "diagnostics/vec.h"
-#include "utils.h"
+#include "sym/env.h"
+#include "sym/core.h"
+
+#include "expr_data.h"
+#include "diag/vec.h"
 
 // Estado da análise sintática
 typedef struct {
     StringRepo *strings;
-    DiagnosticVec *diagnostics;
+    DiagVec *diagnostics;
 
     TipoArena tipos; // arena de alocação de tipos
     int loop_depth;  // profundidade de aninhamento de laços atual
@@ -37,7 +41,7 @@ typedef struct {
     Ast ast;
 } ParseResult;
 
-void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags);
+void parse_init(ParseState *p, StringRepo *str, DiagVec *diags);
 
 void parse_free(ParseState *p);
 

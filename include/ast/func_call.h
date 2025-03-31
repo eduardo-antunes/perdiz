@@ -1,7 +1,7 @@
 #pragma once
 
 #include "generic_vec.h"
-#include "symbols/core.h"
+#include "sym/core.h"
 
 // Representação de uma chamada de função na AST. Isso é definido aqui, em um
 // arquivo separado, porque chamadas existem tanto em um contexto de expressão

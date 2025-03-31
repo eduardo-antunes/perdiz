@@ -1,17 +1,17 @@
-#include "ast/stmt.h"
-#include "parser.h"
-#include "tipos.h"
-#include "tokens.h"
-#include "strings/view.h"
-
-#include "symbols/env.h"
-#include "symbols/core.h"
-#include "symbols/params.h"
-
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
-#include "utils.h"
+#include "loc.h"
 #include "valor.h"
+#include "tipos.h"
+#include "parser.h"
+#include "tokens.h"
+
+#include "sym/env.h"
+#include "sym/core.h"
+#include "sym/params.h"
+
+#include "ast/stmt.h"
+#include "string/view.h"
+
+#include "diag/core.h"
 
 // Acusa um erro de uso inadequado de constante no token atual
 static void const_error(ParseState *p, const char *suggestion) {
@@ -81,7 +81,7 @@ static void parameter_list(ParseState *p, Params *params) {
 }
 
 Stmt *parse_func_decl(ParseState *p) {
-    bool ok = true, redeclared = false;
+    bool redeclared = false;
     parse_advance_tok(p); // consome 'função'
     switch(p->current_tok.tipo) {
         case TOK_ident:
@@ -100,7 +100,7 @@ Stmt *parse_func_decl(ParseState *p) {
     if(func_sym != NO_SYMBOL) {
         // TODO tornar o diagnóstico de redeclaração mais genérico, de modo a
         // melhor contemplar a questão da declaração de funções
-        diag_redeclaration(p->diagnostics, p->current_tok.loc, name, !ok);
+        diag_redeclaration(p->diagnostics, p->current_tok.loc, name);
         redeclared = true;
     }
     parse_advance_tok(p); // consome identificador
@@ -126,7 +126,7 @@ Stmt *parse_func_decl(ParseState *p) {
     Tipo retorno = parse_tipo(p, &anota_retorno);
     if(anota_retorno == ANOTA_ausente)
         // Se a anotação for omitida, a função não tem retorno
-        retorno = tipo_from_simples(TIPO_vazio);
+        retorno = tipo_simples_new(TIPO_vazio);
     env_set_func_return(&p->env, func_sym, retorno);
 
     // Finalmente, processamos o corpo da função

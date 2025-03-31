@@ -1,0 +1,98 @@
+#include <stddef.h>
+
+#include "loc.h"
+#include "string/view.h"
+
+#include "diag/vec.h"
+#include "diag/core.h"
+
+void diag_message(DiagVec *vec, Loc loc, Severity sev, const char *message) {
+    Diagnostic *d = diag_push(vec, loc, sev, DIAG_message);
+    d->as.message = message;
+}
+
+void diag_message_s(DiagVec *vec, Loc loc, Severity sev,
+    const char *message, const char *suggest) {
+    Diagnostic *d = diag_push(vec, loc, sev, DIAG_message_s);
+    d->as.message_s.message = message;
+    d->as.message_s.suggest = suggest;
+}
+
+// -----------------------------------------------------------------------------
+
+void diag_utf8_error(DiagVec *vec, Loc loc, utf8_err error_code) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_utf8_error);
+    d->as.utf8_error = error_code;
+}
+
+void diag_unrecognized(DiagVec *vec, Loc loc, ch32 unrecognized) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unrecognized);
+    d->as.unrecognized = unrecognized;
+}
+
+void diag_invalid_escape(DiagVec *vec, Loc loc, ch32 escape_ch) {
+    Diagnostic *d = diag_push(vec, loc, SEV_warning, DIAG_invalid_escape);
+    d->as.unrecognized = escape_ch;
+}
+
+// -----------------------------------------------------------------------------
+
+void diag_unexpected_tok(DiagVec *vec, Token obtained, TipoToken expected) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_tok);
+    d->as.unexpected_tok.expected = expected;
+    d->as.unexpected_tok.obtained = obtained.tipo;
+}
+
+void diag_unexpected_tok_var(DiagVec *vec, Token obtained,
+    const TipoToken *expected, int num_expected) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_tok_var);
+    d->as.unexpected_tok_var.expected = expected;
+    d->as.unexpected_tok_var.num_expected = num_expected;
+    d->as.unexpected_tok_var.obtained = obtained.tipo;
+}
+
+void diag_unexpected_tok_msg(DiagVec *vec, Token obtained,
+                const char *expected_msg) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_tok_msg);
+    d->as.unexpected_tok_msg.expected_msg = expected_msg;
+    d->as.unexpected_tok_msg.obtained = obtained.tipo;
+}
+
+// -----------------------------------------------------------------------------
+
+
+void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_undefined_ref);
+    d->as.name_sym = name;
+}
+
+void diag_redeclaration(DiagVec *vec, Loc loc, StringView name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
+    d->as.name_sym = name;
+}
+
+void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
+        int expected, int obtained) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_wrong_arg_count);
+    d->as.wrong_arg_count.name = name;
+    d->as.wrong_arg_count.expected = expected;
+    d->as.wrong_arg_count.obtained = obtained;
+}
+
+void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type);
+    d->as.unexpected_type.expected = expected;
+    d->as.unexpected_type.obtained = obtained.tipo;
+}
+
+void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
+    const char *expected_msg) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type_msg);
+    d->as.unexpected_type_msg.expected_msg = expected_msg;
+    d->as.unexpected_type_msg.obtained = obtained.tipo;
+}

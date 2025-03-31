@@ -8,7 +8,7 @@
 #include "unicode.h"
 #include "operators.h"
 #include "generic_vec.h"
-#include "strings/view.h"
+#include "string/view.h"
 
 #include "ast/lval.h"
 #include "ast/func_call.h"

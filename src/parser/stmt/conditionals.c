@@ -1,12 +1,11 @@
-#include "ast/core.h"
 #include "parser.h"
 #include "tokens.h"
 #include "generic_vec.h"
 
 #include "tipos.h"
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
+#include "ast/core.h"
 #include "ast/lval.h"
 #include "ast/stmt.h"
 

@@ -1,29 +1,27 @@
 #include <stddef.h>
 
+#include "loc.h"
+#include "tipos.h"
 #include "parser.h"
 #include "tokens.h"
-#include "strings/view.h"
+#include "generic_vec.h"
 
-#include "tipos.h"
-#include "symbols/env.h"
-#include "symbols/params.h"
+#include "sym/env.h"
+#include "sym/core.h"
+#include "sym/params.h"
 
 #include "ast/core.h"
 #include "ast/lval.h"
 #include "ast/func_call.h"
 
-#include "utils.h"
-#include "generic_vec.h"
-
-#include "symbols/core.h"
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
+#include "string/view.h"
 
 // Processa a lista de argumentos da chamada
 static void parse_args(ParseState *p, const Params *params,
         FunCall call, Loc func_loc, ExprData *data) {
     bool first = true;
-    size_t num_args = 0;
+    int num_args = 0;
     while(p->current_tok.tipo != TOK_close_paren
             && p->current_tok.tipo != TOK_end) {
         if(!first) {
@@ -58,7 +56,7 @@ static void parse_args(ParseState *p, const Params *params,
             : TIPO_INVAL;
         if(!tipo_contains(esperado, arg_dat.tipo))
             diag_unexpected_type(p->diagnostics, arg_dat, esperado);
-        if(!ref && params_is_ref(params, num_args))
+        if(!ref && params != NULL && params_is_ref(params, num_args))
             diag_message(p->diagnostics, arg_dat.loc, SEV_error,
                     "esperava uma referência nessa posição");
 
@@ -66,7 +64,7 @@ static void parse_args(ParseState *p, const Params *params,
     }
     if(params != NULL && num_args != params->count) {
         StringView name = env_get_name(&p->env, call.sym);
-        diag_incorrect_arg_count(p->diagnostics, func_loc, name,
+        diag_wrong_arg_count(p->diagnostics, func_loc, name,
                 params->count, num_args);
     }
 }

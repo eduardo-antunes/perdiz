@@ -139,11 +139,11 @@ const char *token_debug_text [ NUM_TOKENS ] = {
 #include <inttypes.h>
 
 #include "scanner.h"
-#include "diagnostics/vec.h"
+#include "diag/vec.h"
 
 void tokenize(const char *source, const char *filename) {
-    DiagnosticVec diags;
-    diagnostic_vec_init(&diags);
+    DiagVec diags;
+    diag_vec_init(&diags);
     StringRepo strings;
     string_repo_init(&strings);
 
@@ -176,16 +176,16 @@ void tokenize(const char *source, const char *filename) {
                 break;
             case TOK_texto:
                 if(scan.last_texto.text == NULL) printf(" <string-nula>");
-                else printf("\"" STR_VIEW_FMT "\"", STR_VIEW_ARG(scan.last_texto));
+                else printf("\"" SV_FMT "\"", SV_ARG(scan.last_texto));
                 break;
             default:
                 sv = scan_get_text(&scan);
-                printf("'" STR_VIEW_FMT "'", STR_VIEW_ARG(sv));
+                printf("'" SV_FMT "'", SV_ARG(sv));
                 break;
         }
         printf("\n");
     }
     // diagnostics_pretty_print(&diags);
-    diagnostic_vec_free(&diags);
+    diag_vec_free(&diags);
     string_repo_free(&strings);
 }

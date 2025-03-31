@@ -6,7 +6,7 @@
 // variáveis, a elementos de um vetor e campos de uma strutura.
 
 #include <stdint.h>
-#include "symbols/core.h"
+#include "sym/core.h"
 
 typedef struct expr Expr;
 

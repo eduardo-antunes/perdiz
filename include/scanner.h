@@ -2,13 +2,13 @@
 
 #include <stdint.h>
 
-#include "utils.h"
+#include "loc.h"
 #include "tokens.h"
 #include "unicode.h"
-#include "diagnostics/vec.h"
 
-#include "strings/view.h"
-#include "strings/repo.h"
+#include "diag/vec.h"
+#include "string/view.h"
+#include "string/repo.h"
 
 #define END '\0'
 
@@ -16,7 +16,7 @@
 typedef struct {
     // Referências para estruturas que existem externamente
     StringRepo *strings; // strings internalizadas
-    DiagnosticVec *diagnostics; // para emissão de diagnósticos
+    DiagVec *diagnostics; // para emissão de diagnósticos
 
     const char *start;   // aponta para o primeiro caracte do token
     size_t length;       // tamanho do token atual, em bytes
@@ -30,7 +30,7 @@ typedef struct {
     StringView last_texto;
 } ScanState;
 
-void scan_init(ScanState *s, StringRepo *str, DiagnosticVec *diags);
+void scan_init(ScanState *s, StringRepo *str, DiagVec *diags);
 
 void scan_set_source(ScanState *s, const char *source_code);
 

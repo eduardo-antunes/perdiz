@@ -4,12 +4,11 @@
 #include "tokens.h"
 
 #include "tipos.h"
-#include "symbols/core.h"
-#include "symbols/env.h"
-#include "strings/view.h"
+#include "sym/core.h"
+#include "sym/env.h"
+#include "string/view.h"
 
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
 Stmt *parse_chega(ParseState *p) {
     Loc loc = p->current_tok.loc;
@@ -68,7 +67,7 @@ static StringView expect_ident(ParseState *p) {
         if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
                 p->current_tok, "um identificador");
         p->panic = true;
-        return string_view_from_parts(NULL, 0);
+        return sv_init(NULL, 0);
     }
     StringView name = p->scan.last_texto;
     parse_advance_tok(p); // consome identificador

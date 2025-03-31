@@ -88,7 +88,7 @@ Tipo tipo_vetor_get_interno(Tipo tipo) {
                 && tipo.as.simples == TIPO_texto)
             // Um texto pode ser tratado como um vetor de caracteres dentro de
             // certos contextos específicos
-            return tipo_from_simples(TIPO_carac);
+            return tipo_simples_new(TIPO_carac);
         return TIPO_INVAL;
     }
     return tipo.as.vetor->tipo_interno;

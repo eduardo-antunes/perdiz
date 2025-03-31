@@ -3,8 +3,7 @@
 #include "tokens.h"
 
 #include "tipos.h"
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
 // Processa uma anotação de tipo vetorial
 static Tipo vetorial(ParseState *p, TipoAnota *anota) {
@@ -64,11 +63,11 @@ Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
 
     switch(p->current_tok.tipo) {
         // Tipos simples correspondem a tokens (palavras-chave) específicos
-        case TOK_tipo_inteiro : parse_advance_tok(p); return tipo_from_simples(TIPO_inteiro);
-        case TOK_tipo_real    : parse_advance_tok(p); return tipo_from_simples(TIPO_real);
-        case TOK_tipo_logico  : parse_advance_tok(p); return tipo_from_simples(TIPO_logico);
-        case TOK_tipo_texto   : parse_advance_tok(p); return tipo_from_simples(TIPO_texto);
-        case TOK_tipo_carac   : parse_advance_tok(p); return tipo_from_simples(TIPO_carac);
+        case TOK_tipo_inteiro : parse_advance_tok(p); return tipo_simples_new(TIPO_inteiro);
+        case TOK_tipo_real    : parse_advance_tok(p); return tipo_simples_new(TIPO_real);
+        case TOK_tipo_logico  : parse_advance_tok(p); return tipo_simples_new(TIPO_logico);
+        case TOK_tipo_texto   : parse_advance_tok(p); return tipo_simples_new(TIPO_texto);
+        case TOK_tipo_carac   : parse_advance_tok(p); return tipo_simples_new(TIPO_carac);
 
         case TOK_open_square: return vetorial(p, anota);
         default:

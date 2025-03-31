@@ -3,7 +3,7 @@
 
 #include "ansi.h"
 #include "generic_vec.h"
-#include "symbols/core.h"
+#include "sym/core.h"
 
 #include "ast/core.h"
 #include "ast/func_call.h"
@@ -49,7 +49,7 @@ static void expr_texto_print(const Expr *expr, int n) {
         printf("<string-nula>\n");
         return;
     }
-    printf("\"" STR_VIEW_FMT "\"\n", STR_VIEW_ARG(str));
+    printf("\"" SV_FMT "\"\n", SV_ARG(str));
 }
 
 static void expr_carac_print(const Expr *expr, int n) {

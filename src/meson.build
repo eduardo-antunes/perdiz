@@ -4,7 +4,7 @@ sources = files(
   'tokens.c'      ,
   'operators.c'   ,
   'unicode.c'     ,
-  'utils.c'       ,
+  'loc.c'         ,
   'valor.c'       ,
   'generic_vec.c' ,
   'tipos/core.c'  ,
@@ -20,11 +20,11 @@ sources += sources_scanner
 subdir('parser')
 sources += sources_parser
 
-subdir('strings')
-sources += sources_strings
+subdir('string')
+sources += sources_string
 
-subdir('diagnostics')
-sources += sources_diagnostics
+subdir('diag')
+sources += sources_diag
 
-subdir('symbols')
-sources += sources_symbols
+subdir('sym')
+sources += sources_sym

@@ -1,15 +1,15 @@
 #include "parser.h"
 #include "scanner.h"
 
-#include "symbols/core.h"
-#include "symbols/env.h"
-#include "diagnostics/init_utils.h"
+#include "sym/env.h"
+#include "sym/core.h"
+#include "diag/core.h"
 
 #include "tokens.h"
 #include "ast/core.h"
 #include "tipos.h"
 
-void parse_init(ParseState *p, StringRepo *str, DiagnosticVec *diags) {
+void parse_init(ParseState *p, StringRepo *str, DiagVec *diags) {
     p->strings = str;
     p->diagnostics = diags;
     p->func = NO_SYMBOL;

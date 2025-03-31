@@ -1,10 +1,10 @@
-#include "ast/core.h"
+#include "tokens.h"
 #include "parser.h"
 #include "scanner.h"
-#include "symbols/env.h"
-#include "tokens.h"
 
-#include "diagnostics/init_utils.h"
+#include "sym/env.h"
+#include "ast/core.h"
+#include "diag/core.h"
 
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;

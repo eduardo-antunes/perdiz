@@ -1,11 +1,10 @@
 #include "parser.h"
 #include "tokens.h"
 #include "generic_vec.h"
-#include "symbols/env.h"
+#include "sym/env.h"
 
 #include "ast/stmt.h"
-#include "diagnostics/core.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
 static Stmt *local_stmt(ParseState *p, bool *retorne) {
     Stmt *stmt;

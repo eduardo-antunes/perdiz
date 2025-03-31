@@ -1,22 +1,22 @@
 #include <assert.h>
 
-#include "utils.h"
+#include "loc.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "parser.h"
 #include "operators.h"
 
 #include "ast/expr.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
 
-static void check_num(DiagnosticVec *diags, const ExprData *data, bool *ok) {
+static void check_num(DiagVec *diags, const ExprData *data, bool *ok) {
     if(!tipo_num(data->tipo)) {
         diag_unexpected_type_num(diags, *data);
         *ok = false;
     }
 }
 
-static void check_s(DiagnosticVec *diags, const ExprData *data,
+static void check_s(DiagVec *diags, const ExprData *data,
         bool *ok, TipoSimples t) {
     if(!tipo_contains_s(t, data->tipo)) {
         diag_unexpected_type_sim(diags, *data, t);
@@ -25,7 +25,7 @@ static void check_s(DiagnosticVec *diags, const ExprData *data,
 }
 
 // Usado especificamente na verificação de operadores de igualdade
-static void check_not_vec(DiagnosticVec *diags, const ExprData *data,
+static void check_not_vec(DiagVec *diags, const ExprData *data,
         bool *ok) {
     const char *msg = "Os operadores '==' e '!=' não funcionam para vetores";
     if(data->tipo.cat == CAT_vetor) {
@@ -119,7 +119,7 @@ static BinOp binop_from_token(TipoToken tok) {
 // particular. Retorna o tipo do resultado. Caso hajam erros, retorna um tipo
 // inválido e reporta-os
 static Tipo merge_types(const ExprData *lhs, OperatorClass op,
-        const ExprData *rhs, DiagnosticVec *diagnostics) {
+        const ExprData *rhs, DiagVec *diagnostics) {
     bool ok = true;
     switch(op) {
         case OP_num:

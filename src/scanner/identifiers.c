@@ -4,6 +4,7 @@
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
+#include "string/repo.h"
 
 // Checa se o codepoint pode fazer parte de um identificador
 static inline bool is_ident(ch32 c) {
@@ -40,7 +41,7 @@ static TipoToken ident(ScanState *s, bool is_upper) {
         scan_advance(s);
     }
     // O identificador processado é internalizado aqui
-    s->last_texto = string_repo_get_view(s->strings, scan_get_text(s));
+    s->last_texto = string_repo_get(s->strings, scan_get_text(s));
     return is_upper ? TOK_const : TOK_ident;
 }
 

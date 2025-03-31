@@ -2,14 +2,14 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "utils.h"
+#include "loc.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
 
-#include "strings/repo.h"
-#include "strings/view.h"
-#include "diagnostics/init_utils.h"
+#include "diag/core.h"
+#include "string/repo.h"
+#include "string/view.h"
 
 static inline Token get1(ScanState *s, TipoToken t1) {
     scan_advance(s);
@@ -35,7 +35,7 @@ static inline Token get3(ScanState *s, TipoToken t1,
 
 // -----------------------------------------------------------------------------
 
-void scan_init(ScanState *s, StringRepo *str, DiagnosticVec *diags) {
+void scan_init(ScanState *s, StringRepo *str, DiagVec *diags) {
     s->strings = str;
     s->diagnostics = diags;
     scan_set_source(s, NULL);
@@ -96,7 +96,7 @@ Token scan_get_token(ScanState *s) {
 // Utilitários privados --------------------------------------------------------
 
 StringView scan_get_text(const ScanState *s) {
-    return string_view_from_parts(s->start, s->length);
+    return sv_init(s->start, s->length);
 }
 
 char scan_advance(ScanState *s) {
