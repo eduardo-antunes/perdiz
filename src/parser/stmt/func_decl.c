@@ -33,7 +33,7 @@ static void single_parameter(ParseState *p, Params *params) {
             p->panic = true;
             return;
     }
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
 
     Loc amper_loc = p->current_tok.loc;
@@ -87,7 +87,7 @@ Stmt *parse_func_decl(ParseState *p) {
             return NULL;
     }
     bool redeclared = false;
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     SymbolId sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
         diag_redeclaration(p->diagnostics, p->current_tok.loc,

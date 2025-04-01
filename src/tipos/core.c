@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <inttypes.h>
 
 #include "tipos.h"
 
-// Representações textuais dos tipos simples
-const char *tipo_simples_text [NUM_TIPOS] = {
+const char *tipo_simples_text [] = {
     [ TIPO_inteiro  ] = "inteiro"     ,
     [ TIPO_real     ] = "real"        ,
     [ TIPO_logico   ] = "lógico"      ,
@@ -28,68 +28,95 @@ bool tipo_inval(Tipo tipo) {
 
 bool tipo_vetor(Tipo tipo) {
     if(tipo_inval(tipo)) return true;
-    return tipo.cat == CAT_vetor;
+    return tipo.cat == CAT_vetor
+        || tipo.cat == CAT_vs;
 }
 
 // -----------------------------------------------------------------------------
 
-bool tipo_contains(Tipo tipo, Tipo contido) {
-    if(tipo_inval(tipo) || tipo_inval(contido)) return true;
-    if(tipo.cat != contido.cat) return false;
-    switch(tipo.cat) {
-        case CAT_simples:
-            if(tipo.as.simples == TIPO_real
-                    && contido.as.simples == TIPO_inteiro) return true;
-            return tipo.as.simples == contido.as.simples;
-        case CAT_vetor:
-            if(!tipo_contains(tipo.as.vetor->tipo_interno,
-                        contido.as.vetor->tipo_interno)) return false;
-            if(!tipo.as.vetor->estatico || !contido.as.vetor->estatico)
-                return true;
-            // Um vetor de tamanho menor pode ser "esticado" para um de tamanho
-            // maior. Portanto, nesse caso, há compatibilidade
-            return tipo.as.vetor->tamanho >= contido.as.vetor->tamanho;
-    }
-    __builtin_unreachable(); // gcc
+static bool contains(TipoSimples tipo, TipoSimples sub) {
+    if(tipo == TIPO_real && sub == TIPO_inteiro) return true;
+    return tipo == sub;
 }
 
-bool tipo_contains_s(TipoSimples tipo, Tipo contido) {
+bool tipo_contains(Tipo tipo, Tipo sub) {
+    if(tipo_inval(tipo) || tipo_inval(sub)) return true;
+    if(tipo.cat != sub.cat) return false;
+    switch(tipo.cat) {
+        case CAT_simples:
+            return contains(tipo.as.simples, sub.as.simples);
+
+        // Para vetores (simples ou não), as regras são:
+        // * O tipo interno de T deve conter o de S;
+        // * Se T for dinâmico, T contém S;
+        // * Se T for maior que S, T contém S.
+        case CAT_vetor:
+            if(!tipo_contains(tipo.as.vetor->interno, sub.as.vetor->interno))
+                return false;
+            if(tipo.as.vetor->tam < 0) return true;
+            return tipo.as.vetor->tam >= sub.as.vetor->tam;
+        case CAT_vs:
+            if(!contains(tipo.as.vs.interno, sub.as.vs.interno))
+                return false;
+            if(tipo.as.vs.tam < 0) return true;
+            return tipo.as.vs.tam >= sub.as.vs.tam;
+    }
+}
+
+bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
     if(tipo == TIPO_invalido) return true;
-    if(contido.cat != CAT_simples) return false;
-    if(contido.as.simples == TIPO_invalido) return true;
-    if(tipo == TIPO_real && contido.as.simples == TIPO_inteiro) return true;
-    return tipo == contido.as.simples;
+    if(sub.cat != CAT_simples) return false;
+    if(sub.as.simples == TIPO_invalido) return true;
+    return contains(tipo, sub.as.simples);
 }
 
-void tipo_vetor_copia(Tipo *destino, Tipo src) {
-    destino->as.vetor->estatico = src.as.vetor->estatico;
-    destino->as.vetor->tamanho = src.as.vetor->tamanho;
-    if(!tipo_inval(src.as.vetor->tipo_interno))
-        destino->as.vetor->tipo_interno = src.as.vetor->tipo_interno;
-}
-
-void tipo_print(FILE *out, Tipo tipo) {
-    switch(tipo.cat) {
+void tipo_vetor_cpy(Tipo *recv, Tipo src) {
+    if(recv->cat != src.cat) return;
+    switch(recv->cat) {
         case CAT_simples:
-            fprintf(out, "%s", tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vetor:
-            if(tipo.as.vetor->estatico)
-                fprintf(out, "[%zu]", tipo.as.vetor->tamanho);
-            else fprintf(out, "[]"); // tamanho não especificado
-            tipo_print(out, tipo.as.vetor->tipo_interno);
+            if(src.as.vetor->tam >= 0)
+                recv->as.vetor->tam = src.as.vetor->tam;
+            if(!tipo_inval(src.as.vetor->interno))
+                recv->as.vetor->interno = src.as.vetor->interno;
+            break;
+        case CAT_vs:
+            if(src.as.vs.tam >= 0)
+                recv->as.vs.tam = src.as.vs.tam;
+            if(src.as.vs.interno != TIPO_invalido)
+                recv->as.vs.interno = src.as.vs.interno;
             break;
     }
 }
 
-Tipo tipo_vetor_get_interno(Tipo tipo) {
-    if(tipo.cat != CAT_vetor) {
-        if(tipo.cat == CAT_simples
-                && tipo.as.simples == TIPO_texto)
-            // Um texto pode ser tratado como um vetor de caracteres dentro de
-            // certos contextos específicos
-            return tipo_simples_new(TIPO_carac);
-        return TIPO_INVAL;
+Tipo tipo_interno(Tipo t) {
+    switch(t.cat) {
+        case CAT_simples:
+            if(t.as.simples == TIPO_texto)
+                return tipo_simples_new(TIPO_carac);
+            return TIPO_INVAL;
+        case CAT_vetor:
+            return t.as.vetor->interno;
+        case CAT_vs:
+            return tipo_simples_new(t.as.vs.interno);
     }
-    return tipo.as.vetor->tipo_interno;
+}
+
+void tipo_print(FILE *out, Tipo t) {
+    switch(t.cat) {
+        case CAT_simples:
+            fprintf(out, "%s", tipo_simples_text[t.as.simples]);
+            break;
+        case CAT_vs:
+            if(t.as.vs.tam < 0) fprintf(out, "[]");
+            else fprintf(out, "[%" PRId64 "]", t.as.vs.tam);
+            fprintf(out, "%s", tipo_simples_text[t.as.vs.interno]);
+            break;
+        case CAT_vetor:
+            if(t.as.vetor->tam < 0) fprintf(out, "[]");
+            else fprintf(out, "[%" PRId64 "]", t.as.vetor->tam);
+            tipo_print(out, t.as.vetor->interno);
+            break;
+    }
 }

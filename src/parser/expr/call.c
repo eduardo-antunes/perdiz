@@ -89,7 +89,7 @@ FunCall parse_call(ParseState *p, ExprData *data) {
     FunCall call = { .sym = NO_SYMBOL, .args = ast_vec_new(&p->ast) };
 
     CategoriaSym cat;
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     SymbolId sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         diag_undefined_ref(p->diagnostics, loc, name, SYM_func);

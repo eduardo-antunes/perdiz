@@ -169,14 +169,14 @@ void tokenize(const char *source, const char *filename) {
                 token_debug_text[tok.tipo]);
         switch(tok.tipo) {
             case TOK_inteiro:
-                printf(" %" PRId64, scan.last_integral);
+                printf(" %" PRId64, tok.as.integral);
                 break;
             case TOK_real:
-                printf(" %g", scan.last_real);
+                printf(" %g", tok.as.real);
                 break;
             case TOK_texto:
-                if(scan.last_texto.text == NULL) printf(" <string-nula>");
-                else printf("\"" SV_FMT "\"", SV_ARG(scan.last_texto));
+                if(tok.as.texto.text == NULL) printf(" <string-nula>");
+                else printf("\"" SV_FMT "\"", SV_ARG(tok.as.texto));
                 break;
             default:
                 sv = scan_get_text(&scan);

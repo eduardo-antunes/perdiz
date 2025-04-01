@@ -65,7 +65,6 @@ int main(int argc, char *argv[]) {
         diag_vec_print(&diagnostics, filename, source);
     }
     diag_vec_free(&diagnostics);
-
     parse_result_free(&res);
     free(source);
     string_repo_free(&strings);

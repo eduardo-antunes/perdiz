@@ -22,12 +22,6 @@ typedef struct {
     size_t length;       // tamanho do token atual, em bytes
     size_t line;         // linha atual
     size_t col, end_col; // colunas de início e fim do token atual
-
-    // Valores concretos associados aos últimos tokens literais processados
-    ch32 last_carac;
-    double last_real;
-    int64_t last_integral;
-    StringView last_texto;
 } ScanState;
 
 void scan_init(ScanState *s, StringRepo *str, DiagVec *diags);

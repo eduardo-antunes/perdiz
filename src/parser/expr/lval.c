@@ -26,12 +26,12 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
             p->panic = true;
             return NULL;
     }
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     SymbolId sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
         diag_undefined_ref(p->diagnostics, p->current_tok.loc,
-                p->scan.last_texto, data->is_const ? SYM_const : SYM_var);
+                p->current_tok.as.texto, data->is_const ? SYM_const : SYM_var);
         data->tipo = TIPO_INVAL;
 
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,
@@ -53,25 +53,18 @@ Lval *parse_lval(ParseState *p, ExprData *data) {
         Loc open_square = p->current_tok.loc;
         parse_advance_tok(p); // consome '['
 
-        bool ok = true, vet = true;
         ExprData index_dat;
         Expr *index = parse_expr(p, &index_dat);
         if(index == NULL) return NULL;
         // Logicamente, os tipos envolvidos devem ser checados. A coisa sendo
         // indexada deve ser de um tipo vetorial e o índice deve ser uma
         // expressão do tipo inteiro
-        if(ok && data->tipo.cat != CAT_vetor) {
-            if(!tipo_inval(data->tipo)) {
-                diag_unexpected_type_msg(p->diagnostics, *data,
-                        "um vetor qualquer");
-                ok = false;
-            }
-            vet = false;
-        }
-        if(ok && !tipo_contains_s(TIPO_inteiro, index_dat.tipo)) {
+        if(!tipo_vetor(data->tipo))
+            diag_unexpected_type_msg(p->diagnostics, *data,
+                    "um vetor qualquer");
+        else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
             diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
-            ok = false;
-        }
+
         // Calculando a localização a partir dos componentes
         loc_extend(&data->loc, open_square);
         loc_extend(&data->loc, index_dat.loc);
@@ -88,7 +81,7 @@ Lval *parse_lval(ParseState *p, ExprData *data) {
         // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
         // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
         data->is_const = false;
-        data->tipo = vet ? data->tipo.as.vetor->tipo_interno : TIPO_INVAL;
+        data->tipo = tipo_interno(data->tipo);
         ref = lval_arr_position_new(&p->ast, ref, index);
     }
     return ref;

@@ -74,7 +74,9 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
     // Finalmente, montamos a expressão final e seus dados associados. Se
     // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = tipo_vetor_estatico_new(&p->tipos, interno, n);
+    data->tipo = (interno.cat == CAT_simples)
+        ? tipo_vs_new(interno.as.simples, n)
+        : tipo_vetor_new(&p->tipos, interno, n);
     return expr_vetor_new(&p->ast, elems);
 }
 
@@ -91,7 +93,7 @@ static Expr *valor_to_expr(Ast *ast, Valor val) {
 
 // Obtém e retorna o valor de uma constante como um nó de expressão
 static Expr *const_expr(ParseState *p, ExprData *data) {
-    SymbolId sym = env_resolve(&p->env, p->scan.last_texto);
+    SymbolId sym = env_resolve(&p->env, p->current_tok.as.texto);
     if(sym == NO_SYMBOL) return NULL;
 
     Valor val = env_get_const(&p->env, sym);
@@ -157,6 +159,7 @@ static void expr_data_init(ExprData *data, Loc loc) {
 // -----------------------------------------------------------------------------
 
 Expr *parse_primary_expr(ParseState *p, ExprData *data) {
+    Expr *expr;
     expr_data_init(data, p->current_tok.loc);
     switch(p->current_tok.tipo) {
         // Expressões primárias mais "sofisticadas"
@@ -167,25 +170,25 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
 
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:
-            parse_advance_tok(p);
             data->tipo = tipo_simples_new(TIPO_inteiro);
-            return expr_inteiro_new(&p->ast, p->scan.last_integral);
+            expr = expr_inteiro_new(&p->ast, p->current_tok.as.integral);
+            break;
         case TOK_real:
-            parse_advance_tok(p);
             data->tipo = tipo_simples_new(TIPO_real);
-            return expr_real_new(&p->ast, p->scan.last_real);
+            expr = expr_real_new(&p->ast, p->current_tok.as.real);
+            break;
         case TOK_logico:
-            parse_advance_tok(p);
             data->tipo = tipo_simples_new(TIPO_logico);
-            return expr_logico_new(&p->ast, p->scan.last_integral != 0);
+            expr = expr_logico_new(&p->ast, p->current_tok.as.logico);
+            break;
         case TOK_texto:
-            parse_advance_tok(p);
             data->tipo = tipo_simples_new(TIPO_texto);
-            return expr_texto_new(&p->ast, p->scan.last_texto);
+            expr = expr_texto_new(&p->ast, p->current_tok.as.texto);
+            break;
         case TOK_carac:
-            parse_advance_tok(p);
             data->tipo = tipo_simples_new(TIPO_carac);
-            return expr_carac_new(&p->ast, p->scan.last_carac);
+            expr = expr_carac_new(&p->ast, p->current_tok.as.carac);
+            break;
         default:
             // Caso de erro padrão
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
@@ -193,4 +196,6 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
             p->panic = true;
             return NULL;
     }
+    parse_advance_tok(p);
+    return expr;
 }

@@ -67,7 +67,7 @@ static StringView expect_ident(ParseState *p) {
         p->panic = true;
         return sv_init(NULL, 0);
     }
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
     return name;
 }
@@ -97,7 +97,7 @@ static Stmt *para_cada(ParseState *p) {
 
     env_enter_new_scope(&p->env);
     // A variável de iteração é declarada dentro do escopo do próprio laço
-    Tipo iter_t = err ? TIPO_INVAL : tipo_vetor_get_interno(col_dat.tipo);
+    Tipo iter_t = err ? TIPO_INVAL : tipo_interno(col_dat.tipo);
     SymbolId sym = env_push_var(&p->env, name, iter_t);
 
     Stmt *body = para_block(p);

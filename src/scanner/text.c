@@ -1,6 +1,7 @@
 #include <stdbool.h>
 
 #include "string/core.h"
+#include "string/view.h"
 #include "tokens.h"
 #include "scanner.h"
 #include "unicode.h"
@@ -41,17 +42,19 @@ static char interpret_escape(ScanState *s) {
 }
 
 Token scan_char_literal(ScanState *s) {
+    ch32 c;
     scan_advance(s); // consome aspa simples aberta
-    s->last_carac = scan_peek32(s);
-    if(s->last_carac == '\\')
-        s->last_carac = interpret_escape(s);
+    c = scan_peek32(s);
+    if(c == '\\') c = interpret_escape(s);
     else scan_advance(s); // consome o caractere interno
 
     if(scan_peek(s) != '\'') {
         diag_message(s->diagnostics, scan_loc(s), SEV_error,
                 "aspa aberta não foi fechada (literal de caractere inválido)");
     } else scan_advance(s); // consome aspa simples fechada
-    return scan_make_token(s, TOK_carac);
+    Token tok = scan_make_token(s, TOK_carac);
+    tok.as.carac = c;
+    return tok;
 }
 
 // -----------------------------------------------------------------------------
@@ -106,8 +109,9 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            s->last_texto = sv_init(NULL, 0);
-            return scan_make_token(s, TOK_texto);
+            Token tok = scan_make_token(s, TOK_texto);
+            tok.as.texto = sv_init(NULL, 0);
+            return tok;
         }
 
         // Se o próximo lexema for um literal de texto, devemos continuar o
@@ -123,7 +127,8 @@ Token scan_text_literal(ScanState *s) {
         if(s->line > loc.line) first_line = false;
     }
     // A string resultante desse processo todo é internalizada
-    s->last_texto = string_repo_get(s->strings, string_get_view(str));
+    Token tok = { .tipo = TOK_texto, .loc = loc };
+    tok.as.texto = string_repo_get(s->strings, string_get_view(str));
     string_free(&str);
-    return (Token) { .tipo = TOK_texto, .loc = loc };
+    return tok;
 }

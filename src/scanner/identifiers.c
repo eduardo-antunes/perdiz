@@ -33,7 +33,7 @@ static bool match(ScanState *s, char ch) {
 }
 
 // Processa um token identificador verdadeiro (variável ou constante)
-static TipoToken ident(ScanState *s, bool is_upper) {
+static Token ident(ScanState *s, bool is_upper) {
     while(scan_peek(s) != END) {
         ch32 c = scan_peek32(s);
         if(!is_ident(c)) break;
@@ -41,17 +41,18 @@ static TipoToken ident(ScanState *s, bool is_upper) {
         scan_advance(s);
     }
     // O identificador processado é internalizado aqui
-    s->last_texto = string_repo_get(s->strings, scan_get_text(s));
-    return is_upper ? TOK_const : TOK_ident;
+    Token tok = scan_make_token(s, is_upper ? TOK_const : TOK_ident);
+    tok.as.texto = string_repo_get(s->strings, scan_get_text(s));
+    return tok;
 }
 
 // Processa um token identificador verdadeiro de variável
-static inline TipoToken lower_ident(ScanState *s) {
+static inline Token lower_ident(ScanState *s) {
     return ident(s, false); // letras minúsculas foram encontradas
 }
 
 // Checa se o identificador à frente corresponde a uma palavra reservada
-static TipoToken reserved(ScanState *s, const char *res, TipoToken tok) {
+static Token reserved(ScanState *s, const char *res, TipoToken tok) {
     int i = 0;
     bool is_reserved = true;
     while(scan_peek(s) != END) {
@@ -65,21 +66,23 @@ static TipoToken reserved(ScanState *s, const char *res, TipoToken tok) {
         scan_advance(s);
     }
     if(res[i] != END) is_reserved = false;
-    return is_reserved ? tok : lower_ident(s);
+    return is_reserved ? scan_make_token(s, tok) : lower_ident(s);
 }
 
 // Checa se o identificador à frente é um valor lógico
-static TipoToken logic_value(ScanState *s, bool val) {
+static Token logic_value(ScanState *s, bool val) {
     // Para 'verdadeiro', considera que 'v' já foi consumido e testado
     // Para 'falso', considera que 'fa' já foi consumido e testado
-    s->last_integral = val ? 1 : 0;
-    return val ? reserved(s, "erdadeiro", TOK_logico)
+    Token tok = val ? reserved(s, "erdadeiro", TOK_logico)
         : reserved(s, "lso", TOK_logico);
+    if(tok.tipo != TOK_logico) return tok;
+    tok.as.logico = val;
+    return tok;
 }
 
 // Processa identificadores que começam com 'c', que podem ser as palavras
 // reservadas 'cada' ou 'caso'
-static TipoToken starts_with_c(ScanState *s) {
+static Token starts_with_c(ScanState *s) {
     if(!match(s, 'a')) return reserved(s, "hega", TOK_chega);
     switch(scan_peek(s)) {
         case 'd':
@@ -97,8 +100,9 @@ static TipoToken starts_with_c(ScanState *s) {
 
 // Processa identificadores que começam com 'e', que podem ser as palavras
 // reservadas 'e', 'enquanto', 'escolha' ou 'estrutura'
-static TipoToken starts_with_e(ScanState *s) {
-    if(!is_ident(scan_peek32(s))) return TOK_conj; // acabaram as letras
+static Token starts_with_e(ScanState *s) {
+    if(!is_ident(scan_peek32(s)))
+        return scan_make_token(s, TOK_conj); // acabaram as letras
     switch(scan_peek(s)) {
         case 's':
             // Mais possibilidades...
@@ -122,7 +126,7 @@ static TipoToken starts_with_e(ScanState *s) {
 
 // Processa identificadores que começam com 'f', que podem ser as palavras
 // reservadas 'falso' (valor lógico 0) ou 'função'
-static TipoToken starts_with_f(ScanState *s) {
+static Token starts_with_f(ScanState *s) {
     switch(scan_peek(s)) {
         case 'a':
             scan_advance(s);
@@ -136,7 +140,7 @@ static TipoToken starts_with_f(ScanState *s) {
 
 // Processa identificadores que começam com 'p', que podem ser as palavras
 // reservadas 'padrão', 'para', 'passo' e próximo
-static TipoToken starts_with_p(ScanState *s) {
+static Token starts_with_p(ScanState *s) {
     if(!match(s, 'a')) return reserved(s, "róximo", TOK_proximo);
     switch(scan_peek(s)) {
         case 'd':
@@ -154,7 +158,7 @@ static TipoToken starts_with_p(ScanState *s) {
 
 // Processa identificadores que começam com 'r', que podem ser palavras
 // reservadas 'real' ou 'retorne'
-static TipoToken starts_with_r(ScanState *s) {
+static Token starts_with_r(ScanState *s) {
     if(!match(s, 'e')) return lower_ident(s);
     switch(scan_peek(s)) {
         case 'a':
@@ -169,10 +173,11 @@ static TipoToken starts_with_r(ScanState *s) {
 
 // Processa identificadores que começam com 's', que podem ser palavras
 // reservadas 'se', 'seja' ou 'senão'
-static TipoToken starts_with_s(ScanState *s) {
+static Token starts_with_s(ScanState *s) {
     // Não pode ser 'se', 'seja' nem 'senão'
     if(!match(s, 'e')) return lower_ident(s);
-    if(!is_ident(scan_peek32(s))) return TOK_se; // acabaram as letras
+    if(!is_ident(scan_peek32(s)))
+        return scan_make_token(s, TOK_se); // acabaram as letras
     switch(scan_peek(s)) {
         case 'j':
             scan_advance(s);
@@ -185,18 +190,18 @@ static TipoToken starts_with_s(ScanState *s) {
 }
 
 // Processa identificadores que começam com '_'
-static TipoToken starts_with_underscore(ScanState *s) {
+static Token starts_with_underscore(ScanState *s) {
     // Underlines são um caso especial, pois identificadores que consistam
     // apenas deles devem ser tratados como variáveis e não como constantes
     while(scan_peek(s) == '_') scan_advance(s);
     ch32 c = scan_peek32(s);
-    if(!is_ident(c)) return TOK_ident;
+    if(!is_ident(c)) return scan_make_token(s, TOK_ident);
     return ident(s, unicode_upper(c));
 }
 
 // Processa tokens identificadores
 Token scan_identifier(ScanState *s, ch32 start) {
-    TipoToken tok;
+    Token tok;
     scan_advance(s);
     // Para o reconhecimento de palavras reservadas, a estratégia utilizada é
     // a de trie. É a estratégia mais manual, mas que oferece melhor desempenho
@@ -224,5 +229,5 @@ Token scan_identifier(ScanState *s, ch32 start) {
         // palavra reservada. Trata-se portante de um identificador comum
         default: tok = ident(s, unicode_upper(start)); break;
     }
-    return scan_make_token(s, tok);
+    return tok;
 }

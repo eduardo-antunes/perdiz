@@ -22,7 +22,7 @@ static Stmt *seja_decl(ParseState *p) {
             p->panic = true;
             return NULL;
     }
-    StringView name = p->scan.last_texto;
+    StringView name = p->current_tok.as.texto;
     SymbolId sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diagnostics, p->current_tok.loc,
@@ -40,7 +40,7 @@ static Stmt *seja_decl(ParseState *p) {
     if(expr == NULL) return NULL; // má formação sintática
     // Aqui, completamos o tipo anotado caso necessário
     if(anota == ANOTA_parcial && tipo_vetor(expr_data.tipo))
-        tipo_vetor_copia(&tipo_anotado, expr_data.tipo);
+        tipo_vetor_cpy(&tipo_anotado, expr_data.tipo);
 
     // Checamos se o tipo é compatível com o tipo anotado
     if(!tipo_contains(tipo_anotado, expr_data.tipo)) {

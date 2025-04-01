@@ -1,6 +1,11 @@
 #pragma once
 
+#include <stdint.h>
+#include <stdbool.h>
+
 #include "loc.h"
+#include "unicode.h"
+#include "string/view.h"
 
 // Tipos de tokens reconhecidos na linguagem
 typedef enum {
@@ -80,6 +85,13 @@ extern const char *token_debug_text [NUM_TOKENS];
 typedef struct {
     TipoToken tipo;
     Loc loc;
+    union {
+        ch32 carac;
+        double real;
+        bool logico;
+        int64_t integral;
+        StringView texto;
+    } as;
 } Token;
 
 // Teste da tokenização do código-fonte, implementada pelo scanner

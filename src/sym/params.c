@@ -24,14 +24,14 @@ void params_free(Params *params) {
     params_init(params);
 }
 
-#define PARAMS_INITIAL_CAP   8
-#define PARAMS_GROWTH_FACTOR 2
+#define INITIAL_CAP   8
+#define GROWTH_FACTOR 2
 
 void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
     if(params->count + 1 > params->capacity) {
         size_t cap = (params->capacity == 0) ?
-            PARAMS_INITIAL_CAP : params->capacity * PARAMS_GROWTH_FACTOR;
-        params->contents = reallocate(params->contents, cap, sizeof(void*));
+            INITIAL_CAP : params->capacity * GROWTH_FACTOR;
+        params->contents = reallocate(params->contents, cap, sizeof(ParamBind));
         params->capacity = cap;
     }
     ParamBind *bind = &params->contents[params->count++];
@@ -40,8 +40,8 @@ void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
     bind->ref = ref;
 }
 
-#undef PARAMS_INITIAL_CAP
-#undef PARAMS_GROWTH_FACTOR
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
 
 Tipo params_get_tipo(const Params *params, int pos) {
     if(pos >= params->count) return TIPO_INVAL;

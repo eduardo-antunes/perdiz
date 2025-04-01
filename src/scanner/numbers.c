@@ -32,8 +32,10 @@ Token scan_number(ScanState *s) {
         switch(ch) {
             case '.':
                 scan_advance(s);
-                s->last_real = (double) num + decimal_part(s);
-                return scan_make_token(s, TOK_real);
+                double real = (double) num + decimal_part(s);
+                Token tok = scan_make_token(s, TOK_real);
+                tok.as.real = real;
+                return tok;
             case '_': break; // underlines permitidos e ignorados
             default:
                 if(isdigit(ch)) num = num * 10 + (ch - '0');
@@ -41,6 +43,7 @@ Token scan_number(ScanState *s) {
         }
         if(ok) scan_advance(s);
     }
-    s->last_integral = num;
-    return scan_make_token(s, TOK_inteiro);
+    Token tok = scan_make_token(s, TOK_inteiro);
+    tok.as.integral = num;
+    return tok;
 }

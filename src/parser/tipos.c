@@ -52,8 +52,12 @@ close_square: parse_advance_tok(p); // consome ']'
     Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
     if(anota_interno == ANOTA_ausente) *anota = ANOTA_parcial;
     if(err) return TIPO_INVAL;
-    return estatico ? tipo_vetor_estatico_new(&p->tipos, interno, (size_t) n)
-        : tipo_vetor_dinamico_new(&p->tipos, interno);
+
+    int64_t tamanho = estatico ? n : -1;
+    // Quando o tipo interno é simples, pode-se poupar uma alocação
+    return (interno.cat == CAT_simples)
+        ? tipo_vs_new(interno.as.simples, tamanho)
+        : tipo_vetor_new(&p->tipos, interno, tamanho);
 }
 
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
