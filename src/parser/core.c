@@ -32,7 +32,7 @@ void parse_free(ParseState *p) {
 
 void parse_result_free(ParseResult *res) {
     ast_free(&res->ast);
-    sym_table_free(&res->symbols);
+    st_free(&res->symbols);
     tipo_arena_free(&res->tipos);
 }
 

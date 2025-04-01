@@ -1,57 +1,54 @@
 #pragma once
 
-// Definições gerais relacionadas a símbolos e resolução de nomes
-
 #include <stddef.h>
 #include <inttypes.h>
 
-#include "valor.h"
 #include "tipos.h"
-#include "string/view.h"
+#include "valor.h"
 
 #include "sym/params.h"
+#include "string/view.h"
 
-typedef int64_t SymbolId;
-#define SYM_FMT "%" PRId64
+typedef int64_t   SymbolId;
+#define SYM_FMT   "%" PRId64
 #define NO_SYMBOL (SymbolId)(-1)
+
+typedef enum {
+    SYM_var,
+    SYM_const,
+    SYM_func,
+} CategoriaSym;
 
 typedef struct {
     struct sym *contents;
-    ParamsArena params_arena; // para parâmetros de funções
+    ParamsArena params;
     int64_t count, capacity;
 } SymTable;
 
-void sym_table_init(SymTable *table);
+void st_init(SymTable *st);
+void st_free(SymTable *st);
+void st_print(const SymTable *st);
 
-void sym_table_free(SymTable *table);
+// Insere uma nova variável na tabela
+SymbolId st_push_var(SymTable *st, StringView name, Tipo tipo);
 
-// Insere um novo símbolo de variável ou constante, retornando seu ID na tabela
-SymbolId sym_table_push(SymTable *table, StringView name,
-        Tipo tipo, Valor const_val);
+// Insere uma nova constante na tabela
+SymbolId st_push_const(SymTable *st, StringView name, Tipo tipo, Valor val);
 
-// Insere um novo símbolo de função, retornando seu ID na tabela
-// Apenas o nome deve ser dado. Os parâmetros devem ser incluídos
-// posteriormente, usando o retorno de sym_table_get_func_params.
-// Já o tipo de retorno deve ser definido com sym_table_set_func_return
-SymbolId sym_table_push_func(SymTable *table, StringView name);
+// Insere uma nova função (com retorno e parâmetros vazios) na tabela
+SymbolId st_push_func(SymTable *st, StringView name);
 
-// Checa se o símbolo é uma função
-bool sym_table_is_func(SymTable *table, SymbolId id);
+// Retorna a categoria do símbolo
+CategoriaSym st_get_categoria(const SymTable *st, SymbolId id);
 
-// Imprime a tabela de símbolos de maneira legível
-void sym_table_print(const SymTable *table);
+// -----------------------------------------------------------------------------
 
-// Operações sobre símbolos comuns (variáveis e constantes) --------------------
+StringView st_get_name(const SymTable *st, SymbolId id);
 
-StringView sym_table_get_name(const SymTable *table, SymbolId id);
+Tipo st_get_tipo(const SymTable *st, SymbolId id);
 
-Tipo sym_table_get_tipo(const SymTable *table, SymbolId id);
+void st_set_tipo(SymTable *st, SymbolId id, Tipo tipo);
 
-Valor sym_table_get_const(const SymTable *table, SymbolId id);
+Valor st_get_const(const SymTable *st, SymbolId id);
 
-// Operações sobre símbolos de funções -----------------------------------------
-
-Params *sym_table_get_func_params(SymTable *table, SymbolId func_id);
-
-bool sym_table_set_func_return(SymTable *table, SymbolId func_id,
-        Tipo tipo_retorno);
+Params *st_get_func_params(SymTable *st, SymbolId id);

@@ -54,7 +54,7 @@ static void single_parameter(ParseState *p, Params *params) {
 
     // Cada parâmetro é imediatamente declarado no escopo da função, para que
     // seu uso dentro do corpo da mesma seja reconhecido
-    env_declare(&p->env, name, tipo, VALOR_NULO);
+    env_push_var(&p->env, name, tipo);
 }
 
 // Processa uma lista de parâmetros até encontrar um ')', adicionando cada um
@@ -96,23 +96,23 @@ Stmt *parse_func_decl(ParseState *p) {
     }
 
     StringView name = p->scan.last_texto;
-    SymbolId func_sym = env_resolve_current(&p->env, name);
-    if(func_sym != NO_SYMBOL) {
+    SymbolId sym = env_resolve_current(&p->env, name);
+    if(sym != NO_SYMBOL) {
         // TODO tornar o diagnóstico de redeclaração mais genérico, de modo a
         // melhor contemplar a questão da declaração de funções
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name);
         redeclared = true;
     }
     parse_advance_tok(p); // consome identificador
-    func_sym = redeclared ? NO_SYMBOL
-        : env_declare_func(&p->env, name); // declara função nesse escopo
+    sym = redeclared ? NO_SYMBOL
+        : env_push_func(&p->env, name); // declara função nesse escopo
 
     if(!parse_advance_expect(p, TOK_open_paren)) return NULL;
 
     // Processamento da lista de parâmetros. Os parâmetros existem no mesmo
     // escopo que o próprio corpo da função; portanto, esse escopo deve ser
     // inicializado antes desse processsamento
-    Params *params = env_get_func_params(&p->env, func_sym);
+    Params *params = env_get_func_params(&p->env, sym);
     env_enter_new_scope(&p->env);
     parameter_list(p, params);
     if(p->panic) {
@@ -127,15 +127,15 @@ Stmt *parse_func_decl(ParseState *p) {
     if(anota_retorno == ANOTA_ausente)
         // Se a anotação for omitida, a função não tem retorno
         retorno = tipo_simples_new(TIPO_vazio);
-    env_set_func_return(&p->env, func_sym, retorno);
+    env_set_tipo(&p->env, sym, retorno);
 
     // Finalmente, processamos o corpo da função
-    p->func = func_sym;
+    p->func = sym;
     Stmt *body = parse_block_noscope(p);
     p->func = NO_SYMBOL;
 
     env_exit_current_scope(&p->env);
-    return stmt_func_decl_new(&p->ast, func_sym, body);
+    return stmt_func_decl_new(&p->ast, sym, body);
 }
 
 

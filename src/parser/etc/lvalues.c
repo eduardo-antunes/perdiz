@@ -35,7 +35,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
 
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,
         // nós o declaramos no escopo atual com tipo inválido
-        env_declare(&p->env, name, TIPO_INVAL, VALOR_NULO);
+        env_push_var(&p->env, name, TIPO_INVAL);
     } else data->tipo = env_get_tipo(&p->env, sym);
 
     data->loc = p->current_tok.loc;

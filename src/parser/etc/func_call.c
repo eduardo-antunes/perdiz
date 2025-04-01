@@ -87,7 +87,7 @@ FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data) {
                 "esperava uma função nessa posição");
     } else {
         if(name->as.sym == NO_SYMBOL);
-        else if(!env_is_func(&p->env, name->as.sym)) {
+        else if(env_get_categoria(&p->env, name->as.sym) != SYM_func) {
             diag_message(p->diagnostics, loc, SEV_error,
                     "esperava uma função nessa posição");
         } else {

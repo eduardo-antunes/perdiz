@@ -8,7 +8,7 @@
 #include "ast/core.h"
 #include "ast/func_call.h"
 
-#define COLOR_ast COLOR_blue
+#define COLOR_ast COLOR_green
 
 static void expr_print(const Expr *, int);
 static void lval_print(const Lval *, int);
@@ -27,7 +27,7 @@ static void func_call_print(FunCall func_call, int n) {
         expr_print(args->contents[i], n + 1);
 }
 
-// Impressão de expressões -----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 typedef void (*ExprPrinter)(const Expr *, int);
 
@@ -89,7 +89,7 @@ static void expr_binaria_print(const Expr *expr, int n) {
     expr_print(expr->as.binaria.rhs, n + 1);
 }
 
-// Impressão de lvalues --------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 typedef void (*LvalPrinter)(const Lval *lval, int n);
 
@@ -104,7 +104,7 @@ static void lval_arr_position_print(const Lval *lval, int n) {
     expr_print(lval->as.arr_position.index, n + 1);
 }
 
-// Impressão de instruções -----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 typedef void (*StmtPrinter)(const Stmt *stmt, int n);
 
@@ -208,7 +208,7 @@ static void stmt_func_call_print(const Stmt *stmt, int n) {
     func_call_print(stmt->as.func_call, n);
 }
 
-// Impressão geral -------------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 static const ExprPrinter expr_tipo_print[NUM_EXPR] = {
 # define X(name) [ EXPR_##name ] = expr_##name##_print,
@@ -251,8 +251,8 @@ static void stmt_print(const Stmt *stmt, int n) {
     stmt_tipo_print[stmt->tipo](stmt, n);
 }
 
-// Interface pública -----------------------------------------------------------
+// -----------------------------------------------------------------------------
 
-void ast_pretty_print(const Ast *ast) {
+void ast_print(const Ast *ast) {
     stmt_print(ast->program, 0);
 }

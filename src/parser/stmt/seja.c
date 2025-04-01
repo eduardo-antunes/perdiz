@@ -1,3 +1,4 @@
+#include "sym/env.h"
 #include "tipos.h"
 #include "parser.h"
 #include "tokens.h"
@@ -7,6 +8,7 @@
 #include "ast/stmt.h"
 
 #include "diag/core.h"
+#include "valor.h"
 
 // Processa uma única declaração na forma <identificador> [tipo] = <valor>
 static Stmt *seja_decl(ParseState *p) {
@@ -44,20 +46,21 @@ static Stmt *seja_decl(ParseState *p) {
         diag_unexpected_type(p->diagnostics, expr_data, tipo_anotado);
         expr_data.tipo = TIPO_INVAL; // para indicar o erro
     }
+    Tipo tipo = tipo_inval(tipo_anotado) ? expr_data.tipo : tipo_anotado;
 
-    Valor const_val = VALOR_NULO;
+    Valor val = VALOR_NULO;
     if(is_const) {
-        // Espera-se que uma constante seja inicializada com uma expressão constante
         if(!expr_data.is_const)
             diag_message(p->diagnostics, expr_data.loc, SEV_error,
                     "esperava uma expressão constante");
-        else const_val = valor_from_expr(expr); // pega valor calculado
+        else val = valor_from_expr(expr);
     }
 
     // Criamos um novo símbolo no ambiente atual com o tipo da expressão
     // processada e retornamos a declaração
-    sym = env_declare(&p->env, name, tipo_inval(tipo_anotado)
-            ? expr_data.tipo : tipo_anotado, const_val);
+    sym = (val.tipo == VALOR_nulo)
+        ? env_push_var(&p->env, name, tipo)
+        : env_push_const(&p->env, name, tipo, val);
     return stmt_seja_new(&p->ast, sym, expr);
 }
 
@@ -77,5 +80,3 @@ Stmt *parse_seja(ParseState *p) {
     } while(parse_advance_if(p, TOK_comma));
     return stmt_block_new(&p->ast, decls);
 }
-
-

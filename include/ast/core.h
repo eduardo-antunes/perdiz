@@ -18,6 +18,6 @@ void ast_init(Ast *ast);
 
 GenericVec *ast_vec_new(Ast *ast);
 
-void ast_pretty_print(const Ast *ast);
+void ast_print(const Ast *ast);
 
 void ast_free(Ast *ast);

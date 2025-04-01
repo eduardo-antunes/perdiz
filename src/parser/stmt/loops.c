@@ -100,7 +100,7 @@ static Stmt *para_cada(ParseState *p) {
     env_enter_new_scope(&p->env);
     // A variável de iteração é declarada dentro do escopo do próprio laço
     Tipo iter_t = err ? TIPO_INVAL : tipo_vetor_get_interno(col_dat.tipo);
-    SymbolId sym = env_declare(&p->env, name, iter_t, VALOR_NULO);
+    SymbolId sym = env_push_var(&p->env, name, iter_t);
 
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env);
@@ -118,8 +118,8 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
-    SymbolId controle = env_declare(&p->env, name, erro_tipo ?
-            TIPO_INVAL : init_dat.tipo, VALOR_NULO);
+    SymbolId controle = env_push_var(&p->env, name,
+            erro_tipo ? TIPO_INVAL : init_dat.tipo);
 
     if(!parse_advance_expect(p, TOK_semi)) {
         env_exit_current_scope(&p->env);
@@ -155,8 +155,8 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
-    SymbolId controle = env_declare(&p->env, name, erro_tipo ?
-            TIPO_INVAL : start_dat.tipo, VALOR_NULO);
+    SymbolId controle = env_push_var(&p->env, name,
+            erro_tipo ? TIPO_INVAL : start_dat.tipo);
 
     if(!parse_advance_expect(p, TOK_ate)) {
         env_exit_current_scope(&p->env);

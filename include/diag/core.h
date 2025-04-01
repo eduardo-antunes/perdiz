@@ -11,7 +11,7 @@
 #include "tokens.h"
 #include "unicode.h"
 
-#include "expr_data.h"
+#include "utils.h"
 #include "string/view.h"
 typedef struct diag_vec DiagVec;
 

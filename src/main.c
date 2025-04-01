@@ -54,10 +54,10 @@ int main(int argc, char *argv[]) {
     ParseResult res = parse_prog(&parse, source);
     parse_free(&parse);
 
-    ast_pretty_print(&res.ast);
+    ast_print(&res.ast);
     if(res.symbols.count > 0) {
         section("Tabela de símbolos");
-        sym_table_print(&res.symbols);
+        st_print(&res.symbols);
     }
 
     if(diag_vec_size(&diagnostics) > 0) {

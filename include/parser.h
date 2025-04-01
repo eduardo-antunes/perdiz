@@ -15,7 +15,7 @@
 #include "sym/env.h"
 #include "sym/core.h"
 
-#include "expr_data.h"
+#include "utils.h"
 #include "diag/vec.h"
 
 // Estado da análise sintática

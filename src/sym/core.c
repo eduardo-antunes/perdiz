@@ -1,156 +1,130 @@
+#include <stdio.h>
+#include <inttypes.h>
+
+#include "tipos.h"
 #include "valor.h"
 #include "memory.h"
-#include "tipos.h"
-#include "string/view.h"
 
 #include "sym/core.h"
 #include "sym/params.h"
-#include <stdio.h>
+#include "string/view.h"
 
-// Um símbolo comum (variável ou constante) pode ser descrito por seu nome e seu
-// tipo. Nomes não necessariamente precisam ser únicos. Constantes trazem também
-// seu valor no campo const_val (nulo para variáveis).
-// Já os símbolos de funções são definidos por seus nomes, tipos de retorno e
-// listas de parâmetros
 typedef struct sym {
-    bool is_func;
+    CategoriaSym cat;
     StringView name;
+    Tipo tipo;
+
     union {
-        struct {
-            Tipo tipo;
-            Valor const_val;
-        } comum;
-        struct {
-            Tipo retorno;
-            Params *parametros;
-        } func;
+        Valor constant;
+        Params *func;
     } as;
 } Symbol;
 
-// Inicializa um símbolo comum
-static void sym_comum_init(Symbol *sym, StringView name, Tipo tipo,
-        Valor const_val) {
-    sym->name = name;
-    sym->is_func = false;
-    sym->as.comum.tipo = tipo;
-    sym->as.comum.const_val = const_val;
+void st_init(SymTable *st) {
+    st->contents = NULL;
+    st->count = st->capacity = 0;
+    params_arena_init(&st->params);
 }
 
-// Inicializa um símbolo de função "vazio"
-static void sym_func_init(Symbol *sym, StringView name) {
-    sym->name = name;
-    sym->is_func = true;
-    sym->as.func.retorno = TIPO_INVAL;
-    sym->as.func.parametros = NULL;
-}
-
-// -----------------------------------------------------------------------------
-
-void sym_table_init(SymTable *table) {
-    table->contents = NULL;
-    table->count = table->capacity = 0;
-    params_arena_init(&table->params_arena);
-}
-
-void sym_table_free(SymTable *table) {
-    free_mem(table->contents);
-    params_arena_free(&table->params_arena);
-    sym_table_init(table);
+void st_free(SymTable *st) {
+    free_mem(st->contents);
+    params_arena_free(&st->params);
+    st_init(st);
 }
 
 #define INITIAL_CAP   32
 #define GROWTH_FACTOR 2
 
-static SymbolId new_symbol_id(SymTable *table) {
-    if(table->count + 1 > table->capacity) {
-        int64_t cap = (table->capacity == 0) ?
-            INITIAL_CAP : table->capacity * GROWTH_FACTOR;
-        table->contents = reallocate(table->contents, cap, sizeof(Symbol));
-        table->capacity = cap;
+static SymbolId st_push(SymTable *st, CategoriaSym cat, StringView name,
+        Tipo tipo) {
+    if(st->count + 1 > st->capacity) {
+        int64_t cap = (st->capacity == 0) ?
+            INITIAL_CAP : st->capacity * GROWTH_FACTOR;
+        st->contents = reallocate(st->contents, cap, sizeof(Symbol));
+        st->capacity = cap;
     }
-    return table->count++;
-}
-
-SymbolId sym_table_push(SymTable *table, StringView name,
-        Tipo tipo, Valor const_val) {
-    SymbolId id = new_symbol_id(table);
-    sym_comum_init(&table->contents[id], name, tipo, const_val);
-    return id;
-}
-
-SymbolId sym_table_push_func(SymTable *table, StringView name) {
-    SymbolId id = new_symbol_id(table);
-    sym_func_init(&table->contents[id], name);
-    return id;
-}
-
-bool sym_table_is_func(SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count) return false;
-    return table->contents[id].is_func;
+    Symbol *sym = &st->contents[st->count];
+    sym->cat = cat;
+    sym->name = name;
+    sym->tipo = tipo;
+    return st->count++;
 }
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 
-void sym_table_print(const SymTable *table) {
-    for(SymbolId id = 0; id < table->count; ++id) {
-        Symbol *sym_info = &table->contents[id];
-        printf("%2" PRId64 ": " SV_FMT "\t", id,
-                SV_ARG(sym_info->name));
-        if(!sym_info->is_func) {
-            // Para variáveis e constantes, simplesmente imprimimos o tipo
-            tipo_print(stdout, sym_info->as.comum.tipo);
-            printf("\n");
-            continue;
+SymbolId st_push_var(SymTable *st, StringView name, Tipo tipo) {
+    return st_push(st, SYM_var, name, tipo);
+}
+
+SymbolId st_push_const(SymTable *st, StringView name, Tipo tipo,
+        Valor val) {
+    SymbolId id = st_push(st, SYM_const, name, tipo);
+    st->contents[id].as.constant = val;
+    return id;
+}
+
+SymbolId st_push_func(SymTable *st, StringView name) {
+    SymbolId id = st_push(st, SYM_func, name, tipo_simples_new(TIPO_vazio));
+    st->contents[id].as.func = NULL;
+    return id;
+}
+
+CategoriaSym st_get_categoria(const SymTable *st, SymbolId id) {
+    if(id < 0 || id >= st->count) return SYM_var; // erro
+    return st->contents[id].cat;
+}
+
+void st_print(const SymTable *st) {
+    for(SymbolId i = 0; i < st->count; ++i) {
+        Symbol *s = &st->contents[i];
+        printf("%2" PRId64 ": " SV_FMT "\t", i, SV_ARG(s->name));
+        switch(s->cat) {
+            case SYM_var:
+            case SYM_const:
+                tipo_print(stdout, s->tipo);
+                break;
+            case SYM_func:
+                printf("função (");
+                if(s->as.func != NULL)
+                    params_print(s->as.func);
+                printf(") ");
+                tipo_print(stdout, s->tipo);
+                break;
         }
-        // Para funções, imprimimos os nomes dos parâmetros e seus tipos
-        printf("função (");
-        params_print(sym_info->as.func.parametros);
-        printf(") ");
-        tipo_print(stdout, sym_info->as.func.retorno);
         printf("\n");
     }
 }
 
 // -----------------------------------------------------------------------------
 
-StringView sym_table_get_name(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count)
+StringView st_get_name(const SymTable *st, SymbolId id) {
+    if(id < 0 || id >= st->count)
         return sv_init(NULL, 0);
-    return table->contents[id].name;
+    return st->contents[id].name;
 }
 
-Tipo sym_table_get_tipo(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count)
-        return TIPO_INVAL;
-    if(table->contents[id].is_func)
-        return table->contents[id].as.func.retorno;
-    return table->contents[id].as.comum.tipo;
+Tipo st_get_tipo(const SymTable *st, SymbolId id) {
+    if(id < 0 || id >= st->count) return TIPO_INVAL;
+    return st->contents[id].tipo;
 }
 
-Valor sym_table_get_const(const SymTable *table, SymbolId id) {
-    if(id < 0 || id >= table->count || table->contents[id].is_func)
+void st_set_tipo(SymTable *st, SymbolId id, Tipo tipo) {
+    if(id < 0 || id >= st->count) return;
+    st->contents[id].tipo = tipo;
+}
+
+Valor st_get_const(const SymTable *st, SymbolId id) {
+    if(id < 0 || id >= st->count || st->contents[id].cat != SYM_const)
         return VALOR_NULO;
-    return table->contents[id].as.comum.const_val;
+    return st->contents[id].as.constant;
 }
 
-// -----------------------------------------------------------------------------
-
-Params *sym_table_get_func_params(SymTable *table, SymbolId func_id) {
-    if(func_id < 0 || func_id >= table->count
-            || !table->contents[func_id].is_func)
+Params *st_get_func_params(SymTable *st, SymbolId id) {
+    if(id < 0 || id >= st->count || st->contents[id].cat != SYM_func)
         return NULL;
     // Alocamos uma nova lista de parâmetros caso a atual esteja vazia
-    Params **p = &table->contents[func_id].as.func.parametros;
-    if(*p == NULL) *p = params_arena_new(&table->params_arena);
+    Params **p = &st->contents[id].as.func;
+    if(*p == NULL) *p = params_arena_new(&st->params);
     return *p;
-}
-
-bool sym_table_set_func_return(SymTable *table, SymbolId func_id,
-        Tipo tipo_retorno) {
-    if(func_id < 0 || func_id >= table->count
-            || !table->contents[func_id].is_func)
-        return false;
-    table->contents[func_id].as.func.retorno = tipo_retorno;
-    return true;
 }
