@@ -50,7 +50,7 @@ void expr_arena_free(ExprArena *a) {
 #define EXPR_INITIAL_CAP   32
 #define EXPR_GROWTH_FACTOR 2
 
-static Expr *expr_arena_new(ExprArena *a, TipoExpr tipo) {
+static Expr *expr_new(ExprArena *a, TipoExpr tipo) {
     // Verificamos se há memória suficiente para a nova alocação. Caso não
     // haja, alocamos uma nova região ao final da lista encadeada
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
@@ -89,49 +89,43 @@ static Expr *expr_unaria_calcula(Ast *, UnOp, Expr *);
 static Expr *expr_binaria_calcula(Ast *, Expr *, BinOp, Expr *);
 
 Expr *expr_inteiro_new(Ast *ast, int64_t inteiro) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_inteiro);
+    Expr *e = expr_new(&ast->exprs, EXPR_inteiro);
     e->as.inteiro = inteiro;
     return e;
 }
 
 Expr *expr_real_new(Ast *ast, double real) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_real);
+    Expr *e = expr_new(&ast->exprs, EXPR_real);
     e->as.real = real;
     return e;
 }
 
 Expr *expr_logico_new(Ast *ast, bool logico) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_logico);
+    Expr *e = expr_new(&ast->exprs, EXPR_logico);
     e->as.logico = logico;
     return e;
 }
 
 Expr *expr_carac_new(Ast *ast, ch32 ch) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_carac);
+    Expr *e = expr_new(&ast->exprs, EXPR_carac);
     e->as.carac = ch;
     return e;
 }
 
 Expr *expr_texto_new(Ast *ast, StringView texto) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_texto);
+    Expr *e = expr_new(&ast->exprs, EXPR_texto);
     e->as.texto = texto;
     return e;
 }
 
 Expr *expr_ref_new(Ast *ast, Lval *ref) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_ref);
+    Expr *e = expr_new(&ast->exprs, EXPR_ref);
     e->as.ref = ref;
     return e;
 }
 
-Expr *expr_func_call_new(Ast *ast, FunCall func_call) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_func_call);
-    e->as.func_call = func_call;
-    return e;
-}
-
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems) {
-    Expr *e = expr_arena_new(&ast->exprs, EXPR_vetor);
+    Expr *e = expr_new(&ast->exprs, EXPR_vetor);
     e->as.vetor = elems;
     return e;
 }
@@ -140,7 +134,7 @@ Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs) {
     Expr *e = expr_unaria_calcula(ast, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_arena_new(&ast->exprs, EXPR_unaria);
+    e = expr_new(&ast->exprs, EXPR_unaria);
     e->as.unaria.rhs = rhs;
     e->as.unaria.op = op;
     return e;
@@ -150,10 +144,16 @@ Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
     Expr *e = expr_binaria_calcula(ast, lhs, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_arena_new(&ast->exprs, EXPR_binaria);
+    e = expr_new(&ast->exprs, EXPR_binaria);
     e->as.binaria.lhs = lhs;
     e->as.binaria.rhs = rhs;
     e->as.binaria.op = op;
+    return e;
+}
+
+Expr *expr_func_call_new(Ast *ast, FunCall func_call) {
+    Expr *e = expr_new(&ast->exprs, EXPR_func_call);
+    e->as.func_call = func_call;
     return e;
 }
 

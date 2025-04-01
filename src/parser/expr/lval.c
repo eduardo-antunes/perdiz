@@ -2,6 +2,7 @@
 #include <stdbool.h>
 
 #include "loc.h"
+#include "sym/core.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
@@ -30,7 +31,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
         diag_undefined_ref(p->diagnostics, p->current_tok.loc,
-                p->scan.last_texto);
+                p->scan.last_texto, data->is_const ? SYM_const : SYM_var);
         data->tipo = TIPO_INVAL;
 
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,
@@ -62,15 +63,13 @@ Lval *parse_lvalue(ParseState *p, ExprData *data) {
         if(ok && data->tipo.cat != CAT_vetor) {
             if(!tipo_inval(data->tipo)) {
                 diag_unexpected_type_msg(p->diagnostics, *data,
-                        "Apenas vetores podem ser indexados");
+                        "um vetor qualquer");
                 ok = false;
             }
             vet = false;
         }
         if(ok && !tipo_contains_s(TIPO_inteiro, index_dat.tipo)) {
-            diag_unexpected_type_msg(p->diagnostics, index_dat,
-                    "Apenas expressões inteiras podem ser usadas como índices "
-                    "de vetores");
+            diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
             ok = false;
         }
         // Calculando a localização a partir dos componentes

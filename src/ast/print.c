@@ -3,10 +3,9 @@
 
 #include "ansi.h"
 #include "generic_vec.h"
-#include "sym/core.h"
 
+#include "sym/core.h"
 #include "ast/core.h"
-#include "ast/func_call.h"
 
 #define COLOR_ast COLOR_green
 

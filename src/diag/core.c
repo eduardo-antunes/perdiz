@@ -4,6 +4,7 @@
 #include "string/view.h"
 
 #include "diag/vec.h"
+#include "sym/core.h"
 #include "diag/core.h"
 
 void diag_message(DiagVec *vec, Loc loc, Severity sev, const char *message) {
@@ -64,22 +65,41 @@ void diag_unexpected_tok_msg(DiagVec *vec, Token obtained,
 // -----------------------------------------------------------------------------
 
 
-void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name) {
+void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_undefined_ref);
-    d->as.name_sym = name;
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = categoria;
 }
 
-void diag_redeclaration(DiagVec *vec, Loc loc, StringView name) {
+void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_redeclaration);
-    d->as.name_sym = name;
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = categoria;
+}
+
+void diag_not_func(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_not_func);
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = categoria;
 }
 
 void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
-        int expected, int obtained) {
+        int obtained, int expected) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_wrong_arg_count);
     d->as.wrong_arg_count.name = name;
-    d->as.wrong_arg_count.expected = expected;
     d->as.wrong_arg_count.obtained = obtained;
+    d->as.wrong_arg_count.expected = expected;
+}
+
+void diag_wrong_return(DiagVec *vec, Loc loc, StringView name, Tipo obtained,
+        Tipo expected) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_wrong_return);
+    d->as.wrong_return.name = name;
+    d->as.wrong_return.obtained = obtained;
+    d->as.wrong_return.expected = expected;
 }
 
 void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected) {

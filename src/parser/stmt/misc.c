@@ -2,8 +2,6 @@
 #include "tokens.h"
 
 #include "ast/stmt.h"
-#include "ast/func_call.h"
-
 #include "diag/core.h"
 
 // Processa atribuição de um espaço de memória

@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "loc.h"
+#include "utils.h"
 #include "tipos.h"
 #include "parser.h"
 #include "tokens.h"
@@ -12,7 +13,7 @@
 
 #include "ast/core.h"
 #include "ast/lval.h"
-#include "ast/func_call.h"
+#include "ast/expr.h"
 
 #include "diag/core.h"
 #include "string/view.h"
@@ -65,7 +66,7 @@ static void parse_args(ParseState *p, const Params *params,
     if(params != NULL && num_args != params->count) {
         StringView name = env_get_name(&p->env, call.sym);
         diag_wrong_arg_count(p->diagnostics, func_loc, name,
-                params->count, num_args);
+                num_args, params->count);
     }
 }
 

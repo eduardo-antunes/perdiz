@@ -13,7 +13,6 @@ typedef struct sym {
     CategoriaSym cat;
     StringView name;
     Tipo tipo;
-
     union {
         Valor constant;
         Params *func;

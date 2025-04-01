@@ -12,7 +12,6 @@
 
 #include "ast/expr.h"
 #include "ast/core.h"
-#include "ast/func_call.h"
 
 #include "diag/core.h"
 

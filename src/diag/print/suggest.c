@@ -35,9 +35,16 @@ void diag_unexpected_tok_msg_suggest(const Diagnostic *d) {
 // -----------------------------------------------------------------------------
 
 void diag_wrong_arg_count_suggest(const Diagnostic *d) {
-    eprintf("Esperava %d argumentos, obtive %d",
-            d->as.wrong_arg_count.expected,
+    int n = d->as.wrong_arg_count.expected;
+    eprintf("Esperava %d argumento%s, obtive %d",
+            n, (n == 1) ? "" : "s",
             d->as.wrong_arg_count.obtained);
+}
+
+void diag_wrong_return_suggest(const Diagnostic *d) {
+    eprintf("A função " SV_FMT " foi declarada com tipo de retorno ",
+            SV_ARG(d->as.wrong_return.name));
+    tipo_print(stderr, d->as.wrong_return.expected);
 }
 
 void diag_unexpected_type_suggest(const Diagnostic *d) {

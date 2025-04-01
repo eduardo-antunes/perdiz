@@ -26,8 +26,7 @@ static Tipo vetorial(ParseState *p, TipoAnota *anota) {
     Expr *tam = parse_expr(p, &tam_dat);
     if(!tipo_contains_s(TIPO_inteiro, tam_dat.tipo) || !tam_dat.is_const) {
         diag_unexpected_type_msg(p->diagnostics, tam_dat,
-                "O tamanho do vetor deve ser especificado por uma expressão "
-                "inteira e constante");
+                "uma expressão constante do tipo inteiro");
         err = true;
     } else {
         n = tam->as.inteiro; // aproveita propagação de constantes

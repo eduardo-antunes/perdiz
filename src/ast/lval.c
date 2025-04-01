@@ -45,7 +45,7 @@ void lval_arena_free(LvalArena *a) {
 #define LVAL_INITIAL_CAP   16
 #define LVAL_GROWTH_FACTOR 2
 
-static Lval *lval_arena_new(LvalArena *a, TipoLval tipo) {
+static Lval *lval_new(LvalArena *a, TipoLval tipo) {
     // Verificamos se há memória suficiente para a nova alocação. Caso não
     // haja, alocamos uma nova região ao final da lista encadeada
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
@@ -70,13 +70,13 @@ static Lval *lval_arena_new(LvalArena *a, TipoLval tipo) {
 // Funções de inicialização ----------------------------------------------------
 
 Lval *lval_symbol_new(Ast *ast, SymbolId sym) {
-    Lval *val = lval_arena_new(&ast->lvals, LVAL_symbol);
+    Lval *val = lval_new(&ast->lvals, LVAL_symbol);
     val->as.sym = sym;
     return val;
 }
 
 Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index) {
-    Lval *val = lval_arena_new(&ast->lvals, LVAL_arr_position);
+    Lval *val = lval_new(&ast->lvals, LVAL_arr_position);
     val->as.arr_position.arr = arr;
     val->as.arr_position.index = index;
     return val;

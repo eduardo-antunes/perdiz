@@ -1,22 +1,21 @@
-#include "ast/stmt.h"
 #include "valor.h"
 #include "parser.h"
 #include "tokens.h"
 
 #include "tipos.h"
-#include "sym/core.h"
 #include "sym/env.h"
-#include "string/view.h"
+#include "sym/core.h"
 
+#include "ast/stmt.h"
 #include "diag/core.h"
+#include "string/view.h"
 
 Stmt *parse_chega(ParseState *p) {
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'chega'
     if(p->loop_depth == 0) {
-        diag_message_s(p->diagnostics, loc, SEV_warning,
-                "instrução chega só faz alguma coisa dentro de um laço",
-                "A instrução será ignorada");
+        diag_message(p->diagnostics, loc, SEV_warning,
+                "instrução chega não faz nada fora de um laço");
         return NULL;
     }
     return stmt_chega_new(&p->ast);
@@ -26,9 +25,8 @@ Stmt *parse_proximo(ParseState *p) {
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'próximo'
     if(p->loop_depth == 0) {
-        diag_message_s(p->diagnostics, loc, SEV_warning,
-                "instrução próximo só faz alguma coisa dentro de um laço",
-                "A instrução será ignorada");
+        diag_message(p->diagnostics, loc, SEV_warning,
+                "instrução próximo não faz nada fora de um laço");
         return NULL;
     }
     return stmt_proximo_new(&p->ast);
@@ -93,7 +91,7 @@ static Stmt *para_cada(ParseState *p) {
     if(!tipo_vetor(col_dat.tipo)
             && !tipo_contains_s(TIPO_texto, col_dat.tipo)) {
         diag_unexpected_type_msg(p->diagnostics, col_dat,
-                "Esperava um vetor de qualquer tipo ou valor do tipo texto");
+                "um vetor ou valor do tipo texto");
         err = true;
     }
 

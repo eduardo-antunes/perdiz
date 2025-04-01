@@ -10,28 +10,24 @@
 #include "diag/core.h"
 
 static void check_num(DiagVec *diags, const ExprData *data, bool *ok) {
-    if(!tipo_num(data->tipo)) {
-        diag_unexpected_type_num(diags, *data);
-        *ok = false;
-    }
+    if(tipo_num(data->tipo)) return;
+    diag_unexpected_type_num(diags, *data);
+    *ok = false;
 }
 
 static void check_s(DiagVec *diags, const ExprData *data,
         bool *ok, TipoSimples t) {
-    if(!tipo_contains_s(t, data->tipo)) {
-        diag_unexpected_type_sim(diags, *data, t);
-        *ok = false;
-    }
+    if(tipo_contains_s(t, data->tipo)) return;
+    diag_unexpected_type_sim(diags, *data, t);
+    *ok = false;
 }
 
 // Usado especificamente na verificação de operadores de igualdade
 static void check_not_vec(DiagVec *diags, const ExprData *data,
         bool *ok) {
-    const char *msg = "Os operadores '==' e '!=' não funcionam para vetores";
-    if(data->tipo.cat == CAT_vetor) {
-        diag_unexpected_type_msg(diags, *data, msg);
-        *ok = false;
-    }
+    if(tipo_vetor(data->tipo)) return;
+    diag_unexpected_type_msg(diags, *data, "um valor de tipo primitivo");
+    *ok = false;
 }
 
 // -----------------------------------------------------------------------------

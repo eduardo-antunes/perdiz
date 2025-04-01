@@ -1,6 +1,7 @@
 #include <stdio.h>  // IWYU pragma: keep
 #include <stddef.h>
 
+#include "sym/core.h"
 #include "tipos.h"
 #include "unicode.h"
 
@@ -74,19 +75,46 @@ void diag_unexpected_tok_msg_print(const Diagnostic *d) {
 
 // -----------------------------------------------------------------------------
 
+static const char *categoria_sym_text[] = {
+    [ SYM_var   ] = "variável",
+    [ SYM_const ] = "constante",
+    [ SYM_func  ] = "função",
+};
+
 void diag_undefined_ref_print(const Diagnostic *d) {
-    eprintf("símbolo '" SV_FMT "'", SV_ARG(d->as.name_sym));
-    eprintf("não está definido nesse ponto do código-fonte");
+    eprintf("%s " SV_FMT " não está definida nesse ponto do código",
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_ARG(d->as.sym_err.name));
 }
 
 void diag_redeclaration_print(const Diagnostic *d) {
-    eprintf("símbolo '" SV_FMT "'", SV_ARG(d->as.name_sym));
-    eprintf("já havia sido declarado nesse escopo");
+    eprintf("%s " SV_FMT " já havia sido declarada nesse escopo",
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_ARG(d->as.sym_err.name));
+}
+
+void diag_not_func_print(const Diagnostic *d) {
+    eprintf("%s " SV_FMT " não pode ser chamada como função",
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_ARG(d->as.sym_err.name));
 }
 
 void diag_wrong_arg_count_print(const Diagnostic *d) {
     eprintf("número incorreto de argumentos para a função " SV_FMT,
             SV_ARG(d->as.wrong_arg_count.name));
+}
+
+void diag_wrong_return_print(const Diagnostic *d) {
+    Tipo esperado = d->as.wrong_return.expected,
+         obtido = d->as.wrong_return.obtained;
+    if(tipo_contains_s(TIPO_vazio, esperado))
+        eprintf("não esperava um valor de retorno");
+    else if(tipo_contains_s(TIPO_vazio, obtido))
+        eprintf("esperava um valor de retorno");
+    else {
+        eprintf("não esperava encontrar um valor do tipo ");
+        tipo_print(stderr, obtido);
+    }
 }
 
 void diag_unexpected_type_print(const Diagnostic *d) {

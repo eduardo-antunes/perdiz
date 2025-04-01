@@ -14,8 +14,8 @@
 #include "diag/core.h"
 
 // Acusa um erro de uso inadequado de constante no token atual
-static void const_error(ParseState *p, const char *suggestion) {
-    diag_message_s(p->diagnostics, p->current_tok.loc, SEV_error,
+static void const_err(ParseState *p, const char *suggestion) {
+    diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
             "identificadores em maiúsculas são reservados para constantes",
             suggestion);
 }
@@ -26,7 +26,7 @@ static void single_parameter(ParseState *p, Params *params) {
         case TOK_ident:
             break;
         case TOK_const:
-            const_error(p, "Use pelo menos uma letra minúscula em nomes de parâmetro");
+            const_err(p, "Use pelo menos uma letra minúscula em nomes de parâmetro");
             break;
         default:
             diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_ident);
@@ -36,35 +36,31 @@ static void single_parameter(ParseState *p, Params *params) {
     StringView name = p->scan.last_texto;
     parse_advance_tok(p); // consome identificador
 
-    Loc param_loc = p->current_tok.loc;
+    Loc amper_loc = p->current_tok.loc;
     bool ref = parse_advance_if(p, TOK_ampersand);
     TipoAnota anota;
     Tipo tipo = parse_tipo(p, &anota);
-    if(anota == ANOTA_ausente) {
+    if(anota == ANOTA_ausente)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
-    }
-    if(ref && tipo_vetor(tipo)) {
-        loc_extend(&param_loc, p->current_tok.loc);
-        diag_message_s(p->diagnostics, param_loc, SEV_warning,
-                "símbolo '&' redundante",
+    else if(ref && tipo_vetor(tipo))
+        diag_message_s(p->diagnostics, amper_loc, SEV_hint,
+                "operador '&' redundante",
                 "Vetores são sempre passados por referência");
-    }
     params_push(params, name, tipo, ref);
 
-    // Cada parâmetro é imediatamente declarado no escopo da função, para que
-    // seu uso dentro do corpo da mesma seja reconhecido
+    // Cada parâmetro é imediatamente declarado como uma variável no escopo da
+    // função, para que seu uso dentro do corpo da mesma seja reconhecido
     env_push_var(&p->env, name, tipo);
 }
 
 // Processa uma lista de parâmetros até encontrar um ')', adicionando cada um
 // à lista de parâmetros fornecida como argumento (desde que ela não seja nula)
-static void parameter_list(ParseState *p, Params *params) {
+static void parse_params(ParseState *p, Params *params) {
     bool first = true;
     while(p->current_tok.tipo != TOK_close_paren
             && p->current_tok.tipo != TOK_open_curly
             && p->current_tok.tipo != TOK_end) {
-        // Todo parâmetro depois do primeiro deve ser precedido por uma vírgula
         if(!first) {
             if(p->current_tok.tipo != TOK_comma) {
                 diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_comma);
@@ -73,71 +69,60 @@ static void parameter_list(ParseState *p, Params *params) {
             }
             parse_advance_tok(p); // consome ','
         } else first = false;
-
         single_parameter(p, params);
     }
-    if(!parse_advance_if(p, TOK_close_paren))
-        diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_close_paren);
 }
 
 Stmt *parse_func_decl(ParseState *p) {
-    bool redeclared = false;
     parse_advance_tok(p); // consome 'função'
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
         case TOK_const:
-            const_error(p, "Use pelo menos uma letra minúscula em nomes de função");
+            const_err(p, "Use pelo menos uma letra minúscula em nomes de função");
             break;
         default:
             diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_ident);
             p->panic = true;
             return NULL;
     }
-
+    bool redeclared = false;
     StringView name = p->scan.last_texto;
-    SymbolId sym = env_resolve_current(&p->env, name);
+    SymbolId sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
-        // TODO tornar o diagnóstico de redeclaração mais genérico, de modo a
-        // melhor contemplar a questão da declaração de funções
-        diag_redeclaration(p->diagnostics, p->current_tok.loc, name);
+        diag_redeclaration(p->diagnostics, p->current_tok.loc,
+                name, SYM_func);
         redeclared = true;
     }
     parse_advance_tok(p); // consome identificador
-    sym = redeclared ? NO_SYMBOL
-        : env_push_func(&p->env, name); // declara função nesse escopo
+    if(!redeclared) sym = env_push_func(&p->env, name);
 
-    if(!parse_advance_expect(p, TOK_open_paren)) return NULL;
+    Loc open_paren = p->current_tok.loc;
+    parse_advance_expect(p, TOK_open_paren);
 
     // Processamento da lista de parâmetros. Os parâmetros existem no mesmo
     // escopo que o próprio corpo da função; portanto, esse escopo deve ser
     // inicializado antes desse processsamento
     Params *params = env_get_func_params(&p->env, sym);
     env_enter_new_scope(&p->env);
-    parameter_list(p, params);
-    if(p->panic) {
-        // Algo deu errado no processamento sintático da lista de parâmetros
-        env_exit_current_scope(&p->env);
-        return NULL;
-    }
+    parse_params(p, params);
+    if(!parse_advance_if(p, TOK_close_paren))
+        diag_message(p->diagnostics, open_paren, SEV_error,
+                "parêntese aberto não foi fechado");
 
     // Processamos o tipo de retorno aqui
     TipoAnota anota_retorno;
     Tipo retorno = parse_tipo(p, &anota_retorno);
-    if(anota_retorno == ANOTA_ausente)
-        // Se a anotação for omitida, a função não tem retorno
-        retorno = tipo_simples_new(TIPO_vazio);
-    env_set_tipo(&p->env, sym, retorno);
+    if(anota_retorno != ANOTA_ausente)
+        env_set_tipo(&p->env, sym, retorno);
 
     // Finalmente, processamos o corpo da função
-    p->func = sym;
+    p->func = sym; // permite validar o tipo do retorno
     Stmt *body = parse_block_noscope(p);
-    p->func = NO_SYMBOL;
-
     env_exit_current_scope(&p->env);
+    p->func = NO_SYMBOL;
     return stmt_func_decl_new(&p->ast, sym, body);
 }
-
 
 static bool is_expr_beggining(TipoToken tok) {
     switch(tok) {
@@ -153,6 +138,7 @@ static bool is_expr_beggining(TipoToken tok) {
             return false;
     }
 }
+
 Stmt *parse_retorne(ParseState *p) {
     Loc ret_loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'retorne'
@@ -161,17 +147,21 @@ Stmt *parse_retorne(ParseState *p) {
     if(is_expr_beggining(p->current_tok.tipo)) {
         ExprData ret_dat;
         Expr *ret = parse_expr(p, &ret_dat);
-        if(tipo_contains_s(TIPO_vazio, esperado))
-            diag_message_s(p->diagnostics, ret_dat.loc, SEV_error,
-                    "não esperava expressão aqui",
-                    "A função foi declarada sem valor de retorno");
-        else if(!tipo_contains(esperado, ret_dat.tipo))
-            diag_unexpected_type(p->diagnostics, ret_dat, esperado);
+
+        // O tipo da expressão sendo retornada está correto?
+        if(!tipo_contains(esperado, ret_dat.tipo)) {
+            StringView name = env_get_name(&p->env, p->func);
+            diag_wrong_return(p->diagnostics, ret_dat.loc,
+                    name, ret_dat.tipo, esperado);
+        }
         return stmt_retorne_new(&p->ast, ret);
     }
     // Expressão foi omitida. A função tem retorno vazio?
-    if(!tipo_contains_s(TIPO_vazio, esperado))
-        diag_message(p->diagnostics, ret_loc, SEV_error,
-                "esperava uma expressão após a palavra-chave 'retorne'");
+    if(!tipo_contains_s(TIPO_vazio, esperado)) {
+        StringView name = env_get_name(&p->env, p->func);
+        diag_wrong_return(p->diagnostics, ret_loc,
+                name, tipo_simples_new(TIPO_vazio), esperado);
+    }
+
     return stmt_retorne_new(&p->ast, NULL);
 }

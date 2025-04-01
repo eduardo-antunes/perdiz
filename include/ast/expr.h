@@ -11,7 +11,6 @@
 #include "string/view.h"
 
 #include "ast/lval.h"
-#include "ast/func_call.h"
 
 #define LIST_OF_EXPRS \
     X(inteiro)        \
@@ -42,6 +41,11 @@ typedef struct {
     BinOp op;
 } ExprBinaria;
 
+typedef struct {
+    SymbolId sym;
+    GenericVec *args; // expressões (por valor) ou lvals (por referência)
+} FunCall;
+
 typedef struct expr {
     union {
         int64_t inteiro;
@@ -50,11 +54,11 @@ typedef struct expr {
         ch32 carac;
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
-        FunCall func_call;
 
         GenericVec *vetor; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
+        FunCall func_call;
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
@@ -84,8 +88,6 @@ Expr *expr_carac_new(Ast *ast, ch32 ch);
 
 Expr *expr_texto_new(Ast *ast, StringView text);
 
-Expr *expr_func_call_new(Ast *ast, FunCall func_call);
-
 Expr *expr_ref_new(Ast *ast, Lval *ref);
 
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
@@ -93,3 +95,5 @@ Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 
 Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
+
+Expr *expr_func_call_new(Ast *ast, FunCall func_call);

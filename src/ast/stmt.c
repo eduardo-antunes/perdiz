@@ -1,6 +1,6 @@
-#include "ast/func_call.h"
-#include "generic_vec.h"
 #include "memory.h"
+#include "generic_vec.h"
+
 #include "ast/core.h"
 #include "ast/stmt.h"
 
@@ -43,7 +43,7 @@ void stmt_arena_free(StmtArena *a) {
 #define STMT_INITIAL_CAP   32
 #define STMT_GROWTH_FACTOR 2
 
-Stmt *stmt_arena_new(StmtArena *a, TipoStmt tipo) {
+Stmt *stmt_new(StmtArena *a, TipoStmt tipo) {
     // Verificamos se há memória suficiente para a nova alocação. Caso não
     // haja, alocamos uma nova região ao final da lista encadeada
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
@@ -69,20 +69,20 @@ Stmt *stmt_arena_new(StmtArena *a, TipoStmt tipo) {
 // Funções de inicialização ----------------------------------------------------
 
 Stmt *stmt_block_new(Ast *ast, GenericVec *statements) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_block);
+    Stmt *s = stmt_new(&ast->statements, STMT_block);
     s->as.block = statements;
     return s;
 }
 
 Stmt *stmt_seja_new(Ast *ast, SymbolId sym, Expr *init_expr) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_seja);
+    Stmt *s = stmt_new(&ast->statements, STMT_seja);
     s->as.seja.sym = sym;
     s->as.seja.expr = init_expr;
     return s;
 }
 
 Stmt *stmt_atrib_new(Ast *ast, Lval *lval, Expr *expr) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_atrib);
+    Stmt *s = stmt_new(&ast->statements, STMT_atrib);
     s->as.atrib.lval = lval;
     s->as.atrib.expr = expr;
     return s;
@@ -90,7 +90,7 @@ Stmt *stmt_atrib_new(Ast *ast, Lval *lval, Expr *expr) {
 
 Stmt *stmt_se_new(Ast *ast, Expr *condition, Stmt *then_do,
     Stmt *else_do) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_se);
+    Stmt *s = stmt_new(&ast->statements, STMT_se);
     s->as.se.condition = condition;
     s->as.se.then_do = then_do;
     s->as.se.else_do = else_do;
@@ -98,21 +98,21 @@ Stmt *stmt_se_new(Ast *ast, Expr *condition, Stmt *then_do,
 }
 
 Stmt *stmt_caso_new(Ast *ast, Expr *condition, Stmt *then_do) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_caso);
+    Stmt *s = stmt_new(&ast->statements, STMT_caso);
     s->as.caso.condition = condition;
     s->as.caso.then_do = then_do;
     return s;
 }
 
 Stmt *stmt_escolha_new(Ast *ast, Lval *controle, GenericVec *casos) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_escolha);
+    Stmt *s = stmt_new(&ast->statements, STMT_escolha);
     s->as.escolha.controle = controle;
     s->as.escolha.casos = casos;
     return s;
 }
 
 Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_enquanto);
+    Stmt *s = stmt_new(&ast->statements, STMT_enquanto);
     s->as.enquanto.condition = condition;
     s->as.enquanto.body = body;
     return s;
@@ -120,7 +120,7 @@ Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body) {
 
 Stmt *stmt_para_new(Ast *ast, SymbolId controle, Expr *init,
         Expr *condition, Stmt *post, Stmt *body) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_para);
+    Stmt *s = stmt_new(&ast->statements, STMT_para);
     s->as.para.controle = controle;
     s->as.para.init = init;
     s->as.para.condition = condition;
@@ -131,7 +131,7 @@ Stmt *stmt_para_new(Ast *ast, SymbolId controle, Expr *init,
 
 Stmt *stmt_para_pascal_new(Ast *ast, SymbolId controle, Expr *start,
         Expr *end, Expr *passo, Stmt *body) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_para_pascal);
+    Stmt *s = stmt_new(&ast->statements, STMT_para_pascal);
     s->as.para_pascal.controle = controle;
     s->as.para_pascal.start = start;
     s->as.para_pascal.end = end;
@@ -142,7 +142,7 @@ Stmt *stmt_para_pascal_new(Ast *ast, SymbolId controle, Expr *start,
 
 Stmt *stmt_para_cada_new(Ast *ast, SymbolId iter_sym, Expr *collection,
         Stmt *body) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_para_cada);
+    Stmt *s = stmt_new(&ast->statements, STMT_para_cada);
     s->as.para_cada.iter_sym = iter_sym;
     s->as.para_cada.collection = collection;
     s->as.para_cada.body = body;
@@ -150,28 +150,28 @@ Stmt *stmt_para_cada_new(Ast *ast, SymbolId iter_sym, Expr *collection,
 }
 
 Stmt *stmt_chega_new(Ast *ast) {
-    return stmt_arena_new(&ast->statements, STMT_chega);
+    return stmt_new(&ast->statements, STMT_chega);
 }
 
 Stmt *stmt_proximo_new(Ast *ast) {
-    return stmt_arena_new(&ast->statements, STMT_proximo);
+    return stmt_new(&ast->statements, STMT_proximo);
 }
 
 Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_retorne);
+    Stmt *s = stmt_new(&ast->statements, STMT_retorne);
     s->as.retorne = expr_retorno;
     return s;
 }
 
 Stmt *stmt_func_decl_new(Ast *ast, SymbolId sym, Stmt *body) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_func_decl);
+    Stmt *s = stmt_new(&ast->statements, STMT_func_decl);
     s->as.func_decl.sym = sym;
     s->as.func_decl.body = body;
     return s;
 }
 
 Stmt *stmt_func_call_new(Ast *ast, FunCall funcall) {
-    Stmt *s = stmt_arena_new(&ast->statements, STMT_func_call);
+    Stmt *s = stmt_new(&ast->statements, STMT_func_call);
     s->as.func_call = funcall;
     return s;
 }

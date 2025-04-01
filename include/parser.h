@@ -7,16 +7,13 @@
 #include "tokens.h"
 #include "scanner.h"
 
-#include "string/repo.h"
-
-#include "ast/core.h"
-#include "ast/func_call.h"
-
 #include "sym/env.h"
 #include "sym/core.h"
+#include "ast/core.h"
 
 #include "utils.h"
 #include "diag/vec.h"
+#include "string/repo.h"
 
 // Estado da análise sintática
 typedef struct {

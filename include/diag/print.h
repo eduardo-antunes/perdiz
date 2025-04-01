@@ -14,6 +14,7 @@
     X(unexpected_tok_var)  \
     X(unexpected_tok_msg)  \
     X(wrong_arg_count)     \
+    X(wrong_return)        \
     X(unexpected_type)     \
     X(unexpected_type_msg)
 

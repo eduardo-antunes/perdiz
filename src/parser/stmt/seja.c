@@ -25,7 +25,8 @@ static Stmt *seja_decl(ParseState *p) {
     StringView name = p->scan.last_texto;
     SymbolId sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
-        diag_redeclaration(p->diagnostics, p->current_tok.loc, name);
+        diag_redeclaration(p->diagnostics, p->current_tok.loc,
+                name, is_const ? SYM_const : SYM_var);
     parse_advance_tok(p); // consome identificador
 
     // Anotação de tipo é completamente opcional. No entanto, quando é dada uma

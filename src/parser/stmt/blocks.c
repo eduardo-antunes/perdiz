@@ -7,31 +7,26 @@
 #include "diag/core.h"
 
 static Stmt *local_stmt(ParseState *p, bool *retorne) {
+    if(*retorne)
+        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_hint,
+                "uma instrução após um retorno nunca executa",
+                "Ela pode ser removida sem nenhum prejuízo");
+
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : stmt = parse_seja(p);             break;
+        case TOK_seja       : stmt = parse_seja(p);               break;
         case TOK_ident      : stmt = parse_atrib_or_func_call(p); break;
         case TOK_const      : stmt = parse_atrib_or_func_call(p); break;
-        case TOK_se         : stmt = parse_se_senao(p);         break;
-        case TOK_escolha    : stmt = parse_escolha(p);          break;
-        case TOK_enquanto   : stmt = parse_enquanto(p);         break;
-        case TOK_para       : stmt = parse_para(p);             break;
-        case TOK_open_curly : stmt = parse_block(p);            break;
-        case TOK_chega      : stmt = parse_chega(p);            break;
-        case TOK_proximo    : stmt = parse_proximo(p);          break;
+        case TOK_se         : stmt = parse_se_senao(p);           break;
+        case TOK_escolha    : stmt = parse_escolha(p);            break;
+        case TOK_enquanto   : stmt = parse_enquanto(p);           break;
+        case TOK_para       : stmt = parse_para(p);               break;
+        case TOK_open_curly : stmt = parse_block(p);              break;
+        case TOK_chega      : stmt = parse_chega(p);              break;
+        case TOK_proximo    : stmt = parse_proximo(p);            break;
         case TOK_retorne:
-            // A instrução retorne apresenta uma peculiaridade; pode apenas ser
-            // a última instrução em um bloco. Isso tem a função de evitar
-            // ambiguidade, como é feito na linguagem lua.
-            if(*retorne) {
-                if(!p->panic) diag_message(p->diagnostics,
-                        p->current_tok.loc, SEV_error,
-                        "a instrução 'retorne' só pode aparecer como "
-                        "a última instrução em um bloco");
-            }
+            *retorne = true;
             stmt = parse_retorne(p);
-            if(*retorne) p->panic = true;
-            else *retorne = true;
             break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,

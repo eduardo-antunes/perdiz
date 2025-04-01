@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "loc.h"
+#include "sym/core.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "unicode.h"
@@ -35,7 +36,9 @@ typedef enum {
                             \
     X(undefined_ref)        \
     X(redeclaration)        \
+    X(not_func)             \
     X(wrong_arg_count)      \
+    X(wrong_return)         \
                             \
     X(unexpected_type)      \
     X(unexpected_type_msg)
@@ -81,11 +84,18 @@ typedef struct diag {
             Tipo obtained;
         } unexpected_type_msg;
 
-        StringView name_sym;
+        struct {
+            StringView name;
+            CategoriaSym cat;
+        } sym_err;
         struct {
             StringView name;
             int expected, obtained;
         } wrong_arg_count;
+        struct {
+            StringView name;
+            Tipo expected, obtained;
+        } wrong_return;
     } as;
 } Diagnostic;
 
@@ -124,9 +134,17 @@ void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
 #define diag_unexpected_type_num(vec, obtained) \
     diag_unexpected_type_msg(vec, obtained, "um valor do tipo inteiro ou real")
 
-void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name);
+void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria);
 
-void diag_redeclaration(DiagVec *vec, Loc loc, StringView name);
+void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria);
+
+void diag_not_func(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria);
 
 void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
-        int expected, int obtained);
+        int obtained, int expected);
+
+void diag_wrong_return(DiagVec *vec, Loc loc, StringView name,
+        Tipo obtained, Tipo expected);

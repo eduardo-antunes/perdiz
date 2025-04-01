@@ -4,9 +4,8 @@
 
 #include <stddef.h>
 
-#include "ast/func_call.h"
-#include "generic_vec.h"
 #include "sym/core.h"
+#include "generic_vec.h"
 
 #include "ast/expr.h"
 #include "ast/lval.h"
