@@ -7,7 +7,7 @@ sources_parser = files(
   'expr/primary.c'  ,
   'expr/lval.c'     ,
 
-  'stmt/misc.c'         ,
+  'stmt/atrib_call.c'   ,
   'stmt/seja.c'         ,
   'stmt/blocks.c'       ,
   'stmt/func_decl.c'    ,

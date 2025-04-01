@@ -44,7 +44,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     return lval_symbol_new(&p->ast, sym);
 }
 
-Lval *parse_lvalue(ParseState *p, ExprData *data) {
+Lval *parse_lval(ParseState *p, ExprData *data) {
     Lval *base = sym_ref(p, data), *ref = base;
 
     // No momento, a única forma de acesso mais sofisticada que um acesso

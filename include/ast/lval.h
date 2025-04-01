@@ -15,8 +15,8 @@ typedef struct expr Expr;
 typedef enum {
 # define X(name) LVAL_##name,
     LIST_OF_LVALS
+    NUM_LVAL
 # undef X
-    NUM_LVAL,
 } TipoLval;
 
 typedef struct lval {

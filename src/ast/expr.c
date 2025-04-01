@@ -151,9 +151,9 @@ Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
     return e;
 }
 
-Expr *expr_func_call_new(Ast *ast, FunCall func_call) {
-    Expr *e = expr_new(&ast->exprs, EXPR_func_call);
-    e->as.func_call = func_call;
+Expr *expr_call_new(Ast *ast, FunCall call) {
+    Expr *e = expr_new(&ast->exprs, EXPR_call);
+    e->as.call = call;
     return e;
 }
 

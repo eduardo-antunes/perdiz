@@ -43,7 +43,8 @@ static void global_sync(ParseState *p) {
 
 ParseResult parse_prog(ParseState *p, const char *source_code) {
     scan_set_source(&p->scan, source_code);
-    parse_advance_tok(p); // inicializa cache de token
+    parse_advance_tok(p); // inicializa cache de token next
+    parse_advance_tok(p); // inicializa cache de token current
     GenericVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end) {
         Stmt *s = global_stmt(p);

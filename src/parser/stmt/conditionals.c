@@ -135,7 +135,7 @@ static GenericVec *escolha_block(ParseState *p, Tipo controle) {
 Stmt *parse_escolha(ParseState *p) {
     parse_advance_tok(p); // consome 'escolha'
     ExprData controle_dat;
-    Lval *controle = parse_lvalue(p, &controle_dat);
+    Lval *controle = parse_lval(p, &controle_dat);
     GenericVec *casos = escolha_block(p, controle_dat.tipo);
     return stmt_escolha_new(&p->ast, controle, casos);
 }

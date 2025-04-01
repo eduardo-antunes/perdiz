@@ -30,8 +30,8 @@
 typedef enum {
 # define X(name) STMT_##name,
     LIST_OF_STATEMENTS
+    NUM_STATEMENTS
 # undef X
-   NUM_STATEMENTS,
 } TipoStmt;
 
 typedef struct stmt {

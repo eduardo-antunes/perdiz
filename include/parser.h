@@ -28,6 +28,7 @@ typedef struct {
 
     ScanState scan;    // estado da análise léxica
     Token current_tok; // cache do token atual (para lookahead)
+    Token next_tok;    // cache do próximo token (necessário às vezes)
     bool panic;        // estamos em modo de pânico?
 } ParseState;
 
@@ -64,9 +65,8 @@ bool parse_advance_expect(ParseState *p, TipoToken tok);
 // Processa uma declaração seja, de variável ou constante
 Stmt *parse_seja(ParseState *p);
 
-// Processa uma instrução que começa com um identificador, seja ele maiúsculo
-// ou não. Engloba atribuições e chamadas de função
-Stmt *parse_atrib_or_func_call(ParseState *p);
+// Processa uma atribuição ou chamada de função (instrução)
+Stmt *parse_atrib_or_call(ParseState *p);
 
 // Processa uma cadeia condicional se-senão
 Stmt *parse_se_senao(ParseState *p);
@@ -121,11 +121,11 @@ typedef enum {
 // Processa uma referência a um espaço de memória, i.e. acessos a constantes,
 // variáveis, posições de vetor, etc. São elementos análogos a expressões,
 // possuindo os mesmos metadados
-Lval *parse_lvalue(ParseState *p, ExprData *data);
+Lval *parse_lval(ParseState *p, ExprData *data);
+
+// Processa uma chamada de função. O ponteiro data pode ser nulo; isso é
+// conveniente ao encontrar uma instrução de chamada
+FunCall parse_call(ParseState *p, ExprData *data);
 
 // Processa uma anotação de tipo, qualificando-a
 Tipo parse_tipo(ParseState *p, TipoAnota *anota);
-
-// Processa uma chamada de função, independentemente do contexto em que aparece
-// (como expressão ou instrução)
-FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data);

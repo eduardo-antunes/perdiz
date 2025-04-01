@@ -11,19 +11,18 @@ static Stmt *local_stmt(ParseState *p, bool *retorne) {
         diag_message_s(p->diagnostics, p->current_tok.loc, SEV_hint,
                 "uma instrução após um retorno nunca executa",
                 "Ela pode ser removida sem nenhum prejuízo");
-
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : stmt = parse_seja(p);               break;
-        case TOK_ident      : stmt = parse_atrib_or_func_call(p); break;
-        case TOK_const      : stmt = parse_atrib_or_func_call(p); break;
-        case TOK_se         : stmt = parse_se_senao(p);           break;
-        case TOK_escolha    : stmt = parse_escolha(p);            break;
-        case TOK_enquanto   : stmt = parse_enquanto(p);           break;
-        case TOK_para       : stmt = parse_para(p);               break;
-        case TOK_open_curly : stmt = parse_block(p);              break;
-        case TOK_chega      : stmt = parse_chega(p);              break;
-        case TOK_proximo    : stmt = parse_proximo(p);            break;
+        case TOK_seja       : stmt = parse_seja(p);          break;
+        case TOK_ident      : stmt = parse_atrib_or_call(p); break;
+        case TOK_const      : stmt = parse_atrib_or_call(p); break;
+        case TOK_se         : stmt = parse_se_senao(p);      break;
+        case TOK_escolha    : stmt = parse_escolha(p);       break;
+        case TOK_enquanto   : stmt = parse_enquanto(p);      break;
+        case TOK_para       : stmt = parse_para(p);          break;
+        case TOK_open_curly : stmt = parse_block(p);         break;
+        case TOK_chega      : stmt = parse_chega(p);         break;
+        case TOK_proximo    : stmt = parse_proximo(p);       break;
         case TOK_retorne:
             *retorne = true;
             stmt = parse_retorne(p);

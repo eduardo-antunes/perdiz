@@ -19,7 +19,7 @@
     X(carac)          \
     X(texto)          \
     X(ref)            \
-    X(func_call)      \
+    X(call)           \
     X(vetor)          \
     X(unaria)         \
     X(binaria)
@@ -27,8 +27,8 @@
 typedef enum {
 # define X(name) EXPR_##name,
     LIST_OF_EXPRS
+    NUM_EXPR
 # undef X
-    NUM_EXPR,
 } TipoExpr;
 
 typedef struct {
@@ -58,7 +58,7 @@ typedef struct expr {
         GenericVec *vetor; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
-        FunCall func_call;
+        FunCall call;
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
@@ -96,4 +96,4 @@ Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 
 Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
 
-Expr *expr_func_call_new(Ast *ast, FunCall func_call);
+Expr *expr_call_new(Ast *ast, FunCall call);

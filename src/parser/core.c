@@ -19,6 +19,7 @@ void parse_init(ParseState *p, StringRepo *str, DiagVec *diags) {
     ast_init(&p->ast);
 
     scan_init(&p->scan, str, diags);
+    p->current_tok.tipo = p->next_tok.tipo = TOK_end;
     p->loop_depth = 0;
     p->panic = false;
 }
@@ -39,8 +40,10 @@ void parse_result_free(ParseResult *res) {
 // -----------------------------------------------------------------------------
 
 void parse_advance_tok(ParseState *p) {
-    do p->current_tok = scan_get_token(&p->scan);
-    while(p->current_tok.tipo == TOK_erro);
+    do {
+        p->current_tok = p->next_tok;
+        p->next_tok = scan_get_token(&p->scan);
+    } while(p->current_tok.tipo == TOK_erro);
 }
 
 bool parse_advance_if(ParseState *p, TipoToken tok) {

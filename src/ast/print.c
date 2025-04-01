@@ -61,8 +61,8 @@ static void expr_ref_print(const Expr *expr, int n) {
     lval_print(expr->as.ref, n);
 }
 
-static void expr_func_call_print(const Expr *expr, int n) {
-    func_call_print(expr->as.func_call, n);
+static void expr_call_print(const Expr *expr, int n) {
+    func_call_print(expr->as.call, n);
 }
 
 static void expr_vetor_print(const Expr *expr, int n) {

@@ -12,102 +12,103 @@
 #include "sym/params.h"
 
 #include "ast/core.h"
-#include "ast/lval.h"
 #include "ast/expr.h"
 
 #include "diag/core.h"
 #include "string/view.h"
 
-// Processa a lista de argumentos da chamada
-static void parse_args(ParseState *p, const Params *params,
-        FunCall call, Loc func_loc, ExprData *data) {
-    bool first = true;
-    int num_args = 0;
-    while(p->current_tok.tipo != TOK_close_paren
-            && p->current_tok.tipo != TOK_end) {
-        if(!first) {
-            // Todo elemento após o primeiro deve ser precedido por uma vírgula
-            if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                        p->current_tok, TOK_comma);
-                p->panic = true;
-                return;
-            }
-            parse_advance_tok(p); // consome ','
-        } else first = false;
-
-        // Processamento de cada argumento individual. Deve haver validação com
-        // o tipo na assinatura da função, bem como se ele é esperado como
-        // referência ou não
-        ExprData arg_dat;
-        bool ref = false;
-        if(parse_advance_if(p, TOK_ampersand)) {
-            ref = true;
-            Lval *lval = parse_lvalue(p, &arg_dat);
-            if(lval == NULL) return; // algo deu errado
-            if(call.args != NULL) generic_vec_push(call.args, lval);
-        } else {
-            Expr *arg = parse_expr(p, &arg_dat);
-            if(arg == NULL) return; // algo deu errado
-            if(call.args != NULL) generic_vec_push(call.args, arg);
-        }
-        if(data != NULL) loc_extend(&data->loc, arg_dat.loc);
-        Tipo esperado = (params != NULL) ?
-            params_get_tipo(params, num_args)
-            : TIPO_INVAL;
-        if(!tipo_contains(esperado, arg_dat.tipo))
-            diag_unexpected_type(p->diagnostics, arg_dat, esperado);
-        if(!ref && params != NULL && params_is_ref(params, num_args))
-            diag_message(p->diagnostics, arg_dat.loc, SEV_error,
-                    "esperava uma referência nessa posição");
-
-        num_args += 1;
+static Loc single_argument(ParseState *p, StringView name,
+        const Params *params, GenericVec *args, int n) {
+    bool ref = false;
+    Tipo esperado = TIPO_INVAL;
+    if(params != NULL) {
+        ref = params_is_ref(params, n);
+        esperado = params_get_tipo(params, n);
     }
-    if(params != NULL && num_args != params->count) {
-        StringView name = env_get_name(&p->env, call.sym);
-        diag_wrong_arg_count(p->diagnostics, func_loc, name,
-                num_args, params->count);
+
+    void *arg;
+    ExprData arg_dat;
+    Loc arg_loc = p->current_tok.loc;
+    if(parse_advance_if(p, TOK_ampersand)) {
+        arg = parse_lval(p, &arg_dat);
+        if(arg == NULL) return arg_loc; // erro
+        loc_extend(&arg_loc, arg_dat.loc);
+        if(!ref) diag_message(p->diagnostics, arg_loc, SEV_error,
+                "não esperava uma referência aqui");
+    } else {
+        arg = parse_expr(p, &arg_dat);
+        if(arg == NULL) return arg_loc; // erro
+        loc_extend(&arg_loc, arg_dat.loc);
+        if(ref) diag_message_s(p->diagnostics, arg_loc, SEV_error,
+                "esperava uma referência aqui",
+                "Utilize o operador '&' antes do argumento");
     }
+    if(!tipo_contains(esperado, arg_dat.tipo))
+        diag_unexpected_type(p->diagnostics, arg_dat, esperado);
+    if(args != NULL) generic_vec_push(args, arg);
+    return arg_loc;
 }
 
-FunCall parse_func_call(ParseState *p, Lval *name, Loc loc, ExprData *data) {
-    const Params *params = NULL;
-    FunCall call = { .sym = NO_SYMBOL, .args = NULL };
-    Loc open_paren = p->current_tok.loc;
-    if(data != NULL) {
-        data->is_const = false;
-        data->loc = loc;
-    }
+static Loc parse_args(ParseState *p, ExprData *data,
+        StringView name, const Params *params, GenericVec *args) {
+    int num_args = 0;
+    bool first = true;
+    Loc open_paren = p->current_tok.loc, loc = open_paren;
     parse_advance_tok(p); // consome '('
-                          //
-    // Sob as limitações atuais da linguagem (e isso não é algo que eu planejo
-    // mudar no futuro), funções são representadas apenas por símbolos simples,
-    // não podendo ser elementos de vetores nem campos de estruturas
-    if(name->tipo != LVAL_symbol) {
-        diag_message(p->diagnostics, loc, SEV_error,
-                "esperava uma função nessa posição");
+
+    while(p->current_tok.tipo != TOK_close_paren
+            && p->current_tok.tipo != TOK_end) {
+        // Todo argumento após o primeiro deve ser precedido por vírgula
+        if(!first && !parse_advance_if(p, TOK_comma)) {
+            if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                    p->current_tok, TOK_comma);
+            p->panic = true;
+            return loc; // erro
+        } else first = false;
+
+        Loc arg_loc = single_argument(p, name, params, args, num_args);
+        loc_extend(&loc, arg_loc);
+        num_args += 1;
+    }
+    if(p->current_tok.tipo != TOK_close_paren) {
+        diag_message(p->diagnostics, open_paren, SEV_error,
+                "parêntese aberto não foi fechado");
     } else {
-        if(name->as.sym == NO_SYMBOL);
-        else if(env_get_categoria(&p->env, name->as.sym) != SYM_func) {
-            diag_message(p->diagnostics, loc, SEV_error,
-                    "esperava uma função nessa posição");
-        } else {
-            call.sym = name->as.sym;
-            call.args = ast_vec_new(&p->ast);
-            params = env_get_func_params(&p->env, call.sym);
-            if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
-        }
+        loc_extend(&loc, p->current_tok.loc);
+        parse_advance_tok(p); // consome ')'
+    }
+    if(num_args != params->count)
+        diag_wrong_arg_count(p->diagnostics, loc, name,
+                num_args, params->count);
+    return loc;
+}
+
+FunCall parse_call(ParseState *p, ExprData *data) {
+    Loc loc = p->current_tok.loc;
+    const Params *params = NULL;
+    FunCall call = { .sym = NO_SYMBOL, .args = ast_vec_new(&p->ast) };
+
+    CategoriaSym cat;
+    StringView name = p->scan.last_texto;
+    SymbolId sym = env_resolve(&p->env, name);
+    if(sym == NO_SYMBOL) {
+        diag_undefined_ref(p->diagnostics, loc, name, SYM_func);
+    } else if((cat = env_get_categoria(&p->env, sym)) != SYM_func) {
+        diag_not_func(p->diagnostics, loc, name, cat);
+    } else {
+        call.sym = sym;
+        params = env_get_func_params(&p->env, call.sym);
+        if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
     }
 
-    // Mesmo se a função não existir, processamos os argumentos
-    parse_args(p, params, call, loc, data);
-    if(p->current_tok.tipo != TOK_close_paren) {
-        if(!p->panic) diag_message(p->diagnostics, open_paren, SEV_error,
-                "parênteses aberto não foi fechado");
-        p->panic = true;
-    } else {
-        if(data != NULL) loc_extend(&data->loc, p->current_tok.loc);
-        parse_advance_tok(p); // consome ')'
+    parse_advance_tok(p); // consome identificador
+    // Mesmo se a função não existir ou sequer se tratar de uma função,
+    // processamos a lista de argumentos
+    Loc args_loc = parse_args(p, data, name, params, call.args);
+    loc_extend(&loc, args_loc);
+    if(data != NULL) {
+        data->loc = loc;
+        data->is_const = false;
     }
     return call;
 }

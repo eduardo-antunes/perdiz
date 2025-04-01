@@ -132,7 +132,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
-    Stmt *post_instruction = parse_atrib_or_func_call(p);
+    Stmt *post_instruction = parse_atrib_or_call(p);
     if(post_instruction == NULL) {
         env_exit_current_scope(&p->env);
         return NULL;
