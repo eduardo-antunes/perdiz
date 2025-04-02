@@ -11,30 +11,6 @@
 #include "string/repo.h"
 #include "string/view.h"
 
-static inline Token get1(ScanState *s, TipoToken t1) {
-    scan_advance(s);
-    return scan_make_token(s, t1);
-}
-
-static inline Token get2(ScanState *s, TipoToken t1,
-        char c2, TipoToken t2) {
-    scan_advance(s);
-    TipoToken tok = t1;
-    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
-    return scan_make_token(s, tok);
-}
-
-static inline Token get3(ScanState *s, TipoToken t1,
-        char c2, TipoToken t2, char c3, TipoToken t3) {
-    scan_advance(s);
-    TipoToken tok = t1;
-    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
-    else if(scan_peek(s) == c3) { scan_advance(s); tok = t3; }
-    return scan_make_token(s, tok);
-}
-
-// -----------------------------------------------------------------------------
-
 void scan_init(ScanState *s, StringRepo *str, DiagVec *diags) {
     s->strings = str;
     s->diagnostics = diags;
@@ -48,31 +24,55 @@ void scan_set_source(ScanState *s, const char *source_code) {
     s->col = s->end_col = 1;
 }
 
+// -----------------------------------------------------------------------------
+
+static Token tok1(ScanState *s, TipoToken t1) {
+    scan_advance(s);
+    return scan_make_token(s, t1);
+}
+
+static Token tok2(ScanState *s, TipoToken t1,
+        char c2, TipoToken t2) {
+    scan_advance(s);
+    TipoToken tok = t1;
+    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
+    return scan_make_token(s, tok);
+}
+
+static Token tok3(ScanState *s, TipoToken t1,
+        char c2, TipoToken t2, char c3, TipoToken t3) {
+    scan_advance(s);
+    TipoToken tok = t1;
+    if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
+    else if(scan_peek(s) == c3) { scan_advance(s); tok = t3; }
+    return scan_make_token(s, tok);
+}
+
 Token scan_get_token(ScanState *s) {
     if(s->start == NULL) return scan_make_token(s, TOK_end);
     scan_sync(s); // avançamos para o início do próximo token
     char ch = scan_peek(s);
     switch(ch) {
-        case '(': return get1(s, TOK_open_paren);
-        case ')': return get1(s, TOK_close_paren);
-        case '[': return get1(s, TOK_open_square);
-        case ']': return get1(s, TOK_close_square);
-        case '{': return get1(s, TOK_open_curly);
-        case '}': return get1(s, TOK_close_curly);
-        case '&': return get1(s, TOK_ampersand);
-        case ';': return get1(s, TOK_semi);
-        case ',': return get1(s, TOK_comma);
-        case '+': return get1(s, TOK_plus);
-        case '*': return get1(s, TOK_star);
-        case '%': return get1(s, TOK_percent);
+        case '(': return tok1(s, TOK_open_paren);
+        case ')': return tok1(s, TOK_close_paren);
+        case '[': return tok1(s, TOK_open_square);
+        case ']': return tok1(s, TOK_close_square);
+        case '{': return tok1(s, TOK_open_curly);
+        case '}': return tok1(s, TOK_close_curly);
+        case '&': return tok1(s, TOK_ampersand);
+        case ';': return tok1(s, TOK_semi);
+        case ',': return tok1(s, TOK_comma);
+        case ':': return tok1(s, TOK_colon);
+        case '+': return tok1(s, TOK_plus);
+        case '*': return tok1(s, TOK_star);
+        case '%': return tok1(s, TOK_percent);
 
-        case '-': return get2(s, TOK_minus,   '>', TOK_right_arrow);
-        case '/': return get2(s, TOK_slash,   '/', TOK_dslash);
-        case '>': return get2(s, TOK_greater, '=', TOK_greater_eq);
-        case '=': return get2(s, TOK_equal,   '=', TOK_equal_eq);
-        case '!': return get2(s, TOK_erro,    '=', TOK_bang_eq);
-
-        case '<': return get3(s, TOK_less,
+        case '-': return tok2(s, TOK_minus,   '>', TOK_right_arrow);
+        case '/': return tok2(s, TOK_slash,   '/', TOK_dslash);
+        case '>': return tok2(s, TOK_greater, '=', TOK_greater_eq);
+        case '=': return tok2(s, TOK_equal,   '=', TOK_equal_eq);
+        case '!': return tok2(s, TOK_erro,    '=', TOK_bang_eq);
+        case '<': return tok3(s, TOK_less,
                           '=', TOK_less_eq,
                           '-', TOK_left_arrow);
 
@@ -93,18 +93,17 @@ Token scan_get_token(ScanState *s) {
     return scan_make_token(s, TOK_erro);
 }
 
-// Utilitários privados --------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 StringView scan_get_text(const ScanState *s) {
     return sv_init(s->start, s->length);
 }
 
-char scan_advance(ScanState *s) {
+void scan_advance(ScanState *s) {
     char ch = scan_peek(s);
-    if(ch == END) return END;
+    if(ch == END) return;
     s->length += unicode_len_utf8(ch);
     s->end_col += 1;
-    return ch;
 }
 
 char scan_peek(const ScanState *s) {

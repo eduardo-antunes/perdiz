@@ -17,11 +17,11 @@
 #include "diag/core.h"
 #include "string/view.h"
 
-static Loc single_argument(ParseState *p, StringView name,
-        const Params *params, GenericVec *args, int n) {
+static Loc positional_arg(ParseState *p, StringView name,
+        const Params *params, GenericVec *args, int n, bool ok) {
     bool ref = false;
     Tipo esperado = TIPO_INVAL;
-    if(params != NULL) {
+    if(n >= 0 && params != NULL) {
         ref = params_is_ref(params, n);
         esperado = params_get_tipo(params, n);
     }
@@ -33,26 +33,44 @@ static Loc single_argument(ParseState *p, StringView name,
         arg = parse_lval(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
-        if(!ref) diag_message(p->diagnostics, arg_loc, SEV_error,
+        if(ok && !ref) diag_message(p->diagnostics, arg_loc, SEV_error,
                 "não esperava uma referência aqui");
     } else {
         arg = parse_expr(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
-        if(ref) diag_message_s(p->diagnostics, arg_loc, SEV_error,
+        if(ok && ref) diag_message_s(p->diagnostics, arg_loc, SEV_error,
                 "esperava uma referência aqui",
                 "Utilize o operador '&' antes do argumento");
     }
-    if(!tipo_contains(esperado, arg_dat.tipo))
+    if(ok && !tipo_contains(esperado, arg_dat.tipo))
         diag_unexpected_type(p->diagnostics, arg_dat, esperado);
-    if(args != NULL) generic_vec_push(args, arg);
+    if(ok && args != NULL && n >= 0)
+        // NOTA jamais deixe o n ser negativo aqui. Terríveis consequências!
+        generic_vec_set(args, arg, n);
     return arg_loc;
 }
 
-static Loc parse_args(ParseState *p, ExprData *data,
-        StringView name, const Params *params, GenericVec *args) {
+static Loc named_arg(ParseState *p, StringView name,
+        const Params *params, GenericVec *args, bool ok) {
+    Loc loc = p->current_tok.loc;
+    StringView param_name = p->current_tok.as.texto;
+    int pos = params_get_pos(params, param_name);
+    if(pos < 0) diag_no_such_arg(p->diagnostics, p->current_tok.loc,
+            name, param_name);
+
+    parse_advance_tok(p); // consome identificador
+    loc_extend(&loc, p->current_tok.loc);
+    parse_advance_tok(p); // consome ':'
+    Loc arg_loc = positional_arg(p, name, params, args, pos, ok);
+    loc_extend(&loc, arg_loc);
+    return loc;
+}
+
+static Loc parse_args(ParseState *p, StringView name,
+        const Params *params, GenericVec *args) {
     int num_args = 0;
-    bool first = true;
+    bool first = true, named = false;
     Loc open_paren = p->current_tok.loc, loc = open_paren;
     parse_advance_tok(p); // consome '('
 
@@ -66,8 +84,19 @@ static Loc parse_args(ParseState *p, ExprData *data,
             return loc; // erro
         } else first = false;
 
-        Loc arg_loc = single_argument(p, name, params, args, num_args);
-        loc_extend(&loc, arg_loc);
+
+        if(p->next_tok.tipo != TOK_colon) {
+            Loc arg_loc = positional_arg(p, name, params,
+                    args, num_args, !named);
+            if(named) diag_message_s(p->diagnostics, arg_loc, SEV_error,
+                    "argumento posicional após um argumento nomeado",
+                    "Não há como saber a posição certa para ele");
+            loc_extend(&loc, arg_loc);
+        } else {
+            named = true;
+            Loc arg_loc = named_arg(p, name, params, args, true);
+            loc_extend(&loc, arg_loc);
+        }
         num_args += 1;
     }
     if(p->current_tok.tipo != TOK_close_paren) {
@@ -98,13 +127,14 @@ FunCall parse_call(ParseState *p, ExprData *data) {
     } else {
         call.sym = sym;
         params = env_get_func_params(&p->env, call.sym);
+        generic_vec_resize(call.args, params->count);
         if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
     }
 
     parse_advance_tok(p); // consome identificador
     // Mesmo se a função não existir ou sequer se tratar de uma função,
     // processamos a lista de argumentos
-    Loc args_loc = parse_args(p, data, name, params, call.args);
+    Loc args_loc = parse_args(p, name, params, call.args);
     loc_extend(&loc, args_loc);
     if(data != NULL) {
         data->loc = loc;

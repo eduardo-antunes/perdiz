@@ -22,6 +22,7 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_left_arrow   ] = "<-" ,
     [ TOK_right_arrow  ] = "->" ,
     [ TOK_comma        ] = ","  ,
+    [ TOK_colon        ] = ":"  ,
 
     [ TOK_plus       ] = "+"   ,
     [ TOK_minus      ] = "-"   ,
@@ -89,6 +90,7 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_right_arrow  ] = "right_arrow"  ,
     [ TOK_semi         ] = "semi"         ,
     [ TOK_comma        ] = "comma"        ,
+    [ TOK_colon        ] = "colon"        ,
 
     [ TOK_plus       ] = "plus"       ,
     [ TOK_minus      ] = "minus"      ,
@@ -169,7 +171,7 @@ void tokenize(const char *source, const char *filename) {
                 token_debug_text[tok.tipo]);
         switch(tok.tipo) {
             case TOK_inteiro:
-                printf(" %" PRId64, tok.as.integral);
+                printf(" %" PRId64, tok.as.inteiro);
                 break;
             case TOK_real:
                 printf(" %g", tok.as.real);

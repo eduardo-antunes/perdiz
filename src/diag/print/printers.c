@@ -1,6 +1,7 @@
 #include <stdio.h>  // IWYU pragma: keep
 #include <stddef.h>
 
+#include "string/view.h"
 #include "sym/core.h"
 #include "tipos.h"
 #include "unicode.h"
@@ -115,6 +116,13 @@ void diag_wrong_return_print(const Diagnostic *d) {
         eprintf("não esperava encontrar um valor do tipo ");
         tipo_print(stderr, obtido);
     }
+}
+
+void diag_no_such_arg_print(const Diagnostic *d) {
+    eprintf("a função " SV_FMT
+            " não possui nenhum parâmetro chamado " SV_FMT,
+            SV_ARG(d->as.no_such_arg.func_name),
+            SV_ARG(d->as.no_such_arg.param_name));
 }
 
 void diag_unexpected_type_print(const Diagnostic *d) {

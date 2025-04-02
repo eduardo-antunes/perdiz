@@ -29,6 +29,7 @@ typedef enum {
     TOK_right_arrow,  // ->
     TOK_semi,         // ;
     TOK_comma,        // ,
+    TOK_colon,        // :
 
     TOK_plus,       // +
     TOK_minus,      // -
@@ -89,7 +90,7 @@ typedef struct {
         ch32 carac;
         double real;
         bool logico;
-        int64_t integral;
+        int64_t inteiro;
         StringView texto;
     } as;
 } Token;

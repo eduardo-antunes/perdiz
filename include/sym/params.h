@@ -28,6 +28,9 @@ bool params_is_ref(const Params *params, int pos);
 // Fornece o tipo correspondente a um parâmetro posicional
 Tipo params_get_tipo(const Params *params, int pos);
 
+// Fornece a posição de um parâmetro nomeado
+int params_get_pos(const Params *params, StringView name);
+
 // Imprime a lista de parâmetros de forma legível
 void params_print(const Params *params);
 

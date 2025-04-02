@@ -44,6 +44,6 @@ Token scan_number(ScanState *s) {
         if(ok) scan_advance(s);
     }
     Token tok = scan_make_token(s, TOK_inteiro);
-    tok.as.integral = num;
+    tok.as.inteiro = num;
     return tok;
 }

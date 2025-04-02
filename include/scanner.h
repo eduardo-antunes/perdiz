@@ -14,14 +14,12 @@
 
 // Estado da análise léxica
 typedef struct {
-    // Referências para estruturas que existem externamente
-    StringRepo *strings; // strings internalizadas
+    StringRepo *strings;  // strings internalizadas
     DiagVec *diagnostics; // para emissão de diagnósticos
-
-    const char *start;   // aponta para o primeiro caracte do token
-    size_t length;       // tamanho do token atual, em bytes
-    size_t line;         // linha atual
-    size_t col, end_col; // colunas de início e fim do token atual
+    const char *start;    // aponta para o primeiro caracte do token
+    size_t length;        // tamanho do token atual, em bytes
+    size_t line;          // linha atual
+    size_t col, end_col;  // colunas de início e fim do token atual
 } ScanState;
 
 void scan_init(ScanState *s, StringRepo *str, DiagVec *diags);
@@ -39,7 +37,7 @@ StringView scan_get_text(const ScanState *s);
 
 // Avança o escaneamento para o próximo codepoint, retornando o primeiro
 // caractere consumido no avanço
-char scan_advance(ScanState *s);
+void scan_advance(ScanState *s);
 
 // Retorna o caractere atual
 char scan_peek(const ScanState *s);

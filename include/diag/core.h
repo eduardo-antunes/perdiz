@@ -39,6 +39,7 @@ typedef enum {
     X(not_func)             \
     X(wrong_arg_count)      \
     X(wrong_return)         \
+    X(no_such_arg)          \
                             \
     X(unexpected_type)      \
     X(unexpected_type_msg)
@@ -96,6 +97,10 @@ typedef struct diag {
             StringView name;
             Tipo expected, obtained;
         } wrong_return;
+        struct {
+            StringView func_name;
+            StringView param_name;
+        } no_such_arg;
     } as;
 } Diagnostic;
 
@@ -148,3 +153,6 @@ void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
 
 void diag_wrong_return(DiagVec *vec, Loc loc, StringView name,
         Tipo obtained, Tipo expected);
+
+void diag_no_such_arg(DiagVec *vec, Loc loc, StringView func_name,
+        StringView param_name);

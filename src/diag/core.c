@@ -102,6 +102,13 @@ void diag_wrong_return(DiagVec *vec, Loc loc, StringView name, Tipo obtained,
     d->as.wrong_return.expected = expected;
 }
 
+void diag_no_such_arg(DiagVec *vec, Loc loc, StringView func_name,
+        StringView param_name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_no_such_arg);
+    d->as.no_such_arg.func_name = func_name;
+    d->as.no_such_arg.param_name = param_name;
+}
+
 void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected) {
     Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
             DIAG_unexpected_type);

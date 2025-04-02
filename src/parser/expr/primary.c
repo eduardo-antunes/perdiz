@@ -171,7 +171,7 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:
             data->tipo = tipo_simples_new(TIPO_inteiro);
-            expr = expr_inteiro_new(&p->ast, p->current_tok.as.integral);
+            expr = expr_inteiro_new(&p->ast, p->current_tok.as.inteiro);
             break;
         case TOK_real:
             data->tipo = tipo_simples_new(TIPO_real);

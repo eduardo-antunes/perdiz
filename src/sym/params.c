@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "string/repo.h"
 #include "tipos.h"
 #include "memory.h"
 
@@ -43,14 +44,22 @@ void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 
+bool params_is_ref(const Params *params, int pos) {
+    // Seria melhor ter um retorno de erro mais apropriado
+    if(pos >= params->count) return false;
+    return params->contents[pos].ref;
+}
+
 Tipo params_get_tipo(const Params *params, int pos) {
     if(pos >= params->count) return TIPO_INVAL;
     return params->contents[pos].tipo;
 }
 
-bool params_is_ref(const Params *params, int pos) {
-    if(pos >= params->count) return false; // oh no, cringe
-    return params->contents[pos].ref;
+int params_get_pos(const Params *params, StringView name) {
+    for(int i = 0; i < params->count; ++i)
+        if(sv_interned_equals(params->contents[i].name, name))
+            return i;
+    return -1; // não existe parâmetro com esse nome
 }
 
 void params_print(const Params *params) {
