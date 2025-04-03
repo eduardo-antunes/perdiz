@@ -126,7 +126,6 @@ Params *params_arena_new(ParamsArena *p) {
         } else p->first = p->last = r;
         p->total_capacity += new_cap;
     }
-    // Alocamos o novo vetor genérico do final da última região
     Params *params = &p->last->contents[p->last->count++];
     params_init(params);
     return params;

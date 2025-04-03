@@ -2,7 +2,6 @@
 
 #include <stdbool.h>
 
-#include "loc.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"

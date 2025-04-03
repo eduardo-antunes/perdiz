@@ -5,12 +5,12 @@
 #include "tipos.h"
 #include "parser.h"
 #include "tokens.h"
-#include "generic_vec.h"
 
 #include "sym/env.h"
 #include "sym/core.h"
 #include "sym/params.h"
 
+#include "ast/args.h"
 #include "ast/core.h"
 #include "ast/expr.h"
 
@@ -18,7 +18,7 @@
 #include "string/view.h"
 
 static Loc positional_arg(ParseState *p, StringView name,
-        const Params *params, GenericVec *args, int n, bool ok) {
+        const Params *params, Args *args, int n, bool ok) {
     bool ref = false;
     Tipo esperado = TIPO_INVAL;
     if(n >= 0 && params != NULL) {
@@ -26,33 +26,34 @@ static Loc positional_arg(ParseState *p, StringView name,
         esperado = params_get_tipo(params, n);
     }
 
-    void *arg;
     ExprData arg_dat;
     Loc arg_loc = p->current_tok.loc;
     if(parse_advance_if(p, TOK_ampersand)) {
-        arg = parse_lval(p, &arg_dat);
+        Lval *arg = parse_lval(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
         if(ok && !ref) diag_message(p->diagnostics, arg_loc, SEV_error,
                 "não esperava uma referência aqui");
+        if(ok && args != NULL && n >= 0)
+            args_set_ref(args, n, arg);
+
     } else {
-        arg = parse_expr(p, &arg_dat);
+        Expr *arg = parse_expr(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
         if(ok && ref) diag_message_s(p->diagnostics, arg_loc, SEV_error,
                 "esperava uma referência aqui",
                 "Utilize o operador '&' antes do argumento");
+        if(ok && args != NULL && n >= 0)
+            args_set_val(args, n, arg);
     }
     if(ok && !tipo_contains(esperado, arg_dat.tipo))
         diag_unexpected_type(p->diagnostics, arg_dat, esperado);
-    if(ok && args != NULL && n >= 0)
-        // NOTA jamais deixe o n ser negativo aqui. Terríveis consequências!
-        generic_vec_set(args, arg, n);
     return arg_loc;
 }
 
 static Loc named_arg(ParseState *p, StringView name,
-        const Params *params, GenericVec *args, bool ok) {
+        const Params *params, Args *args, bool ok) {
     Loc loc = p->current_tok.loc;
     StringView param_name = p->current_tok.as.texto;
     int pos = params_get_pos(params, param_name);
@@ -68,7 +69,7 @@ static Loc named_arg(ParseState *p, StringView name,
 }
 
 static Loc parse_args(ParseState *p, StringView name,
-        const Params *params, GenericVec *args) {
+        const Params *params, Args *args) {
     int num_args = 0;
     bool first = true, named = false;
     Loc open_paren = p->current_tok.loc, loc = open_paren;
@@ -115,7 +116,7 @@ static Loc parse_args(ParseState *p, StringView name,
 FunCall parse_call(ParseState *p, ExprData *data) {
     Loc loc = p->current_tok.loc;
     const Params *params = NULL;
-    FunCall call = { .sym = NO_SYMBOL, .args = ast_vec_new(&p->ast) };
+    FunCall call = { .sym = NO_SYMBOL, .args = ast_args_new(&p->ast) };
 
     CategoriaSym cat;
     StringView name = p->current_tok.as.texto;
@@ -127,7 +128,7 @@ FunCall parse_call(ParseState *p, ExprData *data) {
     } else {
         call.sym = sym;
         params = env_get_func_params(&p->env, call.sym);
-        generic_vec_resize(call.args, params->count);
+        args_resize(call.args, params->count);
         if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
     }
 

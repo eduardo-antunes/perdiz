@@ -1,16 +1,17 @@
 #include "parser.h"
 #include "tokens.h"
 #include "generic_vec.h"
-#include "sym/env.h"
 
+#include "sym/env.h"
 #include "ast/stmt.h"
 #include "diag/core.h"
 
 static Stmt *local_stmt(ParseState *p, bool *retorne) {
     if(*retorne)
-        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_hint,
-                "uma instrução após um retorno nunca executa",
-                "Ela pode ser removida sem nenhum prejuízo");
+        // Essa é uma lição aprendida da linguagem lua
+        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_error,
+                "instruções após um retorno não são permitidas",
+                "Mesmo que fossem, não teriam nenhum efeito");
     Stmt *stmt;
     switch(p->current_tok.tipo) {
         case TOK_seja       : stmt = parse_seja(p);          break;

@@ -21,9 +21,11 @@ static void func_call_print(FunCall func_call, int n) {
     printf(COLOR_ast "chama-função " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, func_call.sym);
 
-    GenericVec *args = func_call.args;
-    for(size_t i = 0; i < args->count; ++i)
-        expr_print(args->contents[i], n + 1);
+    Args *args = func_call.args;
+    for(size_t i = 0; i < args->count; ++i) {
+        if(args->contents[i].ref) lval_print(args->contents[i].as.ref, n + 1);
+        else expr_print(args->contents[i].as.val, n + 1);
+    }
 }
 
 // -----------------------------------------------------------------------------

@@ -10,6 +10,7 @@
 #include "generic_vec.h"
 #include "string/view.h"
 
+#include "ast/args.h"
 #include "ast/lval.h"
 
 #define LIST_OF_EXPRS \
@@ -43,7 +44,7 @@ typedef struct {
 
 typedef struct {
     SymbolId sym;
-    GenericVec *args; // expressões (por valor) ou lvals (por referência)
+    Args *args;
 } FunCall;
 
 typedef struct expr {

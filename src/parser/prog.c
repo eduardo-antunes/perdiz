@@ -9,6 +9,7 @@
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
+        case TOK_seja   : stmt = parse_seja(p); break;
         case TOK_funcao : stmt = parse_func_decl(p); break;
         case TOK_open_curly:
             // Um bloco solto no código é um erro, mas, em termos sintáticos,
