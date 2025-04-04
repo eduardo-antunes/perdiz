@@ -5,6 +5,7 @@
 // permitem dar uma descrição detalhada do que ocorreu ao usuário
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "loc.h"
 #include "sym/core.h"
@@ -36,6 +37,7 @@ typedef enum {
                             \
     X(undefined_ref)        \
     X(redeclaration)        \
+    X(out_of_bounds)        \
     X(not_func)             \
     X(wrong_arg_count)      \
     X(wrong_return)         \
@@ -89,6 +91,8 @@ typedef struct diag {
             StringView name;
             CategoriaSym cat;
         } sym_err;
+        int64_t out_of_bounds;
+
         struct {
             StringView name;
             int expected, obtained;
@@ -144,6 +148,8 @@ void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
 
 void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
+
+void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam);
 
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);

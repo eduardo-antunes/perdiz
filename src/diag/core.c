@@ -79,6 +79,11 @@ void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
     d->as.sym_err.cat = categoria;
 }
 
+void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_out_of_bounds);
+    d->as.out_of_bounds = tam;
+}
+
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_not_func);

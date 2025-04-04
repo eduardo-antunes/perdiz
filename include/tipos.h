@@ -62,6 +62,9 @@ bool tipo_contains_s(TipoSimples tipo, Tipo sub);
 // Note que recv deve conter src (isso deve ser verificado antes)
 void tipo_vetor_cpy(Tipo *recv, Tipo src);
 
+// Fornece o tamanho de um vetor
+int64_t tipo_vetor_tam(Tipo tipo);
+
 // Obtém o tipo interno de outro, aplicável a vetores e textos
 Tipo tipo_interno(Tipo tipo);
 

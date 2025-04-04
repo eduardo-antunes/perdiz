@@ -56,10 +56,13 @@ static Loc named_arg(ParseState *p, StringView name,
         const Params *params, Args *args, bool ok) {
     Loc loc = p->current_tok.loc;
     StringView param_name = p->current_tok.as.texto;
-    int pos = params_get_pos(params, param_name);
-    if(pos < 0) diag_no_such_arg(p->diagnostics, p->current_tok.loc,
-            name, param_name);
 
+    int pos = -1;
+    if(params != NULL) {
+        pos = params_get_pos(params, param_name);
+        if(pos < 0) diag_no_such_arg(p->diagnostics, p->current_tok.loc,
+                name, param_name);
+    }
     parse_advance_tok(p); // consome identificador
     loc_extend(&loc, p->current_tok.loc);
     parse_advance_tok(p); // consome ':'
@@ -107,7 +110,7 @@ static Loc parse_args(ParseState *p, StringView name,
         loc_extend(&loc, p->current_tok.loc);
         parse_advance_tok(p); // consome ')'
     }
-    if(num_args != params->count)
+    if(params != NULL && num_args != params->count)
         diag_wrong_arg_count(p->diagnostics, loc, name,
                 num_args, params->count);
     return loc;

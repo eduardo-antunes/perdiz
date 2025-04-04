@@ -94,6 +94,10 @@ void diag_redeclaration_print(const Diagnostic *d) {
             SV_ARG(d->as.sym_err.name));
 }
 
+void diag_out_of_bounds_print(const Diagnostic *d) {
+    eprintf("índice negativo ou fora dos limites do tamanho do vetor");
+}
+
 void diag_not_func_print(const Diagnostic *d) {
     eprintf("%s " SV_FMT " não pode ser chamada como função",
             categoria_sym_text[d->as.sym_err.cat],

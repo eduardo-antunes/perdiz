@@ -1,3 +1,5 @@
+#include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #include "tipos.h"
@@ -33,6 +35,25 @@ void diag_unexpected_tok_msg_suggest(const Diagnostic *d) {
 }
 
 // -----------------------------------------------------------------------------
+
+void diag_out_of_bounds_suggest(const Diagnostic *d) {
+    int64_t tam = d->as.out_of_bounds;
+    assert(tam >= 0 && "[!] Diagnóstico out of bounds inválido");
+    if(tam == 0) {
+        // Essa situação não faz o menor sentido (quem criaria um vetor de
+        // tamanho 0?), mas é tecnicamente possível
+        eprintf("Impossível acessar elementos em um vetor de tamanho 0");
+        return;
+    }
+    if(tam == 1) {
+        // Outra situação curiosa
+        eprintf("O vetor tem tamanho 1. Esperava índice igual a 0");
+        return;
+    }
+    eprintf("O vetor tem tamanho %" PRId64
+            ", esperava índice entre 0 e %" PRId64,
+            tam, tam - 1);
+}
 
 void diag_wrong_arg_count_suggest(const Diagnostic *d) {
     int n = d->as.wrong_arg_count.expected;

@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "loc.h"
 #include "sym/core.h"
@@ -64,6 +65,13 @@ Lval *parse_lval(ParseState *p, ExprData *data) {
                     "um vetor qualquer");
         else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
             diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
+        // Se a expressão é constante, é possível checar se o índice está dentro
+        // do permitido
+        else if(index_dat.is_const) {
+            int64_t tam = tipo_vetor_tam(data->tipo);
+            if(index->as.inteiro < 0 || (tam >= 0 && index->as.inteiro >= tam))
+                diag_out_of_bounds(p->diagnostics, index_dat.loc, tam);
+        }
 
         // Calculando a localização a partir dos componentes
         loc_extend(&data->loc, open_square);

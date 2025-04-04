@@ -90,6 +90,17 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
     }
 }
 
+int64_t tipo_vetor_tam(Tipo tipo) {
+    switch(tipo.cat) {
+        case CAT_vetor:
+            return tipo.as.vetor->tam;
+        case CAT_vs:
+            return tipo.as.vs.tam;
+        default:
+            return -1; // indefinido
+    }
+}
+
 Tipo tipo_interno(Tipo t) {
     switch(t.cat) {
         case CAT_simples:

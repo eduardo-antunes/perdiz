@@ -1,17 +1,18 @@
-#include "sym/env.h"
 #include "tipos.h"
 #include "parser.h"
 #include "tokens.h"
+
+#include "sym/env.h"
 #include "generic_vec.h"
 
 #include "ast/core.h"
 #include "ast/stmt.h"
 
-#include "diag/core.h"
 #include "valor.h"
+#include "diag/core.h"
 
 // Processa uma única declaração na forma <identificador> [tipo] = <valor>
-static Stmt *seja_decl(ParseState *p) {
+static Stmt *seja_decl(ParseState *p, bool allow_var) {
     bool is_const;
     switch(p->current_tok.tipo) {
         case TOK_ident: is_const = false; break;
@@ -22,6 +23,11 @@ static Stmt *seja_decl(ParseState *p) {
             p->panic = true;
             return NULL;
     }
+    if(!is_const && !allow_var)
+        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
+                "variáveis globais são uma péssima prática",
+                "Prefira declarar somente constantes globais");
+
     StringView name = p->current_tok.as.texto;
     SymbolId sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
@@ -65,9 +71,9 @@ static Stmt *seja_decl(ParseState *p) {
     return stmt_seja_new(&p->ast, sym, expr);
 }
 
-Stmt *parse_seja(ParseState *p) {
+Stmt *parse_seja(ParseState *p, bool allow_var) {
     parse_advance_tok(p); // consome 'seja'
-    Stmt *declara = seja_decl(p);
+    Stmt *declara = seja_decl(p, allow_var);
     if(declara == NULL || !parse_advance_if(p, TOK_comma))
         return declara; // declaração seja simples
 
@@ -75,7 +81,7 @@ Stmt *parse_seja(ParseState *p) {
     GenericVec *decls = ast_vec_new(&p->ast);
     generic_vec_push(decls, declara);
     do {
-        declara = seja_decl(p);
+        declara = seja_decl(p, allow_var);
         if(declara == NULL) return NULL;
         generic_vec_push(decls, declara);
     } while(parse_advance_if(p, TOK_comma));
