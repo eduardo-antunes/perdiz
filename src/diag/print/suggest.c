@@ -10,8 +10,6 @@ void diag_message_s_suggest(const Diagnostic *d) {
     eprintf("%s", d->as.message_s.suggest);
 }
 
-// -----------------------------------------------------------------------------
-
 void diag_unexpected_tok_suggest(const Diagnostic *d) {
     eprintf("Em vez disso, esperava ");
     token_eprint(d->as.unexpected_tok.expected);
@@ -32,6 +30,10 @@ void diag_unexpected_tok_var_suggest(const Diagnostic *d) {
 void diag_unexpected_tok_msg_suggest(const Diagnostic *d) {
     eprintf("Em vez disso, esperava %s",
             d->as.unexpected_tok_msg.expected_msg);
+}
+
+void diag_should_not_be_const_suggest(const Diagnostic *d) {
+    eprintf("Use pelo menos uma letra minúscula em nomes de %s", d->as.message);
 }
 
 // -----------------------------------------------------------------------------

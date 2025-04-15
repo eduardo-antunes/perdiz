@@ -15,8 +15,8 @@ void parse_single_field(ParseState *p, Fields *fs) {
         case TOK_ident:
             break;
         case TOK_const:
-            parse_const_err(p,
-                    "Use pelo menos uma letra minúscula em nomes de campos");
+            diag_should_not_be_const(p->diagnostics,
+                    p->current_tok.loc, "campo de estrutura");
             break;
         default:
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
@@ -59,8 +59,8 @@ Stmt *parse_estrutura(ParseState *p) {
         case TOK_ident:
             break;
         case TOK_const:
-            parse_const_err(p,
-                    "Use pelo menos uma letra minúscula em nomes de estruturas");
+            diag_should_not_be_const(p->diagnostics,
+                    p->current_tok.loc, "estrutura");
             break;
         default:
             if(!p->panic) diag_unexpected_tok(p->diagnostics,

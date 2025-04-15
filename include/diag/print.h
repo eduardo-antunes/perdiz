@@ -10,6 +10,7 @@
 // Tipos de diagnósticos que possuem sugestão (mensagem secundária)
 #define LIST_OF_DIAGS_S    \
     X(message_s)           \
+    X(should_not_be_const) \
     X(unexpected_tok)      \
     X(unexpected_tok_var)  \
     X(unexpected_tok_msg)  \

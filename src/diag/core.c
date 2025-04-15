@@ -19,8 +19,6 @@ void diag_message_s(DiagVec *vec, Loc loc, Severity sev,
     d->as.message_s.suggest = suggest;
 }
 
-// -----------------------------------------------------------------------------
-
 void diag_utf8_error(DiagVec *vec, Loc loc, utf8_err error_code) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_utf8_error);
     d->as.utf8_error = error_code;
@@ -34,6 +32,11 @@ void diag_unrecognized(DiagVec *vec, Loc loc, ch32 unrecognized) {
 void diag_invalid_escape(DiagVec *vec, Loc loc, ch32 escape_ch) {
     Diagnostic *d = diag_push(vec, loc, SEV_warning, DIAG_invalid_escape);
     d->as.unrecognized = escape_ch;
+}
+
+void diag_should_not_be_const(DiagVec *vec, Loc loc, const char *message) {
+    Diagnostic *d = diag_push(vec, loc, SEV_warning, DIAG_should_not_be_const);
+    d->as.message = message;
 }
 
 // -----------------------------------------------------------------------------
@@ -64,6 +67,22 @@ void diag_unexpected_tok_msg(DiagVec *vec, Token obtained,
 
 // -----------------------------------------------------------------------------
 
+void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type);
+    d->as.unexpected_type.expected = expected;
+    d->as.unexpected_type.obtained = obtained.tipo;
+}
+
+void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
+    const char *expected_msg) {
+    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
+            DIAG_unexpected_type_msg);
+    d->as.unexpected_type_msg.expected_msg = expected_msg;
+    d->as.unexpected_type_msg.obtained = obtained.tipo;
+}
+
+// -----------------------------------------------------------------------------
 
 void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria) {
@@ -83,6 +102,8 @@ void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_out_of_bounds);
     d->as.out_of_bounds = tam;
 }
+
+// -----------------------------------------------------------------------------
 
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria) {
@@ -112,19 +133,4 @@ void diag_no_such_arg(DiagVec *vec, Loc loc, StringView func_name,
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_no_such_arg);
     d->as.no_such_arg.func_name = func_name;
     d->as.no_such_arg.param_name = param_name;
-}
-
-void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected) {
-    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
-            DIAG_unexpected_type);
-    d->as.unexpected_type.expected = expected;
-    d->as.unexpected_type.obtained = obtained.tipo;
-}
-
-void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
-    const char *expected_msg) {
-    Diagnostic *d = diag_push(vec, obtained.loc, SEV_error,
-            DIAG_unexpected_type_msg);
-    d->as.unexpected_type_msg.expected_msg = expected_msg;
-    d->as.unexpected_type_msg.obtained = obtained.tipo;
 }

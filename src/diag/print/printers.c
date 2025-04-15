@@ -34,6 +34,10 @@ void diag_invalid_escape_print(const Diagnostic *d) {
     eprintf("sequência de escape '\\%s' é inválida", enc);
 }
 
+void diag_should_not_be_const_print(const Diagnostic *d) {
+    eprintf("identificadores em maiúsculas são reservados para constantes");
+}
+
 // -----------------------------------------------------------------------------
 
 void token_eprint(TipoToken tok) {
@@ -74,6 +78,16 @@ void diag_unexpected_tok_msg_print(const Diagnostic *d) {
     eprintf(" nessa posição");
 }
 
+void diag_unexpected_type_print(const Diagnostic *d) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    tipo_print(stderr, d->as.unexpected_type.obtained);
+}
+
+void diag_unexpected_type_msg_print(const Diagnostic *d) {
+    eprintf("não esperava encontrar um valor do tipo ");
+    tipo_print(stderr, d->as.unexpected_type_msg.obtained);
+}
+
 // -----------------------------------------------------------------------------
 
 static const char *categoria_sym_text[] = {
@@ -97,6 +111,8 @@ void diag_redeclaration_print(const Diagnostic *d) {
 void diag_out_of_bounds_print(const Diagnostic *d) {
     eprintf("índice negativo ou fora dos limites do tamanho do vetor");
 }
+
+// -----------------------------------------------------------------------------
 
 void diag_not_func_print(const Diagnostic *d) {
     eprintf("%s " SV_FMT " não pode ser chamada como função",
@@ -127,14 +143,4 @@ void diag_no_such_arg_print(const Diagnostic *d) {
             " não possui nenhum parâmetro chamado " SV_FMT,
             SV_ARG(d->as.no_such_arg.func_name),
             SV_ARG(d->as.no_such_arg.param_name));
-}
-
-void diag_unexpected_type_print(const Diagnostic *d) {
-    eprintf("não esperava encontrar um valor do tipo ");
-    tipo_print(stderr, d->as.unexpected_type.obtained);
-}
-
-void diag_unexpected_type_msg_print(const Diagnostic *d) {
-    eprintf("não esperava encontrar um valor do tipo ");
-    tipo_print(stderr, d->as.unexpected_type_msg.obtained);
 }

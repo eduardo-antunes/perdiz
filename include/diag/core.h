@@ -30,21 +30,23 @@ typedef enum {
     X(utf8_error)           \
     X(unrecognized)         \
     X(invalid_escape)       \
+    X(should_not_be_const)  \
                             \
     X(unexpected_tok)       \
     X(unexpected_tok_var)   \
     X(unexpected_tok_msg)   \
                             \
+    X(unexpected_type)      \
+    X(unexpected_type_msg)  \
+                            \
     X(undefined_ref)        \
     X(redeclaration)        \
     X(out_of_bounds)        \
+                            \
     X(not_func)             \
     X(wrong_arg_count)      \
     X(wrong_return)         \
-    X(no_such_arg)          \
-                            \
-    X(unexpected_type)      \
-    X(unexpected_type_msg)
+    X(no_such_arg)
 
 typedef enum {
 # define X(name) DIAG_##name,
@@ -124,6 +126,10 @@ void diag_unrecognized(DiagVec *vec, Loc loc, ch32 unrecognized);
 
 void diag_invalid_escape(DiagVec *vec, Loc loc, ch32 escape_ch);
 
+void diag_should_not_be_const(DiagVec *vec, Loc loc, const char *message);
+
+// -----------------------------------------------------------------------------
+
 void diag_unexpected_tok(DiagVec *vec, Token obtained, TipoToken expected);
 
 void diag_unexpected_tok_var(DiagVec *vec, Token obtained,
@@ -131,6 +137,8 @@ void diag_unexpected_tok_var(DiagVec *vec, Token obtained,
 
 void diag_unexpected_tok_msg(DiagVec *vec, Token obtained,
     const char *expected_msg);
+
+// -----------------------------------------------------------------------------
 
 void diag_unexpected_type(DiagVec *vec, ExprData obtained, Tipo expected);
 
@@ -143,6 +151,8 @@ void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
 #define diag_unexpected_type_num(vec, obtained) \
     diag_unexpected_type_msg(vec, obtained, "um valor do tipo inteiro ou real")
 
+// -----------------------------------------------------------------------------
+
 void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
 
@@ -150,6 +160,8 @@ void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
 
 void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam);
+
+// -----------------------------------------------------------------------------
 
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);

@@ -13,19 +13,14 @@
 
 #include "diag/core.h"
 
-void parse_const_err(ParseState *p, const char *suggestion) {
-    diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
-            "identificadores em maiúsculas são reservados para constantes",
-            suggestion);
-}
-
 // Processa um único parâmetro e adiciona-o à lista
 static void single_parameter(ParseState *p, Params *params) {
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
         case TOK_const:
-            parse_const_err(p, "Use pelo menos uma letra minúscula em nomes de parâmetro");
+            diag_should_not_be_const(p->diagnostics,
+                    p->current_tok.loc, "parâmetro");
             break;
         default:
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
@@ -80,7 +75,8 @@ Stmt *parse_func_decl(ParseState *p) {
         case TOK_ident:
             break;
         case TOK_const:
-            parse_const_err(p, "Use pelo menos uma letra minúscula em nomes de função");
+            diag_should_not_be_const(p->diagnostics,
+                    p->current_tok.loc, "função");
             break;
         default:
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
