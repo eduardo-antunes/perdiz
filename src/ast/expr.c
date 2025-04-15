@@ -47,15 +47,15 @@ void expr_arena_free(ExprArena *a) {
     expr_arena_init(a);
 }
 
-#define EXPR_INITIAL_CAP   32
-#define EXPR_GROWTH_FACTOR 2
+#define INITIAL_CAP   32
+#define GROWTH_FACTOR 2
 
 static Expr *expr_new(ExprArena *a, TipoExpr tipo) {
     // Verificamos se há memória suficiente para a nova alocação. Caso não
     // haja, alocamos uma nova região ao final da lista encadeada
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
-        size_t new_cap = (a->total_capacity == 0) ? EXPR_INITIAL_CAP
-            : (EXPR_GROWTH_FACTOR - 1) * a->total_capacity;
+        size_t new_cap = (a->total_capacity == 0) ? INITIAL_CAP
+            : (GROWTH_FACTOR - 1) * a->total_capacity;
         ExprRegion *r = expr_region_new(new_cap);
 
         if(a->last != NULL) {
@@ -70,8 +70,8 @@ static Expr *expr_new(ExprArena *a, TipoExpr tipo) {
     return e;
 }
 
-#undef EXPR_INITIAL_CAP
-#undef EXPR_GROWTH_FACTOR
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
 
 static void expr_arena_pop(ExprArena *a) {
     if(a->last != NULL && a->last->count > 0)

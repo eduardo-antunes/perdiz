@@ -6,6 +6,7 @@
 
 #include <stddef.h>
 
+#include "fields.h"
 #include "tipos.h"
 #include "valor.h"
 #include "string/view.h"
@@ -48,6 +49,8 @@ SymbolId env_push_var(Env *env, StringView name, Tipo tipo);
 SymbolId env_push_const(Env *env, StringView name, Tipo tipo, Valor val);
 
 SymbolId env_push_func(Env *env, StringView name);
+
+SymbolId env_push_tipo(Env *env, StringView name, Tipo tipo);
 
 StringView env_get_name(const Env *env, SymbolId sym);
 

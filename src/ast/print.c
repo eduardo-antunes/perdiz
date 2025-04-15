@@ -209,6 +209,11 @@ static void stmt_func_call_print(const Stmt *stmt, int n) {
     func_call_print(stmt->as.func_call, n);
 }
 
+static void stmt_estrutura_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "declara-estrutura " COLOR_reset "$" SYM_FMT "\n",
+            stmt->as.estrutura);
+}
+
 // -----------------------------------------------------------------------------
 
 static const ExprPrinter expr_tipo_print[NUM_EXPR] = {

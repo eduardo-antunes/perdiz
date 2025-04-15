@@ -52,15 +52,13 @@ static Tipo vetor_new(VetorArena *a, Tipo interno, int64_t tam) {
         // espaço. Alocamos uma nova região para aumentar a capacidade
         size_t cap = (a->total_capacity == 0) ? INITIAL_CAP
             : (GROWTH_FACTOR - 1) * a->total_capacity;
-        TipoVetorRegion *region = vetor_region_new(cap);
+        TipoVetorRegion *r = vetor_region_new(cap);
 
         // Adicionamos a nova região ao final da lista
-        if(a->last == NULL) {
-            a->first = a->last = region; // lista vazia
-        } else {
-            a->last->next = region;
-            a->last = region;
-        }
+        if(a->last != NULL) {
+            a->last->next = r;
+            a->last = r;
+        } else a->first = a->last = r;
         a->total_capacity += cap; // capacidade total aumentou
     }
     TipoVetor *t = &a->last->contents[a->last->count++];
@@ -126,12 +124,10 @@ static Tipo estrutura_new(EstruturaArena *a, StringView name) {
         TipoEstruturaRegion *region = estrutura_region_new(cap);
 
         // Adicionamos a nova região ao final da lista
-        if(a->last == NULL) {
-            a->first = a->last = region; // lista vazia
-        } else {
+        if(a->last != NULL) {
             a->last->next = region;
             a->last = region;
-        }
+        } else a->first = a->last = region;
         a->total_capacity += cap; // capacidade total aumentou
     }
     TipoEstrutura *t = &a->last->contents[a->last->count++];

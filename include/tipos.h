@@ -78,6 +78,9 @@ int64_t tipo_vetor_tam(Tipo tipo);
 // Obtém o tipo interno de outro, aplicável a vetores e textos
 Tipo tipo_interno(Tipo tipo);
 
+// Obtém uma referência aos campos de uma estrutura
+Fields *tipo_estrutura_fields(Tipo tipo);
+
 // Imprime um tipo como é escrito pelo usuário
 void tipo_print(FILE *out, Tipo tipo);
 

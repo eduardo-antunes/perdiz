@@ -17,6 +17,7 @@ typedef enum {
     SYM_var,
     SYM_const,
     SYM_func,
+    SYM_tipo,
 } CategoriaSym;
 
 typedef struct {
@@ -37,6 +38,9 @@ SymbolId st_push_const(SymTable *st, StringView name, Tipo tipo, Valor val);
 
 // Insere uma nova função (com retorno e parâmetros vazios) na tabela
 SymbolId st_push_func(SymTable *st, StringView name);
+
+// Insere uma nova declaração de tipo na tabela
+SymbolId st_push_tipo(SymTable *st, StringView name, Tipo tipo);
 
 // Retorna a categoria do símbolo
 CategoriaSym st_get_categoria(const SymTable *st, SymbolId id);

@@ -16,4 +16,8 @@ typedef struct {
 void fields_init(Fields *fs);
 void fields_free(Fields *fs);
 
+// Adiciona novo campo com nome e tipo
 void fields_push(Fields *fs, StringView name, Tipo tipo);
+
+// Imprime os campos
+void fields_print(const Fields *fs);

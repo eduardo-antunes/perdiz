@@ -12,6 +12,7 @@ sources_parser = files(
   'stmt/seja.c'        ,
   'stmt/blocks.c'      ,
   'stmt/func_decl.c'   ,
+  'stmt/estrutura.c'   ,
   'stmt/conditionals.c',
   'stmt/loops.c'       ,
 )

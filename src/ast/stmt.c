@@ -175,3 +175,9 @@ Stmt *stmt_func_call_new(Ast *ast, FunCall funcall) {
     s->as.func_call = funcall;
     return s;
 }
+
+Stmt *stmt_estrutura_new(Ast *ast, SymbolId sym) {
+    Stmt *s = stmt_new(&ast->statements, STMT_estrutura);
+    s->as.estrutura = sym;
+    return s;
+}

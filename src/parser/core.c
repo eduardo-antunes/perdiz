@@ -5,9 +5,9 @@
 #include "sym/core.h"
 #include "diag/core.h"
 
+#include "tipos.h"
 #include "tokens.h"
 #include "ast/core.h"
-#include "tipos.h"
 
 void parse_init(ParseState *p, StringRepo *str, DiagVec *diags) {
     p->strings = str;

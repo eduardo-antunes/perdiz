@@ -63,7 +63,7 @@ int params_get_pos(const Params *params, StringView name) {
 }
 
 void params_print(const Params *params) {
-    for(size_t i = 0; i < params->count; ++i) {
+    for(int i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");
         printf(SV_FMT " ", SV_ARG(params->contents[i].name));
         if(params->contents[i].ref) printf("&");

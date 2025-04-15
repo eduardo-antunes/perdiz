@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <inttypes.h>
 
+#include "fields.h"
 #include "tipos.h"
 #include "string/view.h"
 #include "string/repo.h"
@@ -122,6 +123,11 @@ Tipo tipo_interno(Tipo t) {
     __builtin_unreachable();
 }
 
+Fields *tipo_estrutura_fields(Tipo tipo) {
+    if(tipo.cat != CAT_estrut) return NULL;
+    return &tipo.as.estrutura->fields;
+}
+
 void tipo_print(FILE *out, Tipo t) {
     switch(t.cat) {
         case CAT_simples:
@@ -139,6 +145,12 @@ void tipo_print(FILE *out, Tipo t) {
             break;
         case CAT_estrut:
             fprintf(out, SV_FMT, SV_ARG(t.as.estrutura->name));
+
+            // TEMP --
+            fprintf(out, " {");
+            fields_print(&t.as.estrutura->fields);
+            fprintf(out, "}");
+            // -------
             break;
     }
 }

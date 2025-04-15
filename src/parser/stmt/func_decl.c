@@ -13,8 +13,7 @@
 
 #include "diag/core.h"
 
-// Acusa um erro de uso inadequado de constante no token atual
-static void const_err(ParseState *p, const char *suggestion) {
+void parse_const_err(ParseState *p, const char *suggestion) {
     diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
             "identificadores em maiúsculas são reservados para constantes",
             suggestion);
@@ -26,10 +25,11 @@ static void single_parameter(ParseState *p, Params *params) {
         case TOK_ident:
             break;
         case TOK_const:
-            const_err(p, "Use pelo menos uma letra minúscula em nomes de parâmetro");
+            parse_const_err(p, "Use pelo menos uma letra minúscula em nomes de parâmetro");
             break;
         default:
-            diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_ident);
+            if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                    p->current_tok, TOK_ident);
             p->panic = true;
             return;
     }
@@ -63,7 +63,8 @@ static void parse_params(ParseState *p, Params *params) {
             && p->current_tok.tipo != TOK_end) {
         if(!first) {
             if(p->current_tok.tipo != TOK_comma) {
-                diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_comma);
+                if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                        p->current_tok, TOK_comma);
                 p->panic = true;
                 return;
             }
@@ -79,10 +80,11 @@ Stmt *parse_func_decl(ParseState *p) {
         case TOK_ident:
             break;
         case TOK_const:
-            const_err(p, "Use pelo menos uma letra minúscula em nomes de função");
+            parse_const_err(p, "Use pelo menos uma letra minúscula em nomes de função");
             break;
         default:
-            diag_unexpected_tok(p->diagnostics, p->current_tok, TOK_ident);
+            if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                    p->current_tok, TOK_ident);
             p->panic = true;
             return NULL;
     }

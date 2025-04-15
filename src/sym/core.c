@@ -69,6 +69,10 @@ SymbolId st_push_func(SymTable *st, StringView name) {
     return id;
 }
 
+SymbolId st_push_tipo(SymTable *st, StringView name, Tipo tipo) {
+    return st_push(st, SYM_tipo, name, tipo);
+}
+
 CategoriaSym st_get_categoria(const SymTable *st, SymbolId id) {
     if(id < 0 || id >= st->count) return SYM_var; // erro
     return st->contents[id].cat;
@@ -90,6 +94,8 @@ void st_print(const SymTable *st) {
                 printf(") ");
                 tipo_print(stdout, s->tipo);
                 break;
+            case SYM_tipo:
+                tipo_print(stdout, s->tipo); // TEMP
         }
         printf("\n");
     }

@@ -97,6 +97,12 @@ SymbolId env_push_func(Env *env, StringView name) {
     return id;
 }
 
+SymbolId env_push_tipo(Env *env, StringView name, Tipo tipo) {
+    SymbolId id = env_push(env, name);
+    st_push_tipo(&env->table, name, tipo);
+    return id;
+}
+
 StringView env_get_name(const Env *env, SymbolId sym) {
     return st_get_name(&env->table, sym);
 }

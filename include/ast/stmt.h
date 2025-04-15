@@ -25,7 +25,8 @@
     X(proximo)             \
     X(retorne)             \
     X(func_decl)           \
-    X(func_call)
+    X(func_call)           \
+    X(estrutura)
 
 typedef enum {
 # define X(name) STMT_##name,
@@ -95,6 +96,8 @@ typedef struct stmt {
 
         FunCall func_call;
 
+        SymbolId estrutura;
+
     } as;
     TipoStmt tipo; // etiqueta de tipo
 } Stmt;
@@ -148,3 +151,5 @@ Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno);
 Stmt *stmt_func_decl_new(Ast *ast, SymbolId sym, Stmt *body);
 
 Stmt *stmt_func_call_new(Ast *ast, FunCall funcall);
+
+Stmt *stmt_estrutura_new(Ast *ast, SymbolId sym);

@@ -59,6 +59,9 @@ bool parse_advance_if(ParseState *p, TipoToken tok);
 // retornando falso e reportando um erro caso não seja
 bool parse_advance_expect(ParseState *p, TipoToken tok);
 
+// Acusa um erro de uso inadequado de constante no token atual
+void parse_const_err(ParseState *p, const char *suggestion);
+
 // -----------------------------------------------------------------------------
 
 // Processa uma declaração seja, de variável ou constante
@@ -87,6 +90,9 @@ Stmt *parse_proximo(ParseState *p);
 
 // Processa um retorno de função
 Stmt *parse_retorne(ParseState *p);
+
+// Processa uma declaração de estrutura
+Stmt *parse_estrutura(ParseState *p);
 
 // -----------------------------------------------------------------------------
 

@@ -2,8 +2,9 @@
 #include "fields.h"
 #include "memory.h"
 
-#include "string/view.h"
+#include <stdio.h>
 #include <stddef.h>
+#include "string/view.h"
 
 typedef struct field_bind {
     StringView name;
@@ -35,3 +36,11 @@ void fields_push(Fields *fs, StringView name, Tipo tipo) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+void fields_print(const Fields *fs) {
+    for(size_t i = 0; i < fs->count; ++i) {
+        if(i != 0) printf(", ");
+        printf(SV_FMT " ", SV_ARG(fs->contents[i].name));
+        tipo_print(stdout, fs->contents[i].tipo);
+    }
+}
