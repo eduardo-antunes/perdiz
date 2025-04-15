@@ -104,6 +104,7 @@ void string_repo_init(StringRepo *sr) {
 
 void string_repo_free(StringRepo *sr) {
     string_arena_free(&sr->arena);
+    hashed_arr_free(sr->contents);
     string_repo_init(sr);
 }
 
