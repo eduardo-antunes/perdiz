@@ -4,13 +4,15 @@
 
 #include "fields.h"
 #include "diag/core.h"
+
+#include "string/vec.h"
 #include "string/view.h"
 
 #include "ast/stmt.h"
 #include "sym/core.h"
 
-// Processa um único campo
-void parse_single_field(ParseState *p, Fields *fs) {
+// Processa um nome só
+StringView get_name(ParseState *p, bool *ok) {
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
@@ -22,10 +24,31 @@ void parse_single_field(ParseState *p, Fields *fs) {
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
                     p->current_tok, TOK_ident);
             p->panic = true;
-            return;
+            if(ok != NULL) *ok = false;
+            return sv_init(NULL, 0);
     }
     StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
+    return name;
+}
+
+// Processa uma declaração de campo
+void field_decl(ParseState *p, Fields *fs) {
+    bool ok = true, many = false;
+    StringView name = get_name(p, &ok);
+    if(!ok) return; // erro
+
+    // Podem haver múltiplos nomes com o mesmo tipo em uma declaração
+    StringVec names;
+    string_vec_init(&names);
+    if(parse_advance_if(p, TOK_comma)) {
+        many = true;
+        do {
+            StringView name = get_name(p, &ok);
+            if(!ok) return; // erro
+            string_vec_push(&names, name);
+        } while(parse_advance_if(p, TOK_comma));
+    }
 
     TipoAnota anota;
     Tipo tipo = parse_tipo(p, &anota);
@@ -33,23 +56,20 @@ void parse_single_field(ParseState *p, Fields *fs) {
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo completa");
     fields_push(fs, name, tipo);
+    if(!many) return; // não há mais campos
+    for(size_t i = 0; i < names.count; ++i)
+        fields_push(fs, names.contents[i], tipo);
+    string_vec_free(&names);
 }
 
 // Processa os campos da estrutura
 void parse_fields(ParseState *p, Fields *fs) {
-    bool first = true;
     while(p->current_tok.tipo != TOK_close_curly
             && p->current_tok.tipo != TOK_end) {
-        // Todo campo após o primeiro deve ser precedido por vírgula
-        if(!first && !parse_advance_if(p, TOK_comma)) {
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_comma);
-            p->panic = true;
-            return;
-        } else first = false;
-        // Aceita uma vírgula sobressalente ao final
-        if(p->current_tok.tipo == TOK_close_curly) break;
-        parse_single_field(p, fs);
+        field_decl(p, fs);
+        if(p->panic) return; // erro
+        // Vírgula opcional após cada declaração de campo
+        parse_advance_if(p, TOK_comma);
     }
 }
 
@@ -74,7 +94,7 @@ Stmt *parse_estrutura(ParseState *p) {
 
     if(p->current_tok.tipo != TOK_open_curly) {
         if(!p->panic) diag_unexpected_tok(p->diagnostics,
-p->current_tok, TOK_open_curly);
+            p->current_tok, TOK_open_curly);
         p->panic = true;
         return NULL;
     }

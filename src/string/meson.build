@@ -5,4 +5,5 @@ sources_string = files(
   'hash.c' ,
   'arena.c',
   'lines.c',
+  'vec.c'  ,
 )
