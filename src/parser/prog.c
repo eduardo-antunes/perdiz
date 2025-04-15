@@ -16,12 +16,12 @@ static Stmt *global_stmt(ParseState *p) {
             // Um bloco solto no código é um erro, mas, em termos sintáticos,
             // pode perfeitamente ser analisado
             diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
-                    "uma declaração de função");
+                    "uma declaração qualquer");
             stmt = parse_block(p);
             break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
-                    p->current_tok, "uma declaração de função");
+                    p->current_tok, "uma declaração qualquer");
             p->panic = true;
             return NULL;
     }
@@ -32,6 +32,7 @@ static Stmt *global_stmt(ParseState *p) {
 static void global_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
+            case TOK_estrutura:
             case TOK_open_curly:
             case TOK_funcao:
             case TOK_end:

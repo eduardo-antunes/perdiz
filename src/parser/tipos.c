@@ -1,5 +1,8 @@
 #include <stdint.h>
 #include "parser.h"
+#include "string/view.h"
+#include "sym/core.h"
+#include "sym/env.h"
 #include "tokens.h"
 
 #include "tipos.h"
@@ -60,6 +63,17 @@ close_square: parse_advance_tok(p); // consome ']'
         : tipo_vetor_new(&p->tipos, interno, tamanho);
 }
 
+static Tipo estrutura(ParseState *p) {
+    StringView name = p->current_tok.as.texto;
+    parse_advance_tok(p); // consome identificador
+
+    Tipo tipo = TIPO_INVAL;
+    SymbolId sym = env_resolve(&p->env, name);
+    if(env_get_categoria(&p->env, sym) == SYM_tipo)
+        tipo = env_get_tipo(&p->env, sym);
+    return tipo;
+}
+
 Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
     // Anotação é considerada completa até que se prove o contrário
     if(anota != NULL) *anota = ANOTA_completa;
@@ -72,6 +86,8 @@ Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
         case TOK_tipo_texto   : parse_advance_tok(p); return tipo_simples_new(TIPO_texto);
         case TOK_tipo_carac   : parse_advance_tok(p); return tipo_simples_new(TIPO_carac);
 
+        case TOK_ident: return estrutura(p);
+        case TOK_const: return estrutura(p);
         case TOK_open_square: return vetorial(p, anota);
         default:
             // Anotação de tipo foi omitida. Cabe ao invocador decidir se isso é

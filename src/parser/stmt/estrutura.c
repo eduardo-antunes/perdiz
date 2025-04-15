@@ -22,7 +22,7 @@ void parse_single_field(ParseState *p, Fields *fs) {
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
                     p->current_tok, TOK_ident);
             p->panic = true;
-            break;
+            return;
     }
     StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
@@ -47,6 +47,8 @@ void parse_fields(ParseState *p, Fields *fs) {
             p->panic = true;
             return;
         } else first = false;
+        // Aceita uma vírgula sobressalente ao final
+        if(p->current_tok.tipo == TOK_close_curly) break;
         parse_single_field(p, fs);
     }
 }
@@ -64,7 +66,7 @@ Stmt *parse_estrutura(ParseState *p) {
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
                     p->current_tok, TOK_ident);
             p->panic = true;
-            break;
+            return NULL;
     }
     StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
