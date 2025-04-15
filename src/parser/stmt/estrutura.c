@@ -11,8 +11,7 @@
 #include "ast/stmt.h"
 #include "sym/core.h"
 
-// Processa um nome só
-StringView get_name(ParseState *p, bool *ok) {
+StringView get_field_name(ParseState *p, bool *ok) {
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
@@ -21,10 +20,10 @@ StringView get_name(ParseState *p, bool *ok) {
                     p->current_tok.loc, "campo de estrutura");
             break;
         default:
+            *ok = false;
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
                     p->current_tok, TOK_ident);
             p->panic = true;
-            if(ok != NULL) *ok = false;
             return sv_init(NULL, 0);
     }
     StringView name = p->current_tok.as.texto;
@@ -35,7 +34,7 @@ StringView get_name(ParseState *p, bool *ok) {
 // Processa uma declaração de campo
 void field_decl(ParseState *p, Fields *fs) {
     bool ok = true, many = false;
-    StringView name = get_name(p, &ok);
+    StringView name = get_field_name(p, &ok);
     if(!ok) return; // erro
 
     // Podem haver múltiplos nomes com o mesmo tipo em uma declaração
@@ -44,7 +43,7 @@ void field_decl(ParseState *p, Fields *fs) {
     if(parse_advance_if(p, TOK_comma)) {
         many = true;
         do {
-            StringView name = get_name(p, &ok);
+            StringView name = get_field_name(p, &ok);
             if(!ok) return; // erro
             string_vec_push(&names, name);
         } while(parse_advance_if(p, TOK_comma));

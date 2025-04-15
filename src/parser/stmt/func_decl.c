@@ -1,4 +1,5 @@
 #include "loc.h"
+#include "string/vec.h"
 #include "valor.h"
 #include "tipos.h"
 #include "parser.h"
@@ -12,9 +13,9 @@
 #include "string/view.h"
 
 #include "diag/core.h"
+#include <stddef.h>
 
-// Processa um único parâmetro e adiciona-o à lista
-static void single_parameter(ParseState *p, Params *params) {
+StringView get_param_name(ParseState *p, bool *ok) {
     switch(p->current_tok.tipo) {
         case TOK_ident:
             break;
@@ -23,13 +24,34 @@ static void single_parameter(ParseState *p, Params *params) {
                     p->current_tok.loc, "parâmetro");
             break;
         default:
+            *ok = false;
             if(!p->panic) diag_unexpected_tok(p->diagnostics,
                     p->current_tok, TOK_ident);
             p->panic = true;
-            return;
+            return sv_init(NULL, 0);
     }
     StringView name = p->current_tok.as.texto;
     parse_advance_tok(p); // consome identificador
+    return name;
+}
+
+// Processa uma única declaração de parâmetro e adiciona-o à lista
+static void param_decl(ParseState *p, Params *params) {
+    bool ok = true, many = false;
+    StringView name = get_param_name(p, &ok);
+    if(!ok) return; // erro
+
+    // Pode ser que hajam parâmetros de mesmo tipo aqui
+    StringVec names;
+    string_vec_init(&names);
+    if(parse_advance_if(p, TOK_comma)) {
+        many = true;
+        do {
+            StringView name = get_param_name(p, &ok);
+            if(!ok) return; // erro
+            string_vec_push(&names, name);
+        } while(parse_advance_if(p, TOK_comma));
+    }
 
     Loc amper_loc = p->current_tok.loc;
     bool ref = parse_advance_if(p, TOK_ampersand);
@@ -42,11 +64,17 @@ static void single_parameter(ParseState *p, Params *params) {
         diag_message_s(p->diagnostics, amper_loc, SEV_hint,
                 "operador '&' redundante",
                 "Vetores são sempre passados por referência");
-    params_push(params, name, tipo, ref);
 
     // Cada parâmetro é imediatamente declarado como uma variável no escopo da
     // função, para que seu uso dentro do corpo da mesma seja reconhecido
+    params_push(params, name, tipo, ref);
     env_push_var(&p->env, name, tipo);
+    if(!many) return; // sem mais nomes
+
+    for(size_t i = 0; i < names.count; ++i) {
+        params_push(params, names.contents[i], tipo, ref);
+        env_push_var(&p->env, names.contents[i], tipo);
+    }
 }
 
 // Processa uma lista de parâmetros até encontrar um ')', adicionando cada um
@@ -65,7 +93,7 @@ static void parse_params(ParseState *p, Params *params) {
             }
             parse_advance_tok(p); // consome ','
         } else first = false;
-        single_parameter(p, params);
+        param_decl(p, params);
     }
 }
 
