@@ -5,12 +5,18 @@
 // um lvalue pode aparecer à esquerda de uma atribuição. Inclui referências a
 // variáveis, a elementos de um vetor e campos de uma strutura.
 
+#include <stddef.h>
 #include <stdint.h>
+
+#include "fields.h"
 #include "sym/core.h"
 
 typedef struct expr Expr;
 
-#define LIST_OF_LVALS X(symbol) X(arr_position)
+#define LIST_OF_LVALS \
+    X(symbol)         \
+    X(arr_position)   \
+    X(field_access)
 
 typedef enum {
 # define X(name) LVAL_##name,
@@ -26,6 +32,10 @@ typedef struct lval {
             struct lval *arr;
             Expr *index;
         } arr_position;
+        struct {
+            struct lval *estrutura;
+            FieldId field;
+        } field_access;
     } as;
     TipoLval tipo;
 } Lval;
@@ -46,3 +56,5 @@ typedef struct ast Ast;
 Lval *lval_symbol_new(Ast *ast, SymbolId sym);
 
 Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index);
+
+Lval *lval_field_access_new(Ast *ast, Lval *estrutura, FieldId f);

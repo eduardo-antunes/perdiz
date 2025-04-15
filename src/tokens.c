@@ -22,6 +22,7 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_left_arrow   ] = "<-" ,
     [ TOK_right_arrow  ] = "->" ,
     [ TOK_comma        ] = ","  ,
+    [ TOK_dot          ] = "."  ,
     [ TOK_colon        ] = ":"  ,
 
     [ TOK_plus       ] = "+"   ,
@@ -90,6 +91,7 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_right_arrow  ] = "right_arrow"  ,
     [ TOK_semi         ] = "semi"         ,
     [ TOK_comma        ] = "comma"        ,
+    [ TOK_dot          ] = "dot"          ,
     [ TOK_colon        ] = "colon"        ,
 
     [ TOK_plus       ] = "plus"       ,

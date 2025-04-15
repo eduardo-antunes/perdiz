@@ -4,6 +4,8 @@
 
 #include <stdio.h>
 #include <stddef.h>
+
+#include "string/repo.h"
 #include "string/view.h"
 
 typedef struct field_bind {
@@ -36,6 +38,19 @@ void fields_push(Fields *fs, StringView name, Tipo tipo) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+FieldId fields_resolve(const Fields *fs, StringView name) {
+    for(size_t i = 0; i < fs->count; ++i)
+        if(sv_interned_equals(name, fs->contents[i].name))
+            return (FieldId) i;
+    return NO_FIELD;
+
+}
+
+Tipo fields_get_tipo(const Fields *fs, FieldId id) {
+    if(id < 0 || id >= fs->count) return TIPO_INVAL;
+    return fs->contents[id].tipo;
+}
 
 void fields_print(const Fields *fs) {
     for(size_t i = 0; i < fs->count; ++i) {

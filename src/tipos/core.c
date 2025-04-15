@@ -145,12 +145,6 @@ void tipo_print(FILE *out, Tipo t) {
             break;
         case CAT_estrut:
             fprintf(out, SV_FMT, SV_ARG(t.as.estrutura->name));
-
-            // TEMP --
-            fprintf(out, " {");
-            fields_print(&t.as.estrutura->fields);
-            fprintf(out, "}");
-            // -------
             break;
     }
 }

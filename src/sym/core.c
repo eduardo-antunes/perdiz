@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <inttypes.h>
 
+#include "fields.h"
 #include "tipos.h"
 #include "valor.h"
 #include "memory.h"
@@ -95,7 +96,12 @@ void st_print(const SymTable *st) {
                 tipo_print(stdout, s->tipo);
                 break;
             case SYM_tipo:
-                tipo_print(stdout, s->tipo); // TEMP
+                // Assume que é uma estrutura (porque é só o que pode ser
+                // nesse momento, e talvez para sempre)
+                printf("estrutura { ");
+                Fields *fs = tipo_estrutura_fields(s->tipo);
+                fields_print(fs);
+                printf(" }");
         }
         printf("\n");
     }

@@ -2,8 +2,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "fields.h"
 #include "loc.h"
 #include "sym/core.h"
+#include "utils.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
@@ -45,52 +47,93 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     return lval_symbol_new(&p->ast, sym);
 }
 
-Lval *parse_lval(ParseState *p, ExprData *data) {
-    Lval *base = sym_ref(p, data), *ref = base;
+// Processa um acesso a vetor
+static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
+    Loc open_square = p->current_tok.loc;
+    parse_advance_tok(p); // consome '['
 
-    // No momento, a única forma de acesso mais sofisticada que um acesso
-    // simples a uma variável ou constante é a indexação de vetor
-    while(p->current_tok.tipo == TOK_open_square) {
-        Loc open_square = p->current_tok.loc;
-        parse_advance_tok(p); // consome '['
+    ExprData index_dat;
+    Expr *index = parse_expr(p, &index_dat);
+    if(index == NULL) return NULL;
+    // Logicamente, os tipos envolvidos devem ser checados. A coisa sendo
+    // indexada deve ser de um tipo vetorial e o índice deve ser uma
+    // expressão do tipo inteiro
+    if(!tipo_vetor(data->tipo))
+        diag_unexpected_type_msg(p->diagnostics, *data,
+                "um vetor qualquer");
 
-        ExprData index_dat;
-        Expr *index = parse_expr(p, &index_dat);
-        if(index == NULL) return NULL;
-        // Logicamente, os tipos envolvidos devem ser checados. A coisa sendo
-        // indexada deve ser de um tipo vetorial e o índice deve ser uma
-        // expressão do tipo inteiro
-        if(!tipo_vetor(data->tipo))
-            diag_unexpected_type_msg(p->diagnostics, *data,
-                    "um vetor qualquer");
-        else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
-            diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
-        // Se a expressão é constante, é possível checar se o índice está dentro
-        // do permitido
-        else if(index_dat.is_const) {
-            int64_t tam = tipo_vetor_tam(data->tipo);
-            if(index->as.inteiro < 0 || (tam >= 0 && index->as.inteiro >= tam))
-                diag_out_of_bounds(p->diagnostics, index_dat.loc, tam);
-        }
+    else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
+        diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
+    // Se a expressão é constante, é possível checar se o índice está dentro
+    // do permitido
 
-        // Calculando a localização a partir dos componentes
-        loc_extend(&data->loc, open_square);
-        loc_extend(&data->loc, index_dat.loc);
-        if(p->current_tok.tipo != TOK_close_square) {
-            if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
-                    "colchete aberto não foi fechado");
-            p->panic = true;
-            return NULL;
-        } else {
-            loc_extend(&data->loc, p->current_tok.loc);
-            parse_advance_tok(p); // consome ']'
-        }
-
-        // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
-        // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
-        data->is_const = false;
-        data->tipo = tipo_interno(data->tipo);
-        ref = lval_arr_position_new(&p->ast, ref, index);
+    else if(index_dat.is_const) {
+        int64_t tam = tipo_vetor_tam(data->tipo);
+        if(index->as.inteiro < 0 || (tam >= 0 && index->as.inteiro >= tam))
+            diag_out_of_bounds(p->diagnostics, index_dat.loc, tam);
     }
-    return ref;
+
+    // Calculando a localização a partir dos componentes
+    loc_extend(&data->loc, open_square);
+    loc_extend(&data->loc, index_dat.loc);
+    if(p->current_tok.tipo != TOK_close_square) {
+        if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
+                "colchete aberto não foi fechado");
+        p->panic = true;
+        return NULL;
+    } else {
+        loc_extend(&data->loc, p->current_tok.loc);
+        parse_advance_tok(p); // consome ']'
+    }
+
+    // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
+    // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
+    data->is_const = false;
+    data->tipo = tipo_interno(data->tipo);
+    return lval_arr_position_new(&p->ast, base, index);
+}
+
+// Processa um acesso a um campo de estrutura
+static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
+    parse_advance_tok(p); // consome '.'
+
+    if(p->current_tok.tipo != TOK_ident && p->current_tok.tipo != TOK_const) {
+        if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                p->current_tok, TOK_ident);
+        p->panic = true;
+        return NULL;
+    }
+    Loc field_loc = p->current_tok.loc;
+    StringView field_name = p->current_tok.as.texto;
+    parse_advance_tok(p); // consome identificador
+
+    Tipo estrutura = data->tipo;
+    Fields *fs = tipo_estrutura_fields(estrutura);
+    FieldId campo = fields_resolve(fs, field_name);
+    if(campo == NO_FIELD) {
+        diag_message(p->diagnostics, field_loc, SEV_error, "TODO");
+        data->tipo = TIPO_INVAL;
+    } else data->tipo = fields_get_tipo(fs, campo);
+
+    loc_extend(&data->loc, field_loc);
+    loc_extend(&data->loc, field_loc);
+    return lval_field_access_new(&p->ast, base, campo);
+}
+
+Lval *parse_lval(ParseState *p, ExprData *data) {
+    bool done = false;
+    Lval *base = sym_ref(p, data);
+    while(!done) {
+        switch(p->current_tok.tipo) {
+            case TOK_open_square:
+                base = arr_pos(p, data, base);
+                break;
+            case TOK_dot:
+                base = field_access(p, data, base);
+                break;
+            default:
+                done = true;
+        }
+    }
+    return base;
 }

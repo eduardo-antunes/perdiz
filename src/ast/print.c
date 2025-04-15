@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "ansi.h"
+#include "ast/lval.h"
 #include "generic_vec.h"
 
 #include "sym/core.h"
@@ -12,6 +13,11 @@
 static void expr_print(const Expr *, int);
 static void lval_print(const Lval *, int);
 static void stmt_print(const Stmt *, int);
+
+static void print_indent(int n) {
+    static const char *indent_str = "  ";
+    for(int i = 0; i < n; ++i) printf("%s", indent_str);
+}
 
 static void func_call_print(FunCall func_call, int n) {
     if(func_call.sym == NO_SYMBOL) {
@@ -103,6 +109,13 @@ static void lval_arr_position_print(const Lval *lval, int n) {
     printf(COLOR_ast "acesso-vetor:\n" COLOR_reset);
     lval_print(lval->as.arr_position.arr,   n + 1);
     expr_print(lval->as.arr_position.index, n + 1);
+}
+
+static void lval_field_access_print(const Lval *lval, int n) {
+    printf(COLOR_ast "acesso-estrutura:\n" COLOR_reset);
+    lval_print(lval->as.field_access.estrutura, n + 1);
+    print_indent(n + 1);
+    printf("@%" PRId64 "\n", lval->as.field_access.field);
 }
 
 // -----------------------------------------------------------------------------
@@ -201,8 +214,7 @@ static void stmt_retorne_print(const Stmt *stmt, int n) {
 static void stmt_func_decl_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "declara-função " COLOR_reset "$" SYM_FMT
             COLOR_ast ":\n" COLOR_reset, stmt->as.func_decl.sym);
-    stmt_print(stmt->as.func_decl.body, n);
-    printf("\n");
+    stmt_print(stmt->as.func_decl.body, n + 1);
 }
 
 static void stmt_func_call_print(const Stmt *stmt, int n) {
@@ -233,11 +245,6 @@ static const StmtPrinter stmt_tipo_print[NUM_STATEMENTS] = {
     LIST_OF_STATEMENTS
 # undef X
 };
-
-static void print_indent(int n) {
-    static const char *indent_str = "  ";
-    for(int i = 0; i < n; ++i) printf("%s", indent_str);
-}
 
 static void expr_print(const Expr *expr, int n) {
     if(expr == NULL) return;

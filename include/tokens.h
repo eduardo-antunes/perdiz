@@ -29,6 +29,7 @@ typedef enum {
     TOK_right_arrow,  // ->
     TOK_semi,         // ;
     TOK_comma,        // ,
+    TOK_dot,          // .
     TOK_colon,        // :
 
     TOK_plus,       // +

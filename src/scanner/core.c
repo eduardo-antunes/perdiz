@@ -62,6 +62,7 @@ Token scan_get_token(ScanState *s) {
         case '&': return tok1(s, TOK_ampersand);
         case ';': return tok1(s, TOK_semi);
         case ',': return tok1(s, TOK_comma);
+        case '.': return tok1(s, TOK_dot);
         case ':': return tok1(s, TOK_colon);
         case '+': return tok1(s, TOK_plus);
         case '*': return tok1(s, TOK_star);
