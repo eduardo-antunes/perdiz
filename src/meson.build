@@ -7,6 +7,7 @@ sources = files(
   'loc.c'         ,
   'valor.c'       ,
   'generic_vec.c' ,
+  'fields.c'      ,
   'tipos/core.c'  ,
   'tipos/arena.c' ,
 

@@ -8,11 +8,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "fields.h"
+#include "string/view.h"
+
 // Categorias de tipos na linguagem
 typedef enum {
     CAT_simples,
     CAT_vetor,   // vetor de aninhamento arbitrário
     CAT_vs,      // vetor de tipo simples
+    CAT_estrut,  // estrutura
 } Categoria;
 
 typedef enum {
@@ -30,6 +34,7 @@ typedef struct tipo {
     union {
         TipoSimples simples;
         struct tipo_vetor *vetor;
+        struct tipo_estrutura *estrutura;
         struct {
             TipoSimples interno;
             int64_t tam;
@@ -41,6 +46,11 @@ typedef struct tipo_vetor {
     Tipo interno;
     int64_t tam; // negativo se for dinâmico
 } TipoVetor;
+
+typedef struct tipo_estrutura {
+    StringView name;
+    Fields fields;
+} TipoEstrutura;
 
 // -----------------------------------------------------------------------------
 
@@ -78,12 +88,25 @@ void tipo_print(FILE *out, Tipo tipo);
     (Tipo){ .cat = CAT_vs, .as.vs.interno = (intern), .as.vs.tam = (n)}
 
 typedef struct {
+    struct t_est *first, *last;
+    size_t total_capacity;
+} EstruturaArena;
+
+typedef struct {
     struct tvr *first, *last;
     size_t total_capacity;
+} VetorArena;
+
+typedef struct {
+    EstruturaArena estruturas;
+    VetorArena vetores;
 } TipoArena;
 
 void tipo_arena_init(TipoArena *a);
 void tipo_arena_free(TipoArena *a);
 
-// Aloca tipo vetor, o tamanho é negativo se ele for dinâmico
+// Aloca tipo vetor. O tamanho é negativo se ele for dinâmico
 Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam);
+
+// Aloca tipo estrutura com campos vazios
+Tipo tipo_estrutura_new(TipoArena *a, StringView name);

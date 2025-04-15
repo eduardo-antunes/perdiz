@@ -3,6 +3,8 @@
 #include <inttypes.h>
 
 #include "tipos.h"
+#include "string/view.h"
+#include "string/repo.h"
 
 const char *tipo_simples_text [] = {
     [ TIPO_inteiro  ] = "inteiro"     ,
@@ -60,7 +62,15 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
                 return false;
             if(tipo.as.vs.tam < 0) return true;
             return tipo.as.vs.tam >= sub.as.vs.tam;
+
+        // Estruturas devem ter exatamente o mesmo nome. Os campos são
+        // irrelevantes nesse ponto - dois tipos X e Y com campos de mesmo
+        // nome e tipo são considerados distintos ainda assim
+        case CAT_estrut:
+            return sv_interned_equals(tipo.as.estrutura->name,
+                    sub.as.estrutura->name);
     }
+    __builtin_unreachable();
 }
 
 bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
@@ -73,8 +83,6 @@ bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {
     if(recv->cat != src.cat) return;
     switch(recv->cat) {
-        case CAT_simples:
-            break;
         case CAT_vetor:
             if(src.as.vetor->tam >= 0)
                 recv->as.vetor->tam = src.as.vetor->tam;
@@ -87,17 +95,16 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
             if(src.as.vs.interno != TIPO_invalido)
                 recv->as.vs.interno = src.as.vs.interno;
             break;
+        default:
+            break; // indefinido
     }
 }
 
 int64_t tipo_vetor_tam(Tipo tipo) {
     switch(tipo.cat) {
-        case CAT_vetor:
-            return tipo.as.vetor->tam;
-        case CAT_vs:
-            return tipo.as.vs.tam;
-        default:
-            return -1; // indefinido
+        case CAT_vetor: return tipo.as.vetor->tam;
+        case CAT_vs: return tipo.as.vs.tam;
+        default: return -1; // indefinido
     }
 }
 
@@ -107,11 +114,12 @@ Tipo tipo_interno(Tipo t) {
             if(t.as.simples == TIPO_texto)
                 return tipo_simples_new(TIPO_carac);
             return TIPO_INVAL;
-        case CAT_vetor:
-            return t.as.vetor->interno;
-        case CAT_vs:
-            return tipo_simples_new(t.as.vs.interno);
+
+        case CAT_vetor: return t.as.vetor->interno;
+        case CAT_vs: return tipo_simples_new(t.as.vs.interno);
+        case CAT_estrut: return TIPO_INVAL;
     }
+    __builtin_unreachable();
 }
 
 void tipo_print(FILE *out, Tipo t) {
@@ -128,6 +136,9 @@ void tipo_print(FILE *out, Tipo t) {
             if(t.as.vetor->tam < 0) fprintf(out, "[]");
             else fprintf(out, "[%" PRId64 "]", t.as.vetor->tam);
             tipo_print(out, t.as.vetor->interno);
+            break;
+        case CAT_estrut:
+            fprintf(out, SV_FMT, SV_ARG(t.as.estrutura->name));
             break;
     }
 }

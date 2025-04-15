@@ -1,5 +1,8 @@
+#include "fields.h"
+#include "string/view.h"
 #include "tipos.h"
 #include "memory.h"
+#include <stddef.h>
 #include <stdint.h>
 
 // Região de memória para tipos vetoriais
@@ -10,7 +13,7 @@ typedef struct tvr {
 } TipoVetorRegion;
 
 // Aloca uma nova região vazia com a capacidade especificada
-static TipoVetorRegion *region_new(size_t capacity) {
+static TipoVetorRegion *vetor_region_new(size_t capacity) {
     TipoVetorRegion *r = reallocate(NULL, 1, sizeof(TipoVetorRegion)
             + capacity * sizeof(TipoVetor)); // alocação do vetor de conteúdos
     r->next = NULL;
@@ -20,36 +23,36 @@ static TipoVetorRegion *region_new(size_t capacity) {
 }
 
 // Desaloca uma região
-static void region_free(TipoVetorRegion *r) {
+static void vetor_region_free(TipoVetorRegion *r) {
     free_mem(r);
 }
 
-void tipo_arena_init(TipoArena *a) {
+static void vetor_arena_init(VetorArena *a) {
     a->first = a->last = NULL;
     a->total_capacity = 0;
 }
 
-void tipo_arena_free(TipoArena *a) {
+static void vetor_arena_free(VetorArena *a) {
     // Percorremos a lista encadeada desalocando cada região
     TipoVetorRegion *ptr = a->first, *aux;
     while(ptr != NULL) {
         aux = ptr->next;
-        region_free(ptr);
+        vetor_region_free(ptr);
         ptr = aux;
     }
-    tipo_arena_init(a);
+    vetor_arena_init(a);
 }
 
-#define INITIAL_CAP   16
+#define INITIAL_CAP   8
 #define GROWTH_FACTOR 2
 
-Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam) {
+static Tipo vetor_new(VetorArena *a, Tipo interno, int64_t tam) {
     if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
         // Se não há espaço livre na última região, a arena precisa de mais
         // espaço. Alocamos uma nova região para aumentar a capacidade
         size_t cap = (a->total_capacity == 0) ? INITIAL_CAP
             : (GROWTH_FACTOR - 1) * a->total_capacity;
-        TipoVetorRegion *region = region_new(cap);
+        TipoVetorRegion *region = vetor_region_new(cap);
 
         // Adicionamos a nova região ao final da lista
         if(a->last == NULL) {
@@ -68,3 +71,94 @@ Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam) {
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
+
+// -----------------------------------------------------------------------------
+
+// Região de memória para tipos estrutura
+typedef struct t_est {
+    struct t_est *next;
+    size_t count, capacity;
+    TipoEstrutura contents[];
+} TipoEstruturaRegion;
+
+// Aloca uma nova região vazia com a capacidade especificada
+static TipoEstruturaRegion *estrutura_region_new(size_t capacity) {
+    TipoEstruturaRegion *r = reallocate(NULL, 1, sizeof(TipoEstruturaRegion)
+            + capacity * sizeof(TipoEstrutura));
+    r->next = NULL;
+    r->count = 0;
+    r->capacity = capacity;
+    return r;
+}
+
+// Desaloca uma região
+static void estrutura_region_free(TipoEstruturaRegion *r) {
+    for(size_t i = 0; i < r->count; ++i)
+        fields_free(&r->contents[i].fields);
+    free_mem(r);
+}
+
+static void estrutura_arena_init(EstruturaArena *a) {
+    a->first = a->last = NULL;
+    a->total_capacity = 0;
+}
+
+static void estrutura_arena_free(EstruturaArena *a) {
+    // Percorremos a lista encadeada desalocando cada região
+    TipoEstruturaRegion *ptr = a->first, *aux;
+    while(ptr != NULL) {
+        aux = ptr->next;
+        estrutura_region_free(ptr);
+        ptr = aux;
+    }
+    estrutura_arena_init(a);
+}
+
+#define INITIAL_CAP   8
+#define GROWTH_FACTOR 2
+
+static Tipo estrutura_new(EstruturaArena *a, StringView name) {
+    if(a->last == NULL || a->last->count + 1 > a->last->capacity) {
+        // Se não há espaço livre na última região, a arena precisa de mais
+        // espaço. Alocamos uma nova região para aumentar a capacidade
+        size_t cap = (a->total_capacity == 0) ? INITIAL_CAP
+            : (GROWTH_FACTOR - 1) * a->total_capacity;
+        TipoEstruturaRegion *region = estrutura_region_new(cap);
+
+        // Adicionamos a nova região ao final da lista
+        if(a->last == NULL) {
+            a->first = a->last = region; // lista vazia
+        } else {
+            a->last->next = region;
+            a->last = region;
+        }
+        a->total_capacity += cap; // capacidade total aumentou
+    }
+    TipoEstrutura *t = &a->last->contents[a->last->count++];
+    t->name = name;
+    fields_init(&t->fields);
+    return (Tipo){ .cat = CAT_estrut, .as.estrutura = t };
+}
+
+#undef INITIAL_CAP
+#undef GROWTH_FACTOR
+
+// -----------------------------------------------------------------------------
+
+void tipo_arena_init(TipoArena *a) {
+    vetor_arena_init(&a->vetores);
+    estrutura_arena_init(&a->estruturas);
+}
+
+void tipo_arena_free(TipoArena *a) {
+    vetor_arena_free(&a->vetores);
+    estrutura_arena_free(&a->estruturas);
+}
+
+Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam) {
+    return vetor_new(&a->vetores, interno, tam);
+}
+
+Tipo tipo_estrutura_new(TipoArena *a, StringView name) {
+    return estrutura_new(&a->estruturas, name);
+}
