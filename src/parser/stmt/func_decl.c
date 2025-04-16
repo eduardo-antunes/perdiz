@@ -159,6 +159,9 @@ static bool is_expr_beggining(TipoToken tok) {
         case TOK_carac:
         case TOK_ident:
         case TOK_const:
+        case TOK_plus:
+        case TOK_minus:
+        case TOK_neg:
             return true;
         default:
             return false;

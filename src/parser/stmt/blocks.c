@@ -14,7 +14,7 @@ static Stmt *local_stmt(ParseState *p, bool *retorne) {
                 "Mesmo que fossem, não teriam nenhum efeito");
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : stmt = parse_seja(p, true);    break;
+        case TOK_seja       : stmt = parse_seja(p, false);   break;
         case TOK_ident      : stmt = parse_atrib_or_call(p); break;
         case TOK_const      : stmt = parse_atrib_or_call(p); break;
         case TOK_se         : stmt = parse_se_senao(p);      break;

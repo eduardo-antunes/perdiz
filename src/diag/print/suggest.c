@@ -38,6 +38,10 @@ void diag_should_not_be_const_suggest(const Diagnostic *d) {
 
 // -----------------------------------------------------------------------------
 
+void diag_unknown_type_suggest(const Diagnostic *d) {
+    eprintf("Use uma anotação de tipo completa ou uma expressão inicializadora");
+}
+
 void diag_out_of_bounds_suggest(const Diagnostic *d) {
     int64_t tam = d->as.out_of_bounds;
     assert(tam >= 0 && "[!] Diagnóstico out of bounds inválido");

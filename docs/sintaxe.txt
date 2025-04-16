@@ -35,7 +35,7 @@ instrução = declara_seja
           | bloco
           ;
 
-seja_decl = ID [ tipo ] '=' expressão;
+seja_decl = ID [ tipo ] ['=' expressão];
 declara_seja = 'seja' seja_decl { ',' seja_decl };
 
 atribuição = valor_esq '=' expressão;

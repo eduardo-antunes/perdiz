@@ -108,6 +108,12 @@ void diag_redeclaration_print(const Diagnostic *d) {
             SV_ARG(d->as.sym_err.name));
 }
 
+void diag_unknown_type_print(const Diagnostic *d) {
+    eprintf("impossível determinar o tipo da %s " SV_FMT,
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_ARG(d->as.sym_err.name));
+}
+
 void diag_out_of_bounds_print(const Diagnostic *d) {
     eprintf("índice negativo ou fora dos limites do tamanho do vetor");
 }

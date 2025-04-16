@@ -14,6 +14,7 @@
     X(unexpected_tok)      \
     X(unexpected_tok_var)  \
     X(unexpected_tok_msg)  \
+    X(unknown_type)        \
     X(out_of_bounds)       \
     X(wrong_arg_count)     \
     X(wrong_return)        \

@@ -62,7 +62,7 @@ bool parse_advance_expect(ParseState *p, TipoToken tok);
 // -----------------------------------------------------------------------------
 
 // Processa uma declaração seja, de variável ou constante
-Stmt *parse_seja(ParseState *p, bool allow_var);
+Stmt *parse_seja(ParseState *p, bool global);
 
 // Processa uma atribuição ou chamada de função (instrução)
 Stmt *parse_atrib_or_call(ParseState *p);

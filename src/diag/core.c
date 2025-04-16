@@ -98,6 +98,13 @@ void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
     d->as.sym_err.cat = categoria;
 }
 
+void diag_unknown_type(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_unknown_type);
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = categoria;
+}
+
 void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_out_of_bounds);
     d->as.out_of_bounds = tam;

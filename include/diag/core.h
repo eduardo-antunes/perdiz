@@ -41,6 +41,7 @@ typedef enum {
                             \
     X(undefined_ref)        \
     X(redeclaration)        \
+    X(unknown_type)         \
     X(out_of_bounds)        \
                             \
     X(not_func)             \
@@ -157,6 +158,9 @@ void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
 
 void diag_redeclaration(DiagVec *vec, Loc loc, StringView name,
+        CategoriaSym categoria);
+
+void diag_unknown_type(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
 
 void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam);
