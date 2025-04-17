@@ -8,12 +8,12 @@
 #include <stdint.h>
 
 #include "loc.h"
-#include "sym/core.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "unicode.h"
 
 #include "utils.h"
+#include "sym/core.h"
 #include "string/view.h"
 typedef struct diag_vec DiagVec;
 
@@ -43,6 +43,7 @@ typedef enum {
     X(redeclaration)        \
     X(unknown_type)         \
     X(out_of_bounds)        \
+    X(no_such_field)        \
                             \
     X(not_func)             \
     X(wrong_arg_count)      \
@@ -95,6 +96,10 @@ typedef struct diag {
             CategoriaSym cat;
         } sym_err;
         int64_t out_of_bounds;
+        struct {
+            StringView tipo_name;
+            StringView field_name;
+        } no_such_field;
 
         struct {
             StringView name;
@@ -164,6 +169,9 @@ void diag_unknown_type(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
 
 void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam);
+
+void diag_no_such_field(DiagVec *vec, Loc loc, StringView tipo_name,
+        StringView field_name);
 
 // -----------------------------------------------------------------------------
 

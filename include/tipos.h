@@ -57,8 +57,9 @@ typedef struct tipo_estrutura {
 #define TIPO_INVAL (Tipo){.cat = CAT_simples, .as.simples = TIPO_invalido}
 
 bool tipo_num   (Tipo tipo);
-bool tipo_vetor (Tipo tipo);
 bool tipo_inval (Tipo tipo);
+bool tipo_vetor (Tipo tipo);
+bool tipo_estrutura(Tipo tipo);
 
 // Checa se um tipo, pensado como um conjunto de valores, contém outro. Outra
 // maneira de pensar nessa operação é que ela avalia se existe uma conversão
@@ -80,6 +81,9 @@ Tipo tipo_interno(Tipo tipo);
 
 // Obtém uma referência aos campos de uma estrutura
 Fields *tipo_estrutura_fields(Tipo tipo);
+
+// Fornece o nome de um tipo estrutura
+StringView tipo_estrutura_name(Tipo tipo);
 
 // Imprime um tipo como é escrito pelo usuário
 void tipo_print(FILE *out, Tipo tipo);

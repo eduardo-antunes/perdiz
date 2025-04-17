@@ -118,6 +118,12 @@ void diag_out_of_bounds_print(const Diagnostic *d) {
     eprintf("índice negativo ou fora dos limites do tamanho do vetor");
 }
 
+void diag_no_such_field_print(const Diagnostic *d) {
+    eprintf("a estrutura " SV_FMT " não possui nenhum campo chamado " SV_FMT,
+            SV_ARG(d->as.no_such_field.tipo_name),
+            SV_ARG(d->as.no_such_field.field_name));
+}
+
 // -----------------------------------------------------------------------------
 
 void diag_not_func_print(const Diagnostic *d) {

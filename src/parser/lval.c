@@ -96,7 +96,6 @@ static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
 // Processa um acesso a um campo de estrutura
 static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
     parse_advance_tok(p); // consome '.'
-
     if(p->current_tok.tipo != TOK_ident && p->current_tok.tipo != TOK_const) {
         if(!p->panic) diag_unexpected_tok(p->diagnostics,
                 p->current_tok, TOK_ident);
@@ -108,12 +107,20 @@ static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
     parse_advance_tok(p); // consome identificador
 
     Tipo estrutura = data->tipo;
+    if(!tipo_estrutura(estrutura))
+        diag_unexpected_type_msg(p->diagnostics, *data,
+                "uma estrutura qualquer");
+
+    FieldId campo = NO_FIELD;
     Fields *fs = tipo_estrutura_fields(estrutura);
-    FieldId campo = fields_resolve(fs, field_name);
-    if(campo == NO_FIELD) {
-        diag_message(p->diagnostics, field_loc, SEV_error, "TODO");
-        data->tipo = TIPO_INVAL;
-    } else data->tipo = fields_get_tipo(fs, campo);
+    if(fs != NULL) {
+        campo = fields_resolve(fs, field_name);
+        if(campo == NO_FIELD) {
+            diag_no_such_field(p->diagnostics, field_loc,
+                    tipo_estrutura_name(estrutura), field_name);
+            data->tipo = TIPO_INVAL;
+        } else data->tipo = fields_get_tipo(fs, campo);
+    } else data->tipo = TIPO_INVAL;
 
     loc_extend(&data->loc, field_loc);
     loc_extend(&data->loc, field_loc);

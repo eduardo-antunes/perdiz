@@ -82,7 +82,7 @@ CategoriaSym st_get_categoria(const SymTable *st, SymbolId id) {
 void st_print(const SymTable *st) {
     for(SymbolId i = 0; i < st->count; ++i) {
         Symbol *s = &st->contents[i];
-        printf("%2" PRId64 ": " SV_FMT "\t", i, SV_ARG(s->name));
+        printf("%2" PRId64 " | " SV_FMT ": ", i, SV_ARG(s->name));
         switch(s->cat) {
             case SYM_var:
             case SYM_const:

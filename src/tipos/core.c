@@ -35,6 +35,11 @@ bool tipo_vetor(Tipo tipo) {
         || tipo.cat == CAT_vs;
 }
 
+bool tipo_estrutura(Tipo tipo) {
+    if(tipo_inval(tipo)) return true;
+    return tipo.cat == CAT_estrut;
+}
+
 // -----------------------------------------------------------------------------
 
 static bool contains(TipoSimples tipo, TipoSimples sub) {
@@ -126,6 +131,11 @@ Tipo tipo_interno(Tipo t) {
 Fields *tipo_estrutura_fields(Tipo tipo) {
     if(tipo.cat != CAT_estrut) return NULL;
     return &tipo.as.estrutura->fields;
+}
+
+StringView tipo_estrutura_name(Tipo tipo) {
+    if(tipo.cat != CAT_estrut) return sv_init(NULL, 0);
+    return tipo.as.estrutura->name;
 }
 
 void tipo_print(FILE *out, Tipo t) {

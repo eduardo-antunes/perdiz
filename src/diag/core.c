@@ -110,6 +110,13 @@ void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam) {
     d->as.out_of_bounds = tam;
 }
 
+void diag_no_such_field(DiagVec *vec, Loc loc, StringView tipo_name,
+        StringView field_name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_no_such_field);
+    d->as.no_such_field.tipo_name = tipo_name;
+    d->as.no_such_field.field_name = field_name;
+}
+
 // -----------------------------------------------------------------------------
 
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
