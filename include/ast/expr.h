@@ -22,6 +22,7 @@
     X(ref)            \
     X(call)           \
     X(vetor)          \
+    X(estrutura)      \
     X(unaria)         \
     X(binaria)
 
@@ -56,7 +57,8 @@ typedef struct expr {
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
 
-        GenericVec *vetor; // ponteiros para expressões
+        GenericVec *vetor;  // ponteiros para expressões
+        GenericVec *estrut; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
         FunCall call;
@@ -92,6 +94,8 @@ Expr *expr_texto_new(Ast *ast, StringView text);
 Expr *expr_ref_new(Ast *ast, Lval *ref);
 
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
+
+Expr *expr_estrutura_new(Ast *ast, GenericVec *field_exprs);
 
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 

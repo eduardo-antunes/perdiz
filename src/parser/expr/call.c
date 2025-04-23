@@ -81,13 +81,10 @@ static Loc parse_args(ParseState *p, StringView name,
     while(p->current_tok.tipo != TOK_close_paren
             && p->current_tok.tipo != TOK_end) {
         // Todo argumento após o primeiro deve ser precedido por vírgula
-        if(!first && !parse_advance_if(p, TOK_comma)) {
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_comma);
-            p->panic = true;
-            return loc; // erro
+        if(!first) {
+            if(!parse_advance_expect(p, TOK_comma))
+                return loc; // erro
         } else first = false;
-
 
         if(p->next_tok.tipo != TOK_colon) {
             Loc arg_loc = positional_arg(p, name, params,

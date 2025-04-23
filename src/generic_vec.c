@@ -29,6 +29,19 @@ void generic_vec_push(GenericVec *vec, void *ptr) {
 #undef VEC_INITIAL_CAP
 #undef VEC_GROWTH_FACTOR
 
+void generic_vec_set(GenericVec *vec, size_t i, void *ptr) {
+    if(vec->capacity <= i) generic_vec_resize(vec, i + 1);
+    if(vec->count <= i) vec->count = i + 1;
+    vec->contents[i] = ptr;
+}
+
+void generic_vec_resize(GenericVec *vec, size_t capacity) {
+    vec->contents = reallocate(vec->contents, capacity, sizeof(void*));
+    for(size_t i = vec->capacity; i < capacity; ++i)
+        vec->contents[i] = NULL;
+    vec->capacity = capacity;
+}
+
 // -----------------------------------------------------------------------------
 
 typedef struct vec_region {

@@ -130,6 +130,12 @@ Expr *expr_vetor_new(Ast *ast, GenericVec *elems) {
     return e;
 }
 
+Expr *expr_estrutura_new(Ast *ast, GenericVec *field_exprs) {
+    Expr *e = expr_new(&ast->exprs, EXPR_estrutura);
+    e->as.estrut = field_exprs;
+    return e;
+}
+
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs) {
     Expr *e = expr_unaria_calcula(ast, op, rhs);
     if(e != NULL) return e;

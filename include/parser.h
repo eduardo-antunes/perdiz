@@ -105,6 +105,9 @@ Stmt *parse_func_decl(ParseState *p);
 
 // -----------------------------------------------------------------------------
 
+// Processa um literal de estrutura
+Expr *parse_estrutura_expr(ParseState *p, ExprData *data);
+
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);
 

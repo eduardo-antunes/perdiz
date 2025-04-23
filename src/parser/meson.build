@@ -6,6 +6,7 @@ sources_parser = files(
 
   'expr/core.c'   ,
   'expr/call.c'   ,
+  'expr/estrut.c' ,
   'expr/primary.c',
 
   'stmt/atrib_call.c'  ,

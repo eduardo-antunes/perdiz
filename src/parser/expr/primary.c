@@ -1,6 +1,7 @@
 #include <assert.h>
 
 #include "loc.h"
+#include "utils.h"
 #include "valor.h"
 #include "tokens.h"
 #include "parser.h"
@@ -107,6 +108,11 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
 static Expr *ref_expr(ParseState *p, ExprData *data) {
+    if(p->next_tok.tipo == TOK_open_paren)
+        return expr_call_new(&p->ast, parse_call(p, data));
+    else if(p->next_tok.tipo == TOK_open_square)
+        return parse_estrutura_expr(p, data);
+
     // Propagação de constantes significa substituir o valor de constantes
     // previamente declaradas nos pontos onde elas são usadas como expressões.
     // Isso significa que tal substituição deve ocorrer aqui
@@ -116,10 +122,6 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
             parse_advance_tok(p); // consome constante
             return prop;
         }
-    }
-    if(p->next_tok.tipo == TOK_open_paren) {
-        FunCall f = parse_call(p, data);
-        return expr_call_new(&p->ast, f);
     }
     Lval *ref = parse_lval(p, data);
     if(ref == NULL) return NULL;

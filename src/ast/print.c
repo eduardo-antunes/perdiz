@@ -78,11 +78,16 @@ static void expr_vetor_print(const Expr *expr, int n) {
         printf(COLOR_ast "vetor" COLOR_reset "[0]\n");
         return;
     }
-
     printf(COLOR_ast "vetor" COLOR_reset "[%zu]"
             COLOR_ast ":\n" COLOR_reset, expr->as.vetor->count);
     for(size_t i = 0; i < expr->as.vetor->count; ++i)
         expr_print((Expr *) expr->as.vetor->contents[i], n + 1);
+}
+
+static void expr_estrutura_print(const Expr *expr, int n) {
+    printf(COLOR_ast "estrutura-literal:\n" COLOR_reset);
+    for(size_t i = 0; i < expr->as.estrut->count; ++i)
+        expr_print((Expr *) expr->as.estrut->contents[i], n + 1);
 }
 
 static void expr_unaria_print(const Expr *expr, int n) {

@@ -44,6 +44,10 @@ void args_push_ref(Args *args, Lval *lval) {
 
 void args_resize(Args *args, size_t capacity) {
     args->contents = reallocate(args->contents, capacity, sizeof(Arg));
+    for(size_t i = args->capacity; i < capacity; ++i) {
+        args->contents[i].ref = false;
+        args->contents[i].as.val = NULL;
+    }
     args->capacity = capacity;
 }
 
