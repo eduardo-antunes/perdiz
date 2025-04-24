@@ -82,6 +82,12 @@ void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
     d->as.unexpected_type_msg.obtained = obtained.tipo;
 }
 
+void diag_invalid_type_conv(DiagVec *vec, Loc loc, Tipo dst, Tipo src) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_invalid_type_conv);
+    d->as.invalid_type_conv.dst = dst;
+    d->as.invalid_type_conv.src = src;
+}
+
 // -----------------------------------------------------------------------------
 
 void diag_undefined_ref(DiagVec *vec, Loc loc, StringView name,

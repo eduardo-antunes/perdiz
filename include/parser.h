@@ -117,11 +117,14 @@ Expr *parse_expr(ParseState *p, ExprData *data);
 // -----------------------------------------------------------------------------
 
 // Qualificação da anotação de tipo processada
-typedef enum {
-    ANOTA_completa = 0,
-    ANOTA_parcial,
-    ANOTA_ausente,
-} TipoAnota;
+typedef struct {
+    Loc loc;
+    enum {
+        ANOTA_completa = 0,
+        ANOTA_parcial,
+        ANOTA_ausente,
+    } anota;
+} TipoData;
 
 // Processa uma referência a um espaço de memória, i.e. acessos a constantes,
 // variáveis, posições de vetor, etc. São elementos análogos a expressões,
@@ -132,5 +135,5 @@ Lval *parse_lval(ParseState *p, ExprData *data);
 // conveniente ao encontrar uma instrução de chamada
 FunCall parse_call(ParseState *p, ExprData *data);
 
-// Processa uma anotação de tipo, qualificando-a
-Tipo parse_tipo(ParseState *p, TipoAnota *anota);
+// Processa uma anotação de tipo
+Tipo parse_tipo(ParseState *p, TipoData *data);

@@ -124,6 +124,12 @@ Expr *expr_ref_new(Ast *ast, Lval *ref) {
     return e;
 }
 
+Expr *expr_call_new(Ast *ast, FunCall call) {
+    Expr *e = expr_new(&ast->exprs, EXPR_call);
+    e->as.call = call;
+    return e;
+}
+
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems) {
     Expr *e = expr_new(&ast->exprs, EXPR_vetor);
     e->as.vetor = elems;
@@ -157,9 +163,10 @@ Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
     return e;
 }
 
-Expr *expr_call_new(Ast *ast, FunCall call) {
-    Expr *e = expr_new(&ast->exprs, EXPR_call);
-    e->as.call = call;
+Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo) {
+    Expr *e = expr_new(&ast->exprs, EXPR_tipo_conv);
+    e->as.tipo_conv.expr = expr;
+    e->as.tipo_conv.tipo = tipo;
     return e;
 }
 

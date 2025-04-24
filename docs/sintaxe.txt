@@ -57,9 +57,9 @@ condicional = 'se' expressão bloco { 'senão' 'se' expressão bloco } [ 'senão
 
 expressão = operador_una expressão
           | expressão operador_bin  expressão
-          | chama_função
-          | valor_esq
-          | LITERAL
+          | chama_função ([ '->' tipo ])
+          | valor_esq ([ '->' tipo ])
+          | LITERAL ([ -> 'tipo' ])
           ;
 
 operador_una = '+' | '-' | 'não';

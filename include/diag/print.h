@@ -19,7 +19,8 @@
     X(wrong_arg_count)     \
     X(wrong_return)        \
     X(unexpected_type)     \
-    X(unexpected_type_msg)
+    X(unexpected_type_msg) \
+    X(invalid_type_conv)
 
 #define X(name) void diag_##name##_print(const Diagnostic *d);
 LIST_OF_DIAGS

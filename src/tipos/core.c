@@ -86,6 +86,27 @@ bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
     return contains(tipo, sub.as.simples);
 }
 
+bool tipo_valid_conv(Tipo a, Tipo b) {
+    // Não é possível converter explicitamente tipos não simples, pois há uma
+    // variedade considerável de possíveis procedimentos de conversão e não
+    // faz sentido escolher nenhum
+    if(a.cat != CAT_simples || b.cat != CAT_simples) return false;
+
+    // Para os tipos simples, valem as seguintes regras:
+    // * Nenhuma conversão a partir do tipo texto. O usuário deve usar funções
+    //   específicas de processamento de texto;
+    // * Nenhuma conversão para o tipo lógico. O usuário deve usar operadores de
+    // * Nenhuma conversão do tipo lógico. O usuário deve usar condicionais;
+    //   comparação, pois isso é muito mais claro e óbvio;
+    // * Nenhuma conversão de nem para tipo vazio.
+    TipoSimples dst = a.as.simples, src = b.as.simples;
+    return src != TIPO_logico
+        && src != TIPO_texto
+        && src != TIPO_vazio
+        && dst != TIPO_logico
+        && dst != TIPO_vazio;
+}
+
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {
     if(recv->cat != src.cat) return;
     switch(recv->cat) {

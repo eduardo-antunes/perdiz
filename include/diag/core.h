@@ -38,6 +38,7 @@ typedef enum {
                             \
     X(unexpected_type)      \
     X(unexpected_type_msg)  \
+    X(invalid_type_conv)    \
                             \
     X(undefined_ref)        \
     X(redeclaration)        \
@@ -90,6 +91,9 @@ typedef struct diag {
             const char *expected_msg;
             Tipo obtained;
         } unexpected_type_msg;
+        struct {
+            Tipo dst, src;
+        } invalid_type_conv;
 
         struct {
             StringView name;
@@ -156,6 +160,8 @@ void diag_unexpected_type_msg(DiagVec *vec, ExprData obtained,
 
 #define diag_unexpected_type_num(vec, obtained) \
     diag_unexpected_type_msg(vec, obtained, "um valor do tipo inteiro ou real")
+
+void diag_invalid_type_conv(DiagVec *vec, Loc loc, Tipo dst, Tipo src);
 
 // -----------------------------------------------------------------------------
 

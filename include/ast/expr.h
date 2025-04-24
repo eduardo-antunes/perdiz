@@ -24,7 +24,8 @@
     X(vetor)          \
     X(estrutura)      \
     X(unaria)         \
-    X(binaria)
+    X(binaria)        \
+    X(tipo_conv)
 
 typedef enum {
 # define X(name) EXPR_##name,
@@ -48,6 +49,11 @@ typedef struct {
     Args *args;
 } FunCall;
 
+typedef struct {
+    struct expr *expr;
+    Tipo tipo;
+} ExprConv;
+
 typedef struct expr {
     union {
         int64_t inteiro;
@@ -57,11 +63,12 @@ typedef struct expr {
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
 
+        FunCall call;
         GenericVec *vetor;  // ponteiros para expressões
         GenericVec *estrut; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
-        FunCall call;
+        ExprConv tipo_conv;
     } as;
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
@@ -93,6 +100,8 @@ Expr *expr_texto_new(Ast *ast, StringView text);
 
 Expr *expr_ref_new(Ast *ast, Lval *ref);
 
+Expr *expr_call_new(Ast *ast, FunCall call);
+
 Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
 
 Expr *expr_estrutura_new(Ast *ast, GenericVec *field_exprs);
@@ -101,4 +110,4 @@ Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 
 Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
 
-Expr *expr_call_new(Ast *ast, FunCall call);
+Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo);

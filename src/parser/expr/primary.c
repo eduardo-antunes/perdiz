@@ -160,7 +160,7 @@ static void expr_data_init(ExprData *data, Loc loc) {
 
 // -----------------------------------------------------------------------------
 
-Expr *parse_primary_expr(ParseState *p, ExprData *data) {
+static Expr *primary(ParseState *p, ExprData *data) {
     Expr *expr;
     expr_data_init(data, p->current_tok.loc);
     switch(p->current_tok.tipo) {
@@ -200,4 +200,37 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
     }
     parse_advance_tok(p);
     return expr;
+}
+
+Expr *parse_primary_expr(ParseState *p, ExprData *data) {
+    Expr *e = primary(p, data);
+    // Qualquer número de conversões de tipo é aceito aqui
+    while(p->current_tok.tipo == TOK_right_arrow) {
+        loc_extend(&data->loc, p->current_tok.loc);
+        parse_advance_tok(p); // consome '->'
+
+        TipoData tipo_dat;
+        Tipo tipo = parse_tipo(p, &tipo_dat);
+        switch(tipo_dat.anota) {
+            case ANOTA_ausente:
+                if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+                        p->current_tok, "um tipo");
+                p->panic = true;
+                return NULL;
+            case ANOTA_parcial:
+                diag_message(p->diagnostics, tipo_dat.loc, SEV_error,
+                        "impossível converter para um tipo parcial");
+                tipo = TIPO_INVAL;
+                break;
+            case ANOTA_completa:
+                break; // tudo ok
+        }
+        loc_extend(&data->loc, tipo_dat.loc);
+        if(!tipo_valid_conv(tipo, data->tipo))
+            diag_invalid_type_conv(p->diagnostics, data->loc,
+                    tipo, data->tipo);
+        else data->tipo = tipo; // conversão deu certo!
+        e = expr_tipo_conv_new(&p->ast, e, tipo);
+    }
+    return e;
 }

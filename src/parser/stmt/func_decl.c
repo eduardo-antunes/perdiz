@@ -55,9 +55,10 @@ static void param_decl(ParseState *p, Params *params) {
 
     Loc amper_loc = p->current_tok.loc;
     bool ref = parse_advance_if(p, TOK_ampersand);
-    TipoAnota anota;
-    Tipo tipo = parse_tipo(p, &anota);
-    if(anota == ANOTA_ausente)
+
+    TipoData tipo_dat;
+    Tipo tipo = parse_tipo(p, &tipo_dat);
+    if(tipo_dat.anota == ANOTA_ausente)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
     else if(ref && tipo_vetor(tipo))
@@ -137,9 +138,9 @@ Stmt *parse_func_decl(ParseState *p) {
                 "parêntese aberto não foi fechado");
 
     // Processamos o tipo de retorno aqui
-    TipoAnota anota_retorno;
-    Tipo retorno = parse_tipo(p, &anota_retorno);
-    if(anota_retorno != ANOTA_ausente)
+    TipoData retorno_dat;
+    Tipo retorno = parse_tipo(p, &retorno_dat);
+    if(retorno_dat.anota != ANOTA_ausente)
         env_set_tipo(&p->env, sym, retorno);
 
     // Finalmente, processamos o corpo da função

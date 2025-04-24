@@ -78,6 +78,8 @@ void diag_unexpected_tok_msg_print(const Diagnostic *d) {
     eprintf(" nessa posição");
 }
 
+// -----------------------------------------------------------------------------
+
 void diag_unexpected_type_print(const Diagnostic *d) {
     eprintf("não esperava encontrar um valor do tipo ");
     tipo_print(stderr, d->as.unexpected_type.obtained);
@@ -86,6 +88,10 @@ void diag_unexpected_type_print(const Diagnostic *d) {
 void diag_unexpected_type_msg_print(const Diagnostic *d) {
     eprintf("não esperava encontrar um valor do tipo ");
     tipo_print(stderr, d->as.unexpected_type_msg.obtained);
+}
+
+void diag_invalid_type_conv_print(const Diagnostic *d) {
+    eprintf("conversão de tipo inválida");
 }
 
 // -----------------------------------------------------------------------------

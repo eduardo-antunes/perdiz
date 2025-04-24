@@ -49,9 +49,9 @@ void field_decl(ParseState *p, Fields *fs) {
         } while(parse_advance_if(p, TOK_comma));
     }
 
-    TipoAnota anota;
-    Tipo tipo = parse_tipo(p, &anota);
-    if(anota != ANOTA_completa)
+    TipoData tipo_dat;
+    Tipo tipo = parse_tipo(p, &tipo_dat);
+    if(tipo_dat.anota != ANOTA_completa)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo completa");
     fields_push(fs, name, tipo);

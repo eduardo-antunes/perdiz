@@ -38,15 +38,15 @@ static Stmt *seja_decl(ParseState *p, bool global) {
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name, cat);
     parse_advance_tok(p); // consome identificador
 
-    TipoAnota anota;
-    Tipo tipo = parse_tipo(p, &anota);
+    TipoData tipo_dat;
+    Tipo tipo = parse_tipo(p, &tipo_dat);
 
     // É possível omitir a expressão inicializadora, desde que se respeitem
     // certas condições
     if(!parse_advance_if(p, TOK_equal)) {
         if(is_const) diag_message(p->diagnostics, name_loc, SEV_error,
                     "constantes devem ser inicializadas quando declaradas");
-        if(anota != ANOTA_completa) {
+        if(tipo_dat.anota != ANOTA_completa) {
             // Informação de menos para a inferência do tipo
             diag_unknown_type(p->diagnostics, name_loc, name, cat);
             tipo = TIPO_INVAL; // não tem como saber mesmo
@@ -59,7 +59,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     if(expr == NULL) return NULL; // erro
 
     // Anotações parciais vetoriais devem ter seu tipo completado
-    if(anota == ANOTA_parcial && tipo_vetor(expr_dat.tipo))
+    if(tipo_dat.anota == ANOTA_parcial && tipo_vetor(expr_dat.tipo))
         tipo_vetor_cpy(&tipo, expr_dat.tipo);
 
     // Checamos se o tipo da expressão é compatível com o tipo anotado

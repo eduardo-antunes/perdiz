@@ -7,6 +7,7 @@
 
 #include "sym/core.h"
 #include "ast/core.h"
+#include "tipos.h"
 
 #define COLOR_ast COLOR_green
 
@@ -99,6 +100,14 @@ static void expr_binaria_print(const Expr *expr, int n) {
     printf(COLOR_ast "%s:\n" COLOR_reset, binop_text[expr->as.binaria.op]);
     expr_print(expr->as.binaria.lhs, n + 1);
     expr_print(expr->as.binaria.rhs, n + 1);
+}
+
+static void expr_tipo_conv_print(const Expr *expr, int n) {
+    printf(COLOR_ast "conversão-tipo:\n" COLOR_reset);
+    expr_print(expr->as.tipo_conv.expr, n + 1);
+    print_indent(n + 1);
+    tipo_print(stdout, expr->as.tipo_conv.tipo);
+    printf("\n");
 }
 
 // -----------------------------------------------------------------------------

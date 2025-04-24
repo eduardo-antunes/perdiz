@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "loc.h"
 #include "parser.h"
 #include "string/view.h"
 #include "sym/core.h"
@@ -9,7 +10,7 @@
 #include "diag/core.h"
 
 // Processa uma anotação de tipo vetorial
-static Tipo vetorial(ParseState *p, TipoAnota *anota) {
+static Tipo vetorial(ParseState *p, TipoData *data) {
     int64_t n = 0;
     bool err = false, estatico = true;
     Loc open_square = p->current_tok.loc;
@@ -19,7 +20,7 @@ static Tipo vetorial(ParseState *p, TipoAnota *anota) {
     // e o tipo, consequentemente, não-estático
     if(p->current_tok.tipo == TOK_close_square) {
         estatico = false;
-        *anota = ANOTA_parcial;
+        data->anota = ANOTA_parcial;
         goto close_square; // oh meu deus, um goto. Queime o herege!
     }
 
@@ -43,18 +44,23 @@ static Tipo vetorial(ParseState *p, TipoAnota *anota) {
                     "o tamanho do vetor é grande demais para essa arquitetura");
         }
     }
+    loc_extend(&data->loc, tam_dat.loc);
     if(p->current_tok.tipo != TOK_close_square) {
         if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
                 "colchete aberto não foi fechado");
         p->panic = true;
         return TIPO_INVAL;
     }
-close_square: parse_advance_tok(p); // consome ']'
+close_square:
+    loc_extend(&data->loc, p->current_tok.loc);
+    parse_advance_tok(p); // consome ']'
 
-    TipoAnota anota_interno;
-    Tipo interno = parse_tipo(p, &anota_interno); // recursão aqui
-    if(anota_interno == ANOTA_ausente) *anota = ANOTA_parcial;
+    TipoData interno_dat;
+    Tipo interno = parse_tipo(p, &interno_dat); // recursão aqui
+    if(interno_dat.anota == ANOTA_ausente)
+        data->anota = ANOTA_parcial;
     if(err) return TIPO_INVAL;
+    loc_extend(&data->loc, interno_dat.loc);
 
     int64_t tamanho = estatico ? n : -1;
     // Quando o tipo interno é simples, pode-se poupar uma alocação
@@ -74,9 +80,10 @@ static Tipo estrutura(ParseState *p) {
     return tipo;
 }
 
-Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
+Tipo parse_tipo(ParseState *p, TipoData *data) {
     // Anotação é considerada completa até que se prove o contrário
-    if(anota != NULL) *anota = ANOTA_completa;
+    data->anota = ANOTA_completa;
+    data->loc = p->current_tok.loc;
 
     switch(p->current_tok.tipo) {
         // Tipos simples correspondem a tokens (palavras-chave) específicos
@@ -88,11 +95,11 @@ Tipo parse_tipo(ParseState *p, TipoAnota *anota) {
 
         case TOK_ident: return estrutura(p);
         case TOK_const: return estrutura(p);
-        case TOK_open_square: return vetorial(p, anota);
+        case TOK_open_square: return vetorial(p, data);
         default:
             // Anotação de tipo foi omitida. Cabe ao invocador decidir se isso é
             // aceitável no seu contexto específico
-            if(anota != NULL) *anota = ANOTA_ausente;
+            data->anota = ANOTA_ausente;
             return TIPO_INVAL;
     }
 }

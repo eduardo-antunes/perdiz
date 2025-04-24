@@ -74,6 +74,8 @@ void diag_wrong_return_suggest(const Diagnostic *d) {
     tipo_print(stderr, d->as.wrong_return.expected);
 }
 
+// -----------------------------------------------------------------------------
+
 void diag_unexpected_type_suggest(const Diagnostic *d) {
     eprintf("Em vez disso, esperava valor do tipo ");
     tipo_print(stderr, d->as.unexpected_type.expected);
@@ -83,3 +85,18 @@ void diag_unexpected_type_msg_suggest(const Diagnostic *d) {
     eprintf("Em vez disso, esperava %s",
             d->as.unexpected_type_msg.expected_msg);
 }
+
+void diag_invalid_type_conv_suggest(const Diagnostic *d) {
+    Tipo dst = d->as.invalid_type_conv.dst;
+    Tipo src = d->as.invalid_type_conv.src;
+    if(tipo_contains_s(TIPO_logico, dst)) {
+        eprintf("Em vez de converter para o tipo lógico, utilize "
+                "operadores de comparação");
+        return;
+    }
+    eprintf("Impossível converter valor do tipo ");
+    tipo_print(stderr, src);
+    eprintf(" para o tipo ");
+    tipo_print(stderr, dst);
+}
+
