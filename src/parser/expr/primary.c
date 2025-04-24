@@ -1,6 +1,7 @@
 #include <assert.h>
 
 #include "loc.h"
+#include "string/view.h"
 #include "utils.h"
 #include "valor.h"
 #include "tokens.h"
@@ -101,10 +102,17 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
 static Expr *ref_expr(ParseState *p, ExprData *data) {
-    if(p->next_tok.tipo == TOK_open_paren)
+    if(p->next_tok.tipo == TOK_open_paren) {
         return expr_call_new(&p->ast, parse_call(p, data));
-    else if(p->next_tok.tipo == TOK_open_square)
-        return parse_estrutura_expr(p, data);
+    } else if(p->next_tok.tipo == TOK_open_square) {
+        // Momento ambiguidade imprevista: como diferenciar entre um literal de
+        // estrutura e um acesso a vetor? A resposta é checar se o identificador
+        // é um tipo. Se for, temos um literal de estrutura
+        StringView name = p->current_tok.as.texto;
+        SymbolId sym = env_resolve(&p->env, name);
+        if(sym != NO_SYMBOL && env_get_categoria(&p->env, sym) == SYM_tipo)
+            return parse_estrutura_expr(p, data, sym);
+    }
 
     // Propagação de constantes significa substituir o valor de constantes
     // previamente declaradas nos pontos onde elas são usadas como expressões.

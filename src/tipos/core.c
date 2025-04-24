@@ -8,13 +8,13 @@
 #include "string/repo.h"
 
 const char *tipo_simples_text [] = {
-    [ TIPO_inteiro  ] = "inteiro"     ,
-    [ TIPO_real     ] = "real"        ,
-    [ TIPO_logico   ] = "lógico"      ,
-    [ TIPO_texto    ] = "texto"       ,
-    [ TIPO_carac    ] = "caractere"   ,
-    [ TIPO_vazio    ] = "vazio"       ,
-    [ TIPO_invalido ] = "<inválido>"  ,
+    [ TIPO_inteiro  ] = "inteiro"    ,
+    [ TIPO_real     ] = "real"       ,
+    [ TIPO_logico   ] = "lógico"     ,
+    [ TIPO_texto    ] = "texto"      ,
+    [ TIPO_carac    ] = "caractere"  ,
+    [ TIPO_vazio    ] = "vazio"      ,
+    [ TIPO_invalido ] = "<qualquer>" ,
 };
 
 bool tipo_num(Tipo tipo) {
@@ -43,14 +43,31 @@ bool tipo_estrutura(Tipo tipo) {
 // -----------------------------------------------------------------------------
 
 static bool contains(TipoSimples tipo, TipoSimples sub) {
-    if(sub == TIPO_invalido) return true;
+    if(tipo == TIPO_invalido || sub == TIPO_invalido) return true;
     if(tipo == TIPO_real && sub == TIPO_inteiro) return true;
     return tipo == sub;
 }
 
+static bool vetor_inval(Tipo tipo) {
+    return tipo.cat == CAT_vs && tipo.as.simples == TIPO_invalido;
+}
+
 bool tipo_contains(Tipo tipo, Tipo sub) {
     if(tipo_inval(tipo) || tipo_inval(sub)) return true;
-    if(tipo.cat != sub.cat) return false;
+    if(tipo.cat != sub.cat) {
+        // Aqui, em geral o resultado deve ser false, mas a diferenciação entre
+        // vetores simples e comuns gera um caso especial: um vetor simples
+        // invalido contém e está contido em vetores comuns, desde que o
+        // tamanho seja adequado
+        if(vetor_inval(tipo) && sub.cat == CAT_vetor)
+            return tipo.as.vs.tam < 0
+                || tipo.as.vs.tam >= sub.as.vetor->tam;
+        else if(vetor_inval(sub) && tipo.cat == CAT_vetor)
+            return tipo.as.vetor->tam < 0
+                || tipo.as.vetor->tam >= sub.as.vs.tam;
+        return false; // caso mais comum
+    }
+
     switch(tipo.cat) {
         case CAT_simples:
             return contains(tipo.as.simples, sub.as.simples);
@@ -82,9 +99,7 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
 }
 
 bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
-    if(tipo == TIPO_invalido) return true;
     if(sub.cat != CAT_simples) return false;
-    if(sub.as.simples == TIPO_invalido) return true;
     return contains(tipo, sub.as.simples);
 }
 
@@ -117,7 +132,16 @@ bool tipo_const(Tipo tipo) {
 }
 
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {
-    if(recv->cat != src.cat) return;
+    if(recv->cat != src.cat) {
+        // Novamente, há um caso especial revolvendo em torno do vetor inválido
+        if(vetor_inval(*recv) && src.cat == CAT_vetor) {
+            if(src.as.vetor->tam < recv->as.vs.tam)
+                src.as.vetor->tam = recv->as.vs.tam;
+            *recv = src;
+        }
+        return;
+    }
+
     switch(recv->cat) {
         case CAT_vetor:
             if(src.as.vetor->tam >= 0)

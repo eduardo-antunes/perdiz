@@ -75,7 +75,7 @@ static void expr_call_print(const Expr *expr, int n) {
 }
 
 static void expr_vetor_print(const Expr *expr, int n) {
-    if(expr->as.vetor->count == 0) {
+    if(expr->as.vetor == NULL || expr->as.vetor->count == 0) {
         printf(COLOR_ast "vetor" COLOR_reset "[0]\n");
         return;
     }
@@ -87,6 +87,7 @@ static void expr_vetor_print(const Expr *expr, int n) {
 
 static void expr_estrutura_print(const Expr *expr, int n) {
     printf(COLOR_ast "estrutura-literal:\n" COLOR_reset);
+    if(expr->as.estrut == NULL) return;
     for(size_t i = 0; i < expr->as.estrut->count; ++i)
         expr_print((Expr *) expr->as.estrut->contents[i], n + 1);
 }

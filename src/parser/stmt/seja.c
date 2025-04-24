@@ -58,15 +58,18 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     Expr *expr = parse_expr(p, &expr_dat);
     if(expr == NULL) return NULL; // erro
 
-    // Anotações parciais vetoriais devem ter seu tipo completado
-    if(tipo_dat.anota == ANOTA_parcial && tipo_vetor(expr_dat.tipo))
-        tipo_vetor_cpy(&tipo, expr_dat.tipo);
-
     // Checamos se o tipo da expressão é compatível com o tipo anotado
     if(!tipo_contains(tipo, expr_dat.tipo)) {
         diag_unexpected_type(p->diagnostics, expr_dat, tipo);
         expr_dat.tipo = TIPO_INVAL; // para indicar o erro
     }
+    // Anotações parciais vetoriais devem ter seu tipo completado
+    else if(tipo_dat.anota == ANOTA_parcial) {
+        if(tipo_vetor(expr_dat.tipo))
+            tipo_vetor_cpy(&tipo, expr_dat.tipo);
+        else diag_unknown_type(p->diagnostics, name_loc, name, cat);
+    }
+
     tipo = tipo_inval(tipo) ? expr_dat.tipo : tipo;
 
     Valor val = VALOR_NULO;
