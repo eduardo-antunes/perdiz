@@ -76,6 +76,7 @@ static void param_decl(ParseState *p, Params *params) {
         params_push(params, names.contents[i], tipo, ref);
         env_push_var(&p->env, names.contents[i], tipo);
     }
+    string_vec_free(&names);
 }
 
 // Processa uma lista de parâmetros até encontrar um ')', adicionando cada um
