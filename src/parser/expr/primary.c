@@ -40,6 +40,10 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             }
             parse_advance_tok(p); // consome ','
         }
+        // Vírgula sobressalente aceita
+        if(p->current_tok.tipo == TOK_close_square
+                || p->current_tok.tipo == TOK_end) break;
+
         // Processamento da expressão de cada item
         ExprData val_dat;
         Expr *val = parse_expr(p, &val_dat);

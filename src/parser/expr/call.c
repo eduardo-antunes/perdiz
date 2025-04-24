@@ -85,6 +85,10 @@ static Loc parse_args(ParseState *p, StringView name,
             if(!parse_advance_expect(p, TOK_comma))
                 return loc; // erro
         } else first = false;
+        // Vírgula sobressalente aceita
+        if(p->current_tok.tipo == TOK_close_paren
+                || p->current_tok.tipo == TOK_end)
+            break;
 
         if(p->next_tok.tipo != TOK_colon) {
             Loc arg_loc = positional_arg(p, name, params,
