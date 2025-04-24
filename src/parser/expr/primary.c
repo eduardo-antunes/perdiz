@@ -204,7 +204,7 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         parse_advance_tok(p); // consome '->'
 
         TipoData tipo_dat;
-        Tipo tipo = parse_tipo(p, &tipo_dat);
+        Tipo tipo = parse_tipo_nocolon(p, &tipo_dat);
         switch(tipo_dat.anota) {
             case ANOTA_ausente:
                 if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,

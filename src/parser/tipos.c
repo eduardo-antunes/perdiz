@@ -80,7 +80,7 @@ static Tipo estrutura(ParseState *p) {
     return tipo;
 }
 
-Tipo parse_tipo(ParseState *p, TipoData *data) {
+Tipo parse_tipo_nocolon(ParseState *p, TipoData *data) {
     // Anotação é considerada completa até que se prove o contrário
     data->anota = ANOTA_completa;
     data->loc = p->current_tok.loc;
@@ -102,4 +102,9 @@ Tipo parse_tipo(ParseState *p, TipoData *data) {
             data->anota = ANOTA_ausente;
             return TIPO_INVAL;
     }
+}
+
+Tipo parse_tipo(ParseState *p, TipoData *data) {
+    parse_advance_if(p, TOK_colon);
+    return parse_tipo_nocolon(p, data);
 }
