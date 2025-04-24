@@ -97,9 +97,10 @@ void diag_invalid_type_conv_print(const Diagnostic *d) {
 // -----------------------------------------------------------------------------
 
 static const char *categoria_sym_text[] = {
-    [ SYM_var   ] = "variável",
-    [ SYM_const ] = "constante",
-    [ SYM_func  ] = "função",
+    [ SYM_var   ] = "variável"  ,
+    [ SYM_const ] = "constante" ,
+    [ SYM_func  ] = "função"    ,
+    [ SYM_tipo  ] = "estrutura" ,
 };
 
 void diag_undefined_ref_print(const Diagnostic *d) {

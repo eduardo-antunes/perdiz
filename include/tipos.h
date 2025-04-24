@@ -72,6 +72,9 @@ bool tipo_contains_s(TipoSimples tipo, Tipo sub);
 // Checa se um tipo b pode ser explicitamente convertido em um tipo a
 bool tipo_valid_conv(Tipo dst, Tipo src);
 
+// Diz se um tipo pode ser constante
+bool tipo_const(Tipo tipo);
+
 // Copia um tipo vetor de forma rasa, observando quaisquer conversões
 // Note que recv deve conter src (isso deve ser verificado antes)
 void tipo_vetor_cpy(Tipo *recv, Tipo src);

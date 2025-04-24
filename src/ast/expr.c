@@ -8,6 +8,7 @@
 #include "ast/core.h"
 #include "ast/expr.h"
 #include "ast/lval.h"
+#include "tipos.h"
 
 // Definição do alocador estilo arena ------------------------------------------
 
@@ -85,8 +86,9 @@ static void expr_arena_pop2(ExprArena *a) {
 
 // Funções de inicialização ----------------------------------------------------
 
-static Expr *expr_unaria_calcula(Ast *, UnOp, Expr *);
-static Expr *expr_binaria_calcula(Ast *, Expr *, BinOp, Expr *);
+static Expr *expr_unaria_calcula(Ast *ast, UnOp op, Expr *rhs);
+static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
+static Expr *expr_conv_calcula(Ast *ast, Expr *expr, Tipo tipo);
 
 Expr *expr_inteiro_new(Ast *ast, int64_t inteiro) {
     Expr *e = expr_new(&ast->exprs, EXPR_inteiro);
@@ -164,7 +166,10 @@ Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
 }
 
 Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo) {
-    Expr *e = expr_new(&ast->exprs, EXPR_tipo_conv);
+    Expr *e = expr_conv_calcula(ast, expr, tipo);
+    if(e != NULL) return e;
+
+    e = expr_new(&ast->exprs, EXPR_tipo_conv);
     e->as.tipo_conv.expr = expr;
     e->as.tipo_conv.tipo = tipo;
     return e;
@@ -295,3 +300,38 @@ static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
 #undef NUM
 #undef RELATIONAL
 #undef DIV
+
+#define F(dst, src)                                \
+    if(expr->tipo == EXPR_##src) {                 \
+        expr_arena_pop(&ast->exprs);               \
+        res = expr_##dst##_new(ast, expr->as.src); \
+    }
+
+static Expr *expr_conv_calcula(Ast *ast, Expr *expr, Tipo tipo) {
+    if(tipo_inval(tipo) || tipo.cat != CAT_simples)
+        return NULL;
+    Expr *res = NULL;
+    TipoSimples t = tipo.as.simples;
+    switch(t) {
+        case TIPO_inteiro:
+            if(expr->tipo == EXPR_inteiro) res = expr;
+            else F(inteiro, real)
+            else F(inteiro, carac);
+            break;
+        case TIPO_real:
+            if(expr->tipo == EXPR_real) res = expr;
+            else F(real, inteiro)
+            else F(real, carac);
+            break;
+        case TIPO_carac:
+            if(expr->tipo == EXPR_carac) res = expr;
+            else F(carac, inteiro)
+            else F(carac, real);
+            break;
+        default:
+            break; // conversão não é constante ou não é válida
+    }
+    return res;
+}
+
+#undef F

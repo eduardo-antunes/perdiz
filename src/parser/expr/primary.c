@@ -81,17 +81,6 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     return expr_vetor_new(&p->ast, elems);
 }
 
-// Converte um valor para uma expressão
-static Expr *valor_to_expr(Ast *ast, Valor val) {
-    switch(val.tipo) {
-        case VALOR_inteiro : return expr_inteiro_new(ast, val.as.inteiro);
-        case VALOR_real    : return expr_real_new(ast, val.as.real);
-        case VALOR_logico  : return expr_logico_new(ast, val.as.logico);
-        case VALOR_nulo    : return NULL;
-    }
-    __builtin_unreachable(); // gcc
-}
-
 // Obtém e retorna o valor de uma constante como um nó de expressão
 static Expr *const_expr(ParseState *p, ExprData *data) {
     SymbolId sym = env_resolve(&p->env, p->current_tok.as.texto);
@@ -184,6 +173,7 @@ static Expr *primary(ParseState *p, ExprData *data) {
             expr = expr_logico_new(&p->ast, p->current_tok.as.logico);
             break;
         case TOK_texto:
+            data->is_const = false; // não é considerado constante
             data->tipo = tipo_simples_new(TIPO_texto);
             expr = expr_texto_new(&p->ast, p->current_tok.as.texto);
             break;
@@ -226,10 +216,16 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
                 break; // tudo ok
         }
         loc_extend(&data->loc, tipo_dat.loc);
-        if(!tipo_valid_conv(tipo, data->tipo))
+        if(!tipo_valid_conv(tipo, data->tipo)) {
             diag_invalid_type_conv(p->diagnostics, data->loc,
                     tipo, data->tipo);
+            // Não é constante porque não deu certo
+            data->is_const = false;
+        }
         else data->tipo = tipo; // conversão deu certo!
+        // Será constante se a expressão sendo convertida o for, a não ser que
+        // o tipo ao qual seja seja convertida não seja constante
+        if(!tipo_const(tipo)) data->is_const = false;
         e = expr_tipo_conv_new(&p->ast, e, tipo);
     }
     return e;

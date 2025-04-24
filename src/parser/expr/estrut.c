@@ -22,12 +22,9 @@ static ExprData make_expr_data(const Env *env, SymbolId sym, Loc loc) {
 // Processa os inicializadores de campos
 static GenericVec *parse_field_exprs(ParseState *p, Tipo estrut,
         Loc *loc) {
-    GenericVec *field_exprs = NULL;
+    GenericVec *field_exprs = ast_vec_new(&p->ast);
     Fields *fs = tipo_estrutura_fields(estrut);
-    if(fs != NULL) {
-        field_exprs = ast_vec_new(&p->ast);
-        generic_vec_resize(field_exprs, fs->count);
-    }
+    if(fs != NULL) generic_vec_resize(field_exprs, fs->count);
     // Processamos uma série de pares na forma identificador ':' expressão,
     // onde todos após o primeiro devem ser precedidos por vírgula
     bool first = true;
@@ -37,6 +34,10 @@ static GenericVec *parse_field_exprs(ParseState *p, Tipo estrut,
             if(!parse_advance_expect(p, TOK_comma))
                 return NULL;
         } else first = false;
+        // Vírgula sobressalente aceita
+        if(p->current_tok.tipo == TOK_close_square
+                || p->current_tok.tipo == TOK_end)
+            break;
 
         if(p->current_tok.tipo != TOK_ident
                 && p->current_tok.tipo != TOK_const) {

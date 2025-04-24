@@ -43,6 +43,7 @@ bool tipo_estrutura(Tipo tipo) {
 // -----------------------------------------------------------------------------
 
 static bool contains(TipoSimples tipo, TipoSimples sub) {
+    if(sub == TIPO_invalido) return true;
     if(tipo == TIPO_real && sub == TIPO_inteiro) return true;
     return tipo == sub;
 }
@@ -55,6 +56,7 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
             return contains(tipo.as.simples, sub.as.simples);
 
         // Para vetores (simples ou não), as regras são:
+        // * Se S for o vetor vazio inválido, T contém S;
         // * O tipo interno de T deve conter o de S;
         // * Se T for dinâmico, T contém S;
         // * Se T for maior que S, T contém S.
@@ -105,6 +107,13 @@ bool tipo_valid_conv(Tipo a, Tipo b) {
         && src != TIPO_vazio
         && dst != TIPO_logico
         && dst != TIPO_vazio;
+}
+
+bool tipo_const(Tipo tipo) {
+    if(tipo.cat != CAT_simples) return false;
+    TipoSimples t = tipo.as.simples;
+    return t != TIPO_texto
+        && t != TIPO_vazio;
 }
 
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {

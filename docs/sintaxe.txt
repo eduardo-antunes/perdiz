@@ -55,11 +55,13 @@ caso = 'caso' expressão [ bloco ]
 
 condicional = 'se' expressão bloco { 'senão' 'se' expressão bloco } [ 'senão' bloco ];
 
+tipo_conv = ( [ '->' tipo ] );
 expressão = operador_una expressão
           | expressão operador_bin  expressão
-          | chama_função ([ '->' tipo ])
-          | valor_esq ([ '->' tipo ])
-          | LITERAL ([ -> 'tipo' ])
+          | chama_função tipo_conv
+          | valor_esq tipo_conv
+          | LITERAL tipo_conv
+          | '(' expressão ')' tipo_conv
           ;
 
 operador_una = '+' | '-' | 'não';
