@@ -28,6 +28,7 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_plus       ] = "+"   ,
     [ TOK_minus      ] = "-"   ,
     [ TOK_star       ] = "*"   ,
+    [ TOK_caret      ] = "^"   ,
     [ TOK_slash      ] = "/"   ,
     [ TOK_dslash     ] = "//"  ,
     [ TOK_percent    ] = "%"   ,
@@ -97,6 +98,7 @@ const char *token_debug_text [ NUM_TOKENS ] = {
     [ TOK_plus       ] = "plus"       ,
     [ TOK_minus      ] = "minus"      ,
     [ TOK_star       ] = "star"       ,
+    [ TOK_caret      ] = "caret"      ,
     [ TOK_slash      ] = "slash"      ,
     [ TOK_dslash     ] = "dslash"     ,
     [ TOK_percent    ] = "percent"    ,
@@ -189,7 +191,7 @@ void tokenize(const char *source, const char *filename) {
         }
         printf("\n");
     }
-    // diagnostics_pretty_print(&diags);
+    // diag_vec_print(&diags);
     diag_vec_free(&diags);
     string_repo_free(&strings);
 }

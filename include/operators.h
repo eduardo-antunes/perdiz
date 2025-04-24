@@ -20,6 +20,7 @@ typedef enum : int {
     BINOP_sum = 0,    // +
     BINOP_sub,        // -
     BINOP_mul,        // *
+    BINOP_exp,        // ^
     BINOP_div,        // '/'
     BINOP_idiv,       // '//'
     BINOP_mod,        // %
@@ -42,12 +43,12 @@ extern const char *binop_text [NUM_BINOP];
 // da natureza de cada uma
 typedef enum : int {
     OP_num = 0,    // +
+    OP_num_real,   // divisão
+    OP_num_inteiro,// divisão inteira
     OP_inteiro,    // %
     OP_logico,     // ou
     OP_relacional, // <
     OP_eq,         // ==
-    OP_div,        // divisão
-    OP_idiv,       // divisão inteira
 } OperatorClass;
 
 // Mapeamento de operadores unários para classes

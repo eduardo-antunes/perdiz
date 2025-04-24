@@ -85,6 +85,7 @@ static const int precedence_values[] = {
     [ BINOP_div        ] = 5,
     [ BINOP_idiv       ] = 5,
     [ BINOP_mod        ] = 5,
+    [ BINOP_exp        ] = 6,
 };
 
 // Reconhece tokens de operadores binários, retornando -1 caso não o tipo de
@@ -95,6 +96,7 @@ static BinOp binop_from_token(TipoToken tok) {
         R( TOK_plus       , BINOP_sum        )
         R( TOK_minus      , BINOP_sub        )
         R( TOK_star       , BINOP_mul        )
+        R( TOK_caret      , BINOP_exp        )
         R( TOK_slash      , BINOP_div        )
         R( TOK_dslash     , BINOP_idiv       )
         R( TOK_percent    , BINOP_mod        )
@@ -120,8 +122,8 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
     switch(op) {
         case OP_num:
         case OP_relacional:
-        case OP_div:
-        case OP_idiv:
+        case OP_num_real:
+        case OP_num_inteiro:
             check_num(diagnostics, lhs, &ok);
             check_num(diagnostics, rhs, &ok);
             break;
@@ -162,8 +164,8 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
         case OP_eq:
             t.as.simples = TIPO_logico;
             break;
-        case OP_div : t.as.simples = TIPO_real; break;
-        case OP_idiv: t.as.simples = TIPO_inteiro; break;
+        case OP_num_real : t.as.simples = TIPO_real; break;
+        case OP_num_inteiro: t.as.simples = TIPO_inteiro; break;
     }
     return t;
 }

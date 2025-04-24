@@ -66,6 +66,7 @@ Token scan_get_token(ScanState *s) {
         case ':': return tok1(s, TOK_colon);
         case '+': return tok1(s, TOK_plus);
         case '*': return tok1(s, TOK_star);
+        case '^': return tok1(s, TOK_caret);
         case '%': return tok1(s, TOK_percent);
 
         case '-': return tok2(s, TOK_minus,   '>', TOK_right_arrow);

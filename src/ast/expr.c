@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "math.h"
 #include "memory.h"
 #include "operators.h"
 #include "generic_vec.h"
@@ -213,6 +214,13 @@ static Expr *expr_unaria_calcula(Ast *ast, UnOp op, Expr *rhs) {
                 op rhs->as.tipo_dir);                                \
     }
 
+#define FP(tipo_esq, func, tipo_dir, tipo_res)                       \
+    if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) { \
+        expr_arena_pop2(&ast->exprs);                                \
+        res = expr_##tipo_res##_new(ast, func(lhs->as.tipo_esq,      \
+                rhs->as.tipo_dir));                                  \
+    }
+
 #define G(tipo_esq, tipo_dir, tipo_res, t)                           \
     if(tipo_lhs == EXPR_##tipo_esq && tipo_rhs == EXPR_##tipo_dir) { \
         expr_arena_pop2(&ast->exprs);                                \
@@ -253,6 +261,13 @@ static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
         case BINOP_mul:
             NUM(*);
             break;
+        case BINOP_exp:
+            FP(inteiro, (int64_t)pow, inteiro, inteiro)
+            else FP(real, pow, inteiro, real)
+            else FP(inteiro, pow, real, real)
+            else FP(real, pow, real, real);
+            break;
+
         case BINOP_less:
             RELATIONAL(<);
             break;

@@ -153,6 +153,8 @@ Stmt *parse_func_decl(ParseState *p) {
 
 static bool is_expr_beggining(TipoToken tok) {
     switch(tok) {
+        case TOK_open_paren:
+        case TOK_open_square:
         case TOK_inteiro:
         case TOK_real:
         case TOK_logico:
