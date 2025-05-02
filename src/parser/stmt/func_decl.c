@@ -62,10 +62,12 @@ static void param_decl(ParseState *p, Params *params) {
     if(tipo_dat.anota == ANOTA_ausente)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
-    else if(ref && tipo_vetor(tipo))
+    if(ref && tipo_vetor(tipo)) {
         diag_message_s(p->diagnostics, amper_loc, SEV_hint,
                 "operador '&' redundante",
                 "Vetores são sempre passados por referência");
+        ref = false; // vai para a tabela como não referência
+    }
 
     // Cada parâmetro é imediatamente declarado como uma variável no escopo da
     // função, para que seu uso dentro do corpo da mesma seja reconhecido
@@ -76,7 +78,8 @@ static void param_decl(ParseState *p, Params *params) {
 
     for(size_t i = 0; i < names.count; ++i) {
         params_push(params, names.contents[i], tipo, ref);
-        env_push_var(&p->env, names.contents[i], tipo);
+        if(!ref) env_push_var(&p->env, names.contents[i], tipo);
+        else env_push_ref(&p->env, names.contents[i], tipo);
     }
     string_vec_free(&names);
 }

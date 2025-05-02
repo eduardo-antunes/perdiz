@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 
+#include "mod.h"
 #include "tipos.h"
 #include "tokens.h"
 #include "scanner.h"
@@ -31,21 +32,12 @@ typedef struct {
     bool panic;        // estamos em modo de pânico?
 } ParseState;
 
-// Resultado da análise sintática
-typedef struct {
-    TipoArena tipos;
-    SymTable symbols;
-    Ast ast;
-} ParseResult;
-
 void parse_init(ParseState *p, StringRepo *str, DiagVec *diags);
 
 void parse_free(ParseState *p);
 
-void parse_result_free(ParseResult *res);
-
 // Processa um programa completo, retornando sua AST, símbolos e tipos
-ParseResult parse_prog(ParseState *p, const char *source_code);
+Mod parse_prog(ParseState *p, const char *source_code);
 
 // -----------------------------------------------------------------------------
 

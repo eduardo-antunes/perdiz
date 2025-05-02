@@ -124,7 +124,7 @@ static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
 
     loc_extend(&data->loc, field_loc);
     loc_extend(&data->loc, field_loc);
-    return lval_field_access_new(&p->ast, base, campo);
+    return lval_field_access_new(&p->ast, base, estrutura, campo);
 }
 
 Lval *parse_lval(ParseState *p, ExprData *data) {

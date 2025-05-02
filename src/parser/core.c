@@ -31,12 +31,6 @@ void parse_free(ParseState *p) {
     parse_init(p, p->strings, p->diagnostics);
 }
 
-void parse_result_free(ParseResult *res) {
-    ast_free(&res->ast);
-    st_free(&res->symbols);
-    tipo_arena_free(&res->tipos);
-}
-
 // -----------------------------------------------------------------------------
 
 void parse_advance_tok(ParseState *p) {

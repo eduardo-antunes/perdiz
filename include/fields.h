@@ -26,6 +26,9 @@ void fields_push(Fields *fs, StringView name, Tipo tipo);
 // Fornece o id de um campo na estrutura
 FieldId fields_resolve(const Fields *fs, StringView name);
 
+// Fornece o nome de um campo pelo seu id
+StringView fields_get_name(const Fields *fs, FieldId id);
+
 // Fornece o tipo de um campo pelo seu id
 Tipo fields_get_tipo(const Fields *fs, FieldId id);
 

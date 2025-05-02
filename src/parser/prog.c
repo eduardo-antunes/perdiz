@@ -1,3 +1,4 @@
+#include "mod.h"
 #include "tokens.h"
 #include "parser.h"
 #include "scanner.h"
@@ -44,7 +45,7 @@ static void global_sync(ParseState *p) {
     }
 }
 
-ParseResult parse_prog(ParseState *p, const char *source_code) {
+Mod parse_prog(ParseState *p, const char *source_code) {
     scan_set_source(&p->scan, source_code);
     parse_advance_tok(p); // inicializa cache de token next
     parse_advance_tok(p); // inicializa cache de token current
@@ -61,11 +62,8 @@ ParseResult parse_prog(ParseState *p, const char *source_code) {
     p->ast.program = stmt_block_new(&p->ast, statements);
     scan_init(&p->scan, p->strings, p->diagnostics); // "limpa" scanner
 
-    ParseResult res = {
-        .tipos = p->tipos,
-        .symbols = env_move_symbols(&p->env),
-        .ast = p->ast,
-    };
+    Mod res;
+    mod_init(&res, p->tipos, env_move_symbols(&p->env), p->ast);
     // Essas chamadas de inicialização são essenciais para "limpar" o estado do
     // parser, garantindo que ele não guarde nenhuma referência às estruturas que
     // são aqui retornadas. Isso previne que elas sejam desalocadas pelo parser ao

@@ -47,6 +47,11 @@ FieldId fields_resolve(const Fields *fs, StringView name) {
 
 }
 
+StringView fields_get_name(const Fields *fs, FieldId id) {
+    if(id < 0 || id >= fs->count) return sv_init(NULL, 0);
+    return fs->contents[id].name;
+}
+
 Tipo fields_get_tipo(const Fields *fs, FieldId id) {
     if(id < 0 || id >= fs->count) return TIPO_INVAL;
     return fs->contents[id].tipo;
