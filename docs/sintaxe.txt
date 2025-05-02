@@ -57,15 +57,18 @@ condicional = 'se' expressão bloco { 'senão' 'se' expressão bloco } [ 'senão
 
 tipo_conv = ( [ '->' tipo ] );
 expressão = operador_una expressão
-          | expressão operador_bin  expressão
-          | chama_função tipo_conv
-          | valor_esq tipo_conv
-          | LITERAL tipo_conv
-          | '(' expressão ')' tipo_conv
+          | expressão operador_bin expressão
+          | chama_função
+          | valor_esq
+          | LITERAL
+          | '[' [ expressão { ',' expressão } ] ']'
+          | tipo '[' [ ID ':' expressão { ID ':' expressão } ] ']'
+          | '(' expressão ')'
+          | expressão tipo_conv
           ;
 
-operador_una = '+' | '-' | 'não';
-operador_bin = '+' | '-' | '*' | '/' | '//' | '%'
-             | '<' | '>' | '<=' | '>='
+operador_una = '+'  | '-' | 'não';
+operador_bin = '+'  | '-' | '*' | '/' | '//' | '%'
+             | '<'  | '>' | '<=' | '>='
              | '!=' | '=='
-             | 'e' | 'ou';
+             | 'e'  | 'ou';
