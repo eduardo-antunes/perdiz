@@ -53,11 +53,12 @@ static void param_decl(ParseState *p, Params *params) {
         } while(parse_advance_if(p, TOK_comma));
     }
 
+    parse_advance_if(p, TOK_colon);
     Loc amper_loc = p->current_tok.loc;
     bool ref = parse_advance_if(p, TOK_ampersand);
 
     TipoData tipo_dat;
-    Tipo tipo = parse_tipo(p, &tipo_dat);
+    Tipo tipo = parse_tipo_nocolon(p, &tipo_dat);
     if(tipo_dat.anota == ANOTA_ausente)
         diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
@@ -69,7 +70,8 @@ static void param_decl(ParseState *p, Params *params) {
     // Cada parâmetro é imediatamente declarado como uma variável no escopo da
     // função, para que seu uso dentro do corpo da mesma seja reconhecido
     params_push(params, name, tipo, ref);
-    env_push_var(&p->env, name, tipo);
+    if(!ref) env_push_var(&p->env, name, tipo);
+    else env_push_ref(&p->env, name, tipo);
     if(!many) return; // sem mais nomes
 
     for(size_t i = 0; i < names.count; ++i) {

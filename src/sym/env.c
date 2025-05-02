@@ -85,6 +85,12 @@ SymbolId env_push_var(Env *env, StringView name, Tipo tipo) {
     return id;
 }
 
+SymbolId env_push_ref(Env *env, StringView name, Tipo tipo) {
+    SymbolId id = env_push(env, name);
+    st_push_ref(&env->table, name, tipo);
+    return id;
+}
+
 SymbolId env_push_const(Env *env, StringView name, Tipo tipo, Valor val) {
     SymbolId id = env_push(env, name);
     st_push_const(&env->table, name, tipo, val);

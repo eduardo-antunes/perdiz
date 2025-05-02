@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include <inttypes.h>
 
 #include "fields.h"
@@ -57,6 +58,10 @@ SymbolId st_push_var(SymTable *st, StringView name, Tipo tipo) {
     return st_push(st, SYM_var, name, tipo);
 }
 
+SymbolId st_push_ref(SymTable *st, StringView name, Tipo tipo) {
+    return st_push(st, SYM_ref, name, tipo);
+}
+
 SymbolId st_push_const(SymTable *st, StringView name, Tipo tipo,
         Valor val) {
     SymbolId id = st_push(st, SYM_const, name, tipo);
@@ -84,6 +89,9 @@ void st_print(const SymTable *st) {
         Symbol *s = &st->contents[i];
         printf("%2" PRId64 " | " SV_FMT ": ", i, SV_ARG(s->name));
         switch(s->cat) {
+            case SYM_ref:
+                printf("&");
+                // fallthrough
             case SYM_var:
             case SYM_const:
                 tipo_print(stdout, s->tipo);

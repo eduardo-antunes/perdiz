@@ -46,6 +46,8 @@ SymbolId env_resolve_current(const Env *env, StringView name);
 
 SymbolId env_push_var(Env *env, StringView name, Tipo tipo);
 
+SymbolId env_push_ref(Env *env, StringView name, Tipo tipo);
+
 SymbolId env_push_const(Env *env, StringView name, Tipo tipo, Valor val);
 
 SymbolId env_push_func(Env *env, StringView name);

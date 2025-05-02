@@ -15,6 +15,7 @@ typedef int64_t   SymbolId;
 
 typedef enum {
     SYM_var,
+    SYM_ref,
     SYM_const,
     SYM_func,
     SYM_tipo,
@@ -32,6 +33,9 @@ void st_print(const SymTable *st);
 
 // Insere uma nova variável na tabela
 SymbolId st_push_var(SymTable *st, StringView name, Tipo tipo);
+
+// Insere uma nova referência na tabela
+SymbolId st_push_ref(SymTable *st, StringView name, Tipo tipo);
 
 // Insere uma nova constante na tabela
 SymbolId st_push_const(SymTable *st, StringView name, Tipo tipo, Valor val);
