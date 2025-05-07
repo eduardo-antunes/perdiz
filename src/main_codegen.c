@@ -21,12 +21,12 @@ int main() {
 
     // Construção de um módulo manualmente
     StringView name = string_repo_get(&repo, sv_from("x"));
-    SymbolId x = st_push_var(&sym, name, tipo_simples_new(TIPO_inteiro));
+    SymbolId x = st_push_ref(&sym, name, tipo_simples_new(TIPO_inteiro));
 
     Lval *l1 = lval_symbol_new(&ast, x);
     Expr *e1 = expr_ref_new(&ast, l1);
     Expr *e2 = expr_real_new(&ast, 5.0);
-    Expr *e3 = expr_binaria_new(&ast, e1, BINOP_mul, e2);
+    Expr *e3 = expr_binaria_new(&ast, e1, BINOP_sum, e2);
     ast.program = (Stmt*) e3;
 
     Mod test_mod;

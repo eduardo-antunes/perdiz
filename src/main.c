@@ -51,13 +51,13 @@ int main(int argc, char *argv[]) {
     diag_vec_init(&diagnostics);
     parse_init(&parse, &strings, &diagnostics);
 
-    ParseResult res = parse_prog(&parse, source);
+    Mod mod = parse_prog(&parse, source);
     parse_free(&parse);
 
-    ast_print(&res.ast);
-    if(res.symbols.count > 0) {
+    ast_print(&mod.ast);
+    if(mod.symbols.count > 0) {
         section("Tabela de símbolos");
-        st_print(&res.symbols);
+        st_print(&mod.symbols);
     }
 
     if(diag_vec_size(&diagnostics) > 0) {
@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
         diag_vec_print(&diagnostics, filename, source);
     }
     diag_vec_free(&diagnostics);
-    parse_result_free(&res);
+    mod_free(&mod);
     free(source);
     string_repo_free(&strings);
     return 0;

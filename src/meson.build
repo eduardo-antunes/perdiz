@@ -9,7 +9,6 @@ sources = files(
   'mod.c'          ,
   'valor.c'        ,
   'generic_vec.c'  ,
-  'codegen_c.c'    ,
   'fields.c'       ,
   'tipos/core.c'   ,
   'tipos/arena.c'  ,
@@ -32,3 +31,6 @@ sources += sources_diag
 
 subdir('sym')
 sources += sources_sym
+
+subdir('codegen_c')
+sources += sources_codegen_c
