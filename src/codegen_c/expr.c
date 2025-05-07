@@ -122,7 +122,7 @@ static const CodegenExprFn codegen_c_expr_tipo[NUM_EXPR] = {
 
 
 void codegen_c_expr(CodegenState *c, Expr *expr) {
-    if(expr == NULL) return;
+    if(expr == NULL) return; // não deveria acontecer
     codegen_emit(c, "(");
     codegen_c_expr_tipo[expr->tipo](c, expr);
     codegen_emit(c, ")");

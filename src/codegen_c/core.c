@@ -8,6 +8,7 @@ static const char *codegen_c_prologue =
     "#include <stdio.h>\n"
     "#include <math.h>\n"
     "#include <stdbool.h>\n"
+    "#include <stddef.h>\n"
     "#include <inttypes.h>\n"
     "int main() {\n";
 

@@ -131,8 +131,6 @@ Stmt *stmt_escolha_new(Ast *ast, Lval *controle, GenericVec *casos);
 
 Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body);
 
-Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body);
-
 Stmt *stmt_para_new(Ast *ast, SymbolId controle, Expr *init,
         Expr *condition, Stmt *post, Stmt *body);
 
