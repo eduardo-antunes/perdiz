@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "iter.h"
 #include "fields.h"
 #include "string/view.h"
 
@@ -123,3 +124,9 @@ Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam);
 
 // Aloca tipo estrutura com campos vazios
 Tipo tipo_estrutura_new(TipoArena *a, StringView name);
+
+// Avança para o próximo tipo vetorial
+const TipoVetor *tipo_vetor_next(const TipoArena *a, Iter *iter);
+
+// Avança para o próximo tipo estrutura
+const TipoEstrutura *tipo_estrutura_next(const TipoArena *a, Iter *iter);

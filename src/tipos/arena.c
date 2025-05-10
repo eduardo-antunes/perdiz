@@ -1,6 +1,8 @@
+#include "iter.h"
+#include "tipos.h"
 #include "fields.h"
 #include "string/view.h"
-#include "tipos.h"
+
 #include "memory.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -157,4 +159,48 @@ Tipo tipo_vetor_new(TipoArena *a, Tipo interno, int64_t tam) {
 
 Tipo tipo_estrutura_new(TipoArena *a, StringView name) {
     return estrutura_new(&a->estruturas, name);
+}
+
+// -----------------------------------------------------------------------------
+
+const TipoVetor *tipo_vetor_next(const TipoArena *a, Iter *iter) {
+    const VetorArena *v = &a->vetores;
+    if(v->first == NULL) return NULL;
+    if(iter->current_region == NULL) {
+        // Requisição do primeiro item
+        iter->current_region = v->first;
+        iter->i = 0;
+    }
+    // NOTA aqui assumimos que todos os valores são válidos. Com uso correto
+    // da lógica de iteração, essa suposição será sempre verdadeira
+    TipoVetorRegion *region = iter->current_region;
+    TipoVetor *res = &region->contents[iter->i];
+
+    // Avanço da iteração
+    if(iter->i == region->count - 1) {
+        iter->i = 0;
+        // Se a região for a última, iterador será decidamente nulo
+        iter->current_region = region->next;
+    } else iter->i += 1;
+    return res;
+}
+
+const TipoEstrutura *tipo_estrutura_next(const TipoArena *a, Iter *iter) {
+    const EstruturaArena *e = &a->estruturas;
+    if(e->first == NULL) return NULL;
+    if(iter->current_region == NULL) {
+        // Requisição do primeiro item
+        iter->current_region = e->first;
+        iter->i = 0;
+    }
+    TipoEstruturaRegion *region = iter->current_region;
+    TipoEstrutura *res = &region->contents[iter->i];
+
+    // Avanço da iteração
+    if(iter->i == region->count - 1) {
+        iter->i = 0;
+        // Se a região for a última, iterador será decidamente nulo
+        iter->current_region = region->next;
+    } else iter->i += 1;
+    return res;
 }

@@ -56,7 +56,7 @@ close_square:
     parse_advance_tok(p); // consome ']'
 
     TipoData interno_dat;
-    Tipo interno = parse_tipo(p, &interno_dat); // recursão aqui
+    Tipo interno = parse_tipo_nocolon(p, &interno_dat); // recursão aqui
     if(interno_dat.anota == ANOTA_ausente)
         data->anota = ANOTA_parcial;
     if(err) return TIPO_INVAL;
@@ -69,15 +69,15 @@ close_square:
         : tipo_vetor_new(&p->tipos, interno, tamanho);
 }
 
-static Tipo estrutura(ParseState *p) {
+static Tipo estrutura(ParseState *p, TipoData *data) {
     StringView name = p->current_tok.as.texto;
-    parse_advance_tok(p); // consome identificador
-
-    Tipo tipo = TIPO_INVAL;
     SymbolId sym = env_resolve(&p->env, name);
-    if(env_get_categoria(&p->env, sym) == SYM_tipo)
-        tipo = env_get_tipo(&p->env, sym);
-    return tipo;
+    if(env_get_categoria(&p->env, sym) != SYM_tipo) {
+        data->anota = ANOTA_ausente;
+        return TIPO_INVAL;
+    }
+    parse_advance_tok(p); // consome identificador
+    return env_get_tipo(&p->env, sym);
 }
 
 Tipo parse_tipo_nocolon(ParseState *p, TipoData *data) {
@@ -93,8 +93,8 @@ Tipo parse_tipo_nocolon(ParseState *p, TipoData *data) {
         case TOK_tipo_texto   : parse_advance_tok(p); return tipo_simples_new(TIPO_texto);
         case TOK_tipo_carac   : parse_advance_tok(p); return tipo_simples_new(TIPO_carac);
 
-        case TOK_ident: return estrutura(p);
-        case TOK_const: return estrutura(p);
+        case TOK_ident: return estrutura(p, data);
+        case TOK_const: return estrutura(p, data);
         case TOK_open_square: return vetorial(p, data);
         default:
             // Anotação de tipo foi omitida. Cabe ao invocador decidir se isso é

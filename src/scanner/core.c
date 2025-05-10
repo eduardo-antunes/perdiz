@@ -131,7 +131,7 @@ ch32 scan_peek32(ScanState *s) {
 }
 
 Loc scan_loc(const ScanState *s) {
-    return loc_from_parts(s->line, s->col, s->end_col - s->col);
+    return loc_init(s->line, s->col, s->end_col - s->col);
 }
 
 Token scan_make_token(const ScanState *s, TipoToken tok) {

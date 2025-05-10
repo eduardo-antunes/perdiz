@@ -9,7 +9,7 @@ typedef struct {
 } Loc;
 
 // Inicializa localização de suas partes
-Loc loc_from_parts(size_t line, size_t col, size_t visual_length);
+Loc loc_init(size_t line, size_t col, size_t visual_length);
 
 // Compara localizações. Usado, por exemplo, para ordenar diagnósticos na ordem
 // em que eles aparecem no código

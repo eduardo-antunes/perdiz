@@ -1,6 +1,6 @@
 sources = files(
-# 'main.c'         ,
-  'main_codegen.c' ,
+  'main.c'         ,
+# 'main_codegen.c' ,
   'memory.c'       ,
   'tokens.c'       ,
   'operators.c'    ,
