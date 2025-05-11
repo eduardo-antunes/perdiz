@@ -1,12 +1,12 @@
 #include <stdio.h>  // IWYU pragma: keep
 #include <stddef.h>
 
-#include "string/view.h"
-#include "sym/core.h"
+#include "sym.h"
 #include "tipos.h"
-#include "unicode.h"
+#include "string/view.h"
+#include "utils/unicode.h"
 
-#include "diag/core.h"
+#include "diag.h"
 #include "diag/print.h"
 
 void diag_message_print(const Diagnostic *d) {

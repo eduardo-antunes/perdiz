@@ -1,13 +1,13 @@
-#include "valor.h"
-#include "parser.h"
-#include "tokens.h"
-
+#include "sym.h"
 #include "tipos.h"
-#include "sym/env.h"
-#include "sym/core.h"
+#include "tipos.h"
+#include "parser.h"
 
+#include "def/valor.h"
+#include "def/tokens.h"
+
+#include "sym/env.h"
 #include "ast/stmt.h"
-#include "diag/core.h"
 #include "string/view.h"
 
 Stmt *parse_chega(ParseState *p) {
@@ -57,21 +57,6 @@ static Stmt *para_block(ParseState *p) {
     return body;
 }
 
-// Processa um identificador, retornando seu nome, ou retorna nulo e entra em
-// pânico caso ele não esteja presente
-static StringView expect_ident(ParseState *p) {
-    if(p->current_tok.tipo != TOK_ident
-            && p->current_tok.tipo != TOK_const) {
-        if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
-                p->current_tok, "um identificador");
-        p->panic = true;
-        return sv_init(NULL, 0);
-    }
-    StringView name = p->current_tok.as.texto;
-    parse_advance_tok(p); // consome identificador
-    return name;
-}
-
 static Stmt *para_cada(ParseState *p) {
     parse_advance_tok(p); // consome 'cada'
 
@@ -82,7 +67,7 @@ static Stmt *para_cada(ParseState *p) {
                 "constante, pois muda a cada iteração");
         err = true;
     }
-    StringView name = expect_ident(p);
+    StringView name = parse_ident(p, NULL);
     if(name.text == NULL) return NULL;
     if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
 
@@ -98,7 +83,7 @@ static Stmt *para_cada(ParseState *p) {
     env_enter_new_scope(&p->env);
     // A variável de iteração é declarada dentro do escopo do próprio laço
     Tipo iter_t = err ? TIPO_INVAL : tipo_interno(col_dat.tipo);
-    SymbolId sym = env_push_var(&p->env, name, iter_t);
+    Symbol sym = env_push_var(&p->env, name, iter_t);
 
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env);
@@ -116,7 +101,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
-    SymbolId controle = env_push_var(&p->env, name,
+    Symbol controle = env_push_var(&p->env, name,
             erro_tipo ? TIPO_INVAL : init_dat.tipo);
 
     if(!parse_advance_expect(p, TOK_semi)) {
@@ -153,7 +138,7 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
-    SymbolId controle = env_push_var(&p->env, name,
+    Symbol controle = env_push_var(&p->env, name,
             erro_tipo ? TIPO_INVAL : start_dat.tipo);
 
     if(!parse_advance_expect(p, TOK_ate)) {
@@ -182,7 +167,7 @@ Stmt *parse_para(ParseState *p) {
     if(p->current_tok.tipo == TOK_cada)
         return para_cada(p);
 
-    StringView name = expect_ident(p);
+    StringView name = parse_ident(p, NULL);
     if(name.text == NULL) return NULL;
 
     static TipoToken para_inicio[] = { TOK_equal, TOK_de };

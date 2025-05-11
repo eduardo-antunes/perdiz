@@ -1,39 +1,30 @@
-#include "sym/core.h"
+#include "sym.h"
+#include "diag.h"
 #include "tipos.h"
 #include "parser.h"
-#include "tokens.h"
+
+#include "def/valor.h"
+#include "def/tokens.h"
+#include "def/expr_data.h"
 
 #include "sym/env.h"
-#include "generic_vec.h"
-
-#include "ast/core.h"
 #include "ast/stmt.h"
-
-#include "utils.h"
-#include "valor.h"
-#include "diag/core.h"
+#include "utils/ptr_vec.h"
 
 // Processa uma única declaração na forma <identificador> [tipo] [= <valor>]
 static Stmt *seja_decl(ParseState *p, bool global) {
-    bool is_const;
-    switch(p->current_tok.tipo) {
-        case TOK_ident: is_const = false; break;
-        case TOK_const: is_const = true; break;
-        default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
-                    p->current_tok, "um identificador");
-            p->panic = true;
-            return NULL;
-    }
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_ident(p, &is_const);
+    if(name.text == NULL) return NULL;
+
     if(!is_const && global)
         diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
                 "variáveis globais são uma péssima prática",
                 "Prefira declarar somente constantes globais");
     CategoriaSym cat = is_const ? SYM_const : SYM_var;
 
-    Loc name_loc = p->current_tok.loc;
-    StringView name = p->current_tok.as.texto;
-    SymbolId sym = env_resolve_current(&p->env, name);
+    Symbol sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name, cat);
     parse_advance_tok(p); // consome identificador
@@ -51,7 +42,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
             diag_unknown_type(p->diagnostics, name_loc, name, cat);
             tipo = TIPO_INVAL; // não tem como saber mesmo
         }
-        SymbolId sym = env_push_var(&p->env, name, tipo);
+        Symbol sym = env_push_var(&p->env, name, tipo);
         return stmt_seja_new(&p->ast, sym, NULL);
     }
     ExprData expr_dat;
@@ -95,12 +86,12 @@ Stmt *parse_seja(ParseState *p, bool allow_var) {
         return declara; // declaração seja simples
 
     // Declaração seja múltipla
-    GenericVec *decls = ast_vec_new(&p->ast);
-    generic_vec_push(decls, declara);
+    PtrVec *decls = ast_vec_new(&p->ast);
+    ptr_vec_push(decls, declara);
     do {
         declara = seja_decl(p, allow_var);
         if(declara == NULL) return NULL;
-        generic_vec_push(decls, declara);
+        ptr_vec_push(decls, declara);
     } while(parse_advance_if(p, TOK_comma));
     return stmt_block_new(&p->ast, decls);
 }

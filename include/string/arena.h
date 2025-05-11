@@ -1,12 +1,14 @@
 #pragma once
 
-#include <stddef.h>
+// "Mas e a arena genérica em data/arena.h?", você talvez se pergunte
+// A arena de strings tem uma implementação e interface diferentes das demais
+
 #include "string/view.h"
 
 // Simples arena de strings imutáveis, usada no repositório
 typedef struct {
     struct string_region *first, *last;
-    size_t total_capacity;
+    int capacity;
 } StringArena;
 
 void string_arena_init(StringArena *ar);

@@ -6,15 +6,13 @@
 // seus conteúdos byte a byte. Esse módulo define um repositório de strings,
 // uma estrutura de hashset que se destina a esse propósito
 
-#include <stddef.h>
-
 #include "string/view.h"
 #include "string/arena.h"
 
 typedef struct {
     StringArena arena;
     struct hashed_view *contents;
-    size_t count, capacity;
+    int count, capacity;
 } StringRepo;
 
 void string_repo_init(StringRepo *sr);

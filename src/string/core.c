@@ -1,13 +1,13 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "memory.h"
+#include "utils/memory.h"
 #include "string/core.h"
 #include "string/view.h"
 
 void string_init(String *str) {
     str->text = NULL;
-    str->length = str->capacity = 0;
+    str->len = str->capacity = 0;
 }
 
 void string_free(String *str) {
@@ -19,30 +19,29 @@ void string_free(String *str) {
 #define GROWTH_FACTOR 2
 
 void string_push(String *str, char ch) {
-    if(str->length + 1 > str->capacity) {
-        size_t cap = (str->capacity == 0) ?
+    if(str->len + 1 > str->capacity) {
+        str->capacity = (str->capacity == 0) ?
             INITIAL_CAP : str->capacity * GROWTH_FACTOR;
-        str->text = reallocate(str->text, cap, sizeof(char));
+        str->text = realloc_mem(str->text, str->capacity, sizeof(char));
     }
-    str->text[str->length++] = ch;
+    str->text[str->len++] = ch;
 }
 
-void string_push_n(String *str, const char *src, size_t n) {
-    if(str->length + n > str->capacity) {
-        size_t cap = (str->capacity == 0) ? INITIAL_CAP
+void string_push_n(String *str, const char *src, int n) {
+    if(str->len + n > str->capacity) {
+        int cap = (str->capacity == 0) ? INITIAL_CAP
             : str->capacity * GROWTH_FACTOR;
-        while(str->length + n > cap)
-            cap *= GROWTH_FACTOR;
-        str->text = reallocate(str->text, cap, sizeof(char));
+        while(str->len + n > cap) cap *= GROWTH_FACTOR;
+        str->text = realloc_mem(str->text, cap, sizeof(char));
         str->capacity = cap;
     }
-    memcpy(&str->text[str->length], src, n);
-    str->length += n;
+    memcpy(&str->text[str->len], src, n);
+    str->len += n;
 }
 
 #undef INITIAL_CAP
 #undef GROWTH_FACTOR
 
 StringView string_get_view(String str) {
-    return sv_init(str.text, str.length);
+    return sv_init(str.text, str.len);
 }

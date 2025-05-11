@@ -5,31 +5,35 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "unicode.h"
-#include "operators.h"
-#include "generic_vec.h"
+#include "sym.h"
+#include "tipos.h"
+
+#include "utils/unicode.h"
+#include "utils/ptr_vec.h"
+
+#include "def/operators.h"
 #include "string/view.h"
 
 #include "ast/args.h"
 #include "ast/lval.h"
 
-#define LIST_OF_EXPRS \
-    X(inteiro)        \
-    X(real)           \
-    X(logico)         \
-    X(carac)          \
-    X(texto)          \
-    X(ref)            \
-    X(call)           \
-    X(vetor)          \
-    X(estrutura)      \
-    X(unaria)         \
-    X(binaria)        \
+#define LIST_exprs \
+    X(inteiro)     \
+    X(real)        \
+    X(logico)      \
+    X(carac)       \
+    X(texto)       \
+    X(ref)         \
+    X(call)        \
+    X(vetor)       \
+    X(estrutura)   \
+    X(unaria)      \
+    X(binaria)     \
     X(tipo_conv)
 
 typedef enum {
 # define X(name) EXPR_##name,
-    LIST_OF_EXPRS
+    LIST_exprs
     NUM_EXPR
 # undef X
 } TipoExpr;
@@ -45,7 +49,7 @@ typedef struct {
 } ExprBinaria;
 
 typedef struct {
-    SymbolId sym;
+    Symbol sym;
     Args *args;
 } FunCall;
 
@@ -56,7 +60,7 @@ typedef struct {
 
 typedef struct expr {
     union {
-        int64_t inteiro;
+        int32_t inteiro;
         double real;
         bool logico;
         ch32 carac;
@@ -64,8 +68,8 @@ typedef struct expr {
         struct lval *ref; // referência a um espaço de memória
 
         FunCall call;
-        GenericVec *vetor;  // ponteiros para expressões
-        GenericVec *estrut; // ponteiros para expressões
+        PtrVec *vetor;  // ponteiros para expressões
+        PtrVec *estrut; // ponteiros para expressões
         ExprUnaria unaria;
         ExprBinaria binaria;
         ExprConv tipo_conv;
@@ -73,22 +77,17 @@ typedef struct expr {
     TipoExpr tipo; // etiqueta de tipo
 } Expr;
 
-// -----------------------------------------------------------------------------
-
-typedef struct expr_arena {
-    struct expr_region *first, *last;
-    size_t total_capacity;
-} ExprArena;
-
-void expr_arena_init(ExprArena *a);
-
-void expr_arena_free(ExprArena *a);
+#define ARENA_decl
+#define ARENA_name   ExprArena
+#define ARENA_type   Expr
+#define ARENA_(name) expr_arena_##name
+#include "data/arena.h"
 
 // -----------------------------------------------------------------------------
 
 typedef struct ast Ast;
 
-Expr *expr_inteiro_new(Ast *ast, int64_t inteiro);
+Expr *expr_inteiro_new(Ast *ast, int32_t inteiro);
 
 Expr *expr_real_new(Ast *ast, double real);
 
@@ -102,9 +101,9 @@ Expr *expr_ref_new(Ast *ast, Lval *ref);
 
 Expr *expr_call_new(Ast *ast, FunCall call);
 
-Expr *expr_vetor_new(Ast *ast, GenericVec *elems);
+Expr *expr_vetor_new(Ast *ast, PtrVec *elems);
 
-Expr *expr_estrutura_new(Ast *ast, GenericVec *field_exprs);
+Expr *expr_estrutura_new(Ast *ast, PtrVec *field_exprs);
 
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 

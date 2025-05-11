@@ -2,18 +2,19 @@
 
 #include <stdbool.h>
 
-#include "mod.h"
+#include "ast.h"
+#include "string/view.h"
+#include "sym.h"
+#include "diag.h"
 #include "tipos.h"
-#include "tokens.h"
 #include "scanner.h"
 
 #include "sym/env.h"
-#include "sym/core.h"
-#include "ast/core.h"
-
-#include "utils.h"
-#include "diag/vec.h"
 #include "string/repo.h"
+
+#include "def/tokens.h"
+#include "def/expr_data.h"
+#include "def/prog_desc.h"
 
 // Estado da análise sintática
 typedef struct {
@@ -22,7 +23,7 @@ typedef struct {
 
     TipoArena tipos; // arena de alocação de tipos
     int loop_depth;  // profundidade de aninhamento de laços atual
-    SymbolId func;   // símbolo da função sendo processada
+    Symbol func;     // símbolo da função sendo processada
     Env env;         // contexto semântico, i.e. ambiente de amarração
     Ast ast;         // árvore sintática abstrata em construção
 
@@ -37,7 +38,7 @@ void parse_init(ParseState *p, StringRepo *str, DiagVec *diags);
 void parse_free(ParseState *p);
 
 // Processa um programa completo, retornando sua AST, símbolos e tipos
-Mod parse_prog(ParseState *p, const char *source_code);
+ProgramDesc parse_prog(ParseState *p, const char *source_code);
 
 // -----------------------------------------------------------------------------
 
@@ -50,6 +51,9 @@ bool parse_advance_if(ParseState *p, TipoToken tok);
 // Checa se o token atual é igual ao esperado, consumindo-o caso seja e
 // retornando falso e reportando um erro caso não seja
 bool parse_advance_expect(ParseState *p, TipoToken tok);
+
+// Processa um próximo identificador ou emite um erro
+StringView parse_ident(ParseState *p, bool *is_const);
 
 // -----------------------------------------------------------------------------
 
@@ -98,7 +102,7 @@ Stmt *parse_func_decl(ParseState *p);
 // -----------------------------------------------------------------------------
 
 // Processa um literal de estrutura
-Expr *parse_estrutura_expr(ParseState *p, ExprData *data, SymbolId sym);
+Expr *parse_estrutura_expr(ParseState *p, ExprData *data, Symbol sym);
 
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);

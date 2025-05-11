@@ -1,3 +1,5 @@
+#include <inttypes.h>
+
 #include "tipos.h"
 #include "codegen_c.h"
 
@@ -26,7 +28,7 @@ static const char *binop_codegen_text[NUM_BINOP] = {
 };
 
 static void codegen_c_expr_inteiro(CodegenState *c, Expr *expr) {
-    codegen_emit(c, "%" PRId64, expr->as.inteiro);
+    codegen_emit(c, "%" PRId32, expr->as.inteiro);
 }
 
 static void codegen_c_expr_real(CodegenState *c, Expr *expr) {
@@ -116,7 +118,7 @@ typedef void (*CodegenExprFn)(CodegenState *c, Expr *expr);
 
 static const CodegenExprFn codegen_c_expr_tipo[NUM_EXPR] = {
 # define X(name) [ EXPR_##name ] = codegen_c_expr_##name,
-    LIST_OF_EXPRS
+    LIST_exprs
 # undef X
 };
 

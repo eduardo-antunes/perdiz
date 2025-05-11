@@ -1,14 +1,13 @@
 #include <stdbool.h>
 
+#include "diag.h"
+#include "scanner.h"
+#include "def/tokens.h"
+
+#include "string/repo.h"
 #include "string/core.h"
 #include "string/view.h"
-#include "tokens.h"
-#include "scanner.h"
-#include "unicode.h"
-
-#include "diag/core.h"
-#include "string/core.h"
-#include "string/repo.h"
+#include "utils/unicode.h"
 
 // Checa se um caractere finaliza o literal de texto
 static bool end_text(char ch) {

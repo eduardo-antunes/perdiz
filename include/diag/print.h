@@ -1,14 +1,13 @@
 #pragma once
 
-#include "tokens.h"
-#include "diag/vec.h"
-#include "diag/core.h"
+#include "diag.h"
+#include "def/tokens.h"
 
 #define eprintf(...) fprintf(stderr, __VA_ARGS__)
 #define eputc(ch) fputc(ch, stderr)
 
 // Tipos de diagnósticos que possuem sugestão (mensagem secundária)
-#define LIST_OF_DIAGS_S    \
+#define LIST_diags_s       \
     X(message_s)           \
     X(should_not_be_const) \
     X(unexpected_tok)      \
@@ -23,11 +22,11 @@
     X(invalid_type_conv)
 
 #define X(name) void diag_##name##_print(const Diagnostic *d);
-LIST_OF_DIAGS
+LIST_diags
 #undef X
 
 #define X(name) void diag_##name##_suggest(const Diagnostic *d);
-LIST_OF_DIAGS_S
+LIST_diags_s
 #undef X
 
 // Imprime um token de maneira apropriada para um diagnóstico

@@ -11,7 +11,7 @@
 
 uint64_t hash_sv(StringView sv) {
     uint64_t hash = FNV_OFFSET;
-    for (size_t i = 0; i < sv.length && sv.text[i] != '\0'; ++i) {
+    for (int i = 0; i < sv.len && sv.text[i] != '\0'; ++i) {
         hash ^= (uint64_t)(unsigned char)(sv.text[i]);
         hash *= FNV_PRIME;
     }

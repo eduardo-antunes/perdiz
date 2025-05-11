@@ -8,26 +8,26 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "fields.h"
-#include "sym/core.h"
+#include "sym.h"
+#include "tipos/fields.h"
 
 typedef struct expr Expr;
 
-#define LIST_OF_LVALS \
-    X(symbol)         \
-    X(arr_position)   \
+#define LIST_lvals  \
+    X(symbol)       \
+    X(arr_position) \
     X(field_access)
 
 typedef enum {
 # define X(name) LVAL_##name,
-    LIST_OF_LVALS
+    LIST_lvals
     NUM_LVAL
 # undef X
 } TipoLval;
 
 typedef struct lval {
     union {
-        SymbolId sym;
+        Symbol sym;
         struct {
             struct lval *arr;
             Expr *index;
@@ -35,28 +35,25 @@ typedef struct lval {
         struct {
             struct lval *estrutura;
             Tipo estrut_tipo;
-            FieldId field;
+            Field field;
         } field_access;
     } as;
     TipoLval tipo;
 } Lval;
 
+#define ARENA_decl
+#define ARENA_name   LvalArena
+#define ARENA_type   Lval
+#define ARENA_(name) lval_arena_##name
+#include "data/arena.h"
+
 // -----------------------------------------------------------------------------
-
-typedef struct {
-    struct lval_region *first, *last;
-    size_t total_capacity;
-} LvalArena;
-
-void lval_arena_init(LvalArena *a);
-
-void lval_arena_free(LvalArena *a);
 
 typedef struct ast Ast;
 
-Lval *lval_symbol_new(Ast *ast, SymbolId sym);
+Lval *lval_symbol_new(Ast *ast, Symbol sym);
 
 Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index);
 
-Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Tipo estrut_tipo,
-        FieldId f);
+Lval *lval_field_access_new(Ast *ast, Lval *estrutura,
+        Tipo estrut_tipo, Field f);

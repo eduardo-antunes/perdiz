@@ -10,16 +10,15 @@
 
 typedef struct {
     const char *text;
-    size_t length;
+    int len;
 } StringView;
 
 #define SV_FMT "%.*s"
-#define SV_ARG(sv) (int)(sv).length,(sv).text
+#define SV_ARG(sv) (sv).len,(sv).text
 
-StringView sv_init(const char *text, size_t length);
+StringView sv_init(const char *text, int length);
 bool sv_equals(StringView sv1, StringView sv2);
 
 // Conveniência para criação de views de strings terminadas em 0; usa strlen
 // para calcular o tamanho. O byte nulo não é incluso
 StringView sv_from(const char *text);
-

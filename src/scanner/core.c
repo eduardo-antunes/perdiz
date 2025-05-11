@@ -1,15 +1,14 @@
 #include <ctype.h>
 #include <stdbool.h>
-#include <stddef.h>
 
-#include "loc.h"
-#include "tokens.h"
+#include "diag.h"
 #include "scanner.h"
-#include "unicode.h"
+#include "def/loc.h"
+#include "def/tokens.h"
 
-#include "diag/core.h"
 #include "string/repo.h"
 #include "string/view.h"
+#include "utils/unicode.h"
 
 void scan_init(ScanState *s, StringRepo *str, DiagVec *diags) {
     s->strings = str;
@@ -138,8 +137,8 @@ Token scan_make_token(const ScanState *s, TipoToken tok) {
     return (Token) { .tipo = tok, .loc = scan_loc(s) };
 }
 
-size_t scan_sync(ScanState *s) {
-    size_t count = 0;
+int scan_sync(ScanState *s) {
+    int count = 0;
     char ch = scan_peek(s);
     bool comment = false, dos = false, line_break = false;
     while(comment || isspace(ch) || ch == '#') {

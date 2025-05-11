@@ -1,9 +1,8 @@
 #include <assert.h>
-#include <stdint.h>
 #include <stdio.h>
 
+#include "diag.h"
 #include "tipos.h"
-#include "diag/core.h"
 #include "diag/print.h"
 
 void diag_message_s_suggest(const Diagnostic *d) {
@@ -43,7 +42,7 @@ void diag_unknown_type_suggest(const Diagnostic *d) {
 }
 
 void diag_out_of_bounds_suggest(const Diagnostic *d) {
-    int64_t tam = d->as.out_of_bounds;
+    int tam = d->as.out_of_bounds;
     assert(tam >= 0 && "[!] Diagnóstico out of bounds inválido");
     if(tam == 0) {
         // Essa situação não faz o menor sentido (quem criaria um vetor de
@@ -56,8 +55,7 @@ void diag_out_of_bounds_suggest(const Diagnostic *d) {
         eprintf("O vetor tem tamanho 1. Esperava índice igual a 0");
         return;
     }
-    eprintf("O vetor tem tamanho %" PRId64
-            ", esperava índice entre 0 e %" PRId64,
+    eprintf("O vetor tem tamanho %d, esperava índice entre 0 e %d",
             tam, tam - 1);
 }
 

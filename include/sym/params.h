@@ -9,14 +9,17 @@
 #include "tipos.h"
 #include "string/view.h"
 
-typedef struct {
-    struct param_bind *contents;
-    int count, capacity;
-} Params;
+#define VEC_decl
+#define VEC_name   Params
+#define VEC_type   struct param_bind
+#define VEC_(name) params_vec_##name
+#include "data/vec.h"
 
-void params_init(Params *params);
-
-void params_free(Params *params);
+#define ARENA_decl
+#define ARENA_name   ParamsArena
+#define ARENA_type   Params
+#define ARENA_(name) params_arena_##name
+#include "data/arena.h"
 
 // Cada parâmetro em uma função é definido por seu nome, tipo, forma de passagem
 // (valor ou referência) e posição (definida implicitamente)
@@ -33,16 +36,3 @@ int params_get_pos(const Params *params, StringView name);
 
 // Imprime a lista de parâmetros de forma legível
 void params_print(const Params *params);
-
-// -----------------------------------------------------------------------------
-
-typedef struct {
-    struct params_region *first, *last;
-    size_t total_capacity;
-} ParamsArena;
-
-void params_arena_init(ParamsArena *p);
-
-void params_arena_free(ParamsArena *p);
-
-Params *params_arena_new(ParamsArena *p);

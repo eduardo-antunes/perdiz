@@ -21,7 +21,7 @@ static void codegen_c_args(CodegenState *c, Args *args) {
 }
 
 void codegen_c_call(CodegenState *c, FunCall call) {
-    StringView name = st_get_name(&c->in.symbols, call.sym);
+    StringView name = st_get_name(&c->in.syms, call.sym);
     codegen_emit(c, SV_FMT "(", SV_ARG(name));
     codegen_c_args(c, call.args);
     codegen_emit(c, ")");
@@ -41,7 +41,7 @@ void codegen_c_tipo(CodegenState *c, Tipo tipo) {
             codegen_emit(c, "*");
             break;
         case CAT_estrut:
-            codegen_emit(c, SV_FMT, SV_ARG(tipo.as.estrutura->name));
+            codegen_emit(c, SV_FMT, SV_ARG(tipo.as.estrut->name));
             break;
     }
 }

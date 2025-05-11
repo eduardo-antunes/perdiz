@@ -1,12 +1,7 @@
-#include "utils.h"
-#include "tipos.h"
+#include "diag.h"
 #include "parser.h"
-#include "tokens.h"
 
-#include "ast/stmt.h"
-#include "ast/expr.h"
-#include "ast/lval.h"
-#include "diag/core.h"
+#include "def/tokens.h"
 
 // Processa uma atribuição
 static Stmt *parse_atrib(ParseState *p) {

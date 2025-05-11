@@ -1,13 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "parser.h"
-#include "ast/core.h"
+#include "ast.h"
 #include "string/repo.h"
-#include "sym/core.h"
+#include "sym.h"
+#include "diag.h"
+#include "parser.h"
 
-#include "diag/vec.h"
 #include "diag/print.h"
+#include "def/prog_desc.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
@@ -36,37 +37,33 @@ static char *read_file(const char *path) {
 }
 
 int main(int argc, char *argv[]) {
-    const char *filename = "entrada.rasc";
+    const char *filename = "entrada.prd";
     if(argc > 1) filename = argv[1];
-
     char *source = read_file(filename);
-    // section("Tokens e diagnósticos léxicos");
-    // tokenize(source, filename); // para testes do scanner
-    section("Árvore sintática abstrata");
 
-    ParseState    parse;
-    StringRepo    strings;
-    DiagVec diagnostics;
+    ParseState parse;
+    StringRepo strings;
+    DiagVec diags;
+    diag_vec_init(&diags);
     string_repo_init(&strings);
-    diag_vec_init(&diagnostics);
-    parse_init(&parse, &strings, &diagnostics);
+    parse_init(&parse, &strings, &diags);
 
-    Mod mod = parse_prog(&parse, source);
+    ProgramDesc prog = parse_prog(&parse, source);
     parse_free(&parse);
 
-    ast_print(&mod.ast);
-    if(mod.symbols.count > 0) {
-        section("Tabela de símbolos");
-        st_print(&mod.symbols);
+    section("Árvore sintática abstrata");
+    ast_print(&prog.ast);
+    section("\nTabela de símbolos");
+    st_print(&prog.syms);
+
+    if(diags.count > 0) {
+        section("\nDiagnósticos");
+        diag_vec_print(&diags, filename, source);
     }
 
-    if(diag_vec_size(&diagnostics) > 0) {
-        section("\nDiagnósticos");
-        diag_vec_print(&diagnostics, filename, source);
-    }
-    diag_vec_free(&diagnostics);
-    mod_free(&mod);
-    free(source);
+    diag_vec_free(&diags);
     string_repo_free(&strings);
+    program_desc_free(&prog);
+    free(source);
     return 0;
 }

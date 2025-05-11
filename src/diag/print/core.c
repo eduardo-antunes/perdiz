@@ -1,26 +1,24 @@
-#include <stddef.h>
 #include <assert.h>
 
-#include "ansi.h"
+#include "utils/ansi.h"
 #include "string/view.h"
 #include "string/lines.h"
 
-#include "diag/vec.h"
-#include "diag/core.h"
+#include "diag.h"
 #include "diag/print.h"
 
 typedef void (*DiagPrintFn)(const Diagnostic *);
 
 static const DiagPrintFn print_diag[NUM_DIAGS] = {
 # define X(name) [ DIAG_##name ] = diag_##name##_print,
-    LIST_OF_DIAGS
+    LIST_diags
 # undef X
 };
 
 static const DiagPrintFn suggest_diag [NUM_DIAGS] = {
 # define X(name) [ DIAG_##name ] = diag_##name##_suggest,
     NULL, // maioria dos tipos de diagnósticos não define sugestão
-    LIST_OF_DIAGS_S
+    LIST_diags_s
 # undef X
 };
 
@@ -48,8 +46,8 @@ static size_t num_digits(size_t n) {
 }
 
 static bool endswith_newline(StringView sv) {
-    if(sv.length == 0) return false;
-    size_t i = sv.length - 1;
+    if(sv.len == 0) return false;
+    size_t i = sv.len - 1;
     if(i > 0 && sv.text[i] == '\0') i -= 1;
     return sv.text[i] == '\n' || sv.text[i] == '\r';
 }
@@ -63,11 +61,11 @@ static void diag_print(const Diagnostic *d, const char *f, GetLines *src) {
     eprintf("%s[!] %s: " COLOR_reset, color, title_sev[d->sev]);
     print_diag[d->tipo](d);
 
-    eprintf("\n%s--> " COLOR_reset "No arquivo %s, linha %zu, coluna %zu\n",
+    eprintf("\n%s--> " COLOR_reset "No arquivo %s, linha %d, coluna %d\n",
             color, f, d->loc.line, d->loc.col);
     size_t align = num_digits(d->loc.line) + 2;
     eputc_rep(' ', align);
-    eprintf("%s|\n %zu | " COLOR_reset, color, d->loc.line);
+    eprintf("%s|\n %d | " COLOR_reset, color, d->loc.line);
 
     getlines_goto(src, d->loc.line);
     StringView line = getlines_view(src);

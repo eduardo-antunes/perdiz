@@ -1,41 +1,29 @@
+#include "sym.h"
+#include "diag.h"
 #include "tipos.h"
-#include "tokens.h"
 #include "parser.h"
 
-#include "fields.h"
-#include "diag/core.h"
+#include "ast/stmt.h"
+#include "def/tokens.h"
+#include "tipos/fields.h"
 
 #include "string/vec.h"
 #include "string/view.h"
 
-#include "ast/stmt.h"
-#include "sym/core.h"
-
-StringView get_field_name(ParseState *p, bool *ok) {
-    switch(p->current_tok.tipo) {
-        case TOK_ident:
-            break;
-        case TOK_const:
-            diag_should_not_be_const(p->diagnostics,
-                    p->current_tok.loc, "campo de estrutura");
-            break;
-        default:
-            *ok = false;
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_ident);
-            p->panic = true;
-            return sv_init(NULL, 0);
-    }
-    StringView name = p->current_tok.as.texto;
-    parse_advance_tok(p); // consome identificador
+StringView get_field_name(ParseState *p) {
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_ident(p, &is_const);
+    if(is_const) diag_should_not_be_const(p->diagnostics,
+            name_loc, "campo de estrutura");
     return name;
 }
 
 // Processa uma declaração de campo
 void field_decl(ParseState *p, Fields *fs) {
-    bool ok = true, many = false;
-    StringView name = get_field_name(p, &ok);
-    if(!ok) return; // erro
+    bool many = false;
+    StringView name = get_field_name(p);
+    if(name.text == NULL) return; // erro
 
     // Podem haver múltiplos nomes com o mesmo tipo em uma declaração
     StringVec names;
@@ -43,8 +31,8 @@ void field_decl(ParseState *p, Fields *fs) {
     if(parse_advance_if(p, TOK_comma)) {
         many = true;
         do {
-            StringView name = get_field_name(p, &ok);
-            if(!ok) return; // erro
+            StringView name = get_field_name(p);
+            if(name.text == NULL) return; // erro
             string_vec_push(&names, name);
         } while(parse_advance_if(p, TOK_comma));
     }
@@ -74,23 +62,14 @@ void parse_fields(ParseState *p, Fields *fs) {
 
 Stmt *parse_estrutura(ParseState *p) {
     parse_advance_tok(p); // consome 'estrutura'
-    switch(p->current_tok.tipo) {
-        case TOK_ident:
-            break;
-        case TOK_const:
-            diag_should_not_be_const(p->diagnostics,
-                    p->current_tok.loc, "estrutura");
-            break;
-        default:
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_ident);
-            p->panic = true;
-            return NULL;
-    }
-    StringView name = p->current_tok.as.texto;
-    parse_advance_tok(p); // consome identificador
-    Tipo tipo = tipo_estrutura_new(&p->tipos, name);
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_ident(p, &is_const);
+    if(name.text == NULL) return NULL;
+    if(is_const) diag_should_not_be_const(p->diagnostics,
+            name_loc, "estrutura");
 
+    Tipo tipo = tipo_estrutura_new(&p->tipos, name);
     if(p->current_tok.tipo != TOK_open_curly) {
         if(!p->panic) diag_unexpected_tok(p->diagnostics,
             p->current_tok, TOK_open_curly);
@@ -106,6 +85,6 @@ Stmt *parse_estrutura(ParseState *p) {
         p->panic = true;
     }
 
-    SymbolId sym = env_push_tipo(&p->env, name, tipo);
+    Symbol sym = env_push_tipo(&p->env, name, tipo);
     return stmt_estrutura_new(&p->ast, sym);
 }

@@ -1,41 +1,37 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "memory.h"
+#include "utils/memory.h"
 #include "string/view.h"
 #include "string/arena.h"
 
 typedef struct string_region {
     struct string_region *next;
-    size_t count, capacity;
+    int count, capacity;
     char contents[];
 } StringRegion;
 
-static StringRegion *string_region_new(size_t cap) {
-    StringRegion *r = reallocate(NULL, 1, sizeof(StringRegion)
-            + cap * sizeof(char)); // alocação dos conteúdos
+static StringRegion *string_region_new(int cap) {
+    StringRegion *r = get_mem(sizeof(StringRegion)
+            + cap * sizeof(char)); // membro vetorial flexível
     r->count = 0;
     r->capacity = cap;
     r->next = NULL;
     return r;
 }
 
-static void string_region_free(StringRegion *r) {
-    free_mem(r);
-}
-
 // -----------------------------------------------------------------------------
 
 void string_arena_init(StringArena *ar) {
     ar->first = ar->last = NULL;
-    ar->total_capacity = 0;
+    ar->capacity = 0;
 }
 
 void string_arena_free(StringArena *ar) {
     StringRegion *ptr = ar->first, *aux;
     while(ptr != NULL) {
         aux = ptr->next;
-        string_region_free(ptr);
+        free_mem(ptr);
         ptr = aux;
     }
     string_arena_init(ar);
@@ -49,7 +45,7 @@ StringView string_arena_alloc(StringArena *ar, StringView src) {
     // string possa se encaixar. Partimos da primeira para evitar espaços vazios
     StringRegion *region = ar->first;
     while(region != NULL) {
-        if(region->count + src.length <= region->capacity)
+        if(region->count + src.len <= region->capacity)
             // Tem espaço nessa! Usamos ela na próxima fase
             break;
         region = region->next;
@@ -57,22 +53,22 @@ StringView string_arena_alloc(StringArena *ar, StringView src) {
     if(region == NULL) {
         // Não havia espaço em nenhum região se chegamos aqui. Alocamos uma
         // nova com a capacidade adequada
-        size_t cap = (ar->total_capacity == 0) ? INITIAL_CAP
-            : (GROWTH_FACTOR - 1) * ar->total_capacity;
-        if(cap < src.length) cap = src.length; // garante a alocação
+        int cap = (ar->capacity == 0) ? INITIAL_CAP
+            : (GROWTH_FACTOR - 1) * ar->capacity;
+        if(cap < src.len) cap = src.len; // garante a alocação
         region = string_region_new(cap);
 
         if(ar->last != NULL) {
             ar->last->next = region;
             ar->last = region;
         } else ar->first = ar->last = region;
-        ar->total_capacity += cap;
+        ar->capacity += cap;
     }
     // Finalmente, encaixamos a string na região selecionada
     char *ptr = &region->contents[region->count];
-    memcpy(ptr, src.text, src.length);
-    region->count += src.length;
-    return sv_init(ptr, src.length);
+    memcpy(ptr, src.text, src.len);
+    region->count += src.len;
+    return sv_init(ptr, src.len);
 }
 
 #undef INITIAL_CAP

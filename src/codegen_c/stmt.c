@@ -1,14 +1,14 @@
 #include <stdio.h>
 #include <stddef.h>
 
+#include "sym.h"
 #include "ast/stmt.h"
-#include "sym/core.h"
 #include "codegen_c.h"
 #include "string/view.h"
-#include "generic_vec.h"
+#include "utils/ptr_vec.h"
 
 static void codegen_c_stmt_block(CodegenState *c, Stmt *stmt) {
-    GenericVec *vec = stmt->as.block;
+    PtrVec *vec = stmt->as.block;
     codegen_emit(c, "{\n");
     for(size_t i = 0; i < vec->count; ++i)
         codegen_c_stmt(c, vec->contents[i]);
@@ -16,12 +16,12 @@ static void codegen_c_stmt_block(CodegenState *c, Stmt *stmt) {
 }
 
 static void codegen_c_stmt_seja(CodegenState *c, Stmt *stmt) {
-    SymbolId sym = stmt->as.seja.sym;
-    if(st_get_categoria(&c->in.symbols, sym) == SYM_const)
+    Symbol sym = stmt->as.seja.sym;
+    if(st_get_categoria(&c->in.syms, sym) == SYM_const)
         return; // não há necessidade de emitir essa instrução
 
-    codegen_c_tipo(c, st_get_tipo(&c->in.symbols, sym));
-    StringView name = st_get_name(&c->in.symbols, sym);
+    codegen_c_tipo(c, st_get_tipo(&c->in.syms, sym));
+    StringView name = st_get_name(&c->in.syms, sym);
     codegen_emit(c, " " SV_FMT " = ", SV_ARG(name));
     codegen_c_expr(c, stmt->as.seja.expr);
 }
@@ -46,7 +46,7 @@ static void codegen_c_stmt_escolha(CodegenState *c, Stmt *stmt) {
     codegen_c_lval(c, stmt->as.escolha.controle);
     codegen_emit(c, "){\n");
 
-    GenericVec *casos = stmt->as.escolha.casos;
+    PtrVec *casos = stmt->as.escolha.casos;
     for(size_t i = 0; i < casos->count; ++i)
         codegen_c_stmt(c, casos->contents[i]);
     codegen_emit(c, "}\n");
@@ -70,8 +70,8 @@ static void codegen_c_stmt_enquanto(CodegenState *c, Stmt *stmt) {
 }
 
 static void codegen_c_stmt_para(CodegenState *c, Stmt *stmt) {
-    SymbolId controle = stmt->as.para.controle;
-    StringView name = st_get_name(&c->in.symbols, controle);
+    Symbol controle = stmt->as.para.controle;
+    StringView name = st_get_name(&c->in.syms, controle);
     codegen_emit(c, "for(size_t " SV_FMT " = ", SV_ARG(name));
     codegen_c_expr(c, stmt->as.para.init);
     codegen_emit(c, ";");
@@ -87,8 +87,8 @@ static void codegen_c_stmt_para_pascal(CodegenState *c, Stmt *stmt) {
     // A semântica do para estilo Pascal pode ser resumida por:
     // 'para i de a até b passo b' = 'para i = a; i < b; i = i + p'
 
-    SymbolId controle = stmt->as.para_pascal.controle;
-    StringView name = st_get_name(&c->in.symbols, controle);
+    Symbol controle = stmt->as.para_pascal.controle;
+    StringView name = st_get_name(&c->in.syms, controle);
     codegen_emit(c, "for(size_t " SV_FMT " = ", SV_ARG(name));
     codegen_c_expr(c, stmt->as.para_pascal.start);
 

@@ -2,13 +2,13 @@
 
 #include <stdint.h>
 
-#include "loc.h"
-#include "tokens.h"
-#include "unicode.h"
+#include "diag.h"
+#include "def/loc.h"
+#include "def/tokens.h"
 
-#include "diag/vec.h"
 #include "string/view.h"
 #include "string/repo.h"
+#include "utils/unicode.h"
 
 #define END '\0'
 
@@ -17,9 +17,9 @@ typedef struct {
     StringRepo *strings;  // strings internalizadas
     DiagVec *diagnostics; // para emissão de diagnósticos
     const char *start;    // aponta para o primeiro caracte do token
-    size_t length;        // tamanho do token atual, em bytes
-    size_t line;          // linha atual
-    size_t col, end_col;  // colunas de início e fim do token atual
+    int length;           // tamanho do token atual, em bytes
+    int line;             // linha atual
+    int col, end_col;     // colunas de início e fim do token atual
 } ScanState;
 
 void scan_init(ScanState *s, StringRepo *str, DiagVec *diags);
@@ -29,6 +29,9 @@ void scan_set_source(ScanState *s, const char *source_code);
 // Analisa o código a partir da posição atual e produz um único token,
 // avançando o scaneamento no processo
 Token scan_get_token(ScanState *s);
+
+// Analisa todo o código imprimindo os tokens. Eventualmente útil para debug
+void tokenize(const char *source_code);
 
 // -----------------------------------------------------------------------------
 
@@ -55,7 +58,7 @@ Token scan_make_token(const ScanState *s, TipoToken tok);
 // começo do próximo token. Ignora, portanto, espaço em branco e comentários.
 // Retorna a quantidade de codepoints ignorados antes da primeira quebra de
 // linha (uma informação com uma utilidade muito específica)
-size_t scan_sync(ScanState *s);
+int scan_sync(ScanState *s);
 
 Token scan_number(ScanState *s);
 

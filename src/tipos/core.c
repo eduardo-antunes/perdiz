@@ -1,21 +1,10 @@
 #include <stdio.h>
 #include <stdbool.h>
-#include <inttypes.h>
 
-#include "fields.h"
 #include "tipos.h"
+#include "tipos/fields.h"
 #include "string/view.h"
 #include "string/repo.h"
-
-const char *tipo_simples_text [] = {
-    [ TIPO_inteiro  ] = "inteiro"    ,
-    [ TIPO_real     ] = "real"       ,
-    [ TIPO_logico   ] = "lógico"     ,
-    [ TIPO_texto    ] = "texto"      ,
-    [ TIPO_carac    ] = "caractere"  ,
-    [ TIPO_vazio    ] = "vazio"      ,
-    [ TIPO_invalido ] = "<qualquer>" ,
-};
 
 bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
@@ -35,9 +24,16 @@ bool tipo_vetor(Tipo tipo) {
         || tipo.cat == CAT_vs;
 }
 
-bool tipo_estrutura(Tipo tipo) {
+bool tipo_estrut(Tipo tipo) {
     if(tipo_inval(tipo)) return true;
     return tipo.cat == CAT_estrut;
+}
+
+bool tipo_const(Tipo tipo) {
+    if(tipo.cat != CAT_simples) return false;
+    TipoSimples t = tipo.as.simples;
+    return t != TIPO_texto
+        && t != TIPO_vazio;
 }
 
 // -----------------------------------------------------------------------------
@@ -92,8 +88,8 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
         // irrelevantes nesse ponto - dois tipos X e Y com campos de mesmo
         // nome e tipo são considerados distintos ainda assim
         case CAT_estrut:
-            return sv_interned_equals(tipo.as.estrutura->name,
-                    sub.as.estrutura->name);
+            return sv_interned_equals(tipo.as.estrut->name,
+                    sub.as.estrut->name);
     }
     __builtin_unreachable();
 }
@@ -124,11 +120,28 @@ bool tipo_valid_conv(Tipo a, Tipo b) {
         && dst != TIPO_vazio;
 }
 
-bool tipo_const(Tipo tipo) {
-    if(tipo.cat != CAT_simples) return false;
-    TipoSimples t = tipo.as.simples;
-    return t != TIPO_texto
-        && t != TIPO_vazio;
+// -----------------------------------------------------------------------------
+
+Tipo tipo_interno(Tipo t) {
+    switch(t.cat) {
+        case CAT_simples:
+            if(t.as.simples == TIPO_texto)
+                return tipo_simples_new(TIPO_carac);
+            return TIPO_INVAL;
+
+        case CAT_vetor: return t.as.vetor->interno;
+        case CAT_vs: return tipo_simples_new(t.as.vs.interno);
+        case CAT_estrut: return TIPO_INVAL;
+    }
+    __builtin_unreachable();
+}
+
+int tipo_vetor_tam(Tipo tipo) {
+    switch(tipo.cat) {
+        case CAT_vetor: return tipo.as.vetor->tam;
+        case CAT_vs: return tipo.as.vs.tam;
+        default: return -1; // indefinido
+    }
 }
 
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {
@@ -141,7 +154,6 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
         }
         return;
     }
-
     switch(recv->cat) {
         case CAT_vetor:
             if(src.as.vetor->tam >= 0)
@@ -160,37 +172,28 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
     }
 }
 
-int64_t tipo_vetor_tam(Tipo tipo) {
-    switch(tipo.cat) {
-        case CAT_vetor: return tipo.as.vetor->tam;
-        case CAT_vs: return tipo.as.vs.tam;
-        default: return -1; // indefinido
-    }
-}
 
-Tipo tipo_interno(Tipo t) {
-    switch(t.cat) {
-        case CAT_simples:
-            if(t.as.simples == TIPO_texto)
-                return tipo_simples_new(TIPO_carac);
-            return TIPO_INVAL;
-
-        case CAT_vetor: return t.as.vetor->interno;
-        case CAT_vs: return tipo_simples_new(t.as.vs.interno);
-        case CAT_estrut: return TIPO_INVAL;
-    }
-    __builtin_unreachable();
+StringView tipo_estrutura_name(Tipo tipo) {
+    if(tipo.cat != CAT_estrut) return sv_init(NULL, 0);
+    return tipo.as.estrut->name;
 }
 
 Fields *tipo_estrutura_fields(Tipo tipo) {
     if(tipo.cat != CAT_estrut) return NULL;
-    return &tipo.as.estrutura->fields;
+    return &tipo.as.estrut->fields;
 }
 
-StringView tipo_estrutura_name(Tipo tipo) {
-    if(tipo.cat != CAT_estrut) return sv_init(NULL, 0);
-    return tipo.as.estrutura->name;
-}
+// -----------------------------------------------------------------------------
+
+const char *tipo_simples_text [] = {
+    [ TIPO_inteiro  ] = "inteiro"    ,
+    [ TIPO_real     ] = "real"       ,
+    [ TIPO_logico   ] = "lógico"     ,
+    [ TIPO_texto    ] = "texto"      ,
+    [ TIPO_carac    ] = "caractere"  ,
+    [ TIPO_vazio    ] = "vazio"      ,
+    [ TIPO_invalido ] = "<qualquer>" ,
+};
 
 void tipo_print(FILE *out, Tipo t) {
     switch(t.cat) {
@@ -199,16 +202,54 @@ void tipo_print(FILE *out, Tipo t) {
             break;
         case CAT_vs:
             if(t.as.vs.tam < 0) fprintf(out, "[]");
-            else fprintf(out, "[%" PRId64 "]", t.as.vs.tam);
+            else fprintf(out, "[%d]", t.as.vs.tam);
             fprintf(out, "%s", tipo_simples_text[t.as.vs.interno]);
             break;
         case CAT_vetor:
             if(t.as.vetor->tam < 0) fprintf(out, "[]");
-            else fprintf(out, "[%" PRId64 "]", t.as.vetor->tam);
+            else fprintf(out, "[%d]", t.as.vetor->tam);
             tipo_print(out, t.as.vetor->interno);
             break;
         case CAT_estrut:
-            fprintf(out, SV_FMT, SV_ARG(t.as.estrutura->name));
+            fprintf(out, SV_FMT, SV_ARG(t.as.estrut->name));
             break;
     }
+}
+
+// -----------------------------------------------------------------------------
+
+#define ARENA_impl
+#define ARENA_name EstruturaArena
+#define ARENA_type Estrut
+#define ARENA_(name) estrut_arena_##name
+#include "data/arena.h"
+
+#define ARENA_impl
+#define ARENA_name VetorArena
+#define ARENA_type Vetor
+#define ARENA_(name) vetor_arena_##name
+#include "data/arena.h"
+
+void tipo_arena_init(TipoArena *ar) {
+    estrut_arena_init(&ar->estruturas);
+    vetor_arena_init(&ar->vetores);
+}
+
+void tipo_arena_free(TipoArena *ar) {
+    estrut_arena_free(&ar->estruturas);
+    vetor_arena_free(&ar->vetores);
+}
+
+Tipo tipo_vetor_new(TipoArena *ar, Tipo interno, int tam) {
+    Vetor *v = vetor_arena_new(&ar->vetores);
+    v->interno = interno;
+    v->tam = tam;
+    return (Tipo){ .cat = CAT_vetor, .as.vetor = v };
+}
+
+Tipo tipo_estrutura_new(TipoArena *ar, StringView name) {
+    Estrut *e = estrut_arena_new(&ar->estruturas);
+    e->name = name;
+    fields_vec_init(&e->fields);
+    return (Tipo){ .cat = CAT_estrut, .as.estrut = e };
 }

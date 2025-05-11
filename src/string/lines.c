@@ -11,9 +11,9 @@ void getlines_init(GetLines *g, const char *text) {
 }
 
 // Calcula o tamanho da linha atual
-static size_t getlines_current_length(GetLines *g) {
+static int getlines_current_length(GetLines *g) {
     if(g->knows_length) return g->line_length;
-    size_t len = 0;
+    int len = 0;
     while(g->source[len] != '\r' && g->source[len] != '\n') {
         if(g->source[len] == '\0') return len;
         len += 1;
@@ -33,7 +33,7 @@ void getlines_next(GetLines *g) {
     g->knows_length = false;
 }
 
-void getlines_goto(GetLines *g, size_t line_num) {
+void getlines_goto(GetLines *g, int line_num) {
     while(g->line_num < line_num) getlines_next(g);
 }
 

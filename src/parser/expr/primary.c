@@ -1,21 +1,12 @@
 #include <assert.h>
 
-#include "loc.h"
-#include "string/view.h"
-#include "utils.h"
-#include "valor.h"
-#include "tokens.h"
-#include "parser.h"
-#include "generic_vec.h"
-
+#include "ast.h"
+#include "diag.h"
 #include "tipos.h"
-#include "sym/core.h"
-#include "sym/env.h"
+#include "parser.h"
 
 #include "ast/expr.h"
-#include "ast/core.h"
-
-#include "diag/core.h"
+#include "utils/ptr_vec.h"
 
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
@@ -28,7 +19,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
     parse_advance_tok(p);    // consome '['
 
     data->is_const = false; // vetores não são constantes!
-    GenericVec *elems = ast_vec_new(&p->ast);
+    PtrVec *elems = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_close_square
             && p->current_tok.tipo != TOK_end) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
@@ -49,7 +40,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         ExprData val_dat;
         Expr *val = parse_expr(p, &val_dat);
         if(val == NULL) return NULL;
-        generic_vec_push(elems, val);
+        ptr_vec_push(elems, val);
 
         if(n == 0) {
             // O primeiro valor do vetor define qual tipo será esperado dos
@@ -88,7 +79,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
 // Obtém e retorna o valor de uma constante como um nó de expressão
 static Expr *const_expr(ParseState *p, ExprData *data) {
-    SymbolId sym = env_resolve(&p->env, p->current_tok.as.texto);
+    Symbol sym = env_resolve(&p->env, p->current_tok.as.texto);
     if(sym == NO_SYMBOL) return NULL;
 
     Valor val = env_get_const(&p->env, sym);
@@ -109,7 +100,7 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
         // estrutura e um acesso a vetor? A resposta é checar se o identificador
         // é um tipo. Se for, temos um literal de estrutura
         StringView name = p->current_tok.as.texto;
-        SymbolId sym = env_resolve(&p->env, name);
+        Symbol sym = env_resolve(&p->env, name);
         if(sym != NO_SYMBOL && env_get_categoria(&p->env, sym) == SYM_tipo)
             return parse_estrutura_expr(p, data, sym);
     }

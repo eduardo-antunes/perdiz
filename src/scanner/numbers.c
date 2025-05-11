@@ -2,8 +2,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "tokens.h"
 #include "scanner.h"
+#include "def/tokens.h"
 
 // Processa a parte decimal de números reais
 static double decimal_part(ScanState *s) {
@@ -25,7 +25,7 @@ static double decimal_part(ScanState *s) {
 
 // Processa tokens inteiros e reais
 Token scan_number(ScanState *s) {
-    int64_t num = 0;
+    int32_t num = 0;
     bool ok = true;
     while(ok && scan_peek(s) != END) {
         char ch = scan_peek(s);

@@ -2,12 +2,10 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#include "string/repo.h"
 #include "tipos.h"
-#include "memory.h"
-
-#include "string/view.h"
 #include "sym/params.h"
+#include "string/repo.h"
+#include "string/view.h"
 
 typedef struct param_bind {
     StringView name;
@@ -15,121 +13,48 @@ typedef struct param_bind {
     bool ref;
 } ParamBind;
 
-void params_init(Params *params) {
-    params->contents = NULL;
-    params->count = params->capacity = 0;
-}
+#define VEC_impl
+#define VEC_name   Params
+#define VEC_type   struct param_bind
+#define VEC_(name) params_vec_##name
+#include "data/vec.h"
 
-void params_free(Params *params) {
-    free_mem(params->contents);
-    params_init(params);
-}
-
-#define INITIAL_CAP   8
-#define GROWTH_FACTOR 2
+#define ARENA_impl
+#define ARENA_name   ParamsArena
+#define ARENA_type   Params
+#define ARENA_(name) params_arena_##name
+#include "data/arena.h"
 
 void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
-    if(params->count + 1 > params->capacity) {
-        size_t cap = (params->capacity == 0) ?
-            INITIAL_CAP : params->capacity * GROWTH_FACTOR;
-        params->contents = reallocate(params->contents, cap, sizeof(ParamBind));
-        params->capacity = cap;
-    }
-    ParamBind *bind = &params->contents[params->count++];
-    bind->name = name;
-    bind->tipo = tipo;
-    bind->ref = ref;
+    ParamBind bind = { .name = name, .tipo = tipo, .ref = ref };
+    params_vec_push(params, bind);
 }
-
-#undef INITIAL_CAP
-#undef GROWTH_FACTOR
 
 bool params_is_ref(const Params *params, int pos) {
     // Seria melhor ter um retorno de erro mais apropriado
-    if(pos >= params->count) return false;
-    return params->contents[pos].ref;
+    if(!params_vec_exists(params, pos)) return false;
+    return params_vec_get(params, pos)->ref;
 }
 
 Tipo params_get_tipo(const Params *params, int pos) {
-    if(pos >= params->count) return TIPO_INVAL;
-    return params->contents[pos].tipo;
+    if(!params_vec_exists(params, pos)) return TIPO_INVAL;
+    return params_vec_get(params, pos)->tipo;
 }
 
 int params_get_pos(const Params *params, StringView name) {
-    for(int i = 0; i < params->count; ++i)
-        if(sv_interned_equals(params->contents[i].name, name))
-            return i;
+    for(int i = 0; i < params->count; ++i) {
+        StringView param_name = params_vec_get(params, i)->name;
+        if(sv_interned_equals(param_name, name)) return i;
+    }
     return -1; // não existe parâmetro com esse nome
 }
 
 void params_print(const Params *params) {
     for(int i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");
-        printf(SV_FMT " ", SV_ARG(params->contents[i].name));
-        if(params->contents[i].ref) printf("&");
-        tipo_print(stdout, params->contents[i].tipo);
+        ParamBind *bind = params_vec_get(params, i);
+        printf(SV_FMT " ", SV_ARG(bind->name));
+        if(bind->ref) printf("&");
+        tipo_print(stdout, bind->tipo);
     }
 }
-
-// -----------------------------------------------------------------------------
-
-typedef struct params_region {
-    struct params_region *next;
-    size_t count, capacity;
-    Params contents[];
-} ParamsRegion;
-
-static ParamsRegion *params_region_new(size_t capacity) {
-    ParamsRegion *r = reallocate(NULL, 1, sizeof(ParamsRegion)
-            + capacity * sizeof(Params));
-    r->next = NULL;
-    r->count = 0;
-    r->capacity = capacity;
-    return r;
-}
-
-static void params_region_free(ParamsRegion *r) {
-    for(size_t i = 0; i < r->count; ++i)
-        params_free(&r->contents[i]);
-    free_mem(r);
-}
-
-void params_arena_init(ParamsArena *p) {
-    p->first = p->last = NULL;
-    p->total_capacity = 0;
-}
-
-void params_arena_free(ParamsArena *p) {
-    ParamsRegion *ptr = p->first, *aux;
-    while(ptr != NULL) {
-        aux = ptr->next;
-        params_region_free(ptr);
-        ptr = aux;
-    }
-    params_arena_init(p);
-}
-
-#define INITIAL_CAP   8
-#define GROWTH_FACTOR 2
-
-Params *params_arena_new(ParamsArena *p) {
-    // Verificamos se há memória suficiente para a nova alocação. Caso não
-    // haja, alocamos uma nova região ao final da lista encadeada
-    if(p->last == NULL || p->last->count + 1 > p->last->capacity) {
-        size_t new_cap = (p->total_capacity == 0) ? INITIAL_CAP
-            : (GROWTH_FACTOR - 1) * p->total_capacity;
-        ParamsRegion *r = params_region_new(new_cap);
-
-        if(p->last != NULL) {
-            p->last->next = r;
-            p->last = r;
-        } else p->first = p->last = r;
-        p->total_capacity += new_cap;
-    }
-    Params *params = &p->last->contents[p->last->count++];
-    params_init(params);
-    return params;
-}
-
-#undef INITIAL_CAP
-#undef GROWTH_FACTOR

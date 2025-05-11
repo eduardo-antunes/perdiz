@@ -1,11 +1,11 @@
-#include "mod.h"
 #include "ast/lval.h"
 #include "codegen_c.h"
+#include "def/prog_desc.h"
 
 static void codegen_c_lval_symbol(CodegenState *c, Lval *lval) {
-    SymbolId sym = lval->as.sym;
-    StringView name = st_get_name(&c->in.symbols, sym);
-    switch(st_get_categoria(&c->in.symbols, sym)) {
+    Symbol sym = lval->as.sym;
+    StringView name = st_get_name(&c->in.syms, sym);
+    switch(st_get_categoria(&c->in.syms, sym)) {
         case SYM_ref:
             codegen_emit(c, "*");
             // fallthrough
@@ -30,7 +30,7 @@ static void codegen_c_lval_field_access(CodegenState *c, Lval *lval) {
 
     // Várias voltas para encontrar o nome do campo...
     Tipo tipo = lval->as.field_access.estrut_tipo;
-    FieldId f = lval->as.field_access.field;
+    Field f = lval->as.field_access.field;
     Fields *fs = tipo_estrutura_fields(tipo);
     StringView name = fields_get_name(fs, f);
     codegen_emit(c, "." SV_FMT, SV_ARG(name));
@@ -42,7 +42,7 @@ typedef void (*CodegenLvalFn)(CodegenState *c, Lval *lval);
 
 static const CodegenLvalFn codegen_c_lval_tipo[NUM_LVAL] = {
 # define X(name) [ LVAL_##name ] = codegen_c_lval_##name,
-    LIST_OF_LVALS
+    LIST_lvals
 # undef X
 };
 

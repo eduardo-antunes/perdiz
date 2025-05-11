@@ -1,45 +1,26 @@
-#include "loc.h"
-#include "string/vec.h"
-#include "valor.h"
-#include "tipos.h"
+#include "diag.h"
 #include "parser.h"
-#include "tokens.h"
 
-#include "sym/env.h"
-#include "sym/core.h"
-#include "sym/params.h"
+#include "def/loc.h"
+#include "def/tokens.h"
 
-#include "ast/stmt.h"
+#include "string/vec.h"
 #include "string/view.h"
 
-#include "diag/core.h"
-#include <stddef.h>
-
-StringView get_param_name(ParseState *p, bool *ok) {
-    switch(p->current_tok.tipo) {
-        case TOK_ident:
-            break;
-        case TOK_const:
-            diag_should_not_be_const(p->diagnostics,
-                    p->current_tok.loc, "parâmetro");
-            break;
-        default:
-            *ok = false;
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_ident);
-            p->panic = true;
-            return sv_init(NULL, 0);
-    }
-    StringView name = p->current_tok.as.texto;
-    parse_advance_tok(p); // consome identificador
+StringView get_param_name(ParseState *p) {
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_ident(p, &is_const);
+    if(is_const) diag_should_not_be_const(p->diagnostics, 
+            name_loc, "parâmetro");
     return name;
 }
 
 // Processa uma única declaração de parâmetro e adiciona-o à lista
 static void param_decl(ParseState *p, Params *params) {
-    bool ok = true, many = false;
-    StringView name = get_param_name(p, &ok);
-    if(!ok) return; // erro
+    bool many = false;
+    StringView name = get_param_name(p);
+    if(name.text == NULL) return; // erro
 
     // Pode ser que hajam parâmetros de mesmo tipo aqui
     StringVec names;
@@ -47,8 +28,8 @@ static void param_decl(ParseState *p, Params *params) {
     if(parse_advance_if(p, TOK_comma)) {
         many = true;
         do {
-            StringView name = get_param_name(p, &ok);
-            if(!ok) return; // erro
+            StringView name = get_param_name(p);
+            if(name.text == NULL) return; // erro
             string_vec_push(&names, name);
         } while(parse_advance_if(p, TOK_comma));
     }
@@ -106,29 +87,18 @@ static void parse_params(ParseState *p, Params *params) {
 
 Stmt *parse_func_decl(ParseState *p) {
     parse_advance_tok(p); // consome 'função'
-    switch(p->current_tok.tipo) {
-        case TOK_ident:
-            break;
-        case TOK_const:
-            diag_should_not_be_const(p->diagnostics,
-                    p->current_tok.loc, "função");
-            break;
-        default:
-            if(!p->panic) diag_unexpected_tok(p->diagnostics,
-                    p->current_tok, TOK_ident);
-            p->panic = true;
-            return NULL;
-    }
-    bool redeclared = false;
-    StringView name = p->current_tok.as.texto;
-    SymbolId sym = env_resolve(&p->env, name);
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_ident(p, &is_const);
+    if(name.text == NULL) return NULL;
+    if(is_const) diag_should_not_be_const(p->diagnostics,
+            name_loc, "função");
+
+    Symbol sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
         diag_redeclaration(p->diagnostics, p->current_tok.loc,
                 name, SYM_func);
-        redeclared = true;
-    }
-    parse_advance_tok(p); // consome identificador
-    if(!redeclared) sym = env_push_func(&p->env, name);
+    } else sym = env_push_func(&p->env, name);
 
     Loc open_paren = p->current_tok.loc;
     parse_advance_expect(p, TOK_open_paren);

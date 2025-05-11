@@ -1,21 +1,21 @@
 #include <stddef.h>
 
-#include "loc.h"
-#include "utils.h"
+#include "ast.h"
+#include "sym.h"
+#include "diag.h"
 #include "tipos.h"
 #include "parser.h"
-#include "tokens.h"
 
 #include "sym/env.h"
-#include "sym/core.h"
 #include "sym/params.h"
+#include "string/view.h"
 
 #include "ast/args.h"
-#include "ast/core.h"
 #include "ast/expr.h"
 
-#include "diag/core.h"
-#include "string/view.h"
+#include "def/loc.h"
+#include "def/tokens.h"
+#include "def/expr_data.h"
 
 static Loc positional_arg(ParseState *p, StringView name,
         const Params *params, Args *args, int n, bool ok) {
@@ -124,7 +124,7 @@ FunCall parse_call(ParseState *p, ExprData *data) {
 
     CategoriaSym cat;
     StringView name = p->current_tok.as.texto;
-    SymbolId sym = env_resolve(&p->env, name);
+    Symbol sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         diag_undefined_ref(p->diagnostics, loc, name, SYM_func);
     } else if((cat = env_get_categoria(&p->env, sym)) != SYM_func) {
@@ -132,7 +132,7 @@ FunCall parse_call(ParseState *p, ExprData *data) {
     } else {
         call.sym = sym;
         params = env_get_func_params(&p->env, call.sym);
-        args_resize(call.args, params->count);
+        args_vec_resize(call.args, params->count);
         if(data != NULL) data->tipo = env_get_tipo(&p->env, call.sym);
     }
 

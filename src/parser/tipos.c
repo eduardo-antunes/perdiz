@@ -1,17 +1,19 @@
-#include <stdint.h>
-#include "loc.h"
-#include "parser.h"
-#include "string/view.h"
-#include "sym/core.h"
-#include "sym/env.h"
-#include "tokens.h"
+#include <limits.h>
 
+#include "sym.h"
+#include "diag.h"
 #include "tipos.h"
-#include "diag/core.h"
+#include "parser.h"
+
+#include "def/loc.h"
+#include "def/tokens.h"
+
+#include "sym/env.h"
+#include "string/view.h"
 
 // Processa uma anotação de tipo vetorial
 static Tipo vetorial(ParseState *p, TipoData *data) {
-    int64_t n = 0;
+    int n = 0;
     bool err = false, estatico = true;
     Loc open_square = p->current_tok.loc;
     parse_advance_tok(p); // consome '['
@@ -38,10 +40,10 @@ static Tipo vetorial(ParseState *p, TipoData *data) {
             err = true;
             diag_message(p->diagnostics, tam_dat.loc, SEV_error,
                     "o tamanho do vetor não pode ser negativo");
-        } else if((uint64_t) n >= (uint64_t) SIZE_MAX) {
+        } else if(n >= INT_MAX) {
             err = true;
             diag_message(p->diagnostics, tam_dat.loc, SEV_error,
-                    "o tamanho do vetor é grande demais para essa arquitetura");
+                    "o tamanho do vetor é grande demais");
         }
     }
     loc_extend(&data->loc, tam_dat.loc);
@@ -62,7 +64,7 @@ close_square:
     if(err) return TIPO_INVAL;
     loc_extend(&data->loc, interno_dat.loc);
 
-    int64_t tamanho = estatico ? n : -1;
+    int tamanho = estatico ? n : -1;
     // Quando o tipo interno é simples, pode-se poupar uma alocação
     return (interno.cat == CAT_simples)
         ? tipo_vs_new(interno.as.simples, tamanho)
@@ -71,13 +73,18 @@ close_square:
 
 static Tipo estrutura(ParseState *p, TipoData *data) {
     StringView name = p->current_tok.as.texto;
-    SymbolId sym = env_resolve(&p->env, name);
+    Symbol sym = env_resolve(&p->env, name);
     if(env_get_categoria(&p->env, sym) != SYM_tipo) {
         data->anota = ANOTA_ausente;
         return TIPO_INVAL;
     }
     parse_advance_tok(p); // consome identificador
     return env_get_tipo(&p->env, sym);
+}
+
+static Tipo parse_simples(ParseState *p, TipoSimples t) {
+    parse_advance_tok(p);
+    return tipo_simples_new(t);
 }
 
 Tipo parse_tipo_nocolon(ParseState *p, TipoData *data) {
@@ -87,11 +94,11 @@ Tipo parse_tipo_nocolon(ParseState *p, TipoData *data) {
 
     switch(p->current_tok.tipo) {
         // Tipos simples correspondem a tokens (palavras-chave) específicos
-        case TOK_tipo_inteiro : parse_advance_tok(p); return tipo_simples_new(TIPO_inteiro);
-        case TOK_tipo_real    : parse_advance_tok(p); return tipo_simples_new(TIPO_real);
-        case TOK_tipo_logico  : parse_advance_tok(p); return tipo_simples_new(TIPO_logico);
-        case TOK_tipo_texto   : parse_advance_tok(p); return tipo_simples_new(TIPO_texto);
-        case TOK_tipo_carac   : parse_advance_tok(p); return tipo_simples_new(TIPO_carac);
+        case TOK_tipo_inteiro: return parse_simples(p, TIPO_inteiro);
+        case TOK_tipo_real   : return parse_simples(p, TIPO_real);
+        case TOK_tipo_logico : return parse_simples(p, TIPO_logico);
+        case TOK_tipo_texto  : return parse_simples(p, TIPO_texto);
+        case TOK_tipo_carac  : return parse_simples(p, TIPO_carac);
 
         case TOK_ident: return estrutura(p, data);
         case TOK_const: return estrutura(p, data);

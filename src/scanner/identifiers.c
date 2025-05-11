@@ -1,9 +1,9 @@
 #include <ctype.h>
 #include <stdbool.h>
 
-#include "tokens.h"
 #include "scanner.h"
-#include "unicode.h"
+#include "def/tokens.h"
+#include "utils/unicode.h"
 #include "string/repo.h"
 
 // Checa se o codepoint pode fazer parte de um identificador

@@ -1,13 +1,13 @@
-#include "parser.h"
-#include "tokens.h"
-#include "generic_vec.h"
-
+#include "ast.h"
+#include "diag.h"
 #include "tipos.h"
-#include "diag/core.h"
+#include "parser.h"
 
-#include "ast/core.h"
 #include "ast/lval.h"
 #include "ast/stmt.h"
+
+#include "def/tokens.h"
+#include "utils/ptr_vec.h"
 
 Stmt *parse_se_senao(ParseState *p) {
     parse_advance_tok(p); // consome 'se'
@@ -94,7 +94,7 @@ static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
     return stmt_caso_new(&p->ast, cond, then_do);
 }
 
-static GenericVec *escolha_block(ParseState *p, Tipo controle) {
+static PtrVec *escolha_block(ParseState *p, Tipo controle) {
     Loc open_curly;
     bool had_open_curly = false;
     escolha_sync(p); // saímos do modo de pânico
@@ -109,7 +109,7 @@ static GenericVec *escolha_block(ParseState *p, Tipo controle) {
     }
     // Processamos a lista de casos até que o bloco feche
     bool prev_padrao = false;
-    GenericVec *casos = ast_vec_new(&p->ast);
+    PtrVec *casos = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end
             && p->current_tok.tipo != TOK_close_curly) {
         Stmt *caso = escolha_stmt(p, controle, &prev_padrao);
@@ -117,7 +117,7 @@ static GenericVec *escolha_block(ParseState *p, Tipo controle) {
             escolha_sync(p);
             continue;
         }
-        generic_vec_push(casos, caso);
+        ptr_vec_push(casos, caso);
         escolha_sync(p);
     }
     if(p->current_tok.tipo != TOK_close_curly) {
@@ -136,6 +136,6 @@ Stmt *parse_escolha(ParseState *p) {
     parse_advance_tok(p); // consome 'escolha'
     ExprData controle_dat;
     Lval *controle = parse_lval(p, &controle_dat);
-    GenericVec *casos = escolha_block(p, controle_dat.tipo);
+    PtrVec *casos = escolha_block(p, controle_dat.tipo);
     return stmt_escolha_new(&p->ast, controle, casos);
 }

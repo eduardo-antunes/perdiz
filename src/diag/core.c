@@ -1,11 +1,32 @@
-#include <stddef.h>
+#include "sym.h"
+#include "diag.h"
+#include <stdlib.h>
 
-#include "loc.h"
+#include "def/loc.h"
 #include "string/view.h"
 
-#include "diag/vec.h"
-#include "sym/core.h"
-#include "diag/core.h"
+#define VEC_impl
+#define VEC_name   DiagVec
+#define VEC_type   Diagnostic
+#define VEC_(name) diag_vec_##name
+#include "data/vec.h"
+
+static int diag_cmp(const void *ptr1, const void *ptr2) {
+    const Diagnostic *d1 = ptr1, *d2 = ptr2;
+    return loc_compare(d1->loc, d2->loc);
+}
+
+void diag_vec_sort(const DiagVec *vec) {
+    qsort(vec->contents, vec->count, sizeof(Diagnostic), diag_cmp);
+}
+
+// -----------------------------------------------------------------------------
+
+static Diagnostic *diag_push(DiagVec *vec, Loc loc, Severity sev, TipoDiag t) {
+    Diagnostic d = { .loc = loc, .sev = sev, .tipo = t };
+    int i = diag_vec_push(vec, d);
+    return diag_vec_get(vec, i);
+}
 
 void diag_message(DiagVec *vec, Loc loc, Severity sev, const char *message) {
     Diagnostic *d = diag_push(vec, loc, sev, DIAG_message);
@@ -111,7 +132,7 @@ void diag_unknown_type(DiagVec *vec, Loc loc, StringView name,
     d->as.sym_err.cat = categoria;
 }
 
-void diag_out_of_bounds(DiagVec *vec, Loc loc, int64_t tam) {
+void diag_out_of_bounds(DiagVec *vec, Loc loc, int tam) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_out_of_bounds);
     d->as.out_of_bounds = tam;
 }

@@ -1,13 +1,13 @@
 #include <assert.h>
 
-#include "loc.h"
+#include "diag.h"
 #include "tipos.h"
-#include "tokens.h"
 #include "parser.h"
-#include "operators.h"
-
 #include "ast/expr.h"
-#include "diag/core.h"
+
+#include "def/loc.h"
+#include "def/tokens.h"
+#include "def/operators.h"
 
 static void check_num(DiagVec *diags, const ExprData *data, bool *ok) {
     if(tipo_num(data->tipo)) return;

@@ -1,15 +1,15 @@
 #pragma once
 
-#include "mod.h"
+#include "def/prog_desc.h"
 #include <stdio.h>
 
 // Gera código C correspondente ao módulo fornecido
-void codegen_c(Mod in, FILE *out);
+void codegen_c(ProgramDesc in, FILE *out);
 
 // -----------------------------------------------------------------------------
 
 typedef struct {
-    Mod in;
+    ProgramDesc in;
     FILE *out;
 } CodegenState;
 
