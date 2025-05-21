@@ -5,8 +5,8 @@ sources = files(
 subdir('ast')
 sources += sources_ast
 
-subdir('codegen_c')
-sources += sources_codegen_c
+subdir('code')
+sources += sources_code
 
 subdir('def')
 sources += sources_def

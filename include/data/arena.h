@@ -16,13 +16,25 @@
 #if defined(ARENA_name) && defined(ARENA_type) && defined(ARENA_)
 #if defined(ARENA_decl) || defined(ARENA_impl)
 
+#include <stdbool.h>
+
 #define ARENA_region ARENA_(region)
+#define ARENA_iter   ARENA_(iter)
 
 #ifdef ARENA_decl
+
+// Região de memória da arena
 typedef struct {
     struct ARENA_region *first, *last;
     int count, capacity;
 } ARENA_name;
+
+// Iterador sobre os elementos da arena
+typedef struct {
+    struct ARENA_region *ptr;
+    int i;
+} ARENA_iter;
+
 #endif
 
 void ARENA_(init)(ARENA_name *ar);
@@ -34,6 +46,15 @@ ARENA_type *ARENA_(new)(ARENA_name *ar);
 // Desaloca os últimos N objetos da arena
 void ARENA_(pop)(ARENA_name *ar, int n);
 
+// Retorna um iterador para o início da arena
+ARENA_iter ARENA_(iter_begin)(const ARENA_name *ar);
+
+// Retorna o elemento atual e avança o iterador para o próximo elemento
+ARENA_type *ARENA_(iter_next)(ARENA_iter *iter);
+
+// Checa se o iterador chegou ao fim
+bool ARENA_(iter_end)(const ARENA_iter *iter);
+
 #endif // declaração
 
 // Implementação ---------------------------------------------------------------
@@ -42,7 +63,6 @@ void ARENA_(pop)(ARENA_name *ar, int n);
 
 #include "utils/memory.h"
 
-// Região de memória da arena
 typedef struct ARENA_region {
     struct ARENA_(region) *prev, *next;
     int count, capacity;
@@ -127,6 +147,29 @@ void ARENA_(pop)(ARENA_name *ar, int n) {
     }
 }
 
+// -----------------------------------------------------------------------------
+
+ARENA_iter ARENA_(iter_begin)(const ARENA_name *ar) {
+    return (ARENA_iter){ .ptr = ar->first, .i = 0 };
+}
+
+ARENA_type *ARENA_(iter_next)(ARENA_iter *iter) {
+    if(iter->ptr == NULL) return NULL;
+    ARENA_region *region = iter->ptr;
+    ARENA_type *res = &region->contents[iter->i];
+    // Avanço da iteração
+    iter->i += 1;
+    if(iter->i >= region->count) {
+        iter->i = 0;
+        iter->ptr = region->next;
+    }
+    return res;
+}
+
+bool ARENA_(iter_end)(const ARENA_iter *iter) {
+    return iter->ptr == NULL;
+}
+
 #endif // implementação
 
 // -----------------------------------------------------------------------------
@@ -136,6 +179,7 @@ void ARENA_(pop)(ARENA_name *ar, int n) {
 #undef ARENA_decl
 #undef ARENA_name
 #undef ARENA_type
+#undef ARENA_iter
 #undef ARENA_region
 #undef ARENA_initial_cap
 #undef ARENA_elem_init

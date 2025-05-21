@@ -79,7 +79,7 @@ static int text_lexeme(ScanState *s, String *str) {
         // Cada codepoint dentro do literal de texto deve ser adicionado,
         // da maneira como foi apresentado, ao valor concreto da string
         int len = unicode_len_utf8(ch);
-        string_push_n(str, &s->start[s->length], len);
+        string_push_str(str, &s->start[s->length], len);
         scan_advance(s);
     }
     if(ch != '"') {
@@ -127,7 +127,7 @@ Token scan_text_literal(ScanState *s) {
     }
     // A string resultante desse processo todo é internalizada
     Token tok = { .tipo = TOK_texto, .loc = loc };
-    tok.as.texto = string_repo_get(s->strings, string_get_view(str));
+    tok.as.texto = string_repo_get(s->strings, string_get(str));
     string_free(&str);
     return tok;
 }

@@ -12,14 +12,18 @@ typedef enum {
 } Categoria;
 
 typedef enum {
-    TIPO_inteiro,
+    TIPO_inteiro = 0,
     TIPO_real,
     TIPO_logico,
     TIPO_texto,
     TIPO_carac,
     TIPO_vazio,
     TIPO_invalido, // sinaliza erros de tipagem
+    NUM_TIPOS,
 } TipoSimples;
+
+// Representação textual de tipos simples
+extern const char *tipo_simples_text [NUM_TIPOS];
 
 typedef struct {
     TipoSimples interno;
@@ -77,6 +81,10 @@ bool tipo_valid_conv(Tipo dst, Tipo src);
 
 // Obtém o tipo interno de outro, aplicável a vetores e textos
 Tipo tipo_interno(Tipo tipo);
+
+// Obtém o tipo interno efetivo de outro, i.e. em vetores de dimensão
+// arbitrária, considera o tipo interno do vetor mais interno
+Tipo tipo_interno_efetivo(Tipo tipo);
 
 // Fornece o tamanho de um vetor
 int tipo_vetor_tam(Tipo tipo);

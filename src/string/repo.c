@@ -123,3 +123,11 @@ StringView string_repo_get(StringRepo *sr, StringView sv) {
     string_repo_insert(sr, hv, ind);
     return sv;
 }
+
+bool string_repo_has(const StringRepo *sr, StringView sv) {
+    if(sr->contents == NULL) return false;
+    uint64_t hash_code = hash_sv(sv);
+    HashedView hv = hashed_from_view(sv, hash_code);
+    int ind = hashed_arr_find(sr->contents, sr->capacity, hv);
+    return sr->contents[ind].text != NULL;
+}

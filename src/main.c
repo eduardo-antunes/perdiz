@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "ast.h"
+#include "code.h"
 #include "string/repo.h"
 #include "sym.h"
 #include "diag.h"
@@ -37,7 +38,7 @@ static char *read_file(const char *path) {
 }
 
 int main(int argc, char *argv[]) {
-    const char *filename = "entrada.prd";
+    const char *filename = "entrada.rasc";
     if(argc > 1) filename = argv[1];
     char *source = read_file(filename);
 
@@ -60,8 +61,24 @@ int main(int argc, char *argv[]) {
         section("\nDiagnósticos");
         diag_vec_print(&diags, filename, source);
     }
-
     diag_vec_free(&diags);
+
+    if(diags.count > 0) {
+        // TODO fazer com que apenas erros impeçam a geração de código
+        string_repo_free(&strings);
+        program_desc_free(&prog);
+        free(source);
+        return 1;
+    }
+
+    // Geração de código C
+    CodeContext code;
+    FILE *out = fopen("out.c", "w");
+    if(out == NULL) out = stdout;
+    code_ctx_init(&code, prog, out);
+    code_gen(&code);
+
+    code_ctx_free(&code);
     string_repo_free(&strings);
     program_desc_free(&prog);
     free(source);

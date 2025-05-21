@@ -27,7 +27,6 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     Symbol sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diagnostics, p->current_tok.loc, name, cat);
-    parse_advance_tok(p); // consome identificador
 
     TipoData tipo_dat;
     Tipo tipo = parse_tipo(p, &tipo_dat);

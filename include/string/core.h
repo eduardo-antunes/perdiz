@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdarg.h>
 #include "string/view.h"
 
 // String estilo std::string
@@ -15,7 +16,13 @@ void string_free(String *str);
 void string_push(String *str, char ch);
 
 // Acrescenta N caracteres de src à string dinâmica
-void string_push_n(String *str, const char *src, int n);
+void string_push_str(String *str, const char *src, int n);
 
 // Fornece uma view para os conteúdos da string dinâmica
-StringView string_get_view(String str);
+StringView string_get(String str);
+
+// Apaga os conteúdos da string mantendo a mesma capacidade
+void string_clear(String *str);
+
+// Escreve ao final da string dinâmica, estilo sprintf
+int string_write(String *str, const char *fmt, ...);

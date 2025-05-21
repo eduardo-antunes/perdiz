@@ -1,4 +1,4 @@
-project('perdiz', 'c',
+project('rascunho', 'c',
   default_options : ['c_std=c11']
 )
 
@@ -8,7 +8,7 @@ include_dir = include_directories('include')
 utf8proc = dependency('libutf8proc')
 math = meson.get_compiler('c').find_library('m')
 
-executable('perdiz', sources,
+executable('rasc', sources,
   include_directories : include_dir,
   dependencies : [ utf8proc, math ],
 )
