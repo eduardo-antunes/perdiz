@@ -69,7 +69,7 @@ static void diag_print(const Diagnostic *d, const char *f, GetLines *src) {
 
     getlines_goto(src, d->loc.line);
     StringView line = getlines_view(src);
-    eprintf("%s", line.text);
+    eprintf("%.*s", line.len, line.text);
     if(!endswith_newline(line))
         eputc('\n');
 

@@ -2,10 +2,12 @@
 
 #include "code.h"
 #include "tipos.h"
+#include "tipos/fields.h"
+
 #include "string/core.h"
 #include "string/repo.h"
 #include "string/view.h"
-#include "tipos/fields.h"
+#include "utils/memory.h" // IWYU pragma: keep
 
 // Correspondência entre os tipos simples da linguagem e os da linguagem C
 static const char *code_tipo_text [NUM_TIPOS] = {
@@ -29,6 +31,7 @@ static void code_scratch_tipo_p(CodeContext *ctx, Tipo tipo, bool part) {
                     : tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vs:
+            // Esse é um caso curioso na geração de código
             if(!part) string_append(&ctx->pad, CODE_prefix);
             const char *texto = tipo_simples_text[tipo.as.vs.interno];
             string_append(&ctx->pad, "%s_ref", texto);
@@ -60,10 +63,32 @@ static void code_scratch_tipo_p(CodeContext *ctx, Tipo tipo, bool part) {
     }
 }
 
-// O mesmo que a função code_scratch_tipo_p, mas o tipo não é parte de nada
+// O mesmo que a função code_scratch_tipo_p, mas o tipo não é parte de nada, e
+// o scratchpad é adequadamente reiniciado antes da escrita
 static void code_scratch_tipo(CodeContext *ctx, Tipo tipo) {
     code_scratch_clear(ctx);
     code_scratch_tipo_p(ctx, tipo, false);
+}
+
+// O mesmo que a função code_scratch_tipo, mas emite um tipo "referência"
+static void code_scratch_tipo_ref(CodeContext *ctx, Tipo tipo) {
+    code_scratch_clear(ctx);
+    switch(tipo.cat) {
+        case CAT_simples:
+        case CAT_estrut:
+            string_append(&ctx->pad, "*");
+            code_scratch_tipo_p(ctx, tipo, false);
+            break;
+        case CAT_vs:
+            // Como dito na função code_scratch_tipo_p, esse é um caso curioso
+            code_scratch_tipo_p(ctx, tipo, false);
+            break;
+        case CAT_vetor:
+            string_append(&ctx->pad, CODE_prefix);
+            // A chamada abaixo usa o parâmetro true para evitar o prefixo
+            code_scratch_tipo_p(ctx, tipo.as.vetor->interno, true);
+            string_append(&ctx->pad, "_ref");
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -72,7 +97,7 @@ static void code_scratch_tipo(CodeContext *ctx, Tipo tipo) {
 // NOTA assume que o tipo não foi emitido previamente
 void code_tipo_vs(CodeContext *ctx, TipoSimples t) {
     const char *real = code_tipo_text[t];
-    code_scratch_tipo(ctx, tipo_vs_new(t, 0 /* não importa aqui */));
+    code_scratch_tipo_ref(ctx, tipo_vs_new(t, 0 /* não importa aqui */));
 
     // Declaração de uma struct de referência
     code_emit(ctx, "typedef struct {\n  %s *a;\n  size_t len;\n} %s;\n",
@@ -80,7 +105,7 @@ void code_tipo_vs(CodeContext *ctx, TipoSimples t) {
 
     // Declaração de uma macro para conversão de vetor simples estático
     // para uma referência com ciência do tamanho
-    code_emit(ctx, "#define " CODE_prefix "%s_vs_toref(x) \\\n  "
+    code_emit(ctx, "#define " CODE_prefix "%s_toref(x) \\\n  "
             "(%s){ .a = (x), .len = sizeof(x)/sizeof((x)[0])}\n\n",
             tipo_simples_text[t], code_scratch_get(ctx));
 }
@@ -93,28 +118,51 @@ void code_tipo_vetor(CodeContext *ctx, Vetor *vetor) {
     if(string_repo_has(&ctx->names, string_get(ctx->pad)))
         return; // já foi declarado
 
-    // Declaração do tipo do vetor em si
-    code_scratch_tipo(ctx, vetor->interno);
-    code_emit(ctx, "typedef struct { %s a[%d]; } ",
-            code_scratch_get(ctx), vetor->tam);
+    Tipo interno = vetor->interno;
+    switch(interno.cat) {
+        case CAT_simples:
+        case CAT_estrut:
+            // Só precisamos do tipo em si mesmo
+            code_scratch_tipo(ctx, interno);
+            break;
+        case CAT_vetor:
+            // Caso o tipo ainda não tenha sido declarado, precisamos que
+            // isso aconteça aqui. Então, usamos o tipo referência dele
+            code_tipo_vetor(ctx, interno.as.vetor);
+            // fallthrough
+        case CAT_vs:
+            // Tanto nesse caso quanto no anterior, precisamos da ref.
+            code_scratch_tipo_ref(ctx, interno);
+            break;
+    }
+    StringView interno_name = string_copy(&ctx->pad);
     code_scratch_tipo(ctx, t);
-    code_emit(ctx, "%s;\n", code_scratch_get(ctx));
+    StringView tipo_name = string_copy(&ctx->pad);
+    code_emit(ctx, "typedef struct { %s a[%d]; } %s;\n",
+            SV_fmt(interno_name), vetor->tam, SV_fmt(tipo_name));
 
-    // Declaração do tipo referência para o vetor
-    code_scratch_tipo(ctx, vetor->interno);
-    code_emit(ctx, "typedef struct { %s *a; size_t len; } ",
-            code_scratch_get(ctx));
-    code_scratch_tipo(ctx, t);
-    code_emit(ctx, "%s_ref;\n", code_scratch_get(ctx));
+    // Declaração do tipo referência para o vetor (somente se já não tiver sido
+    // declarado, o que pode acontecer)
+    code_scratch_tipo_ref(ctx, t); // nome adequado para a ref.
+    if(!string_repo_has(&ctx->names, string_get(ctx->pad))) {
+        code_emit(ctx, "typedef struct { %s *a; size_t len; } %s;\n",
+                SV_fmt(interno_name), code_scratch_get(ctx));
+        // Salvamos o nome no repositório
+        string_repo_get(&ctx->names, string_get(ctx->pad));
+    }
 
     // Declaração da macro de conversão
     code_emit(ctx, "#define %s_toref(x) \\\n"
-            "(%s){ .a = (x), .len = %d }\n\n",
-            code_scratch_get(ctx), code_scratch_get(ctx), vetor->tam);
+            "  (%s){ .a = (x).a, .len = %d }\n\n",
+            code_scratch_get(ctx), SV_fmt(tipo_name), vetor->tam);
 
     // Inserimos o nome do tipo no repositório, para indicar para
     // futuras invocações que ele já foi declarado
-    string_repo_get(&ctx->names, string_get(ctx->pad));
+    string_repo_get(&ctx->names, tipo_name);
+
+    // Desalocações de memória temporária
+    SV_free(interno_name);
+    SV_free(tipo_name);
 }
 
 // Emite uma declaração correspondente à estrutura dada

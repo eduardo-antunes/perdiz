@@ -29,3 +29,7 @@ int string_write(String *str, const char *fmt, ...);
 
 // Escreve ao final da string dinâmica, estilo sprintf
 int string_append(String *str, const char *fmt, ...);
+
+// Retorna uma cópia dinamicamente alocada dos conteúdos da string
+// NOTA lembre-se de desalocar o resultado usando free_mem no campo text
+StringView string_copy(const String *str);

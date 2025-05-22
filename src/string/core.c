@@ -85,3 +85,10 @@ int string_append(String *str, const char *fmt, ...) {
     va_end(args);
     return n;
 }
+
+StringView string_copy(const String *str) {
+    char *copy = get_array_mem(str->len + 1, sizeof(char));
+    memcpy(copy, str->text, str->len * sizeof(char));
+    copy[str->len] = '\0'; // só para garantir
+    return sv_init(copy, str->len);
+}
