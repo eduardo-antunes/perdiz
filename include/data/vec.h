@@ -123,7 +123,8 @@ VEC_type *VEC_(get)(const VEC_name *vec, int i) {
 }
 
 void VEC_(set)(VEC_name *vec, int i, VEC_type value) {
-    assert(VEC_(exists)(vec, i)); // apenas em debug
+    assert(i >= 0 && i < vec->capacity); // apenas em debug
+    if(i + 1 > vec->count) vec->count = i + 1;
     vec->contents[i] = value;
 }
 
