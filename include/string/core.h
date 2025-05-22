@@ -24,5 +24,8 @@ StringView string_get(String str);
 // Apaga os conteúdos da string mantendo a mesma capacidade
 void string_clear(String *str);
 
-// Escreve ao final da string dinâmica, estilo sprintf
+// Sobreescreve a string dinâmica, estilo sprintf
 int string_write(String *str, const char *fmt, ...);
+
+// Escreve ao final da string dinâmica, estilo sprintf
+int string_append(String *str, const char *fmt, ...);

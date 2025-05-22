@@ -17,7 +17,7 @@ void tokenize(const char *source_code) {
 
     StringView sv;
     bool first = true;
-    size_t prev_line = 0;
+    int prev_line = 0;
     while(true) {
         Token tok = scan_get_token(&scan);
         if(tok.tipo == TOK_end) break;

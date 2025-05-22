@@ -44,7 +44,7 @@ void field_decl(ParseState *p, Fields *fs) {
                 "uma anotação de tipo completa");
     fields_push(fs, name, tipo);
     if(!many) return; // não há mais campos
-    for(size_t i = 0; i < names.count; ++i)
+    for(int i = 0; i < names.count; ++i)
         fields_push(fs, names.contents[i], tipo);
     string_vec_free(&names);
 }

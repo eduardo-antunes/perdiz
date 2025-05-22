@@ -24,7 +24,6 @@ static const char *binop_codegen_text[NUM_BINOP] = {
     [ BINOP_ne         ] = "!=" ,
     [ BINOP_disj       ] = "||" ,
     [ BINOP_conj       ] = "&&" ,
-    [ BINOP_exp        ] = NULL ,
     [ BINOP_idiv       ] = NULL ,
 };
 
@@ -58,14 +57,14 @@ static void code_expr_call(CodeContext *ctx, Expr *expr) {
 
 static void code_expr_vetor(CodeContext *ctx, Expr *expr) {
     code_emit(ctx, "{");
-    for(size_t i = 0; i < expr->as.vetor->count; ++i)
+    for(int i = 0; i < expr->as.vetor->count; ++i)
         code_expr(ctx, expr->as.vetor->contents[i]);
     code_emit(ctx, "}");
 }
 
 static void code_expr_estrutura(CodeContext *ctx, Expr *expr) {
     code_emit(ctx, "{");
-    for(size_t i = 0; i < expr->as.estrut->count; ++i)
+    for(int i = 0; i < expr->as.estrut->count; ++i)
         // Os campos já estão devidamente ordenados
         code_expr(ctx, expr->as.estrut->contents[i]);
     code_emit(ctx, "}");
@@ -85,16 +84,6 @@ static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
         return;
     }
     switch(expr->as.binaria.op) {
-        case BINOP_exp:
-            // TODO é necessário que a informação de qual tipo o operador de
-            // expoente deve retornar seja de alguma maneira preservada aqui,
-            // para que possa ser feito o cast para int quando necessário
-            code_emit(ctx, "pow((double)");
-            code_expr(ctx, expr->as.binaria.lhs);
-            code_emit(ctx, ", (double)");
-            code_expr(ctx, expr->as.binaria.rhs);
-            code_emit(ctx, ")");
-            break;
         case BINOP_idiv:
             code_emit(ctx, "(int)");
             code_expr(ctx, expr->as.binaria.lhs);

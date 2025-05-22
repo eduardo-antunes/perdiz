@@ -3,7 +3,7 @@
 #include "ast/args.h"
 
 static void code_args(CodeContext *ctx, Args *args) {
-    for(size_t i = 0; i < args->count; ++i) {
+    for(int i = 0; i < args->count; ++i) {
         if(args->contents[i].ref)
             code_lval(ctx, args->contents[i].as.ref);
         else code_expr(ctx, args->contents[i].as.val);

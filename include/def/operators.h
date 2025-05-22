@@ -16,7 +16,6 @@ typedef enum : int {
     BINOP_sum = 0,    // +
     BINOP_sub,        // -
     BINOP_mul,        // *
-    BINOP_exp,        // ^
     BINOP_div,        // '/'
     BINOP_idiv,       // '//'
     BINOP_mod,        // %

@@ -1,10 +1,13 @@
+#include <stdbool.h>
+
 #include "code.h"
+#include "tipos.h"
 #include "string/core.h"
 #include "string/repo.h"
 #include "string/view.h"
-#include "tipos.h"
+#include "tipos/fields.h"
 
-// Correspondência entre os tipos da linguagem e os da linguagem C
+// Correspondência entre os tipos simples da linguagem e os da linguagem C
 static const char *code_tipo_text [NUM_TIPOS] = {
     [ TIPO_inteiro  ] = "int32_t" ,
     [ TIPO_real     ] = "double"  ,
@@ -15,30 +18,39 @@ static const char *code_tipo_text [NUM_TIPOS] = {
     [ TIPO_invalido ] = NULL,
 };
 
-// Escreve o tipo fornecido no scratchpad
-static void code_scratch_tipo(CodeContext *ctx, Tipo tipo) {
+// Escreve o tipo fornecido no scratchpad. O parâmetro part diz se o tipo está
+// sendo emitido para servir como parte do nome de outro; isso implica em
+// algumas mudanças essencialmente cosméticas
+static void code_scratch_tipo_p(CodeContext *ctx, Tipo tipo, bool part) {
+    code_scratch_clear(ctx);
     switch(tipo.cat) {
         case CAT_simples:
-            string_write(&ctx->pad, "%s",
-                    code_tipo_text[tipo.as.simples]);
+            string_append(&ctx->pad, "%s", !part
+                    ? code_tipo_text[tipo.as.simples]
+                    : tipo_simples_text[tipo.as.simples]);
             break;
         case CAT_vs:
-            string_write(&ctx->pad, CODE_prefix "%s_ref",
-                    tipo_simples_text[tipo.as.vs.interno]);
+            if(!part) string_append(&ctx->pad, CODE_prefix);
+            const char *texto = tipo_simples_text[tipo.as.vs.interno];
+            string_append(&ctx->pad, "%s_ref", texto);
+            break;
+        case CAT_estrut:
+            string_append(&ctx->pad, SV_FMT,
+                    SV_ARG(tipo.as.estrut->name));
             break;
         case CAT_vetor:
-            string_write(&ctx->pad, CODE_prefix);
-            code_scratch_tipo(ctx, tipo_interno_efetivo(tipo));
+            if(!part) string_append(&ctx->pad, CODE_prefix);
+            code_scratch_tipo_p(ctx, tipo_interno_efetivo(tipo), true);
             bool done = false;
             while(!done) {
                 switch(tipo.cat) {
                     case CAT_vetor:
-                        string_write(&ctx->pad, "_%d",
+                        string_append(&ctx->pad, "_%d",
                                 tipo.as.vetor->tam);
                         tipo = tipo.as.vetor->interno;
                         break;
                     case CAT_vs:
-                        string_write(&ctx->pad, "_%d",
+                        string_append(&ctx->pad, "_%d",
                                 tipo.as.vs.tam);
                         // fallthrough
                     default:
@@ -46,63 +58,88 @@ static void code_scratch_tipo(CodeContext *ctx, Tipo tipo) {
                 }
             }
             break;
-        case CAT_estrut:
-            string_write(&ctx->pad, SV_FMT,
-                    SV_ARG(tipo.as.estrut->name));
-            break;
     }
 }
 
+// O mesmo que a função code_scratch_tipo_p, mas o tipo não é parte de nada
+static void code_scratch_tipo(CodeContext *ctx, Tipo tipo) {
+    code_scratch_tipo_p(ctx, tipo, false);
+}
+
+// -----------------------------------------------------------------------------
+
+// Emite uma declaração correspondente à estrutura dada
+void code_tipo_estrut(CodeContext *ctx, const Estrut *estrut) {
+    code_emit(ctx, "typedef struct {\n");
+    const Fields *campos = &estrut->fields;
+    for(Field f = 0; f < campos->count; ++f) {
+        Tipo t = fields_get_tipo(campos, f);
+        const char *name = fields_get_name(campos, f).text;
+        code_scratch_tipo(ctx, t);
+        code_emit(ctx, "  %s %s;\n", code_scratch_get(ctx), name);
+    }
+    code_emit(ctx, "} %s;\n\n", estrut->name.text);
+}
+
+// Emite uma declaração de vetor simples para o tipo dado
+// NOTA assume que o tipo não foi emitido previamente
+void code_tipo_vs(CodeContext *ctx, TipoSimples t) {
+    const char *real = code_tipo_text[t];
+    code_scratch_tipo(ctx, tipo_vs_new(t, 0 /* não importa aqui */));
+
+    // Declaração de uma struct de referência
+    code_emit(ctx, "typedef struct {\n  %s *a;\n  size_t len;\n} %s;\n",
+            real, code_scratch_get(ctx));
+
+    // Declaração de uma macro para conversão de vetor simples estático
+    // para uma referência com ciência do tamanho
+    code_emit(ctx, "#define " CODE_prefix "%s_vs_toref(v) \\\n  "
+            "(%s){ .a = (v), .len = sizeof(v)/sizeof((v)[0])}\n\n",
+            tipo_simples_text[t], code_scratch_get(ctx));
+}
+
+// Emite uma declaração de vetor não simples
+// Checa se o tipo já não foi emitido antes de fazê-lo
+void code_tipo_vetor(CodeContext *ctx, Vetor *vetor) {
+    Tipo t = { .cat = CAT_vetor, .as.vetor = vetor };
+    code_scratch_tipo(ctx, t);
+    if(string_repo_has(&ctx->names, string_get(ctx->pad)))
+        return; // já foi declarado
+    // TODO restante
+}
+
+// -----------------------------------------------------------------------------
+
 void code_tipo(CodeContext *ctx, Tipo tipo) {
-    code_scratch_clear(ctx);
     code_scratch_tipo(ctx, tipo);
     code_scratch_emit(ctx);
 }
 
 void code_type_env(CodeContext *ctx) {
-    // Tipos nativos que não o são em C: caracteres e strings
+    // O ambiente de tipagem pode ser divido em 4 partes
+    // 1. Tipos primitivos da LP que não o são em C
     code_emit(ctx, "typedef int32_t %s;\n"
-            "typedef struct { const char *text; size_t len; } %s;\n",
+            "typedef struct { const char *text; size_t len; } %s;\n\n",
             code_tipo_text[TIPO_carac],
             code_tipo_text[TIPO_texto]);
 
-    // Todos os vetores estáticos devem ser convertidos em estruturas,
-    // conforme especificado no documento de semântica. Começamos pelos vetores
-    // simples, que terão sempre de ser declarados
-    for(TipoSimples t = TIPO_inteiro; t < TIPO_vazio; ++t) {
-        code_scratch_tipo(ctx, tipo_simples_new(t));
-        code_emit(ctx, "typedef struct { " SV_FMT " *a; size_t len; } "
-                CODE_prefix "%s_ref;\n",
-                SV_ARG(code_scratch_get(ctx)),
-                tipo_simples_text[t]);
-        code_scratch_clear(ctx);
+    // 2. Estruturas declaradas pelo usuário
+    for(estrut_arena_iter it =
+            estrut_arena_iter_begin(&ctx->prog.tipos.estruturas);
+            !estrut_arena_iter_end(&it);) {
+        const Estrut *estrut = estrut_arena_iter_next(&it);
+        code_tipo_estrut(ctx, estrut);
     }
 
-    // Então, partimos para os vetores não simples, que estão alocados em uma
-    // arena própria para isso
-    vetor_arena_iter it =
-        vetor_arena_iter_begin(&ctx->prog.tipos.vetores);
-    while(!vetor_arena_iter_end(&it)) {
-        Vetor *v = vetor_arena_iter_next(&it);
-        Tipo t = { .cat = CAT_vetor, .as.vetor = v };
+    // 3. Tipos e macros para manipulação de vetores simples;
+    for(TipoSimples t = TIPO_inteiro; t < TIPO_vazio; ++t)
+        code_tipo_vs(ctx, t);
 
-        code_scratch_tipo(ctx, t);
-        if(string_repo_has(&ctx->names, code_scratch_get(ctx)))
-            continue; // esse tipo já foi emitido
-
-        code_scratch_clear(ctx);
-        code_scratch_tipo(ctx, v->interno);
-        code_emit(ctx, "typedef struct { " SV_FMT " a[%d]; } ",
-                SV_ARG(code_scratch_get(ctx)),
-                v->tam);
-        code_scratch_clear(ctx);
-
-        code_scratch_tipo(ctx, t);
-        code_emit(ctx, SV_FMT ";\n", SV_ARG(code_scratch_get(ctx)));
-
-        // Antes de limpar o scratchpad, adicionamos o nome do tipo ao
-        // repositório, para previnir sua repetição
-        string_repo_get(&ctx->names, code_scratch_get(ctx));
-        code_scratch_clear(ctx);
+    // 4. Tipos e macros para manipulação de vetores não simples.
+    for(vetor_arena_iter it =
+            vetor_arena_iter_begin(&ctx->prog.tipos.vetores);
+            !vetor_arena_iter_end(&it);) {
+        Vetor *vetor = vetor_arena_iter_next(&it);
+        code_tipo_vetor(ctx, vetor);
     }
 }

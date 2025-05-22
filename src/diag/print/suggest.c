@@ -16,8 +16,8 @@ void diag_unexpected_tok_suggest(const Diagnostic *d) {
 
 void diag_unexpected_tok_var_suggest(const Diagnostic *d) {
     eprintf("Em vez disso, esperava ");
-    size_t n = d->as.unexpected_tok_var.num_expected;
-    for(size_t i = 0; i < n; ++i) {
+    int n = d->as.unexpected_tok_var.num_expected;
+    for(int i = 0; i < n; ++i) {
         if(i != 0) {
             if(i == n - 1) eprintf(" ou ");
             else eprintf(", ");

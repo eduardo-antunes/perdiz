@@ -3,12 +3,11 @@
 // Define a geração de código C, o backend mais simples entre os planejados
 
 #include <stdio.h>
-
 #include "string/core.h"
 #include "string/repo.h"
 #include "def/prog_desc.h"
-#include "string/view.h"
 
+// Prefixo acrescentado aos identificadores de uso interno
 #define CODE_prefix "__rasc_"
 
 // Contexto da geração
@@ -35,11 +34,10 @@ void code_scratch_emit(CodeContext *ctx);
 void code_scratch_clear(CodeContext *ctx);
 
 // Retorna os conteúdos do buffer temporário
-StringView code_scratch_get(const CodeContext *ctx);
+const char *code_scratch_get(const CodeContext *ctx);
 
-// Emite o ambiente de tipagem do programa, i.e. os tipos que devem existir
-// para que ele funcione adequadamente. É chamado como parte da emissão do
-// prólogo do programa
+// Emite o ambiente de tipagem do programa, i.e. os tipos que devem estar
+// definidos para que ele funcione corretamente
 void code_type_env(CodeContext *ctx);
 
 // -----------------------------------------------------------------------------

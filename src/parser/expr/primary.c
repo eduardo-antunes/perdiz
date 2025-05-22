@@ -10,7 +10,7 @@
 
 // Processa um literal vetorial
 static Expr *vetor_expr(ParseState *p, ExprData *data) {
-    size_t n = 0;
+    int n = 0;
     bool erro_tipo = false;
     Tipo interno = TIPO_INVAL;
 

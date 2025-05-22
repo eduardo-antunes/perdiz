@@ -85,7 +85,6 @@ static const int precedence_values[] = {
     [ BINOP_div        ] = 5,
     [ BINOP_idiv       ] = 5,
     [ BINOP_mod        ] = 5,
-    [ BINOP_exp        ] = 6,
 };
 
 // Reconhece tokens de operadores binários, retornando -1 caso não o tipo de
@@ -96,7 +95,6 @@ static BinOp binop_from_token(TipoToken tok) {
         R( TOK_plus       , BINOP_sum        )
         R( TOK_minus      , BINOP_sub        )
         R( TOK_star       , BINOP_mul        )
-        R( TOK_caret      , BINOP_exp        )
         R( TOK_slash      , BINOP_div        )
         R( TOK_dslash     , BINOP_idiv       )
         R( TOK_percent    , BINOP_mod        )

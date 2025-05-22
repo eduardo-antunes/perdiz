@@ -118,7 +118,7 @@ Token scan_text_literal(ScanState *s) {
         // usa-se o mesmo método que para chegar ao próximo token
         if(first_line)
             loc.visual_length += scan_loc(s).visual_length;
-        size_t len = scan_sync(s);
+        int len = scan_sync(s);
         if(scan_peek(s) != '"') break;
 
         // Mágica. Não toque

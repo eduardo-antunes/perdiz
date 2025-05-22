@@ -10,7 +10,7 @@
 static void code_stmt_block(CodeContext *ctx, Stmt *stmt) {
     PtrVec *vec = stmt->as.block;
     code_emit(ctx, "{\n");
-    for(size_t i = 0; i < vec->count; ++i)
+    for(int i = 0; i < vec->count; ++i)
         code_stmt(ctx, vec->contents[i]);
     code_emit(ctx, "}\n");
 }
@@ -47,7 +47,7 @@ static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "){\n");
 
     PtrVec *casos = stmt->as.escolha.casos;
-    for(size_t i = 0; i < casos->count; ++i)
+    for(int i = 0; i < casos->count; ++i)
         code_stmt(ctx, casos->contents[i]);
     code_emit(ctx, "}\n");
 }
@@ -72,7 +72,7 @@ static void code_stmt_enquanto(CodeContext *ctx, Stmt *stmt) {
 static void code_stmt_para(CodeContext *ctx, Stmt *stmt) {
     Symbol controle = stmt->as.para.controle;
     StringView name = st_get_name(&ctx->prog.syms, controle);
-    code_emit(ctx, "for(size_t " SV_FMT " = ", SV_ARG(name));
+    code_emit(ctx, "for(int " SV_FMT " = ", SV_ARG(name));
     code_expr(ctx, stmt->as.para.init);
     code_emit(ctx, ";");
 
@@ -89,7 +89,7 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
     Symbol controle = stmt->as.para_pascal.controle;
     StringView name = st_get_name(&ctx->prog.syms, controle);
-    code_emit(ctx, "for(size_t " SV_FMT " = ", SV_ARG(name));
+    code_emit(ctx, "for(int " SV_FMT " = ", SV_ARG(name));
     code_expr(ctx, stmt->as.para_pascal.start);
 
     code_emit(ctx, "; " SV_FMT " < ", SV_ARG(name));

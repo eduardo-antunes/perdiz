@@ -28,8 +28,7 @@ void code_emit(CodeContext *ctx, const char *fmt, ...) {
 }
 
 void code_scratch_emit(CodeContext *ctx) {
-    StringView scratch = string_get(ctx->pad);
-    code_emit(ctx, SV_FMT, SV_ARG(scratch));
+    code_emit(ctx, "%s", code_scratch_get(ctx));
     string_clear(&ctx->pad);
 }
 
@@ -37,8 +36,8 @@ void code_scratch_clear(CodeContext *ctx) {
     string_clear(&ctx->pad);
 }
 
-StringView code_scratch_get(const CodeContext *ctx) {
-    return string_get(ctx->pad);
+const char *code_scratch_get(const CodeContext *ctx) {
+    return string_get(ctx->pad).text;
 }
 
 // -----------------------------------------------------------------------------
@@ -48,13 +47,12 @@ StringView code_scratch_get(const CodeContext *ctx) {
 void code_gen(CodeContext *ctx) {
     // Inclusões de bibliotecas padrão logo no início
     const char *includes[] = {
-        "stdio", "stdbool", "stddef", "inttypes", "math",
+        "stdio", "stdbool", "stddef", "inttypes",
     };
     for(int i = 0; i < ARR_SIZE(includes); ++i)
         code_emit(ctx, "#include <%s.h>\n", includes[i]);
-
-    // Então, é necessário emitir o ambiente de tipagem do programa
-    code_type_env(ctx);
+    code_emit(ctx, "\n");
+    code_type_env(ctx); // ambiente de tipagem do programa
 }
 
 #undef ARR_SIZE

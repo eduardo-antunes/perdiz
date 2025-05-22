@@ -36,8 +36,8 @@ const char *color_sev[] = {
 
 // -----------------------------------------------------------------------------
 
-static size_t num_digits(size_t n) {
-    size_t digits = 0;
+static int num_digits(int n) {
+    int digits = 0;
     do {
         n /= 10;
         digits += 1;
@@ -47,13 +47,13 @@ static size_t num_digits(size_t n) {
 
 static bool endswith_newline(StringView sv) {
     if(sv.len == 0) return false;
-    size_t i = sv.len - 1;
+    int i = sv.len - 1;
     if(i > 0 && sv.text[i] == '\0') i -= 1;
     return sv.text[i] == '\n' || sv.text[i] == '\r';
 }
 
-static inline void eputc_rep(char ch, size_t n) {
-    for(size_t i = 0; i < n; ++i) eputc(ch);
+static inline void eputc_rep(char ch, int n) {
+    for(int i = 0; i < n; ++i) eputc(ch);
 }
 
 static void diag_print(const Diagnostic *d, const char *f, GetLines *src) {
@@ -63,13 +63,13 @@ static void diag_print(const Diagnostic *d, const char *f, GetLines *src) {
 
     eprintf("\n%s--> " COLOR_reset "No arquivo %s, linha %d, coluna %d\n",
             color, f, d->loc.line, d->loc.col);
-    size_t align = num_digits(d->loc.line) + 2;
+    int align = num_digits(d->loc.line) + 2;
     eputc_rep(' ', align);
     eprintf("%s|\n %d | " COLOR_reset, color, d->loc.line);
 
     getlines_goto(src, d->loc.line);
     StringView line = getlines_view(src);
-    eprintf(SV_FMT, SV_ARG(line));
+    eprintf("%s", line.text);
     if(!endswith_newline(line))
         eputc('\n');
 
@@ -97,7 +97,7 @@ void diag_vec_print(const DiagVec *vec, const char *filename,
     getlines_init(&source_lines, source);
     diag_vec_sort(vec); // ordem coerente
 
-    for(size_t i = 0; i < vec->count; ++i) {
+    for(int i = 0; i < vec->count; ++i) {
         if(!first) eputc('\n');
         else first = false;
         diag_print(&vec->contents[i], filename, &source_lines);

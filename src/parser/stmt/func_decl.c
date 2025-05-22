@@ -57,7 +57,7 @@ static void param_decl(ParseState *p, Params *params) {
     else env_push_ref(&p->env, name, tipo);
     if(!many) return; // sem mais nomes
 
-    for(size_t i = 0; i < names.count; ++i) {
+    for(int i = 0; i < names.count; ++i) {
         params_push(params, names.contents[i], tipo, ref);
         if(!ref) env_push_var(&p->env, names.contents[i], tipo);
         else env_push_ref(&p->env, names.contents[i], tipo);

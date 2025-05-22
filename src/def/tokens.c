@@ -28,7 +28,6 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_plus       ] = "+"   ,
     [ TOK_minus      ] = "-"   ,
     [ TOK_star       ] = "*"   ,
-    [ TOK_caret      ] = "^"   ,
     [ TOK_slash      ] = "/"   ,
     [ TOK_dslash     ] = "//"  ,
     [ TOK_percent    ] = "%"   ,
