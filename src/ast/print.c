@@ -56,7 +56,7 @@ static void expr_texto_print(const Expr *expr, int n) {
         printf("<string-nula>\n");
         return;
     }
-    printf("\"" SV_FMT "\"\n", SV_ARG(str));
+    printf("\"%s\"\n", SV_fmt(str));
 }
 
 static void expr_carac_print(const Expr *expr, int n) {

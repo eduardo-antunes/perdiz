@@ -41,11 +41,11 @@ void tokenize(const char *source_code) {
                 break;
             case TOK_texto:
                 if(tok.as.texto.text == NULL) printf("<string-nula>");
-                else printf("\"" SV_FMT "\"", SV_ARG(tok.as.texto));
+                else printf("\"%s\"", SV_fmt(tok.as.texto));
                 break;
             default:
                 sv = scan_get_text(&scan);
-                printf("'" SV_FMT "'", SV_ARG(sv));
+                printf("'%s'", SV_fmt(sv));
                 break;
         }
         printf("\n");

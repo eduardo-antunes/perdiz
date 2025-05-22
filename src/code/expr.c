@@ -44,7 +44,7 @@ static void code_expr_carac(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_texto(CodeContext *ctx, Expr *expr) {
-    code_emit(ctx, SV_FMT, SV_ARG(expr->as.texto));
+    code_emit(ctx, "%s", SV_fmt(expr->as.texto));
 }
 
 static void code_expr_ref(CodeContext *ctx, Expr *expr) {

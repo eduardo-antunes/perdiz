@@ -22,7 +22,7 @@ static void code_stmt_seja(CodeContext *ctx, Stmt *stmt) {
 
     code_tipo(ctx, st_get_tipo(&ctx->prog.syms, sym));
     StringView name = st_get_name(&ctx->prog.syms, sym);
-    code_emit(ctx, " " SV_FMT " = ", SV_ARG(name));
+    code_emit(ctx, " %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.seja.expr);
 }
 
@@ -72,7 +72,7 @@ static void code_stmt_enquanto(CodeContext *ctx, Stmt *stmt) {
 static void code_stmt_para(CodeContext *ctx, Stmt *stmt) {
     Symbol controle = stmt->as.para.controle;
     StringView name = st_get_name(&ctx->prog.syms, controle);
-    code_emit(ctx, "for(int " SV_FMT " = ", SV_ARG(name));
+    code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para.init);
     code_emit(ctx, ";");
 
@@ -89,13 +89,13 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
     Symbol controle = stmt->as.para_pascal.controle;
     StringView name = st_get_name(&ctx->prog.syms, controle);
-    code_emit(ctx, "for(int " SV_FMT " = ", SV_ARG(name));
+    code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.start);
 
-    code_emit(ctx, "; " SV_FMT " < ", SV_ARG(name));
+    code_emit(ctx, "; %s < ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.end);
 
-    code_emit(ctx, "; " SV_FMT " += ", SV_ARG(name));
+    code_emit(ctx, "; %s += ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.passo);
     code_stmt(ctx, stmt->as.para_pascal.body);
 }

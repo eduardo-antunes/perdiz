@@ -13,7 +13,7 @@ static void code_args(CodeContext *ctx, Args *args) {
 
 void code_call(CodeContext *ctx, FunCall call) {
     StringView name = st_get_name(&ctx->prog.syms, call.sym);
-    code_emit(ctx, SV_FMT "(", SV_ARG(name));
+    code_emit(ctx, "%s(", SV_fmt(name));
     code_args(ctx, call.args);
     code_emit(ctx, ")");
 }

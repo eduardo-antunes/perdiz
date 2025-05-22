@@ -11,7 +11,7 @@ static void code_lval_symbol(CodeContext *ctx, Lval *lval) {
             // fallthrough
         case SYM_var:
         case SYM_const:
-            code_emit(ctx, SV_FMT, SV_ARG(name));
+            code_emit(ctx, "%s", SV_fmt(name));
             break;
         default:
             __builtin_unreachable();
@@ -33,7 +33,7 @@ static void code_lval_field_access(CodeContext *ctx, Lval *lval) {
     Field f = lval->as.field_access.field;
     Fields *fs = tipo_estrutura_fields(tipo);
     StringView name = fields_get_name(fs, f);
-    code_emit(ctx, "." SV_FMT, SV_ARG(name));
+    code_emit(ctx, ".%s", SV_fmt(name));
 }
 
 // -----------------------------------------------------------------------------

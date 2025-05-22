@@ -42,7 +42,7 @@ void st_print(const SymTable *st) {
     SymbolVec vec = st->symbols;
     for(Symbol i = 0; i < vec.count; ++i) {
         SymData *sym_data = &vec.contents[i];
-        printf("%2d | " SV_FMT ": ", i, SV_ARG(sym_data->name));
+        printf("%2d | %s: ", i, SV_fmt(sym_data->name));
 
         switch(sym_data->cat) {
             case SYM_ref:

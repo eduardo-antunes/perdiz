@@ -104,21 +104,21 @@ static const char *categoria_sym_text[] = {
 };
 
 void diag_undefined_ref_print(const Diagnostic *d) {
-    eprintf("%s " SV_FMT " não está definida nesse ponto do código",
+    eprintf("%s %s não está definida nesse ponto do código",
             categoria_sym_text[d->as.sym_err.cat],
-            SV_ARG(d->as.sym_err.name));
+            SV_fmt(d->as.sym_err.name));
 }
 
 void diag_redeclaration_print(const Diagnostic *d) {
-    eprintf("%s " SV_FMT " já havia sido declarada nesse escopo",
+    eprintf("%s %s já havia sido declarada nesse escopo",
             categoria_sym_text[d->as.sym_err.cat],
-            SV_ARG(d->as.sym_err.name));
+            SV_fmt(d->as.sym_err.name));
 }
 
 void diag_unknown_type_print(const Diagnostic *d) {
-    eprintf("impossível determinar o tipo da %s " SV_FMT,
+    eprintf("impossível determinar o tipo da %s %s",
             categoria_sym_text[d->as.sym_err.cat],
-            SV_ARG(d->as.sym_err.name));
+            SV_fmt(d->as.sym_err.name));
 }
 
 void diag_out_of_bounds_print(const Diagnostic *d) {
@@ -126,22 +126,22 @@ void diag_out_of_bounds_print(const Diagnostic *d) {
 }
 
 void diag_no_such_field_print(const Diagnostic *d) {
-    eprintf("a estrutura " SV_FMT " não possui nenhum campo chamado " SV_FMT,
-            SV_ARG(d->as.no_such_field.tipo_name),
-            SV_ARG(d->as.no_such_field.field_name));
+    eprintf("a estrutura %s não possui nenhum campo chamado %s",
+            SV_fmt(d->as.no_such_field.tipo_name),
+            SV_fmt(d->as.no_such_field.field_name));
 }
 
 // -----------------------------------------------------------------------------
 
 void diag_not_func_print(const Diagnostic *d) {
-    eprintf("%s " SV_FMT " não pode ser chamada como função",
+    eprintf("%s %s não pode ser chamada como função",
             categoria_sym_text[d->as.sym_err.cat],
-            SV_ARG(d->as.sym_err.name));
+            SV_fmt(d->as.sym_err.name));
 }
 
 void diag_wrong_arg_count_print(const Diagnostic *d) {
-    eprintf("número incorreto de argumentos para a função " SV_FMT,
-            SV_ARG(d->as.wrong_arg_count.name));
+    eprintf("número incorreto de argumentos para a função %s",
+            SV_fmt(d->as.wrong_arg_count.name));
 }
 
 void diag_wrong_return_print(const Diagnostic *d) {
@@ -158,8 +158,8 @@ void diag_wrong_return_print(const Diagnostic *d) {
 }
 
 void diag_no_such_arg_print(const Diagnostic *d) {
-    eprintf("a função " SV_FMT
-            " não possui nenhum parâmetro chamado " SV_FMT,
-            SV_ARG(d->as.no_such_arg.func_name),
-            SV_ARG(d->as.no_such_arg.param_name));
+    eprintf("a função %s"
+            " não possui nenhum parâmetro chamado %s",
+            SV_fmt(d->as.no_such_arg.func_name),
+            SV_fmt(d->as.no_such_arg.param_name));
 }

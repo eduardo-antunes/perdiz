@@ -231,7 +231,7 @@ void tipo_print(FILE *out, Tipo t) {
             tipo_print(out, t.as.vetor->interno);
             break;
         case CAT_estrut:
-            fprintf(out, SV_FMT, SV_ARG(t.as.estrut->name));
+            fprintf(out, "%s", SV_fmt(t.as.estrut->name));
             break;
     }
 }

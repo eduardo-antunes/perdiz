@@ -35,8 +35,8 @@ static void code_scratch_tipo_p(CodeContext *ctx, Tipo tipo, bool part) {
             string_append(&ctx->pad, "%s_ref", texto);
             break;
         case CAT_estrut:
-            string_append(&ctx->pad, SV_FMT,
-                    SV_ARG(tipo.as.estrut->name));
+            string_append(&ctx->pad, "%s",
+                    SV_fmt(tipo.as.estrut->name));
             break;
         case CAT_vetor:
             if(!part) string_append(&ctx->pad, CODE_prefix);

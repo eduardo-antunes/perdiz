@@ -67,8 +67,8 @@ void diag_wrong_arg_count_suggest(const Diagnostic *d) {
 }
 
 void diag_wrong_return_suggest(const Diagnostic *d) {
-    eprintf("A função " SV_FMT " foi declarada com tipo de retorno ",
-            SV_ARG(d->as.wrong_return.name));
+    eprintf("A função %s foi declarada com tipo de retorno ",
+            SV_fmt(d->as.wrong_return.name));
     tipo_print(stderr, d->as.wrong_return.expected);
 }
 

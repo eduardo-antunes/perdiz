@@ -13,8 +13,10 @@ typedef struct {
     int len;
 } StringView;
 
-#define SV_FMT "%.*s"
-#define SV_ARG(sv) (sv).len,(sv).text
+// Usado para imprimir string views com %s
+// Observe que a view deverá apontar para uma string C válida
+// Caso esse não seja o caso, utilize %.*s com precisão len
+#define SV_fmt(sv) ((sv).text)
 
 StringView sv_init(const char *text, int length);
 bool sv_equals(StringView sv1, StringView sv2);
