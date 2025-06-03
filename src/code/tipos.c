@@ -43,17 +43,18 @@ static void code_scratch_tipo_p(CodeContext *ctx, Tipo tipo, bool part) {
         case CAT_vetor:
             if(!part) string_append(&ctx->pad, CODE_prefix);
             code_scratch_tipo_p(ctx, tipo_interno_efetivo(tipo), true);
+            string_append(&ctx->pad, "_%d", tipo.as.vetor->tam);
+
             bool done = false;
+            tipo = tipo.as.vetor->interno;
             while(!done) {
                 switch(tipo.cat) {
                     case CAT_vetor:
-                        string_append(&ctx->pad, "_%d",
-                                tipo.as.vetor->tam);
+                        string_append(&ctx->pad, "_ref");
                         tipo = tipo.as.vetor->interno;
                         break;
                     case CAT_vs:
-                        string_append(&ctx->pad, "_%d",
-                                tipo.as.vs.tam);
+                        string_append(&ctx->pad, "_ref");
                         // fallthrough
                     default:
                         done = true;
@@ -85,9 +86,22 @@ static void code_scratch_tipo_ref(CodeContext *ctx, Tipo tipo) {
             break;
         case CAT_vetor:
             string_append(&ctx->pad, CODE_prefix);
-            // A chamada abaixo usa o parâmetro true para evitar o prefixo
-            code_scratch_tipo_p(ctx, tipo.as.vetor->interno, true);
-            string_append(&ctx->pad, "_ref");
+            code_scratch_tipo_p(ctx, tipo_interno_efetivo(tipo), true);
+            bool done = false;
+            while(!done) {
+                switch(tipo.cat) {
+                    case CAT_vetor:
+                        string_append(&ctx->pad, "_ref");
+                        tipo = tipo.as.vetor->interno;
+                        break;
+                    case CAT_vs:
+                        string_append(&ctx->pad, "_ref");
+                        // fallthrough
+                    default:
+                        done = true;
+                }
+            }
+            break;
     }
 }
 
@@ -154,7 +168,7 @@ void code_tipo_vetor(CodeContext *ctx, Vetor *vetor) {
     // Declaração da macro de conversão
     code_emit(ctx, "#define %s_toref(x) \\\n"
             "  (%s){ .a = (x).a, .len = %d }\n\n",
-            code_scratch_get(ctx), SV_fmt(tipo_name), vetor->tam);
+            SV_fmt(tipo_name), code_scratch_get(ctx), vetor->tam);
 
     // Inserimos o nome do tipo no repositório, para indicar para
     // futuras invocações que ele já foi declarado
@@ -207,7 +221,7 @@ void code_type_env(CodeContext *ctx) {
     for(TipoSimples t = TIPO_inteiro; t < TIPO_vazio; ++t)
         code_tipo_vs(ctx, t);
 
-    // 3. Estruturas declaradas pelo usuário
+    // 3. Estruturas declaradas pelo usuário;
     for(estrut_arena_iter it =
             estrut_arena_iter_begin(&ctx->prog.tipos.estruturas);
             !estrut_arena_iter_end(&it);) {
