@@ -1,40 +1,20 @@
 #include <stdio.h>
-#include <stdlib.h>
 
+#include "sym.h"
 #include "ast.h"
 #include "code.h"
-#include "string/repo.h"
-#include "sym.h"
 #include "diag.h"
 #include "parser.h"
 
 #include "diag/print.h"
+#include "string/repo.h"
 #include "def/prog_desc.h"
+
+#include "utils/files.h"
+#include "utils/memory.h"
 
 static void section(const char *title) {
     printf("%s\n---------------------------------------\n", title);
-}
-
-// Carrega os conteúdos de um arquivo
-static char *read_file(const char *path) {
-    FILE *arq = fopen(path, "rb");
-    if(arq == NULL) {
-        fprintf(stderr, "[!] Arquivo '%s' não pôde ser aberto\n", path);
-        exit(74);
-    }
-    fseek(arq, 0, SEEK_END);
-    size_t arq_size = ftell(arq);
-    rewind(arq);
-
-    char *buffer = malloc(arq_size + 1);
-    if(buffer == NULL) exit(64);
-    size_t n = fread(buffer, sizeof(char), arq_size, arq);
-    if(n < arq_size) {
-        fprintf(stderr, "[!] Arquivo '%s' não pôde ser totalmente lido\n", path);
-    }
-    buffer[n] = '\0'; // terminando com 0 manualmente
-    fclose(arq);
-    return buffer;
 }
 
 int main(int argc, char *argv[]) {
@@ -67,7 +47,7 @@ int main(int argc, char *argv[]) {
         // TODO fazer com que apenas erros impeçam a geração de código
         string_repo_free(&strings);
         program_desc_free(&prog);
-        free(source);
+        free_mem(source);
         return 1;
     }
 
@@ -78,9 +58,8 @@ int main(int argc, char *argv[]) {
     code_ctx_init(&code, prog, out);
     code_gen(&code);
 
-    code_ctx_free(&code);
     string_repo_free(&strings);
     program_desc_free(&prog);
-    free(source);
+    free_mem(source);
     return 0;
 }

@@ -159,6 +159,18 @@ Tipo tipo_interno_efetivo(Tipo tipo, int *depth) {
     return res;
 }
 
+bool tipo_vetor_dinamico(Tipo tipo) {
+    switch(tipo.cat) {
+        case CAT_vetor:
+            if(tipo.as.vetor->tam < 0) return true;
+            return tipo_vetor_dinamico(tipo.as.vetor->interno);
+        case CAT_vs:
+            return tipo.as.vs.tam < 0;
+        default:
+            return false;
+    }
+}
+
 int tipo_vetor_tam(Tipo tipo) {
     switch(tipo.cat) {
         case CAT_vetor: return tipo.as.vetor->tam;

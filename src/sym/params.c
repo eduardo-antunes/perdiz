@@ -41,6 +41,11 @@ Tipo params_get_tipo(const Params *params, int pos) {
     return params_vec_get(params, pos)->tipo;
 }
 
+StringView params_get_name(const Params *params, int pos) {
+    if(!params_vec_exists(params, pos)) return sv_init(NULL, 0);
+    return params_vec_get(params, pos)->name;
+}
+
 int params_get_pos(const Params *params, StringView name) {
     for(int i = 0; i < params->count; ++i) {
         StringView param_name = params_vec_get(params, i)->name;

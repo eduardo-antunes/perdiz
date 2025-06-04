@@ -1,3 +1,4 @@
+#include "ast/expr.h"
 #include <inttypes.h>
 
 #include "code.h"
@@ -97,7 +98,7 @@ static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
 
 static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {
     Tipo tipo = expr->as.tipo_conv.tipo;
-    code_emit(ctx, "("); code_tipo(ctx, tipo); code_emit(ctx, ")");
+    code_emit(ctx, "("); code_tipo_s(ctx, tipo); code_emit(ctx, ")");
     code_expr(ctx, expr->as.tipo_conv.expr);
 }
 
@@ -115,7 +116,11 @@ static const CodegenExprFn code_expr_tipo[NUM_EXPR] = {
 
 void code_expr(CodeContext *ctx, Expr *expr) {
     if(expr == NULL) return; // não deveria acontecer
-    code_emit(ctx, "(");
+    // Parênteses ao redor de toda expressão só não podem ser inseridos
+    // no caso de literais vetoriais. O C não aceita isso sabe-se lá porque
+    bool parens = (expr->tipo != EXPR_vetor);
+
+    if(parens) code_emit(ctx, "(");
     code_expr_tipo[expr->tipo](ctx, expr);
-    code_emit(ctx, ")");
+    if(parens) code_emit(ctx, ")");
 }

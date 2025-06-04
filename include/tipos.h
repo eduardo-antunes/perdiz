@@ -84,8 +84,12 @@ Tipo tipo_interno(Tipo tipo);
 
 // Obtém o tipo interno efetivo de outro, i.e. em vetores de dimensão
 // arbitrária, considera o tipo interno do vetor mais interno. Já aproveita e
-// calcula no nível de aninhamento
+// calcula o nível de aninhamento
 Tipo tipo_interno_efetivo(Tipo tipo, int *depth);
+
+// Verifica se um vetor é dinâmico. É suficiente que apenas um de seus níveis
+// seja dinâmico para que ele por inteiro seja considerado como tal
+bool tipo_vetor_dinamico(Tipo tipo);
 
 // Fornece o tamanho de um vetor
 int tipo_vetor_tam(Tipo tipo);

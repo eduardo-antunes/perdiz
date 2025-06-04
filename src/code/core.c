@@ -2,17 +2,16 @@
 #include <stdarg.h>
 
 #include "code.h"
-#include "string/core.h"
 #include "def/prog_desc.h"
 
+#include "utils/files.h"
+#include "utils/memory.h"
+#include "utils/ptr_vec.h"
+
 void code_ctx_init(CodeContext *ctx, ProgramDesc prog, FILE *out) {
-    string_init(&ctx->buf);
     ctx->prog = prog;
     ctx->out = out;
-}
-
-void code_ctx_free(CodeContext *ctx) {
-    string_free(&ctx->buf);
+    ctx->loop_depth = -1;
 }
 
 void code_emit(CodeContext *ctx, const char *fmt, ...) {
@@ -22,23 +21,17 @@ void code_emit(CodeContext *ctx, const char *fmt, ...) {
     va_end(args);
 }
 
-const char *codebuf_get(CodeContext *ctx) {
-    return string_get(&ctx->buf).text;
+// Emite o bloco global, que diferencia-se dos demais por não ser delimitado
+// por chaves. O compilador de C rejeita o código se elas estiverem presentes
+static void code_global_block(CodeContext *ctx, Stmt *s) {
+    PtrVec * vec = s->as.block;
+    for(int i = 0; i < vec->count; ++i)
+        code_stmt(ctx, vec->contents[i]);
 }
-
-// -----------------------------------------------------------------------------
-
-#define ARR_SIZE(arr) (sizeof(arr) / sizeof(arr[0]))
 
 void code_gen(CodeContext *ctx) {
-    // Inclusões de bibliotecas padrão logo no início
-    const char *includes[] = {
-        "stdio", "stdbool", "stddef", "inttypes",
-    };
-    for(int i = 0; i < ARR_SIZE(includes); ++i)
-        code_emit(ctx, "#include <%s.h>\n", includes[i]);
-    code_emit(ctx, "\n");
-    code_type_env(ctx); // ambiente de tipagem do programa
+    char *prelude = read_file("prelude.c");
+    code_emit(ctx, "%s", prelude);
+    free_mem(prelude);
+    code_global_block(ctx, program_desc_root(&ctx->prog));
 }
-
-#undef ARR_SIZE
