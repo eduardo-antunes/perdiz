@@ -136,17 +136,20 @@ Tipo tipo_interno(Tipo t) {
     __builtin_unreachable();
 }
 
-Tipo tipo_interno_efetivo(Tipo tipo) {
+Tipo tipo_interno_efetivo(Tipo tipo, int *depth) {
     if(tipo.cat != CAT_vetor)
         return TIPO_INVAL;
+    if(depth != NULL) *depth = 1;
     bool done = false;
     Tipo res = tipo.as.vetor->interno;
     while(!done) {
         switch(res.cat) {
             case CAT_vetor:
+                if(depth != NULL) *depth += 1;
                 res = res.as.vetor->interno;
                 break;
             case CAT_vs:
+                if(depth != NULL) *depth += 1;
                 res = tipo_simples_new(res.as.vs.interno);
                 // fallthrough
             default:

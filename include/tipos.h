@@ -83,8 +83,9 @@ bool tipo_valid_conv(Tipo dst, Tipo src);
 Tipo tipo_interno(Tipo tipo);
 
 // Obtém o tipo interno efetivo de outro, i.e. em vetores de dimensão
-// arbitrária, considera o tipo interno do vetor mais interno
-Tipo tipo_interno_efetivo(Tipo tipo);
+// arbitrária, considera o tipo interno do vetor mais interno. Já aproveita e
+// calcula no nível de aninhamento
+Tipo tipo_interno_efetivo(Tipo tipo, int *depth);
 
 // Fornece o tamanho de um vetor
 int tipo_vetor_tam(Tipo tipo);

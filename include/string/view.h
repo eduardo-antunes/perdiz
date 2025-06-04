@@ -18,9 +18,6 @@ typedef struct {
 // Caso esse não seja o caso, utilize %.*s com precisão len
 #define SV_fmt(sv) ((sv).text)
 
-// Desaloca uma string view cujos conteúdos foram dinamicamente alocados
-#define SV_free(sv) free_mem((void*)((sv).text))
-
 StringView sv_init(const char *text, int length);
 bool sv_equals(StringView sv1, StringView sv2);
 

@@ -2,22 +2,17 @@
 #include <stdarg.h>
 
 #include "code.h"
+#include "string/core.h"
 #include "def/prog_desc.h"
 
-#include "string/core.h"
-#include "string/repo.h"
-#include "string/view.h"
-
 void code_ctx_init(CodeContext *ctx, ProgramDesc prog, FILE *out) {
-    string_repo_init(&ctx->names);
-    string_init(&ctx->pad);
+    string_init(&ctx->buf);
     ctx->prog = prog;
     ctx->out = out;
 }
 
 void code_ctx_free(CodeContext *ctx) {
-    string_repo_free(&ctx->names);
-    string_free(&ctx->pad);
+    string_free(&ctx->buf);
 }
 
 void code_emit(CodeContext *ctx, const char *fmt, ...) {
@@ -27,17 +22,8 @@ void code_emit(CodeContext *ctx, const char *fmt, ...) {
     va_end(args);
 }
 
-void code_scratch_emit(CodeContext *ctx) {
-    code_emit(ctx, "%s", code_scratch_get(ctx));
-    string_clear(&ctx->pad);
-}
-
-void code_scratch_clear(CodeContext *ctx) {
-    string_clear(&ctx->pad);
-}
-
-const char *code_scratch_get(const CodeContext *ctx) {
-    return string_get(ctx->pad).text;
+const char *codebuf_get(CodeContext *ctx) {
+    return string_get(&ctx->buf).text;
 }
 
 // -----------------------------------------------------------------------------

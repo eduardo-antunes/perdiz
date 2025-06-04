@@ -19,7 +19,7 @@ void string_push(String *str, char ch);
 void string_push_str(String *str, const char *src, int n);
 
 // Fornece uma view para os conteúdos da string dinâmica
-StringView string_get(String str);
+StringView string_get(const String *str);
 
 // Apaga os conteúdos da string mantendo a mesma capacidade
 void string_clear(String *str);

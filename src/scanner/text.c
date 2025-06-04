@@ -127,7 +127,7 @@ Token scan_text_literal(ScanState *s) {
     }
     // A string resultante desse processo todo é internalizada
     Token tok = { .tipo = TOK_texto, .loc = loc };
-    tok.as.texto = string_repo_get(s->strings, string_get(str));
+    tok.as.texto = string_repo_get(s->strings, string_get(&str));
     string_free(&str);
     return tok;
 }

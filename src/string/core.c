@@ -46,8 +46,8 @@ void string_push_str(String *str, const char *src, int n) {
     str->len += n;
 }
 
-StringView string_get(String str) {
-    return sv_init(str.text, str.len);
+StringView string_get(const String *str) {
+    return sv_init(str->text, str->len);
 }
 
 void string_clear(String *str) {
