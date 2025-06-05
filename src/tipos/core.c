@@ -137,9 +137,17 @@ Tipo tipo_interno(Tipo t) {
 }
 
 Tipo tipo_interno_efetivo(Tipo tipo, int *depth) {
-    if(tipo.cat != CAT_vetor)
-        return TIPO_INVAL;
-    if(depth != NULL) *depth = 1;
+    switch(tipo.cat) {
+        case CAT_vetor:
+            if(depth != NULL) *depth = 1;
+            break; // continua abaixo
+        case CAT_vs:
+            if(depth != NULL) *depth = 1;
+            return tipo_simples_new(tipo.as.vs.interno);
+        default:
+            if(depth != NULL) *depth = 0;
+            return tipo;
+    }
     bool done = false;
     Tipo res = tipo.as.vetor->interno;
     while(!done) {
