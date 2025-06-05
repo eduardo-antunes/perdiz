@@ -45,7 +45,7 @@ static void code_expr_carac(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_texto(CodeContext *ctx, Expr *expr) {
-    code_emit(ctx, "%s", SV_fmt(expr->as.texto));
+    code_emit(ctx, "\"%s\"", SV_fmt(expr->as.texto));
 }
 
 static void code_expr_ref(CodeContext *ctx, Expr *expr) {
@@ -57,17 +57,25 @@ static void code_expr_call(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_vetor(CodeContext *ctx, Expr *expr) {
+    bool first = true;
     code_emit(ctx, "{");
-    for(int i = 0; i < expr->as.vetor->count; ++i)
+    for(int i = 0; i < expr->as.vetor->count; ++i) {
+        if(!first) code_emit(ctx, ", ");
+        else first = false;
         code_expr(ctx, expr->as.vetor->contents[i]);
+    }
     code_emit(ctx, "}");
 }
 
 static void code_expr_estrutura(CodeContext *ctx, Expr *expr) {
+    bool first = true;
     code_emit(ctx, "{");
-    for(int i = 0; i < expr->as.estrut->count; ++i)
+    for(int i = 0; i < expr->as.estrut->count; ++i) {
+        if(!first) code_emit(ctx, ", ");
+        else first = false;
         // Os campos já estão devidamente ordenados
         code_expr(ctx, expr->as.estrut->contents[i]);
+    }
     code_emit(ctx, "}");
 }
 
@@ -117,8 +125,8 @@ static const CodegenExprFn code_expr_tipo[NUM_EXPR] = {
 void code_expr(CodeContext *ctx, Expr *expr) {
     if(expr == NULL) return; // não deveria acontecer
     // Parênteses ao redor de toda expressão só não podem ser inseridos
-    // no caso de literais vetoriais. O C não aceita isso sabe-se lá porque
-    bool parens = (expr->tipo != EXPR_vetor);
+    // no caso de literais com {}. O C não aceita isso sabe-se lá porque
+    bool parens = (expr->tipo != EXPR_vetor && expr->tipo != EXPR_estrutura);
 
     if(parens) code_emit(ctx, "(");
     code_expr_tipo[expr->tipo](ctx, expr);

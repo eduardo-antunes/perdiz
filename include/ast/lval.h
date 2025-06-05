@@ -34,7 +34,6 @@ typedef struct lval {
         } arr_position;
         struct {
             struct lval *estrutura;
-            Tipo estrut_tipo;
             Field field;
         } field_access;
     } as;
@@ -55,5 +54,4 @@ Lval *lval_symbol_new(Ast *ast, Symbol sym);
 
 Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index);
 
-Lval *lval_field_access_new(Ast *ast, Lval *estrutura,
-        Tipo estrut_tipo, Field f);
+Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Field f);

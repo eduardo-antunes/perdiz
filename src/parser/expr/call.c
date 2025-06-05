@@ -28,7 +28,7 @@ static Loc positional_arg(ParseState *p, StringView name,
 
     ExprData arg_dat;
     Loc arg_loc = p->current_tok.loc;
-    if(parse_advance_if(p, TOK_ampersand)) {
+    if(parse_advance_if(p, TOK_ampersand) || tipo_vetor(esperado)) {
         Lval *arg = parse_lval(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);

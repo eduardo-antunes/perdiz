@@ -32,11 +32,9 @@ Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index) {
     return val;
 }
 
-Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Tipo estrut_tipo,
-        Field f) {
+Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Field f) {
     Lval *val = lval_new(ast, LVAL_field_access);
     val->as.field_access.estrutura = estrutura;
-    val->as.field_access.estrut_tipo = estrut_tipo;
     val->as.field_access.field = f;
     return val;
 }

@@ -1,3 +1,4 @@
+#include "string/core.h"
 #include "sym.h"
 #include "code.h"
 #include "tipos.h"
@@ -13,7 +14,7 @@
 // Isso pode parecer ao leitor desavisado como algo desnecessariamente complexo,
 // mas é necessário para o correto funcionamento do para-cada, e a alternativa
 // é muito mais complicada
-static void emit_size_aux_decl(CodeContext *ctx, Tipo t, StringView name,
+static void emit_size_decl(CodeContext *ctx, Tipo t, StringView name,
         bool params) {
     int depth = 0;
     bool done = false;
@@ -22,16 +23,18 @@ static void emit_size_aux_decl(CodeContext *ctx, Tipo t, StringView name,
         switch(t.cat) {
             case CAT_vetor:
                 code_emit(ctx, "%ssize_t "
-                        CODE_prefix "%s_n%d = %d",
+                        CODE_prefix "%s_n%d",
                         sep, SV_fmt(name),
-                        depth, t.as.vetor->tam);
+                        depth);
+                if(!params) code_emit(ctx, " = %d", t.as.vetor->tam);
                 t = t.as.vetor->interno;
                 break;
             case CAT_vs:
                 code_emit(ctx, "%ssize_t "
-                        CODE_prefix "%s_n%d = %d",
+                        CODE_prefix "%s_n%d",
                         sep, SV_fmt(name),
-                        depth, t.as.vs.tam);
+                        depth);
+                if(!params) code_emit(ctx, " = %d", t.as.vs.tam);
                 // fallthrough
             default:
                 done = true;
@@ -55,12 +58,25 @@ static void code_stmt_seja(CodeContext *ctx, Stmt *stmt) {
         code_expr(ctx, stmt->as.seja.expr);
     }
     // Declarações auxiliares para vetores
-    emit_size_aux_decl(ctx, t, name, false);
+    emit_size_decl(ctx, t, name, false);
 }
 
 static void code_stmt_estrutura(CodeContext *ctx, Stmt *stmt) {
     Tipo t = st_get_tipo(&ctx->prog.syms, stmt->as.estrutura);
-    code_tipo_estrut_decl(ctx, t);
+    Fields *fs = &t.as.estrut->fields;
+    StringView name = t.as.estrut->name;
+
+    String buf;
+    string_init(&buf);
+    code_emit(ctx, "typedef struct {\n");
+    for(Field f = 0; f < fs->count; ++f) {
+        string_write(&buf, "f%d", f);
+        Tipo t = fields_get_tipo(fs, f);
+        code_tipo(ctx, t, string_get(&buf));
+        code_emit(ctx, ";\n");
+    }
+    code_emit(ctx, "} %s", SV_fmt(name));
+    string_free(&buf);
 }
 
 static void code_stmt_atrib(CodeContext *ctx, Stmt *stmt) {
@@ -76,18 +92,20 @@ static void code_stmt_func_decl(CodeContext *ctx, Stmt *stmt) {
     Params *params  = st_get_func_params(&ctx->prog.syms, sym);
 
     // Assinatura da função
+    bool first = true;
     code_tipo(ctx, retorno, name);
     code_emit(ctx, "(\n");
     for(int i = 0; i < params->count; ++i) {
+        if(!first) code_emit(ctx, ",\n");
+        else first = false;
         Tipo t          = params_get_tipo(params, i);
         StringView name = params_get_name(params, i);
         bool ref        = params_is_ref(params, i);
 
         if(ref) code_tipo_ptr(ctx, t, name);
         else code_tipo(ctx, t, name);
-        code_emit(ctx, ",\n");
         // Parâmetros auxiliares para vetores
-        emit_size_aux_decl(ctx, t, name, true);
+        emit_size_decl(ctx, t, name, true);
     }
 
     // Corpo (opcional)

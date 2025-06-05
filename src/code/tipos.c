@@ -97,19 +97,3 @@ void code_tipo_ptr(CodeContext *ctx, Tipo tipo, StringView name) {
             break;
     }
 }
-
-void code_tipo_estrut_decl(CodeContext *ctx, Tipo tipo) {
-    if(tipo.cat != CAT_estrut) return;
-    Fields *fs = &tipo.as.estrut->fields;
-    StringView name = tipo.as.estrut->name;
-
-    code_emit(ctx, "typedef struct {\n");
-    for(Field f = 0; f < fs->count; ++f) {
-        Tipo tipo = fields_get_tipo(fs, f);
-        StringView name = fields_get_name(fs, f);
-        code_emit(ctx, "    ");
-        code_tipo(ctx, tipo, name);
-        code_emit(ctx, ";\n");
-    }
-    code_emit(ctx, "} %s", SV_fmt(name));
-}

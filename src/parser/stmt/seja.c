@@ -46,8 +46,6 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     }
     ExprData expr_dat;
     Expr *expr = parse_expr(p, &expr_dat);
-    if(expr == NULL) return NULL; // erro
-
     // Checamos se o tipo da expressão é compatível com o tipo anotado
     if(!tipo_contains(tipo, expr_dat.tipo)) {
         diag_unexpected_type(p->diagnostics, expr_dat, tipo);

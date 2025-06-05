@@ -1,28 +1,13 @@
 #include "code.h"
 #include "ast/expr.h"
+#include "ast/lval.h"
 #include "ast/args.h"
+#include "string/view.h"
 
-// Emite a passagem de argumentos auxiliares para vetores
-static void emit_size_aux_args(CodeContext *ctx, Tipo t, StringView name) {
-    int depth = 0;
-    bool done = false;
-    while(!done) {
-        switch(t.cat) {
-            case CAT_vetor:
-                code_emit(ctx, ", " CODE_prefix "%s_n%d",
-                        SV_fmt(name), depth);
-                t = t.as.vetor->interno;
-                break;
-            case CAT_vs:
-                code_emit(ctx, ", " CODE_prefix "%s_n%d",
-                        SV_fmt(name), depth);
-                // fallthrough
-            default:
-                done = true;
-        }
-        depth += 1;
-    }
-}
+#include "sym.h"
+#include "tipos.h"
+#include "tipos/fields.h"
+#include "utils/ptr_vec.h"
 
 static void code_args(CodeContext *ctx, Args *args) {
     bool first = true;
@@ -30,11 +15,11 @@ static void code_args(CodeContext *ctx, Args *args) {
         if(!first) code_emit(ctx, ", ");
         else first = false;
 
-        if(args->contents[i].ref)
+        if(args->contents[i].ref) {
             code_lval(ctx, args->contents[i].as.ref);
-        else code_expr(ctx, args->contents[i].as.val);
-        // TODO descobrir como exatamente isso vai funcionar
-        // emit_size_aux_args(ctx, Tipo t, StringView name)
+            // Vetores podem precisar de argumentos extras auxiliares
+            // TODO descobrir como fazer isso exatamente
+        } else code_expr(ctx, args->contents[i].as.val);
     }
 }
 

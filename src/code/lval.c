@@ -27,13 +27,7 @@ static void code_lval_arr_position(CodeContext *ctx, Lval *lval) {
 
 static void code_lval_field_access(CodeContext *ctx, Lval *lval) {
     code_lval(ctx, lval->as.field_access.estrutura);
-
-    // Várias voltas para encontrar o nome do campo...
-    Tipo tipo = lval->as.field_access.estrut_tipo;
-    Field f = lval->as.field_access.field;
-    Fields *fs = tipo_estrutura_fields(tipo);
-    StringView name = fields_get_name(fs, f);
-    code_emit(ctx, ".%s", SV_fmt(name));
+    code_emit(ctx, ".f%d", lval->as.field_access.field);
 }
 
 // -----------------------------------------------------------------------------

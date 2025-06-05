@@ -6,6 +6,7 @@
 
 #include "string/vec.h"
 #include "string/view.h"
+#include "tipos.h"
 
 StringView get_param_name(ParseState *p) {
     bool is_const = false;
@@ -47,8 +48,9 @@ static void param_decl(ParseState *p, Params *params) {
         diag_message_s(p->diagnostics, amper_loc, SEV_hint,
                 "operador '&' redundante",
                 "Vetores são sempre passados por referência");
-        ref = false; // vai para a tabela como não referência
     }
+    // Vetores vão para a tabela como referência
+    ref = ref || tipo_vetor(tipo);
 
     // Cada parâmetro é imediatamente declarado como uma variável no escopo da
     // função, para que seu uso dentro do corpo da mesma seja reconhecido

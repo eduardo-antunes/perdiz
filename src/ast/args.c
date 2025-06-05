@@ -33,9 +33,8 @@ void args_push_ref(Args *args, Lval *lval) {
 }
 
 static Arg *args_set(Args *args, int n, bool ref) {
-    Arg *arg = args_vec_get(args, n);
-    arg->ref = ref;
-    return arg;
+    args_vec_set(args, n, (Arg){.ref = ref});
+    return args_vec_get(args, n);
 }
 
 void args_set_val(Args *args, int n, Expr *expr) {

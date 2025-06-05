@@ -36,9 +36,6 @@ void code_tipo_s(CodeContext *ctx, Tipo tipo);
 void code_tipo(CodeContext *ctx, Tipo tipo, StringView name);
 void code_tipo_ptr(CodeContext *ctx, Tipo tipo, StringView name);
 
-// Emite declaração de tipo estrutura
-void code_tipo_estrut_decl(CodeContext *ctx, Tipo tipo);
-
 // -----------------------------------------------------------------------------
 
 // Funções para emissão de cada tipo de elemento no programa de entrada
