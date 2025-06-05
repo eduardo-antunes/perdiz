@@ -11,10 +11,36 @@
 
 #define VEC_decl
 #define VEC_impl
-#define VEC_name   FieldVec
-#define VEC_type   Field
-#define VEC_(name) field_vec_##name
+#define VEC_name   Vec32
+#define VEC_type   int
+#define VEC_(name) vec32_##name
 #include "data/vec.h"
+
+// Função auxiliar tão específica que nem vou tentar explicar
+static void reverse_emit_sizes(CodeContext *ctx, Vec32 v, Tipo tipo,
+        int start_depth, int depth) {
+    // Revertemos a ordem antes de mais nada
+    // Eu adoro ter que fazer isso, é muito divertido T_T
+    Tipo t = tipo;
+    bool done = false;
+    while(!done) {
+        switch(t.cat) {
+            case CAT_vetor:
+                vec32_push(&v, t.as.vetor->tam);
+                t = t.as.vetor->interno;
+                break;
+            case CAT_vs:
+                vec32_push(&v, t.as.vs.tam);
+                // fallthrough
+            default:
+                done = true;
+        }
+    }
+    for(int d = start_depth; d < depth; ++d) {
+        code_emit(ctx, ", %d", *vec32_top(&v));
+        vec32_pop(&v);
+    }
+}
 
 // Emite argumentos auxiliares de tamanho para vetores
 static void emit_size_args(CodeContext *ctx, Lval *lval) {
@@ -60,8 +86,8 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
     int start_depth = 0;
     bool estrut = false;
 
-    FieldVec f;
-    field_vec_init(&f);
+    Vec32 f;
+    vec32_init(&f);
     while(vec.count > 0) {
         Lval *ptr = *(Lval**)ptr_vec_top(&vec);
         ptr_vec_pop(&vec);
@@ -72,7 +98,7 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
             case LVAL_field_access:
                 estrut = true;
                 start_depth = 0;
-                field_vec_push(&f, ptr->as.field_access.field);
+                vec32_push(&f, ptr->as.field_access.field);
                 break;
             case LVAL_symbol:
                 sym = ptr->as.sym;
@@ -86,31 +112,30 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
     // Se houve acesso a campos, o tipo t é o tipo do último campo a ser
     // acessado, que é o primeiro no vetor f. Precisamos iterá-lo em ordem
     // reversa realizando cada acesso a campo no tipo
-    if(estrut) for(int i = f.count - 1; i >= 0; --i) {
+    if(estrut) for(int i = 0; i < f.count; ++i) {
         t = tipo_interno_efetivo(t, NULL);
         t = fields_get_tipo(&t.as.estrut->fields, f.contents[i]);
     }
-    field_vec_free(&f);
-    if(!tipo_vetor(t)) return;
-    // Finalmente, podemos emitir os argumentos auxiliares de fato
+    if(!tipo_vetor(t)) {
+        vec32_free(&f);
+        return;
+    }
+    vec32_clear(&f);
+    // Finalmente, podemos emitir os argumentos auxiliares de fato. Mas há um
+    // porém: caso tenha havido um acesso a estrutura, temos que reverter a
+    // ordem em que emitimos tamanhos, pela mesma técnica usada no início
+    // dessa função
     int depth;
     tipo_interno_efetivo(t, &depth);
-    for(int d = start_depth; d < depth; ++d) {
-        if(estrut) switch(t.cat) {
-            // TODO a ordem deve ser reversa aqui
-            case CAT_vs:
-                code_emit(ctx, ", %d", t.as.vs.tam);
-                break;
-            case CAT_vetor:
-                code_emit(ctx, ", %d", t.as.vetor->tam);
-                t = t.as.vetor->interno;
-                break;
-            default:
-                __builtin_unreachable();
-        } else code_emit(ctx,
-                ", " CODE_prefix "%s_n%d",
-                SV_fmt(name), d);
+    if(estrut) {
+        reverse_emit_sizes(ctx, f, t, start_depth, depth);
+        vec32_free(&f);
+        return;
     }
+    for(int d = start_depth; d < depth; ++d)
+        code_emit(ctx, ", " CODE_prefix "%s_n%d",
+                SV_fmt(name), d);
+    vec32_free(&f);
 }
 
 static void code_args(CodeContext *ctx, Args *args) {

@@ -54,6 +54,9 @@ void VEC_(set)(VEC_name *vec, int i, VEC_type value);
 // Ajusta a capacidade de memória do vetor para um tamanho especificado
 void VEC_(resize)(VEC_name *vec, int capacity);
 
+// Apaga os conteúdos de um vetor mantendo sua alocação
+void VEC_(clear)(VEC_name *vec);
+
 #endif // declaração
 
 // Implementação ---------------------------------------------------------------
@@ -133,6 +136,10 @@ void VEC_(resize)(VEC_name *vec, int capacity) {
     vec->capacity = capacity;
     if(vec->count > vec->capacity)
         vec->count = vec->capacity;
+}
+
+void VEC_(clear)(VEC_name *vec) {
+    vec->count = 0;
 }
 
 #endif // implementação
