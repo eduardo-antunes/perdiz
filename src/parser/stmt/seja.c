@@ -90,5 +90,5 @@ Stmt *parse_seja(ParseState *p, bool allow_var) {
         if(declara == NULL) return NULL;
         ptr_vec_push(decls, declara);
     } while(parse_advance_if(p, TOK_comma));
-    return stmt_block_new(&p->ast, decls);
+    return stmt_block_noscope_new(&p->ast, decls);
 }

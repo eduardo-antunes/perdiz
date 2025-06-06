@@ -37,7 +37,10 @@ typedef enum {
 
 typedef struct stmt {
     union {
-        PtrVec *block;
+        struct {
+            PtrVec *stmts;
+            bool scope; // deve ser tratado como escopo na emissão de código
+        } block;
 
         struct {
             Expr *expr;
@@ -76,7 +79,7 @@ typedef struct stmt {
             Symbol controle;
         } para_pascal;
         struct {
-            Expr *collection;
+            Lval *collection;
             struct stmt *body;
             Symbol iter_sym;
         } para_cada;
@@ -105,6 +108,8 @@ typedef struct ast Ast;
 
 Stmt *stmt_block_new(Ast *ast, PtrVec *statements);
 
+Stmt *stmt_block_noscope_new(Ast *ast, PtrVec *statements);
+
 Stmt *stmt_seja_new(Ast *ast, Symbol sym, Expr *init_expr);
 
 Stmt *stmt_atrib_new(Ast *ast, Lval *lval, Expr *expr);
@@ -123,7 +128,7 @@ Stmt *stmt_para_new(Ast *ast, Symbol controle, Expr *init,
 Stmt *stmt_para_pascal_new(Ast *ast, Symbol controle, Expr *start,
         Expr *end, Expr *passo, Stmt *body);
 
-Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Expr *collection,
+Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Lval *collection,
         Stmt *body);
 
 Stmt *stmt_chega_new(Ast *ast);

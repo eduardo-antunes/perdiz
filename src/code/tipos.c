@@ -2,7 +2,6 @@
 
 #include "code.h"
 #include "tipos.h"
-#include "tipos/fields.h"
 #include "string/view.h"
 
 static const char *tipo_lower [NUM_TIPOS] = {

@@ -51,7 +51,7 @@ static bool vetor_inval(Tipo tipo) {
 bool tipo_contains(Tipo tipo, Tipo sub) {
     if(tipo_inval(tipo) || tipo_inval(sub)) return true;
     if(tipo.cat != sub.cat) {
-        // Aqui, em geral o resultado deve ser false, mas a diferenciação entre
+        // Aqui, em geral, o resultado deve ser false, mas a diferenciação entre
         // vetores simples e comuns gera um caso especial: um vetor simples
         // invalido contém e está contido em vetores comuns, desde que o
         // tamanho seja adequado
@@ -201,13 +201,15 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
         case CAT_vetor:
             if(src.as.vetor->tam >= 0)
                 recv->as.vetor->tam = src.as.vetor->tam;
-            if(!tipo_inval(src.as.vetor->interno))
+            if(tipo_inval(recv->as.vetor->interno)
+                    && !tipo_inval(src.as.vetor->interno))
                 recv->as.vetor->interno = src.as.vetor->interno;
             break;
         case CAT_vs:
             if(src.as.vs.tam >= 0)
                 recv->as.vs.tam = src.as.vs.tam;
-            if(src.as.vs.interno != TIPO_invalido)
+            if(recv->as.vs.interno == TIPO_invalido
+                && src.as.vs.interno != TIPO_invalido)
                 recv->as.vs.interno = src.as.vs.interno;
             break;
         default:
@@ -261,10 +263,20 @@ void tipo_print(FILE *out, Tipo t) {
 
 // -----------------------------------------------------------------------------
 
+static void estrut_init(Estrut *e) {
+    fields_vec_init(&e->fields);
+}
+
+static void estrut_free(Estrut *e) {
+    fields_vec_free(&e->fields);
+}
+
 #define ARENA_impl
-#define ARENA_name EstruturaArena
-#define ARENA_type Estrut
-#define ARENA_(name) estrut_arena_##name
+#define ARENA_name      EstruturaArena
+#define ARENA_type      Estrut
+#define ARENA_elem_init estrut_init
+#define ARENA_elem_free estrut_free
+#define ARENA_(name)    estrut_arena_##name
 #include "data/arena.h"
 
 #define ARENA_impl

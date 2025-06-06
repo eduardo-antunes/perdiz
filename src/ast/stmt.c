@@ -18,7 +18,15 @@ Stmt *stmt_new(Ast *ast, TipoStmt tipo) {
 
 Stmt *stmt_block_new(Ast *ast, PtrVec *statements) {
     Stmt *s = stmt_new(ast, STMT_block);
-    s->as.block = statements;
+    s->as.block.stmts = statements;
+    s->as.block.scope = true;
+    return s;
+}
+
+Stmt *stmt_block_noscope_new(Ast *ast, PtrVec *statements) {
+    Stmt *s = stmt_new(ast, STMT_block);
+    s->as.block.stmts = statements;
+    s->as.block.scope = false;
     return s;
 }
 
@@ -88,7 +96,7 @@ Stmt *stmt_para_pascal_new(Ast *ast, Symbol controle, Expr *start,
     return s;
 }
 
-Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Expr *collection,
+Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Lval *collection,
         Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_para_cada);
     s->as.para_cada.iter_sym = iter_sym;

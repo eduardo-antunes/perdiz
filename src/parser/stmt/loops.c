@@ -72,7 +72,7 @@ static Stmt *para_cada(ParseState *p) {
     if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
 
     ExprData col_dat;
-    Expr *collection = parse_expr(p, &col_dat);
+    Lval *collection = parse_lval(p, &col_dat);
     if(!tipo_vetor(col_dat.tipo)
             && !tipo_contains_s(TIPO_texto, col_dat.tipo)) {
         diag_unexpected_type_msg(p->diagnostics, col_dat,

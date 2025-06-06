@@ -1,13 +1,17 @@
+#include "sym.h"
 #include "code.h"
+#include "tipos.h"
+
 #include "ast/lval.h"
 #include "def/prog_desc.h"
 
 static void code_lval_symbol(CodeContext *ctx, Lval *lval) {
     Symbol sym = lval->as.sym;
+    Tipo t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
     switch(st_get_categoria(&ctx->prog.syms, sym)) {
         case SYM_ref:
-            code_emit(ctx, "*");
+            if(!tipo_vetor(t)) code_emit(ctx, "*");
             // fallthrough
         case SYM_var:
         case SYM_const:

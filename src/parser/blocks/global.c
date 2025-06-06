@@ -58,7 +58,7 @@ ProgramDesc parse_prog(ParseState *p, const char *source_code) {
         ptr_vec_push(statements, s);
         global_sync(p);
     }
-    p->ast.root = stmt_block_new(&p->ast, statements);
+    p->ast.root = stmt_block_noscope_new(&p->ast, statements);
     scan_init(&p->scan, p->strings, p->diagnostics); // "limpa" scanner
 
     ProgramDesc prog;

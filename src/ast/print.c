@@ -139,8 +139,8 @@ typedef void (*StmtPrinter)(const Stmt *stmt, int n);
 static void stmt_block_print(const Stmt *stmt, int n) {
     int inc = (n > 0) ? 1 : 0;
     if(n > 0) printf(COLOR_ast "faça:\n" COLOR_reset);
-    for(int i = 0; i < stmt->as.block->count; ++i)
-        stmt_print((Stmt *) stmt->as.block->contents[i], n + inc);
+    for(int i = 0; i < stmt->as.block.stmts->count; ++i)
+        stmt_print((Stmt *) stmt->as.block.stmts->contents[i], n + inc);
 }
 
 static void stmt_seja_print(const Stmt *stmt, int n) {
@@ -208,7 +208,7 @@ static void stmt_para_pascal_print(const Stmt *stmt, int n) {
 static void stmt_para_cada_print(const Stmt *stmt, int n) {
     printf(COLOR_ast "para_cada " COLOR_reset "$%d"
             COLOR_ast ":\n" COLOR_reset, stmt->as.para_cada.iter_sym);
-    expr_print(stmt->as.para_cada.collection, n + 1);
+    lval_print(stmt->as.para_cada.collection, n + 1);
     stmt_print(stmt->as.para_cada.body,       n + 1);
 }
 

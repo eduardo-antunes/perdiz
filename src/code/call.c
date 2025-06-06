@@ -7,14 +7,9 @@
 #include "sym.h"
 #include "tipos.h"
 #include "tipos/fields.h"
-#include "utils/ptr_vec.h"
 
-#define VEC_decl
-#define VEC_impl
-#define VEC_name   Vec32
-#define VEC_type   int
-#define VEC_(name) vec32_##name
-#include "data/vec.h"
+#include "utils/vec32.h"
+#include "utils/ptr_vec.h"
 
 // Função auxiliar tão específica que nem vou tentar explicar
 static void reverse_emit_sizes(CodeContext *ctx, Vec32 v, Tipo tipo,
@@ -58,7 +53,7 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
 
     // A lógica aqui é mais ou menos a seguinte. Por padrão, para um argumento
     // vetorial, emitem-se todos os argumentos de tamanho para cada uma das
-    // dimensões. No entanto, se um acesso a feito, uma dimensão é tirada da
+    // dimensões. No entanto, se um acesso é feito, uma dimensão é tirada da
     // jogada, e seu argumento de tamanho deve ser emitido.
     // Para vetores soltos, acessam-se as variáveis emitidas por
     // emit_size_decl. Para vetores dentro de estruturas, os tamanhos são lidos
@@ -121,6 +116,7 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
         return;
     }
     vec32_clear(&f);
+
     // Finalmente, podemos emitir os argumentos auxiliares de fato. Mas há um
     // porém: caso tenha havido um acesso a estrutura, temos que reverter a
     // ordem em que emitimos tamanhos, pela mesma técnica usada no início

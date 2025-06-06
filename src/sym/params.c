@@ -20,9 +20,11 @@ typedef struct param_bind {
 #include "data/vec.h"
 
 #define ARENA_impl
-#define ARENA_name   ParamsArena
-#define ARENA_type   Params
-#define ARENA_(name) params_arena_##name
+#define ARENA_name      ParamsArena
+#define ARENA_type      Params
+#define ARENA_elem_init params_vec_init
+#define ARENA_elem_free params_vec_free
+#define ARENA_(name)    params_arena_##name
 #include "data/arena.h"
 
 void params_push(Params *params, StringView name, Tipo tipo, bool ref) {

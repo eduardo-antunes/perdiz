@@ -1,12 +1,15 @@
-#include "string/core.h"
 #include "sym.h"
 #include "code.h"
 #include "tipos.h"
 
 #include "ast/stmt.h"
+#include "ast/lval.h"
 #include "sym/params.h"
 
 #include "string/view.h"
+#include "string/core.h"
+
+#include "utils/vec32.h"
 #include "utils/ptr_vec.h"
 
 // Emite variáveis auxiliares contendo os tamanhos de um vetor em cada uma de
@@ -196,20 +199,134 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth -= 1;
 }
 
+// Laço para-cada --------------------------------------------------------------
+
+static void emit_size_depth(CodeContext *ctx, Tipo tipo, int depth) {
+    int d = 0;
+    Tipo t = tipo;
+    bool done = false;
+    while(!done) {
+        switch(t.cat) {
+            case CAT_vetor:
+                if(d == depth) {
+                    code_emit(ctx, "%d", t.as.vetor->tam);
+                    done = true;
+                }
+                t = t.as.vetor->interno;
+                break;
+            case CAT_vs:
+                if(d == depth) {
+                    code_emit(ctx, "%d", t.as.vs.tam);
+                    done = true;
+                }
+                break;
+            default:
+                done = true;
+        }
+        d += 1;
+    }
+}
+
+static void emit_size_aux(CodeContext *ctx, Lval *lval) {
+    if(lval->tipo == LVAL_symbol) {
+        // Caso particular mais simples
+        StringView name = st_get_name(&ctx->prog.syms, lval->as.sym);
+        code_emit(ctx, CODE_prefix "%s_n0", SV_fmt(name));
+        return;
+    }
+    // Consideramos os lvalues aninhados em ordem reversa
+    PtrVec vec;
+    Lval *ptr = lval;
+    bool done = false;
+    ptr_vec_init(&vec);
+    while(!done) {
+        ptr_vec_push(&vec, ptr);
+        switch(ptr->tipo) {
+            case LVAL_arr_position:
+                ptr = ptr->as.arr_position.arr;
+                break;
+            case LVAL_field_access:
+                ptr = ptr->as.field_access.estrutura;
+                break;
+            default:
+                done = true;
+        }
+    }
+    // Calculamos o nível de profundidade e o tipo no final
+    Tipo t;
+    Symbol sym;
+    int depth = 0;
+    bool estrut = false;
+    Vec32 f;
+    vec32_init(&f);
+    while(vec.count > 0) {
+        Lval *ptr = *(Lval**)ptr_vec_top(&vec);
+        ptr_vec_pop(&vec);
+        switch(ptr->tipo) {
+            case LVAL_arr_position:
+                depth += 1;
+                break;
+            case LVAL_field_access:
+                estrut = true;
+                depth = 0;
+                vec32_push(&f, ptr->as.field_access.field);
+                break;
+            case LVAL_symbol:
+                sym = ptr->as.sym;
+                break;
+            default: break;
+        }
+    }
+    ptr_vec_free(&vec);
+    StringView name = st_get_name(&ctx->prog.syms, sym);
+    if(!estrut) {
+        vec32_free(&f);
+        code_emit(ctx, CODE_prefix "%s_n%d", SV_fmt(name), depth);
+        return;
+    }
+    t = st_get_tipo(&ctx->prog.syms, sym);
+    for(int i = 0; i < f.count; ++i) {
+        t = tipo_interno_efetivo(t, NULL);
+        t = fields_get_tipo(&t.as.estrut->fields, f.contents[i]);
+    }
+    vec32_free(&f);
+    emit_size_depth(ctx, t, depth);
+}
+
+static void code_tipo_aux(CodeContext *ctx, Tipo t, StringView name) {
+    if(tipo_vetor(t)) code_tipo_ptr(ctx, t, name);
+    else code_tipo(ctx, t, name);
+}
+
 static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
-    __builtin_unreachable(); // TODO
+    code_emit(ctx, "for(size_t " CODE_prefix "i%d = 0; "
+            CODE_prefix "i%d < ", ctx->loop_depth, ctx->loop_depth);
+    emit_size_aux(ctx, stmt->as.para_cada.collection);
+    code_emit(ctx, "; ++" CODE_prefix "i%d) {\n", ctx->loop_depth);
+
+    Symbol sym = stmt->as.para_cada.iter_sym;
+    Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
+    StringView name = st_get_name(&ctx->prog.syms, sym);
+    code_tipo_aux(ctx, iter_t, name);
+    code_emit(ctx, " = ");
+    code_lval(ctx, stmt->as.para_cada.collection);
+    code_emit(ctx, "[" CODE_prefix "i%d]", ctx->loop_depth);
+    emit_size_decl(ctx, iter_t, name, false);
+    code_emit(ctx, ";\n"); // para finalizar as declarações
+    code_stmt(ctx, stmt->as.para_cada.body);
+    code_emit(ctx, "}\n");
     ctx->loop_depth -= 1;
 }
 
 // Outras instruções -----------------------------------------------------------
 
 static void code_stmt_block(CodeContext *ctx, Stmt *stmt) {
-    PtrVec *vec = stmt->as.block;
-    code_emit(ctx, "{\n");
+    PtrVec *vec = stmt->as.block.stmts;
+    if(stmt->as.block.scope) code_emit(ctx, "{\n");
     for(int i = 0; i < vec->count; ++i)
         code_stmt(ctx, vec->contents[i]);
-    code_emit(ctx, "}\n");
+    if(stmt->as.block.scope) code_emit(ctx, "}\n");
 }
 
 static void code_stmt_chega(CodeContext *ctx, Stmt *stmt) {
