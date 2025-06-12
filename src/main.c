@@ -57,6 +57,7 @@ int main(int argc, char *argv[]) {
     if(out == NULL) out = stdout;
     code_ctx_init(&code, prog, out);
     code_gen(&code);
+    fclose(out);
 
     string_repo_free(&strings);
     program_desc_free(&prog);

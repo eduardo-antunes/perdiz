@@ -9,11 +9,11 @@
 #include "data/vec.h"
 
 #define ARENA_impl
-#define ARENA_name   ArgsArena
-#define ARENA_type   Args
-#define ARENA_(name) args_arena_##name
-#define ARENA_elem_init(e) args_vec_init(e)
-#define ARENA_elem_free(e) args_vec_free(e)
+#define ARENA_name      ArgsArena
+#define ARENA_type      Args
+#define ARENA_(name)    args_arena_##name
+#define ARENA_elem_init args_vec_init
+#define ARENA_elem_free args_vec_free
 #include "data/arena.h"
 
 static Arg *args_push(Args *args, bool ref) {

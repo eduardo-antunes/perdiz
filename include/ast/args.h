@@ -21,8 +21,6 @@ typedef struct {
 #define ARENA_name   ArgsArena
 #define ARENA_type   Args
 #define ARENA_(name) args_arena_##name
-#define ARENA_elem_init(e) args_vec_init(e)
-#define ARENA_elem_free(e) args_vec_free(e)
 #include "data/arena.h"
 
 // Adiciona um argumento passado por valor

@@ -11,29 +11,25 @@
 #include "utils/vec32.h"
 #include "utils/ptr_vec.h"
 
-// Função auxiliar tão específica que nem vou tentar explicar
-static void reverse_emit_sizes(CodeContext *ctx, Vec32 v, Tipo tipo,
-        int start_depth, int depth) {
-    // Revertemos a ordem antes de mais nada
-    // Eu adoro ter que fazer isso, é muito divertido T_T
+// Emite os tamanhos de um vetor a partir de uma certa profundidade
+static void emit_sizes_vetor(CodeContext *ctx, Tipo tipo,
+        int start_depth) {
     Tipo t = tipo;
     bool done = false;
-    while(!done) {
+    for(int d = 0; !done; ++d) {
         switch(t.cat) {
             case CAT_vetor:
-                vec32_push(&v, t.as.vetor->tam);
+                if(d >= start_depth)
+                    code_emit(ctx, ", %d", t.as.vetor->tam);
                 t = t.as.vetor->interno;
                 break;
             case CAT_vs:
-                vec32_push(&v, t.as.vs.tam);
+                if(d >= start_depth)
+                    code_emit(ctx, ", %d", t.as.vs.tam);
                 // fallthrough
             default:
                 done = true;
         }
-    }
-    for(int d = start_depth; d < depth; ++d) {
-        code_emit(ctx, ", %d", *vec32_top(&v));
-        vec32_pop(&v);
     }
 }
 
@@ -111,27 +107,22 @@ static void emit_size_args(CodeContext *ctx, Lval *lval) {
         t = tipo_interno_efetivo(t, NULL);
         t = fields_get_tipo(&t.as.estrut->fields, f.contents[i]);
     }
-    if(!tipo_vetor(t)) {
-        vec32_free(&f);
-        return;
-    }
-    vec32_clear(&f);
+    vec32_free(&f);
+    if(!tipo_vetor(t)) return;
 
     // Finalmente, podemos emitir os argumentos auxiliares de fato. Mas há um
     // porém: caso tenha havido um acesso a estrutura, temos que reverter a
     // ordem em que emitimos tamanhos, pela mesma técnica usada no início
     // dessa função
     int depth;
-    tipo_interno_efetivo(t, &depth);
     if(estrut) {
-        reverse_emit_sizes(ctx, f, t, start_depth, depth);
-        vec32_free(&f);
+        emit_sizes_vetor(ctx, t, start_depth);
         return;
     }
+    tipo_interno_efetivo(t, &depth);
     for(int d = start_depth; d < depth; ++d)
         code_emit(ctx, ", " CODE_prefix "%s_n%d",
                 SV_fmt(name), d);
-    vec32_free(&f);
 }
 
 static void code_args(CodeContext *ctx, Args *args) {

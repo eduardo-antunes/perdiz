@@ -7,9 +7,9 @@
 #include "data/vec.h"
 
 #define ARENA_impl
-#define ARENA_name   PtrVecArena
-#define ARENA_type   PtrVec
-#define ARENA_(name) ptr_vec_arena_##name
-#define ARENA_elem_init(e) ptr_vec_init(e)
-#define ARENA_elem_free(e) ptr_vec_free(e)
+#define ARENA_name      PtrVecArena
+#define ARENA_type      PtrVec
+#define ARENA_(name)    ptr_vec_arena_##name
+#define ARENA_elem_init ptr_vec_init
+#define ARENA_elem_free ptr_vec_free
 #include "data/arena.h"
