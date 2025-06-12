@@ -15,15 +15,24 @@ static const char *tipo_lower [NUM_TIPOS] = {
 };
 
 void code_tipo_s(CodeContext *ctx, Tipo tipo) {
+    int d;
+    Tipo interno;
     switch(tipo.cat) {
         case CAT_simples:
             code_emit(ctx, "%s", tipo_lower[tipo.as.simples]);
             break;
+        case CAT_vs:
+            code_emit(ctx, "%s*", tipo_lower[tipo.as.vs.interno]);
+            break;
+        case CAT_vetor:
+            interno = tipo_interno_efetivo(tipo, &d);
+            code_tipo_s(ctx, interno);
+            code_emit(ctx, " ");
+            for(int i = 0; i < d; ++i) code_emit(ctx, "*");
+            break;
         case CAT_estrut:
             code_emit(ctx, "%s", SV_fmt(tipo.as.estrut->name));
             break;
-        default:
-            __builtin_unreachable();
     }
 }
 
@@ -76,23 +85,6 @@ void code_tipo(CodeContext *ctx, Tipo tipo, StringView name) {
 }
 
 void code_tipo_ptr(CodeContext *ctx, Tipo tipo, StringView name) {
-    int d; Tipo interno;
-    switch(tipo.cat) {
-        case CAT_simples:
-        case CAT_estrut:
-            code_tipo_s(ctx, tipo);
-            code_emit(ctx, " *%s", SV_fmt(name));
-            break;
-        case CAT_vs:
-            code_tipo_s(ctx, tipo_simples_new(tipo.as.vs.interno));
-            code_emit(ctx, " *%s", SV_fmt(name));
-            break;
-        case CAT_vetor:
-            interno = tipo_interno_efetivo(tipo, &d);
-            code_tipo_s(ctx, interno);
-            code_emit(ctx, " ");
-            for(int i = 0; i < d; ++i) code_emit(ctx, "*");
-            code_emit(ctx, "%s", SV_fmt(name));
-            break;
-    }
+    code_tipo_s(ctx, tipo);
+    code_emit(ctx, " %s", SV_fmt(name));
 }

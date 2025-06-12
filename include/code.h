@@ -6,6 +6,9 @@
 #include "string/view.h"
 #include "def/prog_desc.h"
 
+// Indentação padrão no código de saída, para fins estéticos
+#define CODE_indent "    "
+
 // Prefixo acrescentado aos identificadores de uso interno na saída
 #define CODE_prefix "__rasc_"
 
@@ -27,7 +30,6 @@ void code_emit(CodeContext *ctx, const char *fmt, ...);
 // -----------------------------------------------------------------------------
 
 // Emite um tipo por si só; menos útil do que parece
-// Funciona apenas para tipos não vetoriais
 void code_tipo_s(CodeContext *ctx, Tipo tipo);
 
 // Emitem uma associação entre o nome dado e o tipo fornecido ("type lowering").
