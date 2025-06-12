@@ -6,11 +6,8 @@
 #include "string/view.h"
 #include "def/prog_desc.h"
 
-// Indentação padrão no código de saída, para fins estéticos
 #define CODE_indent "    "
-
-// Prefixo acrescentado aos identificadores de uso interno na saída
-#define CODE_prefix "__rasc_"
+#define CODE_prefix "__perdiz_"
 
 // Contexto da geração
 typedef struct {
