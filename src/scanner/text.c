@@ -51,7 +51,7 @@ Token scan_char_literal(ScanState *s) {
         diag_message(s->diagnostics, scan_loc(s), SEV_error,
                 "aspa aberta não foi fechada (literal de caractere inválido)");
     } else scan_advance(s); // consome aspa simples fechada
-    Token tok = scan_make_token(s, TOK_carac);
+    Token tok = scan_mktok(s, TOK_carac);
     tok.as.carac = c;
     return tok;
 }
@@ -108,7 +108,7 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            Token tok = scan_make_token(s, TOK_texto);
+            Token tok = scan_mktok(s, TOK_texto);
             tok.as.texto = sv_init(NULL, 0);
             return tok;
         }

@@ -10,26 +10,26 @@
 #include "ast/stmt.h"
 #include "string/view.h"
 
-Stmt *parse_chega(ParseState *p) {
+Stmt *parse_pare(ParseState *p) {
     Loc loc = p->current_tok.loc;
-    parse_advance_tok(p); // consome 'chega'
+    parse_advance_tok(p); // consome 'pare'
     if(p->loop_depth == 0) {
         diag_message(p->diagnostics, loc, SEV_warning,
-                "instrução chega não faz nada fora de um laço");
+                "instrução pare não faz nada fora de um laço");
         return NULL;
     }
-    return stmt_chega_new(&p->ast);
+    return stmt_pare_new(&p->ast);
 }
 
-Stmt *parse_proximo(ParseState *p) {
+Stmt *parse_continue(ParseState *p) {
     Loc loc = p->current_tok.loc;
-    parse_advance_tok(p); // consome 'próximo'
+    parse_advance_tok(p); // consome 'continue'
     if(p->loop_depth == 0) {
         diag_message(p->diagnostics, loc, SEV_warning,
-                "instrução próximo não faz nada fora de um laço");
+                "instrução continue não faz nada fora de um laço");
         return NULL;
     }
-    return stmt_proximo_new(&p->ast);
+    return stmt_continue_new(&p->ast);
 }
 
 Stmt *parse_enquanto(ParseState *p) {

@@ -105,12 +105,12 @@ Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Lval *collection,
     return s;
 }
 
-Stmt *stmt_chega_new(Ast *ast) {
-    return stmt_new(ast, STMT_chega);
+Stmt *stmt_pare_new(Ast *ast) {
+    return stmt_new(ast, STMT_pare);
 }
 
-Stmt *stmt_proximo_new(Ast *ast) {
-    return stmt_new(ast, STMT_proximo);
+Stmt *stmt_continue_new(Ast *ast) {
+    return stmt_new(ast, STMT_continue);
 }
 
 Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno) {

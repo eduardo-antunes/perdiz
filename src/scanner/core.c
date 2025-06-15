@@ -10,13 +10,10 @@
 #include "string/view.h"
 #include "utils/unicode.h"
 
-void scan_init(ScanState *s, StringRepo *str, DiagVec *diags) {
+void scan_init(ScanState *s, StringRepo *str,
+        DiagVec *diags, const char *source_code) {
     s->strings = str;
     s->diagnostics = diags;
-    scan_set_source(s, NULL);
-}
-
-void scan_set_source(ScanState *s, const char *source_code) {
     s->start = source_code;
     s->length = 0;
     s->line = 1;
@@ -27,7 +24,7 @@ void scan_set_source(ScanState *s, const char *source_code) {
 
 static Token tok1(ScanState *s, TipoToken t1) {
     scan_advance(s);
-    return scan_make_token(s, t1);
+    return scan_mktok(s, t1);
 }
 
 static Token tok2(ScanState *s, TipoToken t1,
@@ -35,7 +32,7 @@ static Token tok2(ScanState *s, TipoToken t1,
     scan_advance(s);
     TipoToken tok = t1;
     if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
-    return scan_make_token(s, tok);
+    return scan_mktok(s, tok);
 }
 
 static Token tok3(ScanState *s, TipoToken t1,
@@ -44,11 +41,11 @@ static Token tok3(ScanState *s, TipoToken t1,
     TipoToken tok = t1;
     if(scan_peek(s) == c2) { scan_advance(s); tok = t2; }
     else if(scan_peek(s) == c3) { scan_advance(s); tok = t3; }
-    return scan_make_token(s, tok);
+    return scan_mktok(s, tok);
 }
 
-Token scan_get_token(ScanState *s) {
-    if(s->start == NULL) return scan_make_token(s, TOK_end);
+Token scan_token(ScanState *s) {
+    if(s->start == NULL) return scan_mktok(s, TOK_end);
     scan_sync(s); // avançamos para o início do próximo token
     char ch = scan_peek(s);
     switch(ch) {
@@ -78,7 +75,7 @@ Token scan_get_token(ScanState *s) {
 
         case '"' : return scan_text_literal(s);
         case '\'': return scan_char_literal(s);
-        case END : return scan_make_token(s, TOK_end);
+        case END : return scan_mktok(s, TOK_end);
     }
     if(isdigit(ch)) return scan_number(s); // literais numéricos
 
@@ -90,12 +87,12 @@ Token scan_get_token(ScanState *s) {
     // Erro: caractere não reconhecido
     scan_advance(s); // consome o caractere
     diag_unrecognized(s->diagnostics, scan_loc(s), c);
-    return scan_make_token(s, TOK_erro);
+    return scan_mktok(s, TOK_erro);
 }
 
 // -----------------------------------------------------------------------------
 
-StringView scan_get_text(const ScanState *s) {
+StringView scan_text(const ScanState *s) {
     return sv_init(s->start, s->length);
 }
 
@@ -132,7 +129,7 @@ Loc scan_loc(const ScanState *s) {
     return loc_init(s->line, s->col, s->end_col - s->col);
 }
 
-Token scan_make_token(const ScanState *s, TipoToken tok) {
+Token scan_mktok(const ScanState *s, TipoToken tok) {
     return (Token) { .tipo = tok, .loc = scan_loc(s) };
 }
 

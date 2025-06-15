@@ -33,7 +33,7 @@ Token scan_number(ScanState *s) {
             case '.':
                 scan_advance(s);
                 double real = (double) num + decimal_part(s);
-                Token tok = scan_make_token(s, TOK_real);
+                Token tok = scan_mktok(s, TOK_real);
                 tok.as.real = real;
                 return tok;
             case '_': break; // underlines permitidos e ignorados
@@ -43,7 +43,7 @@ Token scan_number(ScanState *s) {
         }
         if(ok) scan_advance(s);
     }
-    Token tok = scan_make_token(s, TOK_inteiro);
+    Token tok = scan_mktok(s, TOK_inteiro);
     tok.as.inteiro = num;
     return tok;
 }

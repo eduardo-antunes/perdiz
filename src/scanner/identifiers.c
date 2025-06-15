@@ -22,14 +22,20 @@ static ch32 next(const char *text, int *i) {
     return c;
 }
 
+// -----------------------------------------------------------------------------
+
 // Retorna se o caractere atual for igual a ch, consumindo-o caso seja
 static bool match(ScanState *s, char ch) {
-    char current = scan_peek(s);
-    if(current == ch) {
+    if(scan_peek(s) == ch) {
         scan_advance(s);
         return true;
     }
     return false;
+}
+
+// Aplica is_ident no codepoint atual
+static inline bool peek_ident(ScanState *s) {
+    return is_ident(scan_peek(s));
 }
 
 // Processa um token identificador verdadeiro (variável ou constante)
@@ -41,8 +47,8 @@ static Token ident(ScanState *s, bool is_upper) {
         scan_advance(s);
     }
     // O identificador processado é internalizado aqui
-    Token tok = scan_make_token(s, is_upper ? TOK_const : TOK_ident);
-    tok.as.texto = string_repo_get(s->strings, scan_get_text(s));
+    Token tok = scan_mktok(s, is_upper ? TOK_const : TOK_ident);
+    tok.as.texto = string_repo_get(s->strings, scan_text(s));
     return tok;
 }
 
@@ -66,7 +72,7 @@ static Token reserved(ScanState *s, const char *res, TipoToken tok) {
         scan_advance(s);
     }
     if(res[i] != END) is_reserved = false;
-    return is_reserved ? scan_make_token(s, tok) : lower_ident(s);
+    return is_reserved ? scan_mktok(s, tok) : lower_ident(s);
 }
 
 // Checa se o identificador à frente é um valor lógico
@@ -80,126 +86,96 @@ static Token logic_value(ScanState *s, bool val) {
     return tok;
 }
 
-// Processa identificadores que começam com 'c', que podem ser as palavras
-// reservadas 'cada' ou 'caso'
-static Token starts_with_c(ScanState *s) {
-    if(!match(s, 'a')) return reserved(s, "hega", TOK_chega);
-    switch(scan_peek(s)) {
-        case 'd':
-            scan_advance(s);
-            return reserved(s, "a", TOK_cada );
-        case 's':
-            scan_advance(s);
-            return reserved(s, "o", TOK_caso );
-        case 'r':
-            scan_advance(s);
-            return reserved(s, "actere", TOK_tipo_carac);
-    }
-    return lower_ident(s);
-}
+// -----------------------------------------------------------------------------
 
-// Processa identificadores que começam com 'e', que podem ser as palavras
-// reservadas 'e', 'enquanto', 'escolha' ou 'estrutura'
-static Token starts_with_e(ScanState *s) {
-    if(!is_ident(scan_peek32(s)))
-        return scan_make_token(s, TOK_conj); // acabaram as letras
+// Processa identificadores que começam com c
+static Token starts_with_c(ScanState *s) {
     switch(scan_peek(s)) {
-        case 's':
-            // Mais possibilidades...
-            scan_advance(s);
-            break;
-        case 'n':
-            scan_advance(s);
-            return reserved(s, "quanto", TOK_enquanto );
+        case 'a': scan_advance(s); /* mais possibilidades */ break;
+        case 'o': scan_advance(s); return reserved(s, "ntinue", TOK_continue);
         default: return lower_ident(s);
     }
     switch(scan_peek(s)) {
-        case 'c':
-            scan_advance(s);
-            return reserved(s, "olha"  , TOK_escolha   );
-        case 't':
-            scan_advance(s);
-            return reserved(s, "rutura", TOK_estrutura );
+        case 'd': scan_advance(s); return reserved(s, "a", TOK_cada );
+        case 's': scan_advance(s); return reserved(s, "o", TOK_caso );
+        case 'r': scan_advance(s); return reserved(s, "actere", TOK_tipo_carac);
     }
     return lower_ident(s);
 }
 
-// Processa identificadores que começam com 'f', que podem ser as palavras
-// reservadas 'falso' (valor lógico 0) ou 'função'
+// Processa identificadores que começam com e
+static Token starts_with_e(ScanState *s) {
+    if(!peek_ident(s)) return scan_mktok(s, TOK_conj);
+    switch(scan_peek(s)) {
+        case 's': scan_advance(s); /* mais possibilidades */ break;
+        case 'n': scan_advance(s); return reserved(s, "quanto", TOK_enquanto );
+        default: return lower_ident(s);
+    }
+    switch(scan_peek(s)) {
+        case 'c': scan_advance(s); return reserved(s, "olha", TOK_escolha);
+        case 't': scan_advance(s); return reserved(s, "rutura", TOK_estrutura );
+    }
+    return lower_ident(s);
+}
+
+// Processa identificadores que começam com f
 static Token starts_with_f(ScanState *s) {
     switch(scan_peek(s)) {
-        case 'a':
-            scan_advance(s);
-            return logic_value(s, false);
-        case 'u':
-            scan_advance(s);
-            return reserved(s, "nção", TOK_funcao);
+        case 'a': scan_advance(s); return logic_value(s, false);
+        case 'u': scan_advance(s); return reserved(s, "nção", TOK_funcao);
     }
     return lower_ident(s);
 }
 
-// Processa identificadores que começam com 'p', que podem ser as palavras
-// reservadas 'padrão', 'para', 'passo' e próximo
+// Processa identificadores que começam com p
 static Token starts_with_p(ScanState *s) {
-    if(!match(s, 'a')) return reserved(s, "róximo", TOK_proximo);
+    if(!match(s, 'a')) return lower_ident(s);
     switch(scan_peek(s)) {
-        case 'd':
-            scan_advance(s);
-            return reserved(s, "rão", TOK_padrao );
-        case 'r':
-            scan_advance(s);
-            return reserved(s, "a"  , TOK_para   );
-        case 's':
-            scan_advance(s);
-            return reserved(s, "so" , TOK_passo  );
+        case 'r': scan_advance(s); /* mais possibilidades */ break;
+        case 'd': scan_advance(s); return reserved(s, "rão", TOK_padrao);
+        case 's': scan_advance(s); return reserved(s, "so", TOK_passo);
+        default: return lower_ident(s);
+    }
+    switch(scan_peek(s)) {
+        case 'a': scan_advance(s); return scan_mktok(s, TOK_para);
+        case 'e': scan_advance(s); return scan_mktok(s, TOK_pare);
     }
     return lower_ident(s);
 }
 
-// Processa identificadores que começam com 'r', que podem ser palavras
-// reservadas 'real' ou 'retorne'
+// Processa identificadores que começam com r
 static Token starts_with_r(ScanState *s) {
     if(!match(s, 'e')) return lower_ident(s);
     switch(scan_peek(s)) {
-        case 'a':
-            scan_advance(s);
-            return reserved(s, "l", TOK_tipo_real);
-        case 't':
-            scan_advance(s);
-            return reserved(s, "orne", TOK_retorne);
+        case 'a': scan_advance(s); return reserved(s, "l", TOK_tipo_real);
+        case 't': scan_advance(s); return reserved(s, "orne", TOK_retorne);
     }
     return lower_ident(s);
 }
 
-// Processa identificadores que começam com 's', que podem ser palavras
-// reservadas 'se', 'seja' ou 'senão'
+// Processa identificadores que começam com s
 static Token starts_with_s(ScanState *s) {
-    // Não pode ser 'se', 'seja' nem 'senão'
     if(!match(s, 'e')) return lower_ident(s);
-    if(!is_ident(scan_peek32(s)))
-        return scan_make_token(s, TOK_se); // acabaram as letras
+    if(!peek_ident(s)) return scan_mktok(s, TOK_se);
     switch(scan_peek(s)) {
-        case 'j':
-            scan_advance(s);
-            return reserved(s, "a" , TOK_seja  );
-        case 'n':
-            scan_advance(s);
-            return reserved(s, "ão", TOK_senao );
+        case 'j': scan_advance(s); return reserved(s, "a", TOK_seja);
+        case 'n': scan_advance(s); return reserved(s, "ão", TOK_senao);
     }
     return lower_ident(s);
 }
 
-// Processa identificadores que começam com '_'
+// Processa identificadores que começam com _
 static Token starts_with_underscore(ScanState *s) {
     // Underlines são um caso especial, pois identificadores que consistam
     // apenas deles devem ser tratados como variáveis e não como constantes
     while(scan_peek(s) == '_') scan_advance(s);
     ch32 c = scan_peek32(s);
-    if(!is_ident(c)) return scan_make_token(s, TOK_ident);
+    if(!is_ident(c)) return scan_mktok(s, TOK_ident);
     return ident(s, unicode_upper(c));
 }
 
-// Processa tokens identificadores
+// -----------------------------------------------------------------------------
+
 Token scan_identifier(ScanState *s, ch32 start) {
     Token tok;
     scan_advance(s);

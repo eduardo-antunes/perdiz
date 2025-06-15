@@ -6,6 +6,7 @@
 
 #include "string/vec.h"
 #include "string/view.h"
+#include "sym.h"
 #include "tipos.h"
 
 StringView get_param_name(ParseState *p) {
@@ -54,13 +55,15 @@ static void param_decl(ParseState *p, Params *params) {
 
     // Cada parâmetro é imediatamente declarado como uma variável no escopo da
     // função, para que seu uso dentro do corpo da mesma seja reconhecido
-    params_push(params, name, tipo, ref);
+    if(params != NULL)
+        params_push(params, name, tipo, ref);
     if(!ref) env_push_var(&p->env, name, tipo);
     else env_push_ref(&p->env, name, tipo);
     if(!many) return; // sem mais nomes
 
     for(int i = 0; i < names.count; ++i) {
-        params_push(params, names.contents[i], tipo, ref);
+        if(params != NULL)
+            params_push(params, names.contents[i], tipo, ref);
         if(!ref) env_push_var(&p->env, names.contents[i], tipo);
         else env_push_ref(&p->env, names.contents[i], tipo);
     }
@@ -100,6 +103,7 @@ Stmt *parse_func_decl(ParseState *p) {
     if(sym != NO_SYMBOL) {
         diag_redeclaration(p->diagnostics, p->current_tok.loc,
                 name, SYM_func);
+        sym = NO_SYMBOL; // evita alterar a função que já existe
     } else sym = env_push_func(&p->env, name);
 
     Loc open_paren = p->current_tok.loc;

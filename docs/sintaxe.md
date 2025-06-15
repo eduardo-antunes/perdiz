@@ -92,6 +92,8 @@ instrução ->
 | enquanto
 | para
 | bloco
+| 'pare'
+| 'continue'
 
 bloco   -> '{' {instrução {';'}} [retorne] '}'
 retorne -> 'retorne' expressão {';'}

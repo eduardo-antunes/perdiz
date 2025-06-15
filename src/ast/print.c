@@ -212,12 +212,12 @@ static void stmt_para_cada_print(const Stmt *stmt, int n) {
     stmt_print(stmt->as.para_cada.body,       n + 1);
 }
 
-static void stmt_chega_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "chega\n" COLOR_reset);
+static void stmt_pare_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "pare\n" COLOR_reset);
 }
 
-static void stmt_proximo_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "próximo\n" COLOR_reset);
+static void stmt_continue_print(const Stmt *stmt, int n) {
+    printf(COLOR_ast "continue\n" COLOR_reset);
 }
 
 static void stmt_retorne_print(const Stmt *stmt, int n) {

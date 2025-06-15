@@ -203,11 +203,11 @@ static void code_stmt_block(CodeContext *ctx, Stmt *stmt) {
     if(stmt->as.block.scope) code_emit(ctx, "}\n");
 }
 
-static void code_stmt_chega(CodeContext *ctx, Stmt *stmt) {
+static void code_stmt_pare(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "break");
 }
 
-static void code_stmt_proximo(CodeContext *ctx, Stmt *stmt) {
+static void code_stmt_continue(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "continue");
 }
 
@@ -250,7 +250,5 @@ void code_stmt(CodeContext *ctx, Stmt *stmt) {
             break;
         default:
             code_emit(ctx, ";\n");
-    }
-    if(stmt->tipo != STMT_block && stmt->tipo != STMT_func_decl) {
     }
 }

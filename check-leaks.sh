@@ -12,4 +12,4 @@ valgrind --leak-check=full \
          --track-origins=yes \
          --verbose \
          --log-file=leaks.txt \
-         ./build/rasc
+         ./build/perdiz

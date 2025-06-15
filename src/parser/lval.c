@@ -26,8 +26,8 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
     Symbol sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
-        diag_undefined_ref(p->diagnostics, p->current_tok.loc,
-                p->current_tok.as.texto, data->is_const ? SYM_const : SYM_var);
+        diag_undefined_ref(p->diagnostics, data->loc,
+                name, data->is_const ? SYM_const : SYM_var);
         data->tipo = TIPO_INVAL;
 
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,

@@ -5,4 +5,4 @@
 # em um comando só. Muito útil
 #-------------------------------------------------------------------------------
 
-ninja -C build && ./build/rasc
+ninja -C build && ./build/perdiz

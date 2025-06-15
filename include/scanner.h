@@ -22,13 +22,12 @@ typedef struct {
     int col, end_col;     // colunas de início e fim do token atual
 } ScanState;
 
-void scan_init(ScanState *s, StringRepo *str, DiagVec *diags);
-
-void scan_set_source(ScanState *s, const char *source_code);
+void scan_init(ScanState *s, StringRepo *str,
+        DiagVec *diags, const char *source_code);
 
 // Analisa o código a partir da posição atual e produz um único token,
 // avançando o scaneamento no processo
-Token scan_get_token(ScanState *s);
+Token scan_token(ScanState *s);
 
 // Analisa todo o código imprimindo os tokens. Eventualmente útil para debug
 void tokenize(const char *source_code);
@@ -36,7 +35,7 @@ void tokenize(const char *source_code);
 // -----------------------------------------------------------------------------
 
 // Retorna o texto do último token emitido
-StringView scan_get_text(const ScanState *s);
+StringView scan_text(const ScanState *s);
 
 // Avança o escaneamento para o próximo codepoint, retornando o primeiro
 // caractere consumido no avanço
@@ -52,7 +51,7 @@ ch32 scan_peek32(ScanState *s);
 Loc scan_loc(const ScanState *s); // localização atual
 
 // Cria um token completo usando a localização atual
-Token scan_make_token(const ScanState *s, TipoToken tok);
+Token scan_mktok(const ScanState *s, TipoToken tok);
 
 // Ajusta o estado da análise léxica para que seu ponto de início esteja no
 // começo do próximo token. Ignora, portanto, espaço em branco e comentários.

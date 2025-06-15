@@ -12,14 +12,13 @@ void tokenize(const char *source_code) {
     string_repo_init(&strings);
 
     ScanState scan;
-    scan_init(&scan, &strings, &diags);
-    scan_set_source(&scan, source_code);
+    scan_init(&scan, &strings, &diags, source_code);
 
     StringView sv;
     bool first = true;
     int prev_line = 0;
     while(true) {
-        Token tok = scan_get_token(&scan);
+        Token tok = scan_token(&scan);
         if(tok.tipo == TOK_end) break;
 
         Loc loc = tok.loc;
@@ -44,7 +43,7 @@ void tokenize(const char *source_code) {
                 else printf("\"%s\"", SV_fmt(tok.as.texto));
                 break;
             default:
-                sv = scan_get_text(&scan);
+                sv = scan_text(&scan);
                 printf("'%s'", SV_fmt(sv));
                 break;
         }

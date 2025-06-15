@@ -21,8 +21,8 @@
     X(para)        \
     X(para_pascal) \
     X(para_cada)   \
-    X(chega)       \
-    X(proximo)     \
+    X(pare)        \
+    X(continue)    \
     X(retorne)     \
     X(func_decl)   \
     X(func_call)   \
@@ -131,9 +131,8 @@ Stmt *stmt_para_pascal_new(Ast *ast, Symbol controle, Expr *start,
 Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Lval *collection,
         Stmt *body);
 
-Stmt *stmt_chega_new(Ast *ast);
-
-Stmt *stmt_proximo_new(Ast *ast);
+Stmt *stmt_pare_new(Ast *ast);
+Stmt *stmt_continue_new(Ast *ast);
 
 Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno);
 

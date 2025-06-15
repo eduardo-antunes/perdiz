@@ -9,7 +9,8 @@
 #include "sym/env.h"
 #include "def/tokens.h"
 
-void parse_init(ParseState *p, StringRepo *str, DiagVec *diags) {
+void parse_init(ParseState *p, StringRepo *str,
+        DiagVec *diags, const char *source_code) {
     p->strings = str;
     p->diagnostics = diags;
     p->func = NO_SYMBOL;
@@ -18,7 +19,7 @@ void parse_init(ParseState *p, StringRepo *str, DiagVec *diags) {
     env_init(&p->env);
     ast_init(&p->ast);
 
-    scan_init(&p->scan, str, diags);
+    scan_init(&p->scan, str, diags, source_code);
     p->current_tok.tipo = p->next_tok.tipo = TOK_end;
     p->loop_depth = 0;
     p->panic = false;
@@ -28,7 +29,6 @@ void parse_free(ParseState *p) {
     tipo_arena_free(&p->tipos);
     env_free(&p->env);
     ast_free(&p->ast);
-    parse_init(p, p->strings, p->diagnostics);
 }
 
 // -----------------------------------------------------------------------------
@@ -36,7 +36,7 @@ void parse_free(ParseState *p) {
 void parse_advance_tok(ParseState *p) {
     do {
         p->current_tok = p->next_tok;
-        p->next_tok = scan_get_token(&p->scan);
+        p->next_tok = scan_token(&p->scan);
     } while(p->current_tok.tipo == TOK_erro);
 }
 

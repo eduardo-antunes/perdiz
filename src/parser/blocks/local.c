@@ -23,8 +23,8 @@ static Stmt *local_stmt(ParseState *p, bool *retorne) {
         case TOK_enquanto   : stmt = parse_enquanto(p);      break;
         case TOK_para       : stmt = parse_para(p);          break;
         case TOK_open_curly : stmt = parse_block(p);         break;
-        case TOK_chega      : stmt = parse_chega(p);         break;
-        case TOK_proximo    : stmt = parse_proximo(p);       break;
+        case TOK_pare       : stmt = parse_pare(p);          break;
+        case TOK_continue   : stmt = parse_continue(p);      break;
         case TOK_retorne:
             *retorne = true;
             stmt = parse_retorne(p);

@@ -44,8 +44,7 @@ static void global_sync(ParseState *p) {
     }
 }
 
-ProgramDesc parse_prog(ParseState *p, const char *source_code) {
-    scan_set_source(&p->scan, source_code);
+ProgramDesc parse_prog(ParseState *p) {
     parse_advance_tok(p); // inicializa cache de token next
     parse_advance_tok(p); // inicializa cache de token current
     PtrVec *statements = ast_vec_new(&p->ast);
@@ -59,7 +58,6 @@ ProgramDesc parse_prog(ParseState *p, const char *source_code) {
         global_sync(p);
     }
     p->ast.root = stmt_block_noscope_new(&p->ast, statements);
-    scan_init(&p->scan, p->strings, p->diagnostics); // "limpa" scanner
 
     ProgramDesc prog;
     program_desc_init(&prog, p->ast, env_move_symbols(&p->env), p->tipos);

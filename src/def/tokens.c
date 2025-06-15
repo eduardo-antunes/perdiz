@@ -55,8 +55,8 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_de        ] = "de"        ,
     [ TOK_ate       ] = "até"       ,
     [ TOK_passo     ] = "passo"     ,
-    [ TOK_chega     ] = "chega"     ,
-    [ TOK_proximo   ] = "próximo"   ,
+    [ TOK_pare      ] = "pare"      ,
+    [ TOK_continue  ] = "continue"  ,
     [ TOK_retorne   ] = "retorne"   ,
     [ TOK_funcao    ] = "função"    ,
 

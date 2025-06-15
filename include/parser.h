@@ -33,12 +33,12 @@ typedef struct {
     bool panic;        // estamos em modo de pânico?
 } ParseState;
 
-void parse_init(ParseState *p, StringRepo *str, DiagVec *diags);
-
+void parse_init(ParseState *p, StringRepo *str,
+        DiagVec *diags, const char *source);
 void parse_free(ParseState *p);
 
-// Processa um programa completo, retornando sua AST, símbolos e tipos
-ProgramDesc parse_prog(ParseState *p, const char *source_code);
+// Processa o programa dado na inicialização por completo
+ProgramDesc parse_prog(ParseState *p);
 
 // -----------------------------------------------------------------------------
 
@@ -75,11 +75,9 @@ Stmt *parse_enquanto(ParseState *p);
 // Processa um laço para
 Stmt *parse_para(ParseState *p);
 
-// Processa uma instrução chega (válida em laços apenas)
-Stmt *parse_chega(ParseState *p);
-
-// Processa uma instrução próximo (válida em laços apenas)
-Stmt *parse_proximo(ParseState *p);
+// Processam as instruções pare e continue (válidas em laços)
+Stmt *parse_pare(ParseState *p);
+Stmt *parse_continue(ParseState *p);
 
 // Processa um retorno de função
 Stmt *parse_retorne(ParseState *p);
