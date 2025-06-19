@@ -7,112 +7,120 @@
 
 #include "def/loc.h"
 #include "def/tokens.h"
+#include "def/expr_data.h"
 
 #include "sym/env.h"
 #include "string/view.h"
 
-// Processa uma anotação de tipo vetorial
-static Tipo vetorial(ParseState *p, TipoData *data) {
-    int n = 0;
-    bool err = false, estatico = true;
-    Loc open_square = p->current_tok.loc;
-    parse_advance_tok(p); // consome '['
-
-    // O tamanho do vetor pode ser omitido, o que torna a anotação incompleta
-    // e o tipo, consequentemente, não-estático
-    if(p->current_tok.tipo == TOK_close_square) {
-        estatico = false;
-        goto close_square; // oh meu deus, um goto. Queime o herege!
+// Valida o tamanho de um vetor, reportando erros
+static void valida_tam(DiagVec *diags, Loc tam_loc, int tam, bool *ok) {
+    const char *msg1 = "o tamanho do vetor não pode ser negativo";
+    const char *msg2 = "o tamanho do vetor é grande demais";
+    if(tam < 0) {
+        diag_message(diags, tam_loc, SEV_error, msg1);
+        *ok = false; return;
     }
-
-    // Caso não tenha havido omissão, uma expressão inteira e constante é
-    // esperada, e a propagação de constantes é aproveitada
-    ExprData tam_dat;
-    Expr *tam = parse_expr(p, &tam_dat);
-    if(!tipo_contains_s(TIPO_inteiro, tam_dat.tipo) || !tam_dat.is_const) {
-        diag_unexpected_type_msg(p->diags, tam_dat,
-                "uma expressão constante do tipo inteiro");
-        err = true;
-    } else {
-        n = tam->as.inteiro; // aproveita propagação de constantes
-        if(n < 0) {
-            err = true;
-            diag_message(p->diags, tam_dat.loc, SEV_error,
-                    "o tamanho do vetor não pode ser negativo");
-        } else if(n >= INT_MAX) {
-            err = true;
-            diag_message(p->diags, tam_dat.loc, SEV_error,
-                    "o tamanho do vetor é grande demais");
-        }
+    if(tam >= INT_MAX) {
+        diag_message(diags, tam_loc, SEV_error, msg2);
+        *ok = false; return;
     }
-    loc_extend(&data->loc, tam_dat.loc);
-    if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
-                "colchete aberto não foi fechado");
-        p->panic = true;
-        return TIPO_INVAL;
-    }
-close_square:
-    loc_extend(&data->loc, p->current_tok.loc);
-    parse_advance_tok(p); // consome ']'
-
-    TipoData interno_dat;
-    Tipo interno = parse_apenas_tipo(p, &interno_dat); // recursão aqui
-    if(err) return TIPO_INVAL;
-    loc_extend(&data->loc, interno_dat.loc);
-
-    int tamanho = estatico ? n : -1;
-    // Quando o tipo interno é simples, pode-se poupar uma alocação
-    return (interno.cat == CAT_simples)
-        ? tipo_vs_new(interno.as.simples, tamanho)
-        : tipo_vetor_new(&p->tipos, interno, tamanho);
 }
 
-static Tipo estrutura(ParseState *p, TipoData *data) {
-    StringView name = p->scan.val.texto;
-    Symbol sym = env_resolve(&p->env, name);
-    if(env_get_categoria(&p->env, sym) != SYM_tipo) {
-        data->anota = ANOTA_ausente;
-        return TIPO_INVAL;
+// Wrapper de parse_optexpr como função genérica
+static void *vetor_optexpr(ParseState *p, void *u) {
+    return parse_optexpr(p, u);
+}
+
+// Processa um tipo vetorial
+static Tipo vetorial(ParseState *p, Loc *loc) {
+    int n = -1;
+    bool ok = true;
+    ExprData tam_dat;
+    Expr *tam = parse_delims(p,
+            TOK_open_square, TOK_close_square,
+            vetor_optexpr, &tam_dat, loc,
+            "colchete aberto não foi fechado");
+    if(p->panic) return TIPO_INVAL;
+
+    if(tam != NULL) {
+        // Tamanho do vetor foi especificado => ele é estático
+        if(!tipo_contains_s(TIPO_inteiro, tam_dat.tipo) || !tam_dat.is_const) {
+            diag_unexpected_type_msg(p->diags, tam_dat,
+                    "uma expressão constante do tipo inteiro");
+            ok = false;
+        } else {
+            n = tam->as.inteiro; // aproveita propagação de constantes
+            valida_tam(p->diags, tam_dat.loc, n, &ok);
+        }
+        loc_extend(loc, tam_dat.loc);
     }
-    parse_advance_tok(p); // consome identificador
+    Loc interno_loc;
+    Tipo interno = parse_apenas_tipo(p, &interno_loc);
+    if(!ok || tipo_inval(interno)) return TIPO_INVAL;
+    loc_extend(loc, interno_loc);
+
+    // Quando o tipo interno é simples, deve-se empregar um vetor simples
+    return (interno.cat == CAT_simples)
+        ? tipo_vs_new(interno.as.simples, n)
+        : tipo_vetor_new(&p->tipos, interno, n);
+}
+
+static Tipo estrut(ParseState *p, Loc *loc) {
+    StringView name = parse_id(p, NULL);
+    Symbol sym = env_resolve(&p->env, name);
+    if(env_get_categoria(&p->env, sym) != SYM_tipo)
+        return TIPO_INVAL;
     return env_get_tipo(&p->env, sym);
 }
 
-static Tipo simple(ParseState *p, TipoSimples t) {
-    parse_advance_tok(p);
-    return tipo_simples_new(t);
-}
-
-Tipo parse_apenas_tipo(ParseState *p, TipoData *data) {
-    data->anota = ANOTA_ok;
-    data->loc = p->current_tok.loc;
+Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
+# define X(t) parse_advance_tok(p); return tipo_simples_new(t)
+    *loc = p->current_tok.loc;
     switch(p->current_tok.tipo) {
-        // Tipos simples correspondem a tokens (palavras-chave) específicos
-        case TOK_tipo_inteiro: return simple(p, TIPO_inteiro);
-        case TOK_tipo_real   : return simple(p, TIPO_real);
-        case TOK_tipo_logico : return simple(p, TIPO_logico);
-        case TOK_tipo_texto  : return simple(p, TIPO_texto);
-        case TOK_tipo_carac  : return simple(p, TIPO_carac);
+        case TOK_tipo_inteiro: X(TIPO_inteiro);
+        case TOK_tipo_real   : X(TIPO_real);
+        case TOK_tipo_logico : X(TIPO_logico);
+        case TOK_tipo_texto  : X(TIPO_texto);
+        case TOK_tipo_carac  : X(TIPO_carac);
 
-        case TOK_ident: return estrutura(p, data);
-        case TOK_const: return estrutura(p, data);
-        case TOK_open_square: return vetorial(p, data);
+        case TOK_open_square: return vetorial(p, loc);
+        case TOK_ident: return estrut(p, loc);
+        case TOK_const: return estrut(p, loc);
+
         default:
-            // Não é permitido omitir o tipo aqui
-            data->anota = ANOTA_inval;
             if(!p->panic) diag_unexpected_tok_msg(p->diags,
                     p->current_tok, "um tipo");
             p->panic = true;
             return TIPO_INVAL;
     }
+# undef X
 }
 
-Tipo parse_tipo(ParseState *p, TipoData *data) {
-    if(!parse_advance_if(p, TOK_colon)) {
-        data->loc = p->current_tok.loc;
-        data->anota = ANOTA_ausente;
-        return TIPO_INVAL;
+// Checa se um token pode ser o início de um tipo (sem :)
+static bool begins_tipo(TipoToken tok) {
+    switch(tok) {
+        case TOK_tipo_inteiro:
+        case TOK_tipo_real:
+        case TOK_tipo_logico:
+        case TOK_tipo_texto:
+        case TOK_tipo_carac:
+        case TOK_open_square:
+        case TOK_ident:
+        case TOK_const:
+            return true;
+        default:
+            return false;
     }
-    return parse_apenas_tipo(p, data);
+}
+
+Tipo parse_opt_tipo(ParseState *p, Loc *loc) {
+    if(!begins_tipo(p->current_tok.tipo))
+        return tipo_simples_new(TIPO_vazio);
+    return parse_apenas_tipo(p, loc);
+}
+
+Tipo parse_tipo(ParseState *p, Loc *loc) {
+    if(!parse_advance_if(p, TOK_colon))
+        return TIPO_INVAL;
+    return parse_apenas_tipo(p, loc);
 }

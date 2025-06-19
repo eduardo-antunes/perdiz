@@ -1,3 +1,4 @@
+#include "def/expr_data.h"
 #include "diag.h"
 #include "parser.h"
 
@@ -40,9 +41,9 @@ static void param_decl(ParseState *p, Params *params) {
     Loc amper_loc = p->current_tok.loc;
     bool ref = parse_advance_if(p, TOK_ampersand);
 
-    TipoData tipo_dat;
-    Tipo tipo = parse_apenas_tipo(p, &tipo_dat);
-    if(tipo_dat.anota == ANOTA_ausente)
+    Loc tipo_loc;
+    Tipo tipo = parse_apenas_tipo(p, &tipo_loc);
+    if(tipo_inval(tipo))
         diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
     if(ref && tipo_vetor(tipo)) {
@@ -120,10 +121,9 @@ Stmt *parse_func_decl(ParseState *p) {
                 "parêntese aberto não foi fechado");
 
     // Processamos o tipo de retorno aqui
-    TipoData retorno_dat;
-    Tipo retorno = parse_tipo(p, &retorno_dat);
-    if(retorno_dat.anota != ANOTA_ausente)
-        env_set_tipo(&p->env, sym, retorno);
+    Loc retorno_loc;
+    Tipo retorno = parse_opt_tipo(p, &retorno_loc);
+    env_set_tipo(&p->env, sym, retorno);
 
     // Finalmente, processamos o corpo da função
     p->func = sym; // permite validar o tipo do retorno
@@ -133,35 +133,15 @@ Stmt *parse_func_decl(ParseState *p) {
     return stmt_func_decl_new(&p->ast, sym, body);
 }
 
-static bool is_expr_beggining(TipoToken tok) {
-    switch(tok) {
-        case TOK_open_paren:
-        case TOK_open_square:
-        case TOK_inteiro:
-        case TOK_real:
-        case TOK_logico:
-        case TOK_texto:
-        case TOK_carac:
-        case TOK_ident:
-        case TOK_const:
-        case TOK_plus:
-        case TOK_minus:
-        case TOK_neg:
-            return true;
-        default:
-            return false;
-    }
-}
 
 Stmt *parse_retorne(ParseState *p) {
     Loc ret_loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'retorne'
     Tipo esperado = env_get_tipo(&p->env, p->func);
 
-    if(is_expr_beggining(p->current_tok.tipo)) {
-        ExprData ret_dat;
-        Expr *ret = parse_expr(p, &ret_dat);
-
+    ExprData ret_dat;
+    Expr *ret = parse_optexpr(p, &ret_dat);
+    if(ret != NULL) {
         // O tipo da expressão sendo retornada está correto?
         if(!tipo_contains(esperado, ret_dat.tipo)) {
             StringView name = env_get_name(&p->env, p->func);

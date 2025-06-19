@@ -15,8 +15,7 @@ int loc_compare(Loc a, Loc b) {
 }
 
 void loc_extend(Loc *recv, Loc src) {
-    // Aqui, assume-se que recv é a localização menor. Se a segunda localização
-    // estiver na linha de baixo, simplesmente não fazemos nada
-    if(src.line > recv->line) return;
+    if(recv->col > src.col) return;
+    if(recv->line != src.line) return;
     recv->visual_length = (src.col - recv->col) + src.visual_length;
 }

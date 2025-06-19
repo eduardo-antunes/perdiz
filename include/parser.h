@@ -42,6 +42,8 @@ ProgramDesc parse_prog(ParseState *p);
 
 // -----------------------------------------------------------------------------
 
+typedef void *(*ParseFn)(ParseState *, void *); // função de parsing genérica
+
 // Avança um token no código, ignorando erros léxicos graves
 void parse_advance_tok(ParseState *p);
 
@@ -58,6 +60,21 @@ StringView parse_id(ParseState *p, bool *is_const);
 
 // Idêntico a parse_id, mas usa a mensagem de erro dada
 StringView parse_id_with(ParseState *p, bool *is_const, const char *err_msg);
+
+// Processa código entre delimitadores, invocando parse_contents em seu
+// conteúdo. O ponteiro userdata é passado para parse_contents, e seu valor
+// de retorno é retransmitido. Se uma localização for dada, as posições dos
+// delimitadores são acrescidas a ela
+void *parse_delims(ParseState *p, TipoToken open_delim, TipoToken close_delim,
+        ParseFn parse_contents, void *userdata, Loc *loc,
+        const char *err_msg);
+
+// Processa uma lista com um separador, invocando parse_elem em cada elemento.
+// O ponteiro userdata é passado para parse_elem, e seu valor de retorno, caso
+// nulo, faz com que parse_list retorne false. Se uma localização for dada,
+// as posições dos separadores são acrescidas a ela
+bool parse_list(ParseState *p, TipoToken sep, TipoToken end,
+        ParseFn parse_elem, void *userdata, Loc *loc);
 
 // -----------------------------------------------------------------------------
 
@@ -132,14 +149,14 @@ Expr *parse_optexpr(ParseState *p, ExprData *data);
 
 // -----------------------------------------------------------------------------
 
-// Qualificação da anotação de tipo processada
-typedef struct {
-    Loc loc;
-    enum { ANOTA_ok, ANOTA_ausente, ANOTA_inval } anota;
-} TipoData;
+// Processa apenas um tipo (obrigatório)
+Tipo parse_apenas_tipo(ParseState *p, Loc *loc);
 
-// Processa uma anotação de tipo opcional, precedida por ':'
-Tipo parse_tipo(ParseState *p, TipoData *data);
+// Processa apenas um tipo (opcional)
+// Caso o tipo tenha sido omitido, retorna tipo vazio
+// Caso um erro tenha ocorrido, retorna tipo inválido
+Tipo parse_opt_tipo(ParseState *p, Loc *loc);
 
-// Processa apenas um tipo, sem ':'
-Tipo parse_apenas_tipo(ParseState *p, TipoData *data);
+// Processa uma anotação de tipo opcional, precedida por :
+Tipo parse_tipo(ParseState *p, Loc *loc);
+

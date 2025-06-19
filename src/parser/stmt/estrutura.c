@@ -37,11 +37,11 @@ void field_decl(ParseState *p, Fields *fs) {
         } while(parse_advance_if(p, TOK_comma));
     }
 
-    TipoData tipo_dat;
-    Tipo tipo = parse_tipo(p, &tipo_dat);
-    if(tipo_dat.anota != ANOTA_ok || tipo_vetor_dinamico(tipo))
-        diag_unexpected_tok_msg(p->diags, p->current_tok,
-                "uma anotação de tipo completa");
+    Loc tipo_loc;
+    Tipo tipo = parse_tipo(p, &tipo_loc);
+    if(tipo_inval(tipo) || tipo_vetor_dinamico(tipo))
+        if(!p->panic) diag_unexpected_tok_msg(p->diags, p->current_tok,
+                "uma anotação de tipo válida e completa");
     fields_push(fs, name, tipo);
     if(!many) return; // não há mais campos
     for(int i = 0; i < names.count; ++i)

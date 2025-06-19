@@ -1,3 +1,4 @@
+#include "ast.h"
 #include "diag.h"
 #include "parser.h"
 
@@ -7,9 +8,9 @@
 #include "def/tokens.h"
 #include "utils/ptr_vec.h"
 
+// Processa uma instrução de um bloco local
 static Stmt *local_stmt(ParseState *p, bool *retorne) {
     if(*retorne)
-        // Essa é uma lição aprendida da linguagem lua
         diag_message_s(p->diags, p->current_tok.loc, SEV_error,
                 "instruções após um retorno não são permitidas",
                 "Mesmo que fossem, não teriam nenhum efeito");
@@ -39,17 +40,18 @@ static Stmt *local_stmt(ParseState *p, bool *retorne) {
     return stmt;
 }
 
+// Sincronização em blocos locais
 static void local_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
             case TOK_open_curly:
+            case TOK_close_curly:
             case TOK_seja:
             case TOK_se:
             case TOK_escolha:
             case TOK_enquanto:
             case TOK_para:
             case TOK_end:
-            case TOK_close_curly:
                 p->panic = false;
                 break;
             default:
@@ -58,23 +60,12 @@ static void local_sync(ParseState *p) {
     }
 }
 
-Stmt *parse_block_noscope(ParseState *p) {
-    Loc open_curly;
-    bool had_open_curly = false, retorne = false;
-    local_sync(p); // saímos do modo de pânico
-    if(p->current_tok.tipo == TOK_open_curly) {
-        had_open_curly = true;
-        open_curly = p->current_tok.loc;
-        parse_advance_tok(p); // consome '{'
-    } else {
-        if(!p->panic) diag_unexpected_tok(p->diags, p->current_tok,
-                TOK_open_curly);
-        p->panic = true;
-    }
-    // Processamos a lista de instruções até que o bloco feche
+// Processa os conteúdos de um bloco local
+void *local_contents(ParseState *p, void *u) {
+    bool retorne = false;
     PtrVec *statements = ast_vec_new(&p->ast);
-    while(p->current_tok.tipo != TOK_end
-            && p->current_tok.tipo != TOK_close_curly) {
+    while(p->current_tok.tipo != TOK_close_curly
+            && p->current_tok.tipo != TOK_end) {
         Stmt *stmt = local_stmt(p, &retorne);
         if(stmt == NULL) {
             local_sync(p);
@@ -83,16 +74,15 @@ Stmt *parse_block_noscope(ParseState *p) {
         ptr_vec_push(statements, stmt);
         local_sync(p);
     }
-    if(p->current_tok.tipo != TOK_close_curly) {
-        if(!p->panic) {
-            if(had_open_curly) diag_message(p->diags, open_curly,
-                    SEV_error, "chave aberta não foi fechada");
-            else diag_unexpected_tok(p->diags, p->current_tok,
-                    TOK_close_curly);
-        }
-        p->panic = true;
-    } else parse_advance_tok(p); // consome '}'
     return stmt_block_new(&p->ast, statements);
+}
+
+Stmt *parse_block_noscope(ParseState *p) {
+    local_sync(p); // saímos do modo de pânico
+    return parse_delims(p,
+            TOK_open_curly, TOK_close_curly,
+            local_contents, NULL, NULL,
+            "chave aberta não foi fechada");
 }
 
 Stmt *parse_block(ParseState *p) {

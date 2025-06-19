@@ -1,5 +1,6 @@
 #include <assert.h>
 
+#include "def/expr_data.h"
 #include "diag.h"
 #include "tipos.h"
 #include "parser.h"
@@ -218,4 +219,31 @@ static Expr *binary_expr(ParseState *p, ExprData *data) {
 
 Expr *parse_expr(ParseState *p, ExprData *data) {
     return binary_expr(p, data);
+}
+
+// Checa se um token pode iniciar uma expressão
+static bool begins_expr(TipoToken tok) {
+    switch(tok) {
+        case TOK_open_paren:
+        case TOK_open_square:
+        case TOK_inteiro:
+        case TOK_real:
+        case TOK_logico:
+        case TOK_texto:
+        case TOK_carac:
+        case TOK_ident:
+        case TOK_const:
+        case TOK_plus:
+        case TOK_minus:
+        case TOK_neg:
+            return true;
+        default:
+            return false;
+    }
+}
+
+Expr *parse_optexpr(ParseState *p, ExprData *data) {
+    if(!begins_expr(p->current_tok.tipo))
+        return NULL;
+    return parse_expr(p, data);
 }

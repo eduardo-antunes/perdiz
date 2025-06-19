@@ -1,4 +1,5 @@
 #include "ast.h"
+#include "def/loc.h"
 #include "string/view.h"
 #include "sym.h"
 #include "diag.h"
@@ -71,4 +72,41 @@ StringView parse_id_with(ParseState *p, bool *is_const, const char *err_msg) {
     StringView name = p->scan.val.texto;
     parse_advance_tok(p); // consome identificador
     return name;
+}
+
+// -----------------------------------------------------------------------------
+
+void *parse_delims(ParseState *p, TipoToken open_delim, TipoToken close_delim,
+        ParseFn parse_contents, void *userdata, Loc *loc,
+        const char *err_msg) {
+    Loc open_loc = p->current_tok.loc;
+    bool open = parse_advance_if(p, open_delim);
+    if(open && loc != NULL) loc_extend(loc, open_loc);
+
+    void *contents = parse_contents(p, userdata);
+    if(!parse_advance_if(p, close_delim)) {
+        if(open) diag_message(p->diags, open_loc, SEV_error, err_msg);
+        else diag_unexpected_tok(p->diags, p->current_tok, close_delim);
+    }
+    return contents;
+}
+
+bool parse_list(ParseState *p, TipoToken sep, TipoToken end,
+        ParseFn parse_elem, void *userdata, Loc *loc) {
+    bool first = true;
+    while(p->current_tok.tipo != end
+            && p->current_tok.tipo != TOK_end) {
+        // Cada elemento após o primeiro é precedido pelo separador
+        if(!first) {
+            if(p->current_tok.tipo == sep && loc != NULL)
+                loc_extend(loc, p->current_tok.loc);
+            if(!parse_advance_expect(p, sep))
+                return false;
+        } else first = false;
+        // Um separador sobressalente após o último elemento é aceito
+        if(p->current_tok.tipo == end
+                || p->current_tok.tipo == TOK_end) break;
+        if(parse_elem(p, userdata) == NULL) return false;
+    }
+    return true;
 }

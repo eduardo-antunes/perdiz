@@ -1,0 +1,10 @@
+# teste01.prd: declarações básicas
+
+estrutura Ponto { x, y: real }
+
+função início() inteiro {
+    seja x: inteiro = 5,
+         PI: real = 3.14159,
+         msg: texto = "Olá, mundo!",
+         preços: [5]real
+}

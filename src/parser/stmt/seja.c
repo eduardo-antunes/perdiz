@@ -23,24 +23,30 @@ static Stmt *seja_decl(ParseState *p, bool global) {
                 "variáveis globais são uma péssima prática",
                 "Prefira declarar somente constantes globais");
     CategoriaSym cat = is_const ? SYM_const : SYM_var;
-
     Symbol sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diags, name_loc, name, cat);
 
-    TipoData tipo_dat;
-    Tipo tipo = parse_tipo(p, &tipo_dat);
+    if(p->current_tok.tipo != TOK_colon
+            && p->current_tok.tipo != TOK_equal) {
+        static TipoToken toks[] = { TOK_colon, TOK_equal };
+        if(!p->panic) diag_unexpected_tok_var(p->diags, p->current_tok,
+                toks, 2);
+        p->panic = true;
+        env_push_var(&p->env, name, TIPO_INVAL); // evita cascatas
+        return NULL;
+    }
 
+    Loc tipo_loc;
+    Tipo tipo = parse_tipo(p, &tipo_loc);
     // É possível omitir a expressão inicializadora, desde que se respeitem
     // certas condições
     if(!parse_advance_if(p, TOK_equal)) {
         if(is_const) diag_message(p->diags, name_loc, SEV_error,
                     "constantes devem ser inicializadas quando declaradas");
-        if(tipo_dat.anota != ANOTA_ok) {
+        if(tipo_inval(tipo))
             // Informação de menos para a inferência do tipo
             diag_unknown_type(p->diags, name_loc, name, cat);
-            tipo = TIPO_INVAL; // não tem como saber mesmo
-        }
         Symbol sym = env_push_var(&p->env, name, tipo);
         return stmt_seja_new(&p->ast, sym, NULL);
     }

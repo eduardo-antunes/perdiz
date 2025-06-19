@@ -204,19 +204,11 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         loc_extend(&data->loc, p->current_tok.loc);
         parse_advance_tok(p); // consome '->'
 
-        TipoData tipo_dat;
-        Tipo tipo = parse_apenas_tipo(p, &tipo_dat);
-        switch(tipo_dat.anota) {
-            case ANOTA_inval:
-                if(!p->panic) diag_unexpected_tok_msg(p->diags,
-                        p->current_tok, "um tipo");
-                p->panic = true;
-                return NULL;
-            case ANOTA_ok:
-            case ANOTA_ausente:
-                break; // tudo ok
-        }
-        loc_extend(&data->loc, tipo_dat.loc);
+        Loc tipo_loc;
+        Tipo tipo = parse_apenas_tipo(p, &tipo_loc);
+        if(tipo_inval(tipo)) return NULL;
+
+        loc_extend(&data->loc, tipo_loc);
         if(!tipo_valid_conv(tipo, data->tipo)) {
             diag_invalid_type_conv(p->diags, data->loc,
                     tipo, data->tipo);
@@ -225,7 +217,7 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         }
         else data->tipo = tipo; // conversão deu certo!
         // Será constante se a expressão sendo convertida o for, a não ser que
-        // o tipo ao qual seja seja convertida não seja constante
+        // o tipo ao qual seja seja convertida não possa ser constante
         if(!tipo_const(tipo)) data->is_const = false;
         e = expr_tipo_conv_new(&p->ast, e, tipo);
     }

@@ -1,5 +1,4 @@
 build/
 .cache/
-entrada.rasc
 *.txt
 out.c
