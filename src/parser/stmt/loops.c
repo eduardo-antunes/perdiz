@@ -14,7 +14,7 @@ Stmt *parse_pare(ParseState *p) {
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'pare'
     if(p->loop_depth == 0) {
-        diag_message(p->diagnostics, loc, SEV_warning,
+        diag_message(p->diags, loc, SEV_warning,
                 "instrução pare não faz nada fora de um laço");
         return NULL;
     }
@@ -25,7 +25,7 @@ Stmt *parse_continue(ParseState *p) {
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'continue'
     if(p->loop_depth == 0) {
-        diag_message(p->diagnostics, loc, SEV_warning,
+        diag_message(p->diags, loc, SEV_warning,
                 "instrução continue não faz nada fora de um laço");
         return NULL;
     }
@@ -38,7 +38,7 @@ Stmt *parse_enquanto(ParseState *p) {
     Expr *cond = parse_expr(p, &cond_dat);
     if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
         // Espera-se que a condição seja do tipo lógico
-        diag_unexpected_type_sim(p->diagnostics, cond_dat, TIPO_logico);
+        diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
     p->loop_depth += 1;
     Stmt *body = parse_block(p);
@@ -62,12 +62,12 @@ static Stmt *para_cada(ParseState *p) {
 
     bool err = false;
     if(p->current_tok.tipo == TOK_const) {
-        diag_message(p->diagnostics, p->current_tok.loc, SEV_error,
+        diag_message(p->diags, p->current_tok.loc, SEV_error,
                 "a variável de iteração em um laço 'para cada' não pode ser "
                 "constante, pois muda a cada iteração");
         err = true;
     }
-    StringView name = parse_ident(p, NULL);
+    StringView name = parse_id(p, NULL);
     if(name.text == NULL) return NULL;
     if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
 
@@ -75,7 +75,7 @@ static Stmt *para_cada(ParseState *p) {
     Lval *collection = parse_lval(p, &col_dat);
     if(!tipo_vetor(col_dat.tipo)
             && !tipo_contains_s(TIPO_texto, col_dat.tipo)) {
-        diag_unexpected_type_msg(p->diagnostics, col_dat,
+        diag_unexpected_type_msg(p->diags, col_dat,
                 "um vetor ou valor do tipo texto");
         err = true;
     }
@@ -97,7 +97,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     bool erro_tipo = false;
     Expr *init = parse_expr(p, &init_dat);
     if(!tipo_contains_s(TIPO_inteiro, init_dat.tipo)) {
-        diag_unexpected_type_sim(p->diagnostics, init_dat, TIPO_inteiro);
+        diag_unexpected_type_sim(p->diags, init_dat, TIPO_inteiro);
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
@@ -111,13 +111,13 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     ExprData cond_dat;
     Expr *cond = parse_expr(p, &cond_dat);
     if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
-        diag_unexpected_type_sim(p->diagnostics, cond_dat, TIPO_logico);
+        diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
     if(!parse_advance_expect(p, TOK_semi)) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
-    Stmt *post_instruction = parse_atrib_or_call(p);
+    Stmt *post_instruction = parse_atrib_func(p);
     if(post_instruction == NULL) {
         env_exit_current_scope(&p->env);
         return NULL;
@@ -134,7 +134,7 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     bool erro_tipo = false;
     Expr *start = parse_expr(p, &start_dat);
     if(!tipo_contains_s(TIPO_inteiro, start_dat.tipo)) {
-        diag_unexpected_type_sim(p->diagnostics, start_dat, TIPO_inteiro);
+        diag_unexpected_type_sim(p->diags, start_dat, TIPO_inteiro);
         erro_tipo = true;
     }
     env_enter_new_scope(&p->env); // escopo do laço
@@ -148,14 +148,14 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     ExprData end_dat;
     Expr *end = parse_expr(p, &end_dat);
     if(!tipo_contains_s(TIPO_inteiro, end_dat.tipo))
-        diag_unexpected_type_sim(p->diagnostics, end_dat, TIPO_inteiro);
+        diag_unexpected_type_sim(p->diags, end_dat, TIPO_inteiro);
 
     Expr *passo = NULL;
     if(parse_advance_if(p, TOK_passo)) {
         ExprData passo_dat;
         passo = parse_expr(p, &passo_dat);
         if(!tipo_contains_s(TIPO_inteiro, passo_dat.tipo))
-            diag_unexpected_type_sim(p->diagnostics, passo_dat, TIPO_inteiro);
+            diag_unexpected_type_sim(p->diags, passo_dat, TIPO_inteiro);
     }
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
@@ -167,7 +167,7 @@ Stmt *parse_para(ParseState *p) {
     if(p->current_tok.tipo == TOK_cada)
         return para_cada(p);
 
-    StringView name = parse_ident(p, NULL);
+    StringView name = parse_id(p, NULL);
     if(name.text == NULL) return NULL;
 
     static TipoToken para_inicio[] = { TOK_equal, TOK_de };
@@ -177,13 +177,13 @@ Stmt *parse_para(ParseState *p) {
         case TOK_left_arrow:
             // Nesse caso, a pessoa muito provavelmente esqueceu a
             // palavra-chave 'cada'
-            if(!p->panic) diag_message_s(p->diagnostics, p->current_tok.loc,
+            if(!p->panic) diag_message_s(p->diags, p->current_tok.loc,
                     SEV_error, "não esperava '<-' nessa posição",
                     "Você queria usar um laço para cada?");
             p->panic = true;
             return NULL;
         default:
-            if(!p->panic) diag_unexpected_tok_var(p->diagnostics,
+            if(!p->panic) diag_unexpected_tok_var(p->diags,
                     p->current_tok, para_inicio, 2);
             p->panic = true;
             return NULL;

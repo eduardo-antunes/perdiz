@@ -13,7 +13,7 @@
 void scan_init(ScanState *s, StringRepo *str,
         DiagVec *diags, const char *source_code) {
     s->strings = str;
-    s->diagnostics = diags;
+    s->diags = diags;
     s->start = source_code;
     s->length = 0;
     s->line = 1;
@@ -86,7 +86,7 @@ Token scan_token(ScanState *s) {
 
     // Erro: caractere não reconhecido
     scan_advance(s); // consome o caractere
-    diag_unrecognized(s->diagnostics, scan_loc(s), c);
+    diag_unrecognized(s->diags, scan_loc(s), c);
     return scan_mktok(s, TOK_erro);
 }
 
@@ -118,7 +118,7 @@ ch32 scan_peek32(ScanState *s) {
         if(err >= 0) break;
         if(first) {
             first = false;
-            diag_utf8_error(s->diagnostics, scan_loc(s), err);
+            diag_utf8_error(s->diags, scan_loc(s), err);
         }
         s->length += 1;
     }

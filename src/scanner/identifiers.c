@@ -47,9 +47,8 @@ static Token ident(ScanState *s, bool is_upper) {
         scan_advance(s);
     }
     // O identificador processado é internalizado aqui
-    Token tok = scan_mktok(s, is_upper ? TOK_const : TOK_ident);
-    tok.as.texto = string_repo_get(s->strings, scan_text(s));
-    return tok;
+    s->val.texto = string_repo_get(s->strings, scan_text(s));
+    return scan_mktok(s, is_upper ? TOK_const : TOK_ident);
 }
 
 // Processa um token identificador verdadeiro de variável
@@ -79,11 +78,9 @@ static Token reserved(ScanState *s, const char *res, TipoToken tok) {
 static Token logic_value(ScanState *s, bool val) {
     // Para 'verdadeiro', considera que 'v' já foi consumido e testado
     // Para 'falso', considera que 'fa' já foi consumido e testado
-    Token tok = val ? reserved(s, "erdadeiro", TOK_logico)
+    s->val.logico = val;
+    return val ? reserved(s, "erdadeiro", TOK_logico)
         : reserved(s, "lso", TOK_logico);
-    if(tok.tipo != TOK_logico) return tok;
-    tok.as.logico = val;
-    return tok;
 }
 
 // -----------------------------------------------------------------------------

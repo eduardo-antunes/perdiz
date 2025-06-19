@@ -25,7 +25,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
         // Cada item depois do primeiro deve ser precedido por uma vírgula
         if(n > 0) {
             if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                if(!p->panic) diag_unexpected_tok(p->diags,
                         p->current_tok, TOK_comma);
                 p->panic = true;
                 return NULL;
@@ -54,14 +54,14 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
             if(!erro_tipo && !tipo_inval(val_dat.tipo)
                     && !tipo_contains(interno, val_dat.tipo)) {
                 erro_tipo = true;
-                diag_unexpected_type(p->diagnostics, val_dat, interno);
+                diag_unexpected_type(p->diags, val_dat, interno);
             }
         }
         loc_extend(&data->loc, val_dat.loc);
         n += 1;
     }
     if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
+        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
                 "colchete aberto não foi fechado");
         p->panic = true;
         return NULL;
@@ -79,7 +79,7 @@ static Expr *vetor_expr(ParseState *p, ExprData *data) {
 
 // Obtém e retorna o valor de uma constante como um nó de expressão
 static Expr *const_expr(ParseState *p, ExprData *data) {
-    Symbol sym = env_resolve(&p->env, p->current_tok.as.texto);
+    Symbol sym = env_resolve(&p->env, p->scan.val.texto);
     if(sym == NO_SYMBOL) return NULL;
 
     Valor val = env_get_const(&p->env, sym);
@@ -93,17 +93,19 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
 
 // Ponte entre lvalues (referências a espaços de memória) e expressões primárias
 static Expr *ref_expr(ParseState *p, ExprData *data) {
+    /*
     if(p->next_tok.tipo == TOK_open_paren) {
-        return expr_call_new(&p->ast, parse_call(p, data));
+        return expr_call_new(&p->ast, parse_func(p, data));
     } else if(p->next_tok.tipo == TOK_open_square) {
         // Momento ambiguidade imprevista: como diferenciar entre um literal de
         // estrutura e um acesso a vetor? A resposta é checar se o identificador
         // é um tipo. Se for, temos um literal de estrutura
-        StringView name = p->current_tok.as.texto;
+        StringView name = p->scan.val.texto;
         Symbol sym = env_resolve(&p->env, name);
         if(sym != NO_SYMBOL && env_get_categoria(&p->env, sym) == SYM_tipo)
-            return parse_estrutura_expr(p, data, sym);
+            return parse_estrut(p, data, sym);
     }
+    */
 
     // Propagação de constantes significa substituir o valor de constantes
     // previamente declaradas nos pontos onde elas são usadas como expressões.
@@ -129,7 +131,7 @@ static Expr *paren_expr(ParseState *p, ExprData *data) {
     if(expr == NULL) return NULL;
     if(p->current_tok.tipo != TOK_close_paren) {
         // Parênteses não balanceados...
-        if(!p->panic) diag_message(p->diagnostics, open_paren, SEV_error,
+        if(!p->panic) diag_message(p->diags, open_paren, SEV_error,
                 "parêntese aberto não foi fechado");
         p->panic = true;
         return NULL;
@@ -165,28 +167,28 @@ static Expr *primary(ParseState *p, ExprData *data) {
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:
             data->tipo = tipo_simples_new(TIPO_inteiro);
-            expr = expr_inteiro_new(&p->ast, p->current_tok.as.inteiro);
+            expr = expr_inteiro_new(&p->ast, p->scan.val.inteiro);
             break;
         case TOK_real:
             data->tipo = tipo_simples_new(TIPO_real);
-            expr = expr_real_new(&p->ast, p->current_tok.as.real);
+            expr = expr_real_new(&p->ast, p->scan.val.real);
             break;
         case TOK_logico:
             data->tipo = tipo_simples_new(TIPO_logico);
-            expr = expr_logico_new(&p->ast, p->current_tok.as.logico);
+            expr = expr_logico_new(&p->ast, p->scan.val.logico);
             break;
         case TOK_texto:
             data->is_const = false; // não é considerado constante
             data->tipo = tipo_simples_new(TIPO_texto);
-            expr = expr_texto_new(&p->ast, p->current_tok.as.texto);
+            expr = expr_texto_new(&p->ast, p->scan.val.texto);
             break;
         case TOK_carac:
             data->tipo = tipo_simples_new(TIPO_carac);
-            expr = expr_carac_new(&p->ast, p->current_tok.as.carac);
+            expr = expr_carac_new(&p->ast, p->scan.val.carac);
             break;
         default:
             // Caso de erro padrão
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+            if(!p->panic) diag_unexpected_tok_msg(p->diags,
                     p->current_tok, "uma expressão");
             p->panic = true;
             return NULL;
@@ -203,24 +205,20 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
         parse_advance_tok(p); // consome '->'
 
         TipoData tipo_dat;
-        Tipo tipo = parse_tipo_nocolon(p, &tipo_dat);
+        Tipo tipo = parse_apenas_tipo(p, &tipo_dat);
         switch(tipo_dat.anota) {
-            case ANOTA_ausente:
-                if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+            case ANOTA_inval:
+                if(!p->panic) diag_unexpected_tok_msg(p->diags,
                         p->current_tok, "um tipo");
                 p->panic = true;
                 return NULL;
-            case ANOTA_parcial:
-                diag_message(p->diagnostics, tipo_dat.loc, SEV_error,
-                        "impossível converter para um tipo parcial");
-                tipo = TIPO_INVAL;
-                break;
-            case ANOTA_completa:
+            case ANOTA_ok:
+            case ANOTA_ausente:
                 break; // tudo ok
         }
         loc_extend(&data->loc, tipo_dat.loc);
         if(!tipo_valid_conv(tipo, data->tipo)) {
-            diag_invalid_type_conv(p->diagnostics, data->loc,
+            diag_invalid_type_conv(p->diags, data->loc,
                     tipo, data->tipo);
             // Não é constante porque não deu certo
             data->is_const = false;

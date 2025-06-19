@@ -14,12 +14,13 @@
 
 // Estado da análise léxica
 typedef struct {
-    StringRepo *strings;  // strings internalizadas
-    DiagVec *diagnostics; // para emissão de diagnósticos
-    const char *start;    // aponta para o primeiro caracte do token
-    int length;           // tamanho do token atual, em bytes
-    int line;             // linha atual
-    int col, end_col;     // colunas de início e fim do token atual
+    StringRepo *strings; // strings internalizadas
+    DiagVec *diags;      // para emissão de diagnósticos
+    const char *start;   // aponta para o primeiro caracte do token
+    int length;          // tamanho do texto atual, em bytes
+    int line;            // linha atual
+    int col, end_col;    // colunas de início e fim do texto atual
+    TokValue val;        // valor do último token emitido
 } ScanState;
 
 void scan_init(ScanState *s, StringRepo *str,

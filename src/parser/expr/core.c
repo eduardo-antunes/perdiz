@@ -53,10 +53,10 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     bool ok = true;
     switch(unop_class[op]) {
         case OP_num:
-            check_num(p->diagnostics, &rhs_dat, &ok);
+            check_num(p->diags, &rhs_dat, &ok);
             break;
         case OP_logico:
-            check_s(p->diagnostics, &rhs_dat, &ok, TIPO_logico);
+            check_s(p->diags, &rhs_dat, &ok, TIPO_logico);
             break;
         default: assert(0);
     }
@@ -197,7 +197,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         }
         // Verificação estática de tipos e finalização
         lhs_dat->tipo = merge_types(lhs_dat, binop_class[op], &rhs_dat,
-                p->diagnostics);
+                p->diags);
         lhs_dat->is_const = (lhs_dat->is_const && rhs_dat.is_const);
         lhs = expr_binaria_new(&p->ast, lhs, op, rhs);
         loc_extend(&loc, rhs_dat.loc);

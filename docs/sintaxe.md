@@ -112,7 +112,7 @@ inicializador ->
 
 campo -> ID '=' expressão
 literal_vetor     -> '[' [expressão {',' expressão} [',']] ']'
-literal_estrutura -> ID '[' [campo {',' campo} [',']] ']'
+literal_estrutura -> ID '{' [campo {',' campo} [',']] '}'
 
 ids -> ID {',' ID}
 parâmetros     -> ids tipo {',' ids tipo} [',']

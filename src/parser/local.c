@@ -10,27 +10,27 @@
 static Stmt *local_stmt(ParseState *p, bool *retorne) {
     if(*retorne)
         // Essa é uma lição aprendida da linguagem lua
-        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_error,
+        diag_message_s(p->diags, p->current_tok.loc, SEV_error,
                 "instruções após um retorno não são permitidas",
                 "Mesmo que fossem, não teriam nenhum efeito");
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : stmt = parse_seja(p, false);   break;
-        case TOK_ident      : stmt = parse_atrib_or_call(p); break;
-        case TOK_const      : stmt = parse_atrib_or_call(p); break;
-        case TOK_se         : stmt = parse_se_senao(p);      break;
-        case TOK_escolha    : stmt = parse_escolha(p);       break;
-        case TOK_enquanto   : stmt = parse_enquanto(p);      break;
-        case TOK_para       : stmt = parse_para(p);          break;
-        case TOK_open_curly : stmt = parse_block(p);         break;
-        case TOK_pare       : stmt = parse_pare(p);          break;
-        case TOK_continue   : stmt = parse_continue(p);      break;
+        case TOK_seja       : stmt = parse_seja(p, false); break;
+        case TOK_ident      : stmt = parse_atrib_func(p);  break;
+        case TOK_const      : stmt = parse_atrib_func(p);  break;
+        case TOK_se         : stmt = parse_se_senao(p);    break;
+        case TOK_escolha    : stmt = parse_escolha(p);     break;
+        case TOK_enquanto   : stmt = parse_enquanto(p);    break;
+        case TOK_para       : stmt = parse_para(p);        break;
+        case TOK_open_curly : stmt = parse_block(p);       break;
+        case TOK_pare       : stmt = parse_pare(p);        break;
+        case TOK_continue   : stmt = parse_continue(p);    break;
         case TOK_retorne:
             *retorne = true;
             stmt = parse_retorne(p);
             break;
         default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+            if(!p->panic) diag_unexpected_tok_msg(p->diags,
                     p->current_tok, "uma instrução qualquer");
             p->panic = true;
             return NULL;
@@ -67,7 +67,7 @@ Stmt *parse_block_noscope(ParseState *p) {
         open_curly = p->current_tok.loc;
         parse_advance_tok(p); // consome '{'
     } else {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
+        if(!p->panic) diag_unexpected_tok(p->diags, p->current_tok,
                 TOK_open_curly);
         p->panic = true;
     }
@@ -85,9 +85,9 @@ Stmt *parse_block_noscope(ParseState *p) {
     }
     if(p->current_tok.tipo != TOK_close_curly) {
         if(!p->panic) {
-            if(had_open_curly) diag_message(p->diagnostics, open_curly,
+            if(had_open_curly) diag_message(p->diags, open_curly,
                     SEV_error, "chave aberta não foi fechada");
-            else diag_unexpected_tok(p->diagnostics, p->current_tok,
+            else diag_unexpected_tok(p->diags, p->current_tok,
                     TOK_close_curly);
         }
         p->panic = true;

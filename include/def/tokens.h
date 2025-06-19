@@ -84,11 +84,14 @@ extern const char *token_text [NUM_TOKENS];
 typedef struct {
     TipoToken tipo;
     Loc loc;
-    union {
-        int32_t inteiro;
-        double real;
-        bool logico;
-        StringView texto;
-        ch32 carac;
-    } as;
 } Token;
+
+// Valor auxiliar associado a um token
+// Seu campo válido depende do tipo de token em questão
+typedef union {
+    int32_t inteiro;
+    double real;
+    bool logico;
+    StringView texto;
+    ch32 carac;
+} TokValue;

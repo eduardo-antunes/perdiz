@@ -15,18 +15,18 @@
 static Stmt *seja_decl(ParseState *p, bool global) {
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &is_const);
+    StringView name = parse_id(p, &is_const);
     if(name.text == NULL) return NULL;
 
     if(!is_const && global)
-        diag_message_s(p->diagnostics, p->current_tok.loc, SEV_warning,
+        diag_message_s(p->diags, p->current_tok.loc, SEV_warning,
                 "variáveis globais são uma péssima prática",
                 "Prefira declarar somente constantes globais");
     CategoriaSym cat = is_const ? SYM_const : SYM_var;
 
     Symbol sym = env_resolve_current(&p->env, name);
     if(sym != NO_SYMBOL)
-        diag_redeclaration(p->diagnostics, name_loc, name, cat);
+        diag_redeclaration(p->diags, name_loc, name, cat);
 
     TipoData tipo_dat;
     Tipo tipo = parse_tipo(p, &tipo_dat);
@@ -34,11 +34,11 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     // É possível omitir a expressão inicializadora, desde que se respeitem
     // certas condições
     if(!parse_advance_if(p, TOK_equal)) {
-        if(is_const) diag_message(p->diagnostics, name_loc, SEV_error,
+        if(is_const) diag_message(p->diags, name_loc, SEV_error,
                     "constantes devem ser inicializadas quando declaradas");
-        if(tipo_dat.anota != ANOTA_completa) {
+        if(tipo_dat.anota != ANOTA_ok) {
             // Informação de menos para a inferência do tipo
-            diag_unknown_type(p->diagnostics, name_loc, name, cat);
+            diag_unknown_type(p->diags, name_loc, name, cat);
             tipo = TIPO_INVAL; // não tem como saber mesmo
         }
         Symbol sym = env_push_var(&p->env, name, tipo);
@@ -48,22 +48,18 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     Expr *expr = parse_expr(p, &expr_dat);
     // Checamos se o tipo da expressão é compatível com o tipo anotado
     if(!tipo_contains(tipo, expr_dat.tipo)) {
-        diag_unexpected_type(p->diagnostics, expr_dat, tipo);
+        diag_unexpected_type(p->diags, expr_dat, tipo);
         expr_dat.tipo = TIPO_INVAL; // para indicar o erro
     }
     // Anotações parciais vetoriais devem ter seu tipo completado
-    else if(tipo_dat.anota == ANOTA_parcial) {
-        if(tipo_vetor(expr_dat.tipo))
-            tipo_vetor_cpy(&tipo, expr_dat.tipo);
-        else diag_unknown_type(p->diagnostics, name_loc, name, cat);
-    }
+    else if(tipo_vetor_dinamico(tipo))
+        tipo_vetor_cpy(&tipo, expr_dat.tipo);
 
     tipo = tipo_inval(tipo) ? expr_dat.tipo : tipo;
-
     Valor val = VALOR_NULO;
     if(is_const) {
         if(!expr_dat.is_const)
-            diag_message(p->diagnostics, expr_dat.loc, SEV_error,
+            diag_message(p->diags, expr_dat.loc, SEV_error,
                     "esperava uma expressão constante");
         else val = valor_from_expr(expr);
     }

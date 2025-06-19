@@ -19,7 +19,7 @@ static void print_indent(int n) {
     for(int i = 0; i < n; ++i) printf("%s", indent_str);
 }
 
-static void func_call_print(FunCall func_call, int n) {
+static void func_call_print(Call func_call, int n) {
     if(func_call.sym == NO_SYMBOL) {
         printf("chama-função $-1\n");
         return;

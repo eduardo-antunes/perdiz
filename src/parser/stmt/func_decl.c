@@ -12,8 +12,8 @@
 StringView get_param_name(ParseState *p) {
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &is_const);
-    if(is_const) diag_should_not_be_const(p->diagnostics, 
+    StringView name = parse_id(p, &is_const);
+    if(is_const) diag_should_not_be_const(p->diags, 
             name_loc, "parâmetro");
     return name;
 }
@@ -41,12 +41,12 @@ static void param_decl(ParseState *p, Params *params) {
     bool ref = parse_advance_if(p, TOK_ampersand);
 
     TipoData tipo_dat;
-    Tipo tipo = parse_tipo_nocolon(p, &tipo_dat);
+    Tipo tipo = parse_apenas_tipo(p, &tipo_dat);
     if(tipo_dat.anota == ANOTA_ausente)
-        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+        diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
     if(ref && tipo_vetor(tipo)) {
-        diag_message_s(p->diagnostics, amper_loc, SEV_hint,
+        diag_message_s(p->diags, amper_loc, SEV_hint,
                 "operador '&' redundante",
                 "Vetores são sempre passados por referência");
     }
@@ -79,7 +79,7 @@ static void parse_params(ParseState *p, Params *params) {
             && p->current_tok.tipo != TOK_end) {
         if(!first) {
             if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok(p->diagnostics,
+                if(!p->panic) diag_unexpected_tok(p->diags,
                         p->current_tok, TOK_comma);
                 p->panic = true;
                 return;
@@ -94,14 +94,14 @@ Stmt *parse_func_decl(ParseState *p) {
     parse_advance_tok(p); // consome 'função'
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &is_const);
+    StringView name = parse_id(p, &is_const);
     if(name.text == NULL) return NULL;
-    if(is_const) diag_should_not_be_const(p->diagnostics,
+    if(is_const) diag_should_not_be_const(p->diags,
             name_loc, "função");
 
     Symbol sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
-        diag_redeclaration(p->diagnostics, p->current_tok.loc,
+        diag_redeclaration(p->diags, p->current_tok.loc,
                 name, SYM_func);
         sym = NO_SYMBOL; // evita alterar a função que já existe
     } else sym = env_push_func(&p->env, name);
@@ -116,7 +116,7 @@ Stmt *parse_func_decl(ParseState *p) {
     env_enter_new_scope(&p->env);
     parse_params(p, params);
     if(!parse_advance_if(p, TOK_close_paren))
-        diag_message(p->diagnostics, open_paren, SEV_error,
+        diag_message(p->diags, open_paren, SEV_error,
                 "parêntese aberto não foi fechado");
 
     // Processamos o tipo de retorno aqui
@@ -165,7 +165,7 @@ Stmt *parse_retorne(ParseState *p) {
         // O tipo da expressão sendo retornada está correto?
         if(!tipo_contains(esperado, ret_dat.tipo)) {
             StringView name = env_get_name(&p->env, p->func);
-            diag_wrong_return(p->diagnostics, ret_dat.loc,
+            diag_wrong_return(p->diags, ret_dat.loc,
                     name, ret_dat.tipo, esperado);
         }
         return stmt_retorne_new(&p->ast, ret);
@@ -173,7 +173,7 @@ Stmt *parse_retorne(ParseState *p) {
     // Expressão foi omitida. A função tem retorno vazio?
     if(!tipo_contains_s(TIPO_vazio, esperado)) {
         StringView name = env_get_name(&p->env, p->func);
-        diag_wrong_return(p->diagnostics, ret_loc,
+        diag_wrong_return(p->diags, ret_loc,
                 name, tipo_simples_new(TIPO_vazio), esperado);
     }
 

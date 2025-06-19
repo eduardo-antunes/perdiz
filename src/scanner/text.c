@@ -36,7 +36,7 @@ static char interpret_escape(ScanState *s) {
     // Sequência de escape inválida :(
     ch32 esc = scan_peek32(s);
     Loc loc = { .line = s->line, .col = s->end_col - 1, .visual_length = 2 };
-    diag_invalid_escape(s->diagnostics, loc, esc);
+    diag_invalid_escape(s->diags, loc, esc);
     return 0;
 }
 
@@ -48,12 +48,11 @@ Token scan_char_literal(ScanState *s) {
     else scan_advance(s); // consome o caractere interno
 
     if(scan_peek(s) != '\'') {
-        diag_message(s->diagnostics, scan_loc(s), SEV_error,
+        diag_message(s->diags, scan_loc(s), SEV_error,
                 "aspa aberta não foi fechada (literal de caractere inválido)");
     } else scan_advance(s); // consome aspa simples fechada
-    Token tok = scan_mktok(s, TOK_carac);
-    tok.as.carac = c;
-    return tok;
+    s->val.carac = c;
+    return scan_mktok(s, TOK_carac);
 }
 
 // -----------------------------------------------------------------------------
@@ -83,7 +82,7 @@ static int text_lexeme(ScanState *s, String *str) {
         scan_advance(s);
     }
     if(ch != '"') {
-        diag_message(s->diagnostics, scan_loc(s), SEV_error,
+        diag_message(s->diags, scan_loc(s), SEV_error,
                 "aspa aberta não foi fechada (literal de texto inválido)");
         return 1;
     }
@@ -108,9 +107,8 @@ Token scan_text_literal(ScanState *s) {
             // Eu considero isso aceitável, pois a essa altura o programa já
             // não será compilado de forma alguma
             string_free(&str);
-            Token tok = scan_mktok(s, TOK_texto);
-            tok.as.texto = sv_init(NULL, 0);
-            return tok;
+            s->val.texto = sv_init(NULL, 0);
+            return scan_mktok(s, TOK_texto);
         }
 
         // Se o próximo lexema for um literal de texto, devemos continuar o
@@ -126,8 +124,7 @@ Token scan_text_literal(ScanState *s) {
         if(s->line > loc.line) first_line = false;
     }
     // A string resultante desse processo todo é internalizada
-    Token tok = { .tipo = TOK_texto, .loc = loc };
-    tok.as.texto = string_repo_get(s->strings, string_get(&str));
+    s->val.texto = string_repo_get(s->strings, string_get(&str));
     string_free(&str);
-    return tok;
+    return (Token){ .tipo = TOK_texto, .loc = loc };
 }

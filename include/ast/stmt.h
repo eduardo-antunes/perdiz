@@ -89,7 +89,7 @@ typedef struct stmt {
             struct stmt *body;
             Symbol sym;
         } func_decl;
-        FunCall func_call;
+        Call func_call;
 
         Symbol estrutura;
     } as;
@@ -138,6 +138,6 @@ Stmt *stmt_retorne_new(Ast *ast, Expr *expr_retorno);
 
 Stmt *stmt_func_decl_new(Ast *ast, Symbol sym, Stmt *body);
 
-Stmt *stmt_func_call_new(Ast *ast, FunCall funcall);
+Stmt *stmt_func_call_new(Ast *ast, Call funcall);
 
 Stmt *stmt_estrutura_new(Ast *ast, Symbol sym);

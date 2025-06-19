@@ -13,8 +13,8 @@
 StringView get_field_name(ParseState *p) {
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &is_const);
-    if(is_const) diag_should_not_be_const(p->diagnostics,
+    StringView name = parse_id(p, &is_const);
+    if(is_const) diag_should_not_be_const(p->diags,
             name_loc, "campo de estrutura");
     return name;
 }
@@ -39,8 +39,8 @@ void field_decl(ParseState *p, Fields *fs) {
 
     TipoData tipo_dat;
     Tipo tipo = parse_tipo(p, &tipo_dat);
-    if(tipo_dat.anota != ANOTA_completa)
-        diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+    if(tipo_dat.anota != ANOTA_ok || tipo_vetor_dinamico(tipo))
+        diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo completa");
     fields_push(fs, name, tipo);
     if(!many) return; // não há mais campos
@@ -60,18 +60,18 @@ void parse_fields(ParseState *p, Fields *fs) {
     }
 }
 
-Stmt *parse_estrutura(ParseState *p) {
+Stmt *parse_estrut_decl(ParseState *p) {
     parse_advance_tok(p); // consome 'estrutura'
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &is_const);
+    StringView name = parse_id(p, &is_const);
     if(name.text == NULL) return NULL;
-    if(is_const) diag_should_not_be_const(p->diagnostics,
+    if(is_const) diag_should_not_be_const(p->diags,
             name_loc, "estrutura");
 
     Tipo tipo = tipo_estrutura_new(&p->tipos, name);
     if(p->current_tok.tipo != TOK_open_curly) {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics,
+        if(!p->panic) diag_unexpected_tok(p->diags,
             p->current_tok, TOK_open_curly);
         p->panic = true;
         return NULL;
@@ -80,7 +80,7 @@ Stmt *parse_estrutura(ParseState *p) {
     parse_advance_tok(p); // consome '{'
     parse_fields(p, tipo_estrutura_fields(tipo));
     if(!p->panic && !parse_advance_if(p, TOK_close_curly)) {
-        diag_message(p->diagnostics, open_curly, SEV_error,
+        diag_message(p->diags, open_curly, SEV_error,
                 "chave aberta não foi fechada");
         p->panic = true;
     }

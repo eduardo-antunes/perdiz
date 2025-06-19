@@ -1,6 +1,5 @@
 #include "ast.h"
 #include "parser.h"
-#include "scanner.h"
 
 #include "sym/env.h"
 #include "def/tokens.h"
@@ -9,18 +8,17 @@
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja      : stmt = parse_seja(p, true); break;
-        case TOK_funcao    : stmt = parse_func_decl(p);  break;
-        case TOK_estrutura : stmt = parse_estrutura(p);  break;
+        case TOK_seja      : stmt = parse_seja(p, true);  break;
+        case TOK_funcao    : stmt = parse_func_decl(p);   break;
+        case TOK_estrutura : stmt = parse_estrut_decl(p); break;
         case TOK_open_curly:
-            // Um bloco solto no código é um erro, mas, em termos sintáticos,
-            // pode perfeitamente ser analisado
-            diag_unexpected_tok_msg(p->diagnostics, p->current_tok,
+            // Um bloco solto no código é um erro, mas pode ser analisado
+            diag_unexpected_tok_msg(p->diags, p->current_tok,
                     "uma declaração qualquer");
             stmt = parse_block(p);
             break;
         default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diagnostics,
+            if(!p->panic) diag_unexpected_tok_msg(p->diags,
                     p->current_tok, "uma declaração qualquer");
             p->panic = true;
             return NULL;
@@ -45,8 +43,7 @@ static void global_sync(ParseState *p) {
 }
 
 ProgramDesc parse_prog(ParseState *p) {
-    parse_advance_tok(p); // inicializa cache de token next
-    parse_advance_tok(p); // inicializa cache de token current
+    parse_advance_tok(p); // inicializa cache de token atual
     PtrVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_end) {
         Stmt *s = global_stmt(p);

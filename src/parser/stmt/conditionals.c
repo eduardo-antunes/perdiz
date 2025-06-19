@@ -15,7 +15,7 @@ Stmt *parse_se_senao(ParseState *p) {
     Expr *cond = parse_expr(p, &cond_data);
     if(!tipo_contains_s(TIPO_logico, cond_data.tipo))
         // Espera-se que a condição seja do tipo lógico
-        diag_unexpected_type_sim(p->diagnostics, cond_data, TIPO_logico);
+        diag_unexpected_type_sim(p->diags, cond_data, TIPO_logico);
 
     Stmt *then_do = parse_block(p), *else_do = NULL;
     if(parse_advance_if(p, TOK_senao)) {
@@ -61,11 +61,11 @@ static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
             // práticos, ela nada agrega ao significado do código. No entanto,
             // isso não me parece uma boa idea
             padrao_loc = p->current_tok.loc;
-            diag_message(p->diagnostics, padrao_loc, SEV_warning,
+            diag_message(p->diags, padrao_loc, SEV_warning,
                     "a palavra-chave 'padrão' foi omitida nessa posição");
             break;
         default:
-            if(!p->panic) diag_unexpected_tok_var(p->diagnostics,
+            if(!p->panic) diag_unexpected_tok_var(p->diags,
                     p->current_tok, kw, 3);
             p->panic = true;
             return NULL;
@@ -76,15 +76,15 @@ static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
         cond = parse_expr(p, &cond_dat);
         if(cond == NULL) escolha_sync(p); // recuperação
         else if(!tipo_contains(controle, cond_dat.tipo))
-            diag_unexpected_type(p->diagnostics, cond_dat, controle);
+            diag_unexpected_type(p->diags, cond_dat, controle);
         else if(!cond_dat.is_const)
-            diag_message(p->diagnostics, cond_dat.loc, SEV_error,
+            diag_message(p->diags, cond_dat.loc, SEV_error,
                     "esperava uma expressão constante");
     } else {
         if(*prev_padrao)
             // Quando há mais de um caso padrão, apenas o primeiro é
             // considerado. Isso provavelmente não é o que o usuário quer
-            diag_message_s(p->diagnostics, padrao_loc, SEV_warning,
+            diag_message_s(p->diags, padrao_loc, SEV_warning,
                     "já havia um caso padrão nesse escolha antes dessa posição",
                     "Apenas o primeiro caso padrão será considerado");
         *prev_padrao = true;
@@ -103,7 +103,7 @@ static PtrVec *escolha_block(ParseState *p, Tipo controle) {
         open_curly = p->current_tok.loc;
         parse_advance_tok(p); // consome '{'
     } else {
-        if(!p->panic) diag_unexpected_tok(p->diagnostics, p->current_tok,
+        if(!p->panic) diag_unexpected_tok(p->diags, p->current_tok,
                 TOK_open_curly);
         p->panic = true;
     }
@@ -122,9 +122,9 @@ static PtrVec *escolha_block(ParseState *p, Tipo controle) {
     }
     if(p->current_tok.tipo != TOK_close_curly) {
         if(!p->panic) {
-            if(had_open_curly) diag_message(p->diagnostics, open_curly,
+            if(had_open_curly) diag_message(p->diags, open_curly,
                     SEV_error, "chave aberta não foi fechada");
-            else diag_unexpected_tok(p->diagnostics, p->current_tok,
+            else diag_unexpected_tok(p->diags, p->current_tok,
                     TOK_close_curly);
         }
         p->panic = true;

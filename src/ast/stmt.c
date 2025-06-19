@@ -126,7 +126,7 @@ Stmt *stmt_func_decl_new(Ast *ast, Symbol sym, Stmt *body) {
     return s;
 }
 
-Stmt *stmt_func_call_new(Ast *ast, FunCall funcall) {
+Stmt *stmt_func_call_new(Ast *ast, Call funcall) {
     Stmt *s = stmt_new(ast, STMT_func_call);
     s->as.func_call = funcall;
     return s;

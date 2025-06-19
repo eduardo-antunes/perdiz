@@ -1,3 +1,4 @@
+/*
 #include <stddef.h>
 
 #include "ast.h"
@@ -32,7 +33,7 @@ static Loc positional_arg(ParseState *p, StringView name,
         Lval *arg = parse_lval(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
-        if(ok && !ref) diag_message(p->diagnostics, arg_loc, SEV_error,
+        if(ok && !ref) diag_message(p->diags, arg_loc, SEV_error,
                 "não esperava uma referência aqui");
         if(ok && args != NULL && n >= 0)
             args_set_ref(args, n, arg);
@@ -41,26 +42,26 @@ static Loc positional_arg(ParseState *p, StringView name,
         Expr *arg = parse_expr(p, &arg_dat);
         if(arg == NULL) return arg_loc; // erro
         loc_extend(&arg_loc, arg_dat.loc);
-        if(ok && ref) diag_message_s(p->diagnostics, arg_loc, SEV_error,
+        if(ok && ref) diag_message_s(p->diags, arg_loc, SEV_error,
                 "esperava uma referência aqui",
                 "Utilize o operador '&' antes do argumento");
         if(ok && args != NULL && n >= 0)
             args_set_val(args, n, arg);
     }
     if(ok && !tipo_contains(esperado, arg_dat.tipo))
-        diag_unexpected_type(p->diagnostics, arg_dat, esperado);
+        diag_unexpected_type(p->diags, arg_dat, esperado);
     return arg_loc;
 }
 
 static Loc named_arg(ParseState *p, StringView name,
         const Params *params, Args *args, bool ok) {
     Loc loc = p->current_tok.loc;
-    StringView param_name = p->current_tok.as.texto;
+    StringView param_name = p->scan.val.texto;
 
     int pos = -1;
     if(params != NULL) {
         pos = params_get_pos(params, param_name);
-        if(pos < 0) diag_no_such_arg(p->diagnostics, p->current_tok.loc,
+        if(pos < 0) diag_no_such_arg(p->diags, p->current_tok.loc,
                 name, param_name);
     }
     parse_advance_tok(p); // consome identificador
@@ -90,10 +91,15 @@ static Loc parse_args(ParseState *p, StringView name,
                 || p->current_tok.tipo == TOK_end)
             break;
 
+        if(p->current_tok.tipo == TOK_ident
+                || p->current_tok.tipo == TOK_const) {
+            StringView name = parse_id(p, NULL);
+        }
+
         if(p->next_tok.tipo != TOK_colon) {
             Loc arg_loc = positional_arg(p, name, params,
                     args, num_args, !named);
-            if(named) diag_message_s(p->diagnostics, arg_loc, SEV_error,
+            if(named) diag_message_s(p->diags, arg_loc, SEV_error,
                     "argumento posicional após um argumento nomeado",
                     "Não há como saber a posição certa para ele");
             loc_extend(&loc, arg_loc);
@@ -105,30 +111,30 @@ static Loc parse_args(ParseState *p, StringView name,
         num_args += 1;
     }
     if(p->current_tok.tipo != TOK_close_paren) {
-        diag_message(p->diagnostics, open_paren, SEV_error,
+        diag_message(p->diags, open_paren, SEV_error,
                 "parêntese aberto não foi fechado");
     } else {
         loc_extend(&loc, p->current_tok.loc);
         parse_advance_tok(p); // consome ')'
     }
     if(params != NULL && num_args != params->count)
-        diag_wrong_arg_count(p->diagnostics, loc, name,
+        diag_wrong_arg_count(p->diags, loc, name,
                 num_args, params->count);
     return loc;
 }
 
-FunCall parse_call(ParseState *p, ExprData *data) {
+Call parse_func(ParseState *p, ExprData *data) {
     Loc loc = p->current_tok.loc;
     const Params *params = NULL;
-    FunCall call = { .sym = NO_SYMBOL, .args = ast_args_new(&p->ast) };
+    Call call = { .sym = NO_SYMBOL, .args = ast_args_new(&p->ast) };
 
     CategoriaSym cat;
     StringView name = p->current_tok.as.texto;
     Symbol sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
-        diag_undefined_ref(p->diagnostics, loc, name, SYM_func);
+        diag_undefined_ref(p->diags, loc, name, SYM_func);
     } else if((cat = env_get_categoria(&p->env, sym)) != SYM_func) {
-        diag_not_func(p->diagnostics, loc, name, cat);
+        diag_not_func(p->diags, loc, name, cat);
     } else {
         call.sym = sym;
         params = env_get_func_params(&p->env, call.sym);
@@ -147,3 +153,4 @@ FunCall parse_call(ParseState *p, ExprData *data) {
     }
     return call;
 }
+*/

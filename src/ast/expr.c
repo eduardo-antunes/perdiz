@@ -63,7 +63,7 @@ Expr *expr_ref_new(Ast *ast, Lval *ref) {
     return e;
 }
 
-Expr *expr_call_new(Ast *ast, FunCall call) {
+Expr *expr_call_new(Ast *ast, Call call) {
     Expr *e = expr_new(ast, EXPR_call);
     e->as.call = call;
     return e;

@@ -51,7 +51,7 @@ typedef struct {
 typedef struct {
     Symbol sym;
     Args *args;
-} FunCall;
+} Call;
 
 typedef struct {
     struct expr *expr;
@@ -67,7 +67,7 @@ typedef struct expr {
         StringView texto; // string internalizada
         struct lval *ref; // referência a um espaço de memória
 
-        FunCall call;
+        Call call;
         PtrVec *vetor;  // ponteiros para expressões
         PtrVec *estrut; // ponteiros para expressões
         ExprUnaria unaria;
@@ -99,7 +99,7 @@ Expr *expr_texto_new(Ast *ast, StringView text);
 
 Expr *expr_ref_new(Ast *ast, Lval *ref);
 
-Expr *expr_call_new(Ast *ast, FunCall call);
+Expr *expr_call_new(Ast *ast, Call call);
 
 Expr *expr_vetor_new(Ast *ast, PtrVec *elems);
 

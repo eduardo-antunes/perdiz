@@ -1,13 +1,12 @@
 sources_parser = files(
   'core.c'  ,
   'tipos.c' ,
-  'lval.c'  ,
-
-  'blocks/global.c' ,
-  'blocks/local.c'  ,
+  'prog.c'  ,
+  'local.c' ,
 
   'expr/core.c'    ,
   'expr/call.c'    ,
+  'expr/lval.c'    ,
   'expr/estrut.c'  ,
   'expr/primary.c' ,
 

@@ -20,13 +20,13 @@
 // constante ou variável
 static Lval *sym_ref(ParseState *p, ExprData *data) {
     data->loc = p->current_tok.loc;
-    StringView name = parse_ident(p, &data->is_const);
+    StringView name = parse_id(p, &data->is_const);
     if(name.text == NULL) return NULL;
 
     Symbol sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
-        diag_undefined_ref(p->diagnostics, data->loc,
+        diag_undefined_ref(p->diags, data->loc,
                 name, data->is_const ? SYM_const : SYM_var);
         data->tipo = TIPO_INVAL;
 
@@ -50,25 +50,25 @@ static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
     // indexada deve ser de um tipo vetorial e o índice deve ser uma
     // expressão do tipo inteiro
     if(!tipo_vetor(data->tipo))
-        diag_unexpected_type_msg(p->diagnostics, *data,
+        diag_unexpected_type_msg(p->diags, *data,
                 "um vetor qualquer");
 
     else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
-        diag_unexpected_type_sim(p->diagnostics, index_dat, TIPO_inteiro);
+        diag_unexpected_type_sim(p->diags, index_dat, TIPO_inteiro);
     // Se a expressão é constante, é possível checar se o índice está dentro
     // do permitido
 
     else if(index_dat.is_const) {
         int tam = tipo_vetor_tam(data->tipo);
         if(index->as.inteiro < 0 || (tam >= 0 && index->as.inteiro >= tam))
-            diag_out_of_bounds(p->diagnostics, index_dat.loc, tam);
+            diag_out_of_bounds(p->diags, index_dat.loc, tam);
     }
 
     // Calculando a localização a partir dos componentes
     loc_extend(&data->loc, open_square);
     loc_extend(&data->loc, index_dat.loc);
     if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diagnostics, open_square, SEV_error,
+        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
                 "colchete aberto não foi fechado");
         p->panic = true;
         return NULL;
@@ -88,12 +88,12 @@ static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
 static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
     parse_advance_tok(p); // consome '.'
     Loc field_loc = p->current_tok.loc;
-    StringView field_name = parse_ident(p, NULL);
+    StringView field_name = parse_id(p, NULL);
     if(field_name.text == NULL) return NULL;
 
     Tipo estrutura = data->tipo;
     if(!tipo_estrut(estrutura))
-        diag_unexpected_type_msg(p->diagnostics, *data,
+        diag_unexpected_type_msg(p->diags, *data,
                 "uma estrutura qualquer");
 
     Field campo = NO_FIELD;
@@ -101,7 +101,7 @@ static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
     if(fs != NULL) {
         campo = fields_resolve(fs, field_name);
         if(campo == NO_FIELD) {
-            diag_no_such_field(p->diagnostics, field_loc,
+            diag_no_such_field(p->diags, field_loc,
                     tipo_estrutura_name(estrutura), field_name);
             data->tipo = TIPO_INVAL;
         } else data->tipo = fields_get_tipo(fs, campo);
