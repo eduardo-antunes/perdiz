@@ -35,7 +35,7 @@ static Lval *sym_ref(ParseState *p, ExprData *data) {
         env_push_var(&p->env, name, TIPO_INVAL);
     } else data->tipo = env_get_tipo(&p->env, sym);
 
-    return lval_symbol_new(&p->ast, sym);
+    return lval_sym_new(&p->ast, sym);
 }
 
 // Processa um acesso a vetor
@@ -81,7 +81,7 @@ static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
     // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
     data->is_const = false;
     data->tipo = tipo_interno(data->tipo);
-    return lval_arr_position_new(&p->ast, base, index);
+    return lval_arr_new(&p->ast, base, index);
 }
 
 // Processa um acesso a um campo de estrutura
@@ -109,7 +109,7 @@ static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
 
     loc_extend(&data->loc, field_loc);
     loc_extend(&data->loc, field_loc);
-    return lval_field_access_new(&p->ast, base, campo);
+    return lval_estrut_new(&p->ast, base, campo);
 }
 
 Lval *parse_lval(ParseState *p, ExprData *data) {

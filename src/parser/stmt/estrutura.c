@@ -86,5 +86,5 @@ Stmt *parse_estrut_decl(ParseState *p) {
     }
 
     Symbol sym = env_push_tipo(&p->env, name, tipo);
-    return stmt_estrutura_new(&p->ast, sym);
+    return stmt_estrut_new(&p->ast, sym);
 }

@@ -119,7 +119,7 @@ static Expr *ref_expr(ParseState *p, ExprData *data) {
     }
     Lval *ref = parse_lval(p, data);
     if(ref == NULL) return NULL;
-    return expr_ref_new(&p->ast, ref);
+    return expr_lval_new(&p->ast, ref);
 }
 
 // Processa uma expressão entre parênteses

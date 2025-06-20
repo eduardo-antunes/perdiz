@@ -22,7 +22,7 @@ Stmt *parse_se_senao(ParseState *p) {
         else_do = (p->current_tok.tipo == TOK_se) ?
             parse_se_senao(p) : parse_block(p);
     }
-    return stmt_se_new(&p->ast, cond, then_do, else_do);
+    return stmt_se_senao_new(&p->ast, cond, then_do, else_do);
 }
 
 // -----------------------------------------------------------------------------
@@ -137,5 +137,5 @@ Stmt *parse_escolha(ParseState *p) {
     ExprData controle_dat;
     Lval *controle = parse_lval(p, &controle_dat);
     PtrVec *casos = escolha_block(p, controle_dat.tipo);
-    return stmt_escolha_new(&p->ast, controle, casos);
+    return stmt_escolha_new(&p->ast, controle, casos, NULL /* temp */);
 }

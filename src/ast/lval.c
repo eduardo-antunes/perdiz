@@ -19,22 +19,22 @@ Lval *lval_new(Ast *ast, TipoLval tipo) {
 
 // -----------------------------------------------------------------------------
 
-Lval *lval_symbol_new(Ast *ast, Symbol sym) {
-    Lval *val = lval_new(ast, LVAL_symbol);
+Lval *lval_sym_new(Ast *ast, Symbol sym) {
+    Lval *val = lval_new(ast, LVAL_sym);
     val->as.sym = sym;
     return val;
 }
 
-Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index) {
-    Lval *val = lval_new(ast, LVAL_arr_position);
-    val->as.arr_position.arr = arr;
-    val->as.arr_position.index = index;
+Lval *lval_arr_new(Ast *ast, Lval *arr, Expr *index) {
+    Lval *val = lval_new(ast, LVAL_arr);
+    val->as.arr.base = arr;
+    val->as.arr.index = index;
     return val;
 }
 
-Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Field f) {
-    Lval *val = lval_new(ast, LVAL_field_access);
-    val->as.field_access.estrutura = estrutura;
-    val->as.field_access.field = f;
+Lval *lval_estrut_new(Ast *ast, Lval *estrutura, Field f) {
+    Lval *val = lval_new(ast, LVAL_estrut);
+    val->as.estrut.base = estrutura;
+    val->as.estrut.field = f;
     return val;
 }

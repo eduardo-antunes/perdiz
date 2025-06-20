@@ -48,35 +48,8 @@ static void code_expr_texto(CodeContext *ctx, Expr *expr) {
     code_emit(ctx, "\"%s\"", SV_fmt(expr->as.texto));
 }
 
-static void code_expr_ref(CodeContext *ctx, Expr *expr) {
-    code_lval(ctx, expr->as.ref);
-}
-
-static void code_expr_call(CodeContext *ctx, Expr *expr) {
-    code_call(ctx, expr->as.call);
-}
-
-static void code_expr_vetor(CodeContext *ctx, Expr *expr) {
-    bool first = true;
-    code_emit(ctx, "{");
-    for(int i = 0; i < expr->as.vetor->count; ++i) {
-        if(!first) code_emit(ctx, ", ");
-        else first = false;
-        code_expr(ctx, expr->as.vetor->contents[i]);
-    }
-    code_emit(ctx, "}");
-}
-
-static void code_expr_estrutura(CodeContext *ctx, Expr *expr) {
-    bool first = true;
-    code_emit(ctx, "{");
-    for(int i = 0; i < expr->as.estrut->count; ++i) {
-        if(!first) code_emit(ctx, ", ");
-        else first = false;
-        // Os campos já estão devidamente ordenados
-        code_expr(ctx, expr->as.estrut->contents[i]);
-    }
-    code_emit(ctx, "}");
+static void code_expr_lval(CodeContext *ctx, Expr *expr) {
+    code_lval(ctx, expr->as.lval);
 }
 
 static void code_expr_unaria(CodeContext *ctx, Expr *expr) {
@@ -107,9 +80,35 @@ static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
 static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {
     Tipo tipo = expr->as.tipo_conv.tipo;
     code_emit(ctx, "("); code_tipo_s(ctx, tipo); code_emit(ctx, ")");
-    code_expr(ctx, expr->as.tipo_conv.expr);
+    code_expr(ctx, expr->as.tipo_conv.lhs);
 }
 
+static void code_expr_func(CodeContext *ctx, Expr *expr) {
+    code_call(ctx, expr->as.func);
+}
+
+static void code_expr_vetor(CodeContext *ctx, Expr *expr) {
+    bool first = true;
+    code_emit(ctx, "{");
+    for(int i = 0; i < expr->as.vetor->count; ++i) {
+        if(!first) code_emit(ctx, ", ");
+        else first = false;
+        code_expr(ctx, expr->as.vetor->contents[i]);
+    }
+    code_emit(ctx, "}");
+}
+
+static void code_expr_estrut(CodeContext *ctx, Expr *expr) {
+    bool first = true;
+    code_emit(ctx, "{");
+    for(int i = 0; i < expr->as.estrut->count; ++i) {
+        if(!first) code_emit(ctx, ", ");
+        else first = false;
+        // Os campos já estão devidamente ordenados
+        code_expr(ctx, expr->as.estrut->contents[i]);
+    }
+    code_emit(ctx, "}");
+}
 
 // -----------------------------------------------------------------------------
 
@@ -126,7 +125,7 @@ void code_expr(CodeContext *ctx, Expr *expr) {
     if(expr == NULL) return; // não deveria acontecer
     // Parênteses ao redor de toda expressão só não podem ser inseridos
     // no caso de literais com {}. O C não aceita isso sabe-se lá porque
-    bool parens = (expr->tipo != EXPR_vetor && expr->tipo != EXPR_estrutura);
+    bool parens = (expr->tipo != EXPR_vetor && expr->tipo != EXPR_estrut);
 
     if(parens) code_emit(ctx, "(");
     code_expr_tipo[expr->tipo](ctx, expr);

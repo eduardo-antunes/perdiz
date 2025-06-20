@@ -1,6 +1,6 @@
 sources_ast = files(
   'core.c' ,
-  'args.c' ,
+  'call.c' ,
   'expr.c' ,
   'lval.c' ,
   'stmt.c' ,

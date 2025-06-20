@@ -30,10 +30,10 @@ Stmt *stmt_block_noscope_new(Ast *ast, PtrVec *statements) {
     return s;
 }
 
-Stmt *stmt_seja_new(Ast *ast, Symbol sym, Expr *init_expr) {
+Stmt *stmt_seja_new(Ast *ast, Symbol sym, Expr *expr) {
     Stmt *s = stmt_new(ast, STMT_seja);
     s->as.seja.sym = sym;
-    s->as.seja.expr = init_expr;
+    s->as.seja.expr = expr;
     return s;
 }
 
@@ -44,51 +44,51 @@ Stmt *stmt_atrib_new(Ast *ast, Lval *lval, Expr *expr) {
     return s;
 }
 
-Stmt *stmt_se_new(Ast *ast, Expr *condition, Stmt *then_do,
-    Stmt *else_do) {
-    Stmt *s = stmt_new(ast, STMT_se);
-    s->as.se.condition = condition;
-    s->as.se.then_do = then_do;
-    s->as.se.else_do = else_do;
+Stmt *stmt_se_senao_new(Ast *ast, Expr *cond, Stmt *se, Stmt *senao) {
+    Stmt *s = stmt_new(ast, STMT_se_senao);
+    s->as.se_senao.cond = cond;
+    s->as.se_senao.se = se;
+    s->as.se_senao.senao = senao;
     return s;
 }
 
-Stmt *stmt_caso_new(Ast *ast, Expr *condition, Stmt *then_do) {
+Stmt *stmt_caso_new(Ast *ast, Expr *cond, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_caso);
-    s->as.caso.condition = condition;
-    s->as.caso.then_do = then_do;
+    s->as.caso.cond = cond;
+    s->as.caso.body = body;
     return s;
 }
 
-Stmt *stmt_escolha_new(Ast *ast, Lval *controle, PtrVec *casos) {
+Stmt *stmt_escolha_new(Ast *ast, Lval *lval, PtrVec *casos, Stmt *padrao) {
     Stmt *s = stmt_new(ast, STMT_escolha);
-    s->as.escolha.controle = controle;
+    s->as.escolha.lval = lval;
     s->as.escolha.casos = casos;
+    s->as.escolha.padrao = padrao;
     return s;
 }
 
-Stmt *stmt_enquanto_new(Ast *ast, Expr *condition, Stmt *body) {
+Stmt *stmt_enquanto_new(Ast *ast, Expr *cond, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_enquanto);
-    s->as.enquanto.condition = condition;
+    s->as.enquanto.cond = cond;
     s->as.enquanto.body = body;
     return s;
 }
 
-Stmt *stmt_para_new(Ast *ast, Symbol controle, Expr *init,
-        Expr *condition, Stmt *post, Stmt *body) {
+Stmt *stmt_para_new(Ast *ast, Symbol i, Expr *init,
+        Expr *cond, Stmt *post, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_para);
-    s->as.para.controle = controle;
+    s->as.para.i = i;
     s->as.para.init = init;
-    s->as.para.condition = condition;
+    s->as.para.cond = cond;
     s->as.para.post = post;
     s->as.para.body = body;
     return s;
 }
 
-Stmt *stmt_para_pascal_new(Ast *ast, Symbol controle, Expr *start,
+Stmt *stmt_para_pascal_new(Ast *ast, Symbol i, Expr *start,
         Expr *end, Expr *passo, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_para_pascal);
-    s->as.para_pascal.controle = controle;
+    s->as.para_pascal.i = i;
     s->as.para_pascal.start = start;
     s->as.para_pascal.end = end;
     s->as.para_pascal.passo = passo;
@@ -96,11 +96,10 @@ Stmt *stmt_para_pascal_new(Ast *ast, Symbol controle, Expr *start,
     return s;
 }
 
-Stmt *stmt_para_cada_new(Ast *ast, Symbol iter_sym, Lval *collection,
-        Stmt *body) {
+Stmt *stmt_para_cada_new(Ast *ast, Symbol i, Lval *lval, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_para_cada);
-    s->as.para_cada.iter_sym = iter_sym;
-    s->as.para_cada.collection = collection;
+    s->as.para_cada.i = i;
+    s->as.para_cada.lval = lval;
     s->as.para_cada.body = body;
     return s;
 }
@@ -126,14 +125,14 @@ Stmt *stmt_func_decl_new(Ast *ast, Symbol sym, Stmt *body) {
     return s;
 }
 
-Stmt *stmt_func_call_new(Ast *ast, Call funcall) {
-    Stmt *s = stmt_new(ast, STMT_func_call);
-    s->as.func_call = funcall;
+Stmt *stmt_func_new(Ast *ast, Call call) {
+    Stmt *s = stmt_new(ast, STMT_func);
+    s->as.func = call;
     return s;
 }
 
-Stmt *stmt_estrutura_new(Ast *ast, Symbol sym) {
-    Stmt *s = stmt_new(ast, STMT_estrutura);
-    s->as.estrutura = sym;
+Stmt *stmt_estrut_new(Ast *ast, Symbol sym) {
+    Stmt *s = stmt_new(ast, STMT_estrut);
+    s->as.estrut = sym;
     return s;
 }

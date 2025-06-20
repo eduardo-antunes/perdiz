@@ -5,6 +5,7 @@
 #include "def/tokens.h"
 #include "def/prog_desc.h"
 
+// Processa uma instrução do bloco global
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
     switch(p->current_tok.tipo) {
@@ -27,6 +28,7 @@ static Stmt *global_stmt(ParseState *p) {
     return stmt;
 }
 
+// Sincronização no bloco global
 static void global_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {

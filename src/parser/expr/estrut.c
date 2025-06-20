@@ -75,5 +75,5 @@ Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym) {
 
     data->tipo = tipo;
     data->is_const = false; // jamais é considerado constante
-    return expr_estrutura_new(&p->ast, campos);
+    return expr_estrut_new(&p->ast, campos);
 }

@@ -57,15 +57,15 @@ Expr *expr_texto_new(Ast *ast, StringView texto) {
     return e;
 }
 
-Expr *expr_ref_new(Ast *ast, Lval *ref) {
-    Expr *e = expr_new(ast, EXPR_ref);
-    e->as.ref = ref;
+Expr *expr_lval_new(Ast *ast, Lval *ref) {
+    Expr *e = expr_new(ast, EXPR_lval);
+    e->as.lval = ref;
     return e;
 }
 
-Expr *expr_call_new(Ast *ast, Call call) {
-    Expr *e = expr_new(ast, EXPR_call);
-    e->as.call = call;
+Expr *expr_func_new(Ast *ast, Call call) {
+    Expr *e = expr_new(ast, EXPR_func);
+    e->as.func = call;
     return e;
 }
 
@@ -75,8 +75,8 @@ Expr *expr_vetor_new(Ast *ast, PtrVec *elems) {
     return e;
 }
 
-Expr *expr_estrutura_new(Ast *ast, PtrVec *field_exprs) {
-    Expr *e = expr_new(ast, EXPR_estrutura);
+Expr *expr_estrut_new(Ast *ast, PtrVec *field_exprs) {
+    Expr *e = expr_new(ast, EXPR_estrut);
     e->as.estrut = field_exprs;
     return e;
 }
@@ -107,7 +107,7 @@ Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo) {
     if(e != NULL) return e;
 
     e = expr_new(ast, EXPR_tipo_conv);
-    e->as.tipo_conv.expr = expr;
+    e->as.tipo_conv.lhs = expr;
     e->as.tipo_conv.tipo = tipo;
     return e;
 }

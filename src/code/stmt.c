@@ -3,7 +3,6 @@
 #include "tipos.h"
 
 #include "ast/stmt.h"
-#include "ast/lval.h"
 #include "sym/params.h"
 
 #include "string/view.h"
@@ -28,8 +27,8 @@ static void code_stmt_seja(CodeContext *ctx, Stmt *stmt) {
     }
 }
 
-static void code_stmt_estrutura(CodeContext *ctx, Stmt *stmt) {
-    Tipo t = st_get_tipo(&ctx->prog.syms, stmt->as.estrutura);
+static void code_stmt_estrut(CodeContext *ctx, Stmt *stmt) {
+    Tipo t = st_get_tipo(&ctx->prog.syms, stmt->as.estrut);
     Fields *fs = &t.as.estrut->fields;
     StringView name = t.as.estrut->name;
 
@@ -87,34 +86,33 @@ static void code_stmt_func_decl(CodeContext *ctx, Stmt *stmt) {
 
 // Estruturas condicionais -----------------------------------------------------
 
-static void code_stmt_se(CodeContext *ctx, Stmt *stmt) {
+static void code_stmt_se_senao(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "if");
-    code_expr(ctx, stmt->as.se.condition); // já inclui os parênteses
-    code_stmt(ctx, stmt->as.se.then_do);
-    if(stmt->as.se.else_do == NULL) return;
+    code_expr(ctx, stmt->as.se_senao.cond); // já inclui os parênteses
+    code_stmt(ctx, stmt->as.se_senao.se);
+    if(stmt->as.se_senao.senao == NULL) return;
     code_emit(ctx, " else ");
-    code_stmt(ctx, stmt->as.se.else_do);
+    code_stmt(ctx, stmt->as.se_senao.senao);
 }
 
 static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "switch(");
-    code_lval(ctx, stmt->as.escolha.controle);
+    code_lval(ctx, stmt->as.escolha.lval);
     code_emit(ctx, "){\n");
 
     PtrVec *casos = stmt->as.escolha.casos;
     for(int i = 0; i < casos->count; ++i)
         code_stmt(ctx, casos->contents[i]);
+    code_emit(ctx, "default:\n");
+    code_stmt(ctx, stmt->as.escolha.padrao);
     code_emit(ctx, "}");
 }
 
 static void code_stmt_caso(CodeContext *ctx, Stmt *stmt) {
-    Expr *cond = stmt->as.caso.condition;
-    if(cond != NULL) {
-        code_emit(ctx, "case ");
-        code_expr(ctx, cond);
-        code_emit(ctx, ": ");
-    } else code_emit(ctx, "default: ");
-    code_stmt(ctx, stmt->as.caso.then_do);
+    code_emit(ctx, "case ");
+    code_expr(ctx, stmt->as.caso.cond);
+    code_emit(ctx, ": ");
+    code_stmt(ctx, stmt->as.caso.body);
     code_emit(ctx, "break");
 }
 
@@ -123,20 +121,20 @@ static void code_stmt_caso(CodeContext *ctx, Stmt *stmt) {
 static void code_stmt_enquanto(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
     code_emit(ctx, "while");
-    code_expr(ctx, stmt->as.enquanto.condition); // já inclui os parênteses
+    code_expr(ctx, stmt->as.enquanto.cond); // já inclui os parênteses
     code_stmt(ctx, stmt->as.enquanto.body);
     ctx->loop_depth -= 1;
 }
 
 static void code_stmt_para(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
-    Symbol controle = stmt->as.para.controle;
+    Symbol controle = stmt->as.para.i;
     StringView name = st_get_name(&ctx->prog.syms, controle);
     code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para.init);
     code_emit(ctx, ";");
 
-    code_expr(ctx, stmt->as.para.condition);
+    code_expr(ctx, stmt->as.para.cond);
     code_emit(ctx, ";");
     code_stmt(ctx, stmt->as.para.post);
     code_emit(ctx, ")");
@@ -149,7 +147,7 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
     // A semântica do para estilo Pascal pode ser resumida por:
     // 'para i de a até b passo b' = 'para i = a; i < b; i = i + p'
 
-    Symbol controle = stmt->as.para_pascal.controle;
+    Symbol controle = stmt->as.para_pascal.i;
     StringView name = st_get_name(&ctx->prog.syms, controle);
     code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.start);
@@ -176,14 +174,14 @@ static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
             CODE_prefix "i%d < ", ctx->loop_depth, ctx->loop_depth);
     code_emit(ctx, "; ++" CODE_prefix "i%d) {\n", ctx->loop_depth);
 
-    Symbol sym = stmt->as.para_cada.iter_sym;
+    Symbol sym = stmt->as.para_cada.i;
     Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
     code_tipo_aux(ctx, iter_t, name);
     code_emit(ctx, " = (");
     code_tipo_s(ctx, iter_t);
     code_emit(ctx, ")");
-    code_lval(ctx, stmt->as.para_cada.collection);
+    code_lval(ctx, stmt->as.para_cada.lval);
     code_emit(ctx, "[" CODE_prefix "i%d]", ctx->loop_depth);
     code_emit(ctx, ";\n"); // para finalizar as declarações
 
@@ -216,8 +214,8 @@ static void code_stmt_retorne(CodeContext *ctx, Stmt *stmt) {
     code_expr(ctx, stmt->as.retorne);
 }
 
-static void code_stmt_func_call(CodeContext *ctx, Stmt *stmt) {
-    code_call(ctx, stmt->as.func_call);
+static void code_stmt_func(CodeContext *ctx, Stmt *stmt) {
+    code_call(ctx, stmt->as.func);
 }
 
 // -----------------------------------------------------------------------------
@@ -242,7 +240,7 @@ void code_stmt(CodeContext *ctx, Stmt *stmt) {
         case STMT_block:
         case STMT_func_decl:
         case STMT_enquanto:
-        case STMT_se:
+        case STMT_se_senao:
         case STMT_escolha:
         case STMT_para:
         case STMT_para_pascal:

@@ -5,7 +5,7 @@
 #include "ast/lval.h"
 #include "def/prog_desc.h"
 
-static void code_lval_symbol(CodeContext *ctx, Lval *lval) {
+static void code_lval_sym(CodeContext *ctx, Lval *lval) {
     Symbol sym = lval->as.sym;
     Tipo t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
@@ -22,16 +22,16 @@ static void code_lval_symbol(CodeContext *ctx, Lval *lval) {
     }
 }
 
-static void code_lval_arr_position(CodeContext *ctx, Lval *lval) {
-    code_lval(ctx, lval->as.arr_position.arr);
+static void code_lval_arr(CodeContext *ctx, Lval *lval) {
+    code_lval(ctx, lval->as.arr.base);
     code_emit(ctx, "[");
-    code_expr(ctx, lval->as.arr_position.index);
+    code_expr(ctx, lval->as.arr.index);
     code_emit(ctx, "]");
 }
 
-static void code_lval_field_access(CodeContext *ctx, Lval *lval) {
-    code_lval(ctx, lval->as.field_access.estrutura);
-    code_emit(ctx, ".f%d", lval->as.field_access.field);
+static void code_lval_estrut(CodeContext *ctx, Lval *lval) {
+    code_lval(ctx, lval->as.estrut.base);
+    code_emit(ctx, ".f%d", lval->as.estrut.field);
 }
 
 // -----------------------------------------------------------------------------

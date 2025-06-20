@@ -3,7 +3,7 @@
 #include "ast/stmt.h"
 #include "ast/lval.h"
 
-#include "ast/args.h"
+#include "ast/call.h"
 #include "utils/ptr_vec.h"
 
 void ast_init(Ast *ast) {

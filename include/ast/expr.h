@@ -5,8 +5,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "sym.h"
 #include "tipos.h"
+#include "ast/call.h"
+#include "ast/lval.h"
 
 #include "utils/unicode.h"
 #include "utils/ptr_vec.h"
@@ -14,22 +15,19 @@
 #include "def/operators.h"
 #include "string/view.h"
 
-#include "ast/args.h"
-#include "ast/lval.h"
-
 #define LIST_exprs \
     X(inteiro)     \
     X(real)        \
     X(logico)      \
     X(carac)       \
     X(texto)       \
-    X(ref)         \
-    X(call)        \
-    X(vetor)       \
-    X(estrutura)   \
+    X(lval)        \
     X(unaria)      \
     X(binaria)     \
-    X(tipo_conv)
+    X(tipo_conv)   \
+    X(func)        \
+    X(vetor)       \
+    X(estrut)
 
 typedef enum {
 # define X(name) EXPR_##name,
@@ -38,44 +36,29 @@ typedef enum {
 # undef X
 } TipoExpr;
 
-typedef struct {
-    struct expr *rhs;
-    UnOp op;
-} ExprUnaria;
-
-typedef struct {
-    struct expr *lhs, *rhs;
-    BinOp op;
-} ExprBinaria;
-
-typedef struct {
-    Symbol sym;
-    Args *args;
-} Call;
-
-typedef struct {
-    struct expr *expr;
-    Tipo tipo;
-} ExprConv;
-
-typedef struct expr {
+typedef struct expr Expr;
+struct expr {
     union {
         int32_t inteiro;
         double real;
         bool logico;
         ch32 carac;
-        StringView texto; // string internalizada
-        struct lval *ref; // referência a um espaço de memória
+        StringView texto;
+        Lval *lval;
 
-        Call call;
-        PtrVec *vetor;  // ponteiros para expressões
-        PtrVec *estrut; // ponteiros para expressões
-        ExprUnaria unaria;
-        ExprBinaria binaria;
-        ExprConv tipo_conv;
+        struct { Expr *rhs; UnOp op; } unaria;
+        struct { Expr *lhs, *rhs; BinOp op; } binaria;
+        struct { Expr *lhs; Tipo tipo; } tipo_conv;
+        Call func;
+
+        // Esses dois últimos não são, estritamente falando, expressões
+        // propriamente ditas, pois só podem aparecer em inicializações. No
+        // entanto, reconhecê-los como expressões facilita algumas coisas
+        PtrVec *vetor;
+        PtrVec *estrut;
     } as;
-    TipoExpr tipo; // etiqueta de tipo
-} Expr;
+    TipoExpr tipo;
+};
 
 #define ARENA_decl
 #define ARENA_name   ExprArena
@@ -97,16 +80,16 @@ Expr *expr_carac_new(Ast *ast, ch32 ch);
 
 Expr *expr_texto_new(Ast *ast, StringView text);
 
-Expr *expr_ref_new(Ast *ast, Lval *ref);
-
-Expr *expr_call_new(Ast *ast, Call call);
-
-Expr *expr_vetor_new(Ast *ast, PtrVec *elems);
-
-Expr *expr_estrutura_new(Ast *ast, PtrVec *field_exprs);
+Expr *expr_lval_new(Ast *ast, Lval *ref);
 
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 
 Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
 
 Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo);
+
+Expr *expr_func_new(Ast *ast, Call call);
+
+Expr *expr_vetor_new(Ast *ast, PtrVec *elems);
+
+Expr *expr_estrut_new(Ast *ast, PtrVec *field_exprs);

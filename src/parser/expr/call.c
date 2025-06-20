@@ -11,7 +11,7 @@
 #include "sym/params.h"
 #include "string/view.h"
 
-#include "ast/args.h"
+#include "ast/call.h"
 #include "ast/expr.h"
 
 #include "def/loc.h"

@@ -1,11 +1,16 @@
 #pragma once
 
+// Define a forma de representação utilizada para chamadas de função na AST
+// Funções podem aparecer tanto em um contexto de expressão quanto de instrução
+
+#include "sym.h"
 #include <stdbool.h>
 
-// Pré-declarações (adoro C)
 typedef struct expr Expr;
 typedef struct lval Lval;
 
+// Um argumento pode ser representado como uma expressão ou como um lvalue,
+// a depender da maneira como é passado (por valor ou por referência)
 typedef struct {
     bool ref;
     union { Expr *val; Lval *ref; } as;
@@ -22,6 +27,14 @@ typedef struct {
 #define ARENA_type   Args
 #define ARENA_(name) args_arena_##name
 #include "data/arena.h"
+
+// Representação de uma chamada
+typedef struct {
+    Symbol sym;
+    Args *args;
+} Call;
+
+// -----------------------------------------------------------------------------
 
 // Adiciona um argumento passado por valor
 void args_push_val(Args *args, Expr *expr);

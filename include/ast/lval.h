@@ -14,9 +14,9 @@
 typedef struct expr Expr;
 
 #define LIST_lvals  \
-    X(symbol)       \
-    X(arr_position) \
-    X(field_access)
+    X(sym)          \
+    X(arr)          \
+    X(estrut)
 
 typedef enum {
 # define X(name) LVAL_##name,
@@ -25,20 +25,15 @@ typedef enum {
 # undef X
 } TipoLval;
 
-typedef struct lval {
+typedef struct lval Lval;
+struct lval {
     union {
         Symbol sym;
-        struct {
-            struct lval *arr;
-            Expr *index;
-        } arr_position;
-        struct {
-            struct lval *estrutura;
-            Field field;
-        } field_access;
+        struct { Lval *base; Expr *index; } arr;
+        struct { Lval *base; Field field; } estrut;
     } as;
     TipoLval tipo;
-} Lval;
+};
 
 #define ARENA_decl
 #define ARENA_name   LvalArena
@@ -50,8 +45,6 @@ typedef struct lval {
 
 typedef struct ast Ast;
 
-Lval *lval_symbol_new(Ast *ast, Symbol sym);
-
-Lval *lval_arr_position_new(Ast *ast, Lval *arr, Expr *index);
-
-Lval *lval_field_access_new(Ast *ast, Lval *estrutura, Field f);
+Lval *lval_sym_new(Ast *ast, Symbol sym);
+Lval *lval_arr_new(Ast *ast, Lval *arr, Expr *index);
+Lval *lval_estrut_new(Ast *ast, Lval *estrutura, Field f);
