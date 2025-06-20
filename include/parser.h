@@ -126,15 +126,8 @@ Expr *parse_vetor(ParseState *p, ExprData *data);
 // Processa um literal de estrutura
 Expr *parse_estrut(ParseState *p, ExprData *data, StringView name);
 
-// Processa uma chamada de função dado o seu nome
-Call parse_func(ParseState *p, ExprData *data, StringView name);
-
 // Processa um lvalue
 Lval *parse_lval(ParseState *p, ExprData *data);
-
-// Processa um lvalue dado o identificador com que ele começa. NOTA o parâmetro
-// data teve ser dado com alguns campos preenchidos, referentes ao identificador
-Lval *parse_lval_with(ParseState *p, ExprData *data, StringView name);
 
 // Processa uma expressão primária
 Expr *parse_primary_expr(ParseState *p, ExprData *data);
@@ -144,6 +137,28 @@ Expr *parse_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão completa opcional
 Expr *parse_optexpr(ParseState *p, ExprData *data);
+
+// -----------------------------------------------------------------------------
+
+// Para manter o parser LL(1) seguindo a especificação sintática, devemos em
+// alguns momentos processar um identificador e então inspecionar o token
+// seguinte, a fim de decidir como interpretar a entrada. Isso cria a
+// necessidade das funções abaixo, que continuam um certo processamento a
+// partir do ponto em que um identificador foi consumido. Em todos eles, o
+// campo data deve ser previamente preenchido com dados pertinentes ao
+// identificador, e name deve ser o seu valor textual
+
+// Processa uma chamada de função
+Call parse_func(ParseState *p, ExprData *data, StringView name);
+
+// Processa um lvalue
+Lval *parse_lval_with(ParseState *p, ExprData *data, StringView name);
+
+// Processa uma expressão primária
+Expr *parse_primary_expr_with(ParseState *p, ExprData *data, StringView name);
+
+// Processa uma expressão completa
+Expr *parse_expr_with(ParseState *p, ExprData *data, StringView name);
 
 // -----------------------------------------------------------------------------
 

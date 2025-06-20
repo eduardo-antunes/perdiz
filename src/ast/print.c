@@ -137,9 +137,8 @@ static void lval_estrut_print(const Lval *lval, int n) {
 typedef void (*StmtPrinter)(const Stmt *stmt, int n);
 
 static void stmt_block_print(const Stmt *stmt, int n) {
-    bool indent = (n > 0 && !stmt->as.block.scope);
-    int inc = (indent) ? 1 : 0;
-    if(indent) printf(COLOR_ast "faça:\n" COLOR_reset);
+    int inc = (n > 0) ? 1 : 0;
+    if(n > 0) printf(COLOR_ast "faça:\n" COLOR_reset);
     for(int i = 0; i < stmt->as.block.stmts->count; ++i)
         stmt_print((Stmt *) stmt->as.block.stmts->contents[i], n + inc);
 }

@@ -1,5 +1,4 @@
 #include "ast.h"
-#include "def/loc.h"
 #include "diag.h"
 #include "parser.h"
 
@@ -13,6 +12,7 @@
 #include "tipos.h"
 #include "tipos/fields.h"
 
+#include "def/loc.h"
 #include "string/view.h"
 #include "utils/ptr_vec.h"
 

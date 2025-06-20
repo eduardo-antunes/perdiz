@@ -19,18 +19,11 @@ static Expr *const_expr(ParseState *p, ExprData *data, StringView name) {
     return valor_to_expr(&p->ast, val);
 }
 
-// Expressão iniciada por um identificador
-// Pode ser um lvalue, uma chamada de função ou literal de estrutura
-static Expr *ident_expr(ParseState *p, ExprData *data) {
-    bool is_const = false;
-    StringView name = parse_id(p, &is_const);
-    if(name.text == NULL) return NULL;
+Expr *parse_primary_expr_with(ParseState *p, ExprData *data, StringView name) {
     Lval *lval = NULL;
     switch(p->current_tok.tipo) {
-        /*
         case TOK_open_paren:
             return expr_func_new(&p->ast, parse_func(p, data, name));
-        */
         case TOK_open_curly:
             return parse_estrut(p, data, name);
         case TOK_dot:
@@ -41,13 +34,21 @@ static Expr *ident_expr(ParseState *p, ExprData *data) {
             // Propagação de constantes significa substituir o valor de constantes
             // previamente declaradas nos pontos onde elas são usadas como expressões.
             // Isso significa que tal substituição deve ocorrer aqui
-            if(is_const) {
+            if(data->is_const) {
                 Expr *prop = const_expr(p, data, name);
                 if(prop != NULL) return prop;
             }
             lval = parse_lval_with(p, data, name);
             return expr_lval_new(&p->ast, lval);
     }
+}
+
+// Expressão iniciada por um identificador
+// Pode ser um lvalue, uma chamada de função ou literal de estrutura
+static Expr *ident_expr(ParseState *p, ExprData *data) {
+    StringView name = parse_id(p, &data->is_const);
+    if(name.text == NULL) return NULL;
+    return parse_primary_expr_with(p, data, name);
 }
 
 // Processa uma expressão entre parênteses
@@ -110,6 +111,11 @@ static Expr *primary(ParseState *p, ExprData *data) {
     return expr;
 }
 
+// -----------------------------------------------------------------------------
+
+// NOTA: apesar do nome, está mais envolvida com o processamento de conversões
+// de tipo, cuja precedência é precisamente logo acima de uma expressão
+// primária. Isso as torna muito convenientes de serem tratadas aqui
 Expr *parse_primary_expr(ParseState *p, ExprData *data) {
     Expr *e = primary(p, data);
     // Qualquer número de conversões de tipo é aceito aqui

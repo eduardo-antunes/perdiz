@@ -221,6 +221,12 @@ Expr *parse_expr(ParseState *p, ExprData *data) {
     return binary_expr(p, data);
 }
 
+Expr *parse_expr_with(ParseState *p, ExprData *data, StringView name) {
+    Expr *lhs = parse_primary_expr_with(p, data, name);
+    if(lhs == NULL) return NULL;
+    return binary_rhs(p, lhs, data, 0);
+}
+
 // Checa se um token pode iniciar uma expressão
 static bool begins_expr(TipoToken tok) {
     switch(tok) {

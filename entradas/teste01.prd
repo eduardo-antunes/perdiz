@@ -3,10 +3,6 @@
 estrutura Ponto { x, y: real }
 
 função início() inteiro {
-    #seja x: inteiro = 5,
-    #     PI: real = 3.14159,
-    #     msg: texto = "Olá, mundo!",
-    #     preços: [5]real
-
-     seja expressão: lógico = (2 + 3)
+    seja x = verdadeiro
+    seja y: inteiro = x + 1
 }

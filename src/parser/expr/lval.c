@@ -82,6 +82,8 @@ static Lval *estrut_lval(ParseState *p, ExprData *data, Lval *base) {
     return lval_estrut_new(&p->ast, base, campo);
 }
 
+// -----------------------------------------------------------------------------
+
 Lval *parse_lval(ParseState *p, ExprData *data) {
     data->tipo = TIPO_INVAL;
     data->loc = p->current_tok.loc;
