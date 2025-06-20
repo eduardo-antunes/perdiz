@@ -15,7 +15,7 @@ int loc_compare(Loc a, Loc b) {
 }
 
 void loc_extend(Loc *recv, Loc src) {
-    if(recv->col > src.col) return;
     if(recv->line != src.line) return;
+    if(recv->col > src.col) recv->col = src.col;
     recv->visual_length = (src.col - recv->col) + src.visual_length;
 }

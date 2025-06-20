@@ -1,0 +1,9 @@
+# teste_estrut.prd: teste de estruturas
+
+estrutura Ponto {
+    x, y: real
+}
+
+função início() inteiro {
+    seja p = Ponto{ y: 5, x: 0 }
+}

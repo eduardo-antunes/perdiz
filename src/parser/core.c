@@ -81,12 +81,15 @@ void *parse_delims(ParseState *p, TipoToken open_delim, TipoToken close_delim,
         const char *err_msg) {
     Loc open_loc = p->current_tok.loc;
     bool open = parse_advance_if(p, open_delim);
-    if(open && loc != NULL) loc_extend(loc, open_loc);
 
     void *contents = parse_contents(p, userdata);
-    if(!parse_advance_if(p, close_delim)) {
+    if(open && loc != NULL) loc_extend(loc, open_loc);
+    if(p->current_tok.tipo != close_delim) {
         if(open) diag_message(p->diags, open_loc, SEV_error, err_msg);
         else diag_unexpected_tok(p->diags, p->current_tok, close_delim);
+    } else {
+        if(loc != NULL) loc_extend(loc, p->current_tok.loc);
+        parse_advance_tok(p); // consome delimitador de final
     }
     return contents;
 }

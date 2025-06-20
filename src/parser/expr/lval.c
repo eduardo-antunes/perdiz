@@ -16,76 +16,48 @@
 
 #include "ast/lval.h"
 
-// Processa uma referência consistindo em um único símbolo, i.e um acesso a uma
-// constante ou variável
-static Lval *sym_ref(ParseState *p, ExprData *data) {
-    data->loc = p->current_tok.loc;
-    StringView name = parse_id(p, &data->is_const);
-    if(name.text == NULL) return NULL;
-
+// Processa uma referência consistindo em um único símbolo
+static Lval *sym_lval(ParseState *p, ExprData *data, StringView name) {
     Symbol sym = env_resolve(&p->env, name);
     if(sym == NO_SYMBOL) {
         // Referência a um símbolo indefinido
         diag_undefined_ref(p->diags, data->loc,
                 name, data->is_const ? SYM_const : SYM_var);
         data->tipo = TIPO_INVAL;
-
         // Para previnir cascatas de erros relacionadas ao mesmo símbolo,
         // nós o declaramos no escopo atual com tipo inválido
         env_push_var(&p->env, name, TIPO_INVAL);
     } else data->tipo = env_get_tipo(&p->env, sym);
-
     return lval_sym_new(&p->ast, sym);
 }
 
 // Processa um acesso a vetor
-static Lval *arr_pos(ParseState *p, ExprData *data, Lval *base) {
-    Loc open_square = p->current_tok.loc;
-    parse_advance_tok(p); // consome '['
-
-    ExprData index_dat;
-    Expr *index = parse_expr(p, &index_dat);
+static Lval *arr_lval(ParseState *p, ExprData *data, Lval *base) {
+    ExprData index_dat = { .loc = p->current_tok.loc };
+    Expr *index = parse_delims(p,
+            TOK_open_square, TOK_close_square,
+            (ParseFn)parse_optexpr, &index_dat, &index_dat.loc,
+            "colchete aberto não foi fechado");
     if(index == NULL) return NULL;
-    // Logicamente, os tipos envolvidos devem ser checados. A coisa sendo
-    // indexada deve ser de um tipo vetorial e o índice deve ser uma
-    // expressão do tipo inteiro
-    if(!tipo_vetor(data->tipo))
-        diag_unexpected_type_msg(p->diags, *data,
-                "um vetor qualquer");
 
+    if(!tipo_vetor(data->tipo))
+        diag_unexpected_type_msg(p->diags, *data, "um vetor qualquer");
     else if(!tipo_contains_s(TIPO_inteiro, index_dat.tipo))
         diag_unexpected_type_sim(p->diags, index_dat, TIPO_inteiro);
-    // Se a expressão é constante, é possível checar se o índice está dentro
-    // do permitido
-
     else if(index_dat.is_const) {
         int tam = tipo_vetor_tam(data->tipo);
         if(index->as.inteiro < 0 || (tam >= 0 && index->as.inteiro >= tam))
             diag_out_of_bounds(p->diags, index_dat.loc, tam);
     }
 
-    // Calculando a localização a partir dos componentes
-    loc_extend(&data->loc, open_square);
     loc_extend(&data->loc, index_dat.loc);
-    if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
-                "colchete aberto não foi fechado");
-        p->panic = true;
-        return NULL;
-    } else {
-        loc_extend(&data->loc, p->current_tok.loc);
-        parse_advance_tok(p); // consome ']'
-    }
-
-    // O tipo assumido é o tipo interno do vetor base, a não ser que tenha
-    // ocorrido algum erro de tipagem. Nenhum acesso é considerado constante
-    data->is_const = false;
+    data->is_const = false; // não é constante
     data->tipo = tipo_interno(data->tipo);
     return lval_arr_new(&p->ast, base, index);
 }
 
 // Processa um acesso a um campo de estrutura
-static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
+static Lval *estrut_lval(ParseState *p, ExprData *data, Lval *base) {
     parse_advance_tok(p); // consome '.'
     Loc field_loc = p->current_tok.loc;
     StringView field_name = parse_id(p, NULL);
@@ -113,18 +85,20 @@ static Lval *field_access(ParseState *p, ExprData *data, Lval *base) {
 }
 
 Lval *parse_lval(ParseState *p, ExprData *data) {
+    data->loc = p->current_tok.loc;
+    StringView name = parse_id(p, NULL);
+    if(name.text == NULL) return NULL;
+    return parse_lval_with(p, data, name);
+}
+
+Lval *parse_lval_with(ParseState *p, ExprData *data, StringView name) {
     bool done = false;
-    Lval *base = sym_ref(p, data);
+    Lval *base = sym_lval(p, data, name);
     while(!done) {
         switch(p->current_tok.tipo) {
-            case TOK_open_square:
-                base = arr_pos(p, data, base);
-                break;
-            case TOK_dot:
-                base = field_access(p, data, base);
-                break;
-            default:
-                done = true;
+            case TOK_open_square: base = arr_lval(p, data, base); break;
+            case TOK_dot: base = estrut_lval(p, data, base); break;
+            default: done = true;
         }
     }
     return base;

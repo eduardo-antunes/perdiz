@@ -26,11 +26,6 @@ static void valida_tam(DiagVec *diags, Loc tam_loc, int tam, bool *ok) {
     }
 }
 
-// Wrapper de parse_optexpr como função genérica
-static void *vetor_optexpr(ParseState *p, void *u) {
-    return parse_optexpr(p, u);
-}
-
 // Processa um tipo vetorial
 static Tipo vetorial(ParseState *p, Loc *loc) {
     int n = -1;
@@ -38,7 +33,7 @@ static Tipo vetorial(ParseState *p, Loc *loc) {
     ExprData tam_dat;
     Expr *tam = parse_delims(p,
             TOK_open_square, TOK_close_square,
-            vetor_optexpr, &tam_dat, loc,
+            (ParseFn)parse_optexpr, &tam_dat, loc,
             "colchete aberto não foi fechado");
     if(p->panic) return TIPO_INVAL;
 

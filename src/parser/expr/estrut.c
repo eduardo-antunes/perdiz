@@ -1,79 +1,85 @@
+#include "ast.h"
+#include "def/loc.h"
 #include "diag.h"
 #include "parser.h"
 
 #include "ast/expr.h"
 #include "def/tokens.h"
+#include "def/expr_data.h"
 
+#include "sym.h"
+#include "sym/env.h"
+
+#include "tipos.h"
+#include "tipos/fields.h"
+
+#include "string/view.h"
 #include "utils/ptr_vec.h"
 
-// Processa os inicializadores de campos
-static PtrVec *parse_field_exprs(ParseState *p, Tipo estrut,
-        Loc *loc) {
-    PtrVec *field_exprs = ast_vec_new(&p->ast);
-    Fields *fs = tipo_estrutura_fields(estrut);
-    if(fs != NULL) ptr_vec_resize(field_exprs, fs->count);
-    // Processamos uma série de pares na forma identificador ':' expressão,
-    // onde todos após o primeiro devem ser precedidos por vírgula
-    bool first = true;
-    while(p->current_tok.tipo != TOK_close_square
-            && p->current_tok.tipo != TOK_end) {
-        if(!first) {
-            if(!parse_advance_expect(p, TOK_comma))
-                return NULL;
-        } else first = false;
-        // Vírgula sobressalente aceita
-        if(p->current_tok.tipo == TOK_close_square
-                || p->current_tok.tipo == TOK_end)
-            break;
+typedef struct {
+    Tipo t;
+    Loc *loc;
+    PtrVec *vec;
+    Fields *fs;
+} EstrutInitUserdata;
 
-        Loc name_loc = p->current_tok.loc;
-        StringView name = parse_id(p, NULL);
-        if(name.text == NULL) return NULL;
-        loc_extend(loc, name_loc);
+static void *estrut_init(ParseState *p, void *data_) {
+    EstrutInitUserdata *data = data_;
 
-        if(!parse_advance_expect(p, TOK_colon)) return NULL;
-        ExprData expr_dat;
-        Expr *expr = parse_expr(p, &expr_dat);
-        loc_extend(loc, expr_dat.loc);
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_id(p, NULL);
+    if(name.text == NULL) return NULL;
+    loc_extend(data->loc, name_loc);
 
-        if(fs != NULL) {
-            // Validamos o tipo da expressão de acordo com o campo e então a
-            // inserimos na lista de valores inicializadores, caso o campo
-            // exista
-            Field f = fields_resolve(fs, name);
-            Tipo field_tipo = fields_get_tipo(fs, f);
-            if(f == NO_FIELD)
-                diag_no_such_field(p->diags, name_loc,
-                        tipo_estrutura_name(estrut), name);
-            else if(!tipo_contains(field_tipo, expr_dat.tipo))
-                diag_unexpected_type(p->diags, expr_dat, field_tipo);
-            else ptr_vec_set(field_exprs, f, expr);
-        }
-    }
-    return field_exprs;
+    if(!parse_advance_expect(p, TOK_colon)) return NULL;
+    ExprData expr_dat;
+    Expr *expr = parse_expr(p, &expr_dat);
+    loc_extend(data->loc, expr_dat.loc);
+
+    // Validamos tudo aquilo que acabamos de consumir somente se temos acesso
+    // à uma lista válida dos campos esperados da estrutura
+    if(data->fs == NULL) return data; // retorno não nulo, pois não é um erro
+    Field f = fields_resolve(data->fs, name);
+    Tipo field_tipo = fields_get_tipo(data->fs, f);
+    if(f == NO_FIELD)
+        diag_no_such_field(p->diags, name_loc,
+                tipo_estrutura_name(data->t), name);
+    else if(!tipo_contains(field_tipo, expr_dat.tipo))
+        diag_unexpected_type(p->diags, expr_dat, field_tipo);
+    else ptr_vec_set(data->vec, f, expr);
+    return data;
 }
 
-// Processa um literal de estrutura. Parte do pressuposto de que o colchete
-// aberto e o nome do tipo já foram reconhecidos, mas não consumidos
-Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym) {
-    data->loc = p->current_tok.loc;
-    parse_advance_tok(p); // consome identificador
-    Loc open_square = p->current_tok.loc;
-    loc_extend(&data->loc, open_square);
-    parse_advance_tok(p); // consome '['
+static void *estrut_init_list(ParseState *p, void *data_) {
+    EstrutInitUserdata *data = data_;
+    data->vec = ast_vec_new(&p->ast);
+    if(data->fs != NULL)
+        ptr_vec_resize(data->vec, data->fs->count);
 
-    Tipo tipo = env_get_tipo(&p->env, sym);
-    PtrVec *campos = parse_field_exprs(p, tipo, &data->loc);
-    if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
-                "colchete aberto não foi fechado");
-        p->panic = true;
-        return NULL;
-    }
-    loc_extend(&data->loc, p->current_tok.loc);
-    parse_advance_tok(p); // consome ']'
+    parse_list(p, TOK_comma, TOK_close_curly,
+            estrut_init, data, data->loc);
+    return data->vec;
+}
 
-    data->tipo = tipo;
-    data->is_const = false; // jamais é considerado constante
-    return expr_estrut_new(&p->ast, campos);
+Expr *parse_estrut(ParseState *p, ExprData *data, StringView name) {
+    Tipo t = TIPO_INVAL;
+    Symbol sym = env_resolve(&p->env, name);
+    if(sym == NO_SYMBOL || env_get_categoria(&p->env, sym) != SYM_tipo)
+        diag_message(p->diags, data->loc, SEV_error,
+                "não é o nome de uma estrutura");
+    else t = env_get_tipo(&p->env, sym);
+
+    EstrutInitUserdata u = {
+        .t = t,
+        .loc = &data->loc,
+        .vec = NULL,
+        .fs = tipo_estrutura_fields(t),
+    };
+    PtrVec *inits = parse_delims(p,
+            TOK_open_curly, TOK_close_curly,
+            estrut_init_list, &u, &data->loc,
+            "chave aberta não foi fechada");
+    data->tipo = t;
+    data->is_const = false;
+    return expr_estrut_new(&p->ast, inits);
 }

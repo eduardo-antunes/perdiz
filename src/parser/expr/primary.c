@@ -1,87 +1,15 @@
-#include <assert.h>
-
-#include "ast.h"
 #include "diag.h"
 #include "tipos.h"
 #include "parser.h"
 
 #include "ast/expr.h"
-#include "utils/ptr_vec.h"
+#include "ast/lval.h"
+#include "def/tokens.h"
+#include "string/view.h"
 
-// Processa um literal vetorial
-static Expr *vetor_expr(ParseState *p, ExprData *data) {
-    int n = 0;
-    bool erro_tipo = false;
-    Tipo interno = TIPO_INVAL;
-
-    Loc open_square = p->current_tok.loc;
-    data->loc = open_square; // localização inicial
-    parse_advance_tok(p);    // consome '['
-
-    data->is_const = false; // vetores não são constantes!
-    PtrVec *elems = ast_vec_new(&p->ast);
-    while(p->current_tok.tipo != TOK_close_square
-            && p->current_tok.tipo != TOK_end) {
-        // Cada item depois do primeiro deve ser precedido por uma vírgula
-        if(n > 0) {
-            if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok(p->diags,
-                        p->current_tok, TOK_comma);
-                p->panic = true;
-                return NULL;
-            }
-            parse_advance_tok(p); // consome ','
-        }
-        // Vírgula sobressalente aceita
-        if(p->current_tok.tipo == TOK_close_square
-                || p->current_tok.tipo == TOK_end) break;
-
-        // Processamento da expressão de cada item
-        ExprData val_dat;
-        Expr *val = parse_expr(p, &val_dat);
-        if(val == NULL) return NULL;
-        ptr_vec_push(elems, val);
-
-        if(n == 0) {
-            // O primeiro valor do vetor define qual tipo será esperado dos
-            // demais itens. NOTA qualquer erro de tipagem é reportado e desliga
-            // a verificação, para evitar cascatas
-            interno = val_dat.tipo;
-            if(tipo_inval(interno)) erro_tipo = true;
-        } else {
-            // Verificamos se o tipo bate com o do primeiro elemento. Note que,
-            // novamente, qualquer erro desliga a verificação
-            if(!erro_tipo && !tipo_inval(val_dat.tipo)
-                    && !tipo_contains(interno, val_dat.tipo)) {
-                erro_tipo = true;
-                diag_unexpected_type(p->diags, val_dat, interno);
-            }
-        }
-        loc_extend(&data->loc, val_dat.loc);
-        n += 1;
-    }
-    if(p->current_tok.tipo != TOK_close_square) {
-        if(!p->panic) diag_message(p->diags, open_square, SEV_error,
-                "colchete aberto não foi fechado");
-        p->panic = true;
-        return NULL;
-    }
-    loc_extend(&data->loc, p->current_tok.loc);
-    parse_advance_tok(p); // consome ']'
-
-    // Finalmente, montamos a expressão final e seus dados associados. Se
-    // ocorreu um erro de tipagem, o tipo é dado como invalido
-    data->tipo = (interno.cat == CAT_simples)
-        ? tipo_vs_new(interno.as.simples, n)
-        : tipo_vetor_new(&p->tipos, interno, n);
-    return expr_vetor_new(&p->ast, elems);
-}
-
-// Obtém e retorna o valor de uma constante como um nó de expressão
-static Expr *const_expr(ParseState *p, ExprData *data) {
-    Symbol sym = env_resolve(&p->env, p->scan.val.texto);
-    if(sym == NO_SYMBOL) return NULL;
-
+// Propaga o valor de uma constante como uma expressão
+static Expr *const_expr(ParseState *p, ExprData *data, StringView name) {
+    Symbol sym = env_resolve(&p->env, name);
     Valor val = env_get_const(&p->env, sym);
     if(val.tipo == VALOR_nulo) return NULL;
 
@@ -91,59 +19,46 @@ static Expr *const_expr(ParseState *p, ExprData *data) {
     return valor_to_expr(&p->ast, val);
 }
 
-// Ponte entre lvalues (referências a espaços de memória) e expressões primárias
-static Expr *ref_expr(ParseState *p, ExprData *data) {
-    /*
-    if(p->next_tok.tipo == TOK_open_paren) {
-        return expr_call_new(&p->ast, parse_func(p, data));
-    } else if(p->next_tok.tipo == TOK_open_square) {
-        // Momento ambiguidade imprevista: como diferenciar entre um literal de
-        // estrutura e um acesso a vetor? A resposta é checar se o identificador
-        // é um tipo. Se for, temos um literal de estrutura
-        StringView name = p->scan.val.texto;
-        Symbol sym = env_resolve(&p->env, name);
-        if(sym != NO_SYMBOL && env_get_categoria(&p->env, sym) == SYM_tipo)
-            return parse_estrut(p, data, sym);
+// Expressão iniciada por um identificador
+// Pode ser um lvalue, uma chamada de função ou literal de estrutura
+static Expr *ident_expr(ParseState *p, ExprData *data) {
+    bool is_const = false;
+    StringView name = parse_id(p, &is_const);
+    if(name.text == NULL) return NULL;
+    Lval *lval = NULL;
+    switch(p->current_tok.tipo) {
+        /*
+        case TOK_open_paren:
+            return expr_func_new(&p->ast, parse_func(p, data, name));
+        */
+        case TOK_open_curly:
+            return parse_estrut(p, data, name);
+        case TOK_dot:
+        case TOK_open_square:
+            lval = parse_lval_with(p, data, name);
+            return expr_lval_new(&p->ast, lval);
+        default:
+            // Propagação de constantes significa substituir o valor de constantes
+            // previamente declaradas nos pontos onde elas são usadas como expressões.
+            // Isso significa que tal substituição deve ocorrer aqui
+            if(is_const) {
+                Expr *prop = const_expr(p, data, name);
+                if(prop != NULL) return prop;
+            }
+            lval = parse_lval_with(p, data, name);
+            return expr_lval_new(&p->ast, lval);
     }
-    */
-
-    // Propagação de constantes significa substituir o valor de constantes
-    // previamente declaradas nos pontos onde elas são usadas como expressões.
-    // Isso significa que tal substituição deve ocorrer aqui
-    if(p->current_tok.tipo == TOK_const) {
-        Expr *prop = const_expr(p, data);
-        if(prop != NULL) {
-            parse_advance_tok(p); // consome constante
-            return prop;
-        }
-    }
-    Lval *ref = parse_lval(p, data);
-    if(ref == NULL) return NULL;
-    return expr_lval_new(&p->ast, ref);
 }
 
 // Processa uma expressão entre parênteses
 static Expr *paren_expr(ParseState *p, ExprData *data) {
-    Loc open_paren = p->current_tok.loc;
-    parse_advance_tok(p); // consome '('
-
-    Expr *expr = parse_expr(p, data);
-    if(expr == NULL) return NULL;
-    if(p->current_tok.tipo != TOK_close_paren) {
-        // Parênteses não balanceados...
-        if(!p->panic) diag_message(p->diags, open_paren, SEV_error,
-                "parêntese aberto não foi fechado");
-        p->panic = true;
-        return NULL;
-    }
-    // Calculamos a localização da expressão final combinando as
-    // localizações dos parênteses com a da expressão interna
-    loc_extend(&open_paren, data->loc);
-    loc_extend(&open_paren, p->current_tok.loc);
-    parse_advance_tok(p); // consome ')'
-    data->loc = open_paren;
-    return expr;
+    return parse_delims(p,
+            TOK_open_paren, TOK_close_paren,
+            (ParseFn)parse_expr, data, &data->loc,
+            "parêntese aberto não fechado");
 }
+
+// -----------------------------------------------------------------------------
 
 // Inicializa os dados básicos de uma expressão
 static void expr_data_init(ExprData *data, Loc loc) {
@@ -152,17 +67,15 @@ static void expr_data_init(ExprData *data, Loc loc) {
     data->loc = loc;
 }
 
-// -----------------------------------------------------------------------------
-
 static Expr *primary(ParseState *p, ExprData *data) {
     Expr *expr;
     expr_data_init(data, p->current_tok.loc);
     switch(p->current_tok.tipo) {
         // Expressões primárias mais "sofisticadas"
-        case TOK_ident      : return ref_expr   (p, data);
-        case TOK_const      : return ref_expr   (p, data);
+        case TOK_ident      : return ident_expr  (p, data);
+        case TOK_const      : return ident_expr  (p, data);
         case TOK_open_paren : return paren_expr (p, data);
-        case TOK_open_square: return vetor_expr (p, data);
+        case TOK_open_square: return parse_vetor(p, data);
 
         // Literais simples são tratados aqui, diretamente
         case TOK_inteiro:

@@ -57,9 +57,9 @@ Expr *expr_texto_new(Ast *ast, StringView texto) {
     return e;
 }
 
-Expr *expr_lval_new(Ast *ast, Lval *ref) {
+Expr *expr_lval_new(Ast *ast, Lval *lval) {
     Expr *e = expr_new(ast, EXPR_lval);
-    e->as.lval = ref;
+    e->as.lval = lval;
     return e;
 }
 

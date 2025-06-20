@@ -80,7 +80,7 @@ Expr *expr_carac_new(Ast *ast, ch32 ch);
 
 Expr *expr_texto_new(Ast *ast, StringView text);
 
-Expr *expr_lval_new(Ast *ast, Lval *ref);
+Expr *expr_lval_new(Ast *ast, Lval *lval);
 
 Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
 

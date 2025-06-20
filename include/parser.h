@@ -124,7 +124,7 @@ Stmt *parse_estrut_decl(ParseState *p);
 Expr *parse_vetor(ParseState *p, ExprData *data);
 
 // Processa um literal de estrutura
-Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym);
+Expr *parse_estrut(ParseState *p, ExprData *data, StringView name);
 
 // Processa uma chamada de função dado o seu nome
 Call parse_func(ParseState *p, ExprData *data, StringView name);
@@ -140,9 +140,6 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data);
 
 // Processa uma expressão completa
 Expr *parse_expr(ParseState *p, ExprData *data);
-
-// Processa uma expressão completa dado um identificador com que ela começa
-Expr *parse_expr_with(ParseState *p, ExprData *data, StringView name);
 
 // Processa uma expressão completa opcional
 Expr *parse_optexpr(ParseState *p, ExprData *data);

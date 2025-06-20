@@ -1,0 +1,7 @@
+# teste_vetores.prd: testes básicos com vetores
+
+função início() inteiro {
+    seja N = 4
+    seja preços: [N]inteiro = [ 1, 2, 3 ]
+    preços[N - 1] = 5
+}

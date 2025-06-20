@@ -5,9 +5,9 @@
 #include "string/view.h"
 
 // Processa uma atribuição
-static Stmt *parse_atrib(ParseState *p) {
+static Stmt *parse_atrib(ParseState *p, StringView name) {
     ExprData lval_dat;
-    Lval *lval = parse_lval(p, &lval_dat);
+    Lval *lval = parse_lval_with(p, &lval_dat, name);
     if(!parse_advance_expect(p, TOK_equal))
         return NULL;
 
@@ -31,5 +31,5 @@ Stmt *parse_atrib_func(ParseState *p) {
         return stmt_func_call_new(&p->ast, call);
     }
     */
-    return parse_atrib(p);
+    return parse_atrib(p, name);
 }

@@ -202,7 +202,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         lhs_dat->is_const = (lhs_dat->is_const && rhs_dat.is_const);
         lhs = expr_binaria_new(&p->ast, lhs, op, rhs);
         loc_extend(&loc, rhs_dat.loc);
-        lhs_dat->loc = loc;
+        loc_extend(&lhs_dat->loc, loc);
     }
 }
 

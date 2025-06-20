@@ -141,7 +141,8 @@ void ARENA_(pop)(ARENA_name *ar, int n) {
         if(ar->last->count == 0) {
             ARENA_region *ptr = ar->last;
             ar->last = ar->last->prev;
-            ar->last->next = NULL;
+            if(ar->last != NULL)
+                ar->last->next = NULL;
             free_mem(ptr);
         }
     }
