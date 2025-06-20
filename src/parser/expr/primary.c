@@ -72,8 +72,8 @@ static Expr *primary(ParseState *p, ExprData *data) {
     expr_data_init(data, p->current_tok.loc);
     switch(p->current_tok.tipo) {
         // Expressões primárias mais "sofisticadas"
-        case TOK_ident      : return ident_expr  (p, data);
-        case TOK_const      : return ident_expr  (p, data);
+        case TOK_ident      : return ident_expr (p, data);
+        case TOK_const      : return ident_expr (p, data);
         case TOK_open_paren : return paren_expr (p, data);
         case TOK_open_square: return parse_vetor(p, data);
 

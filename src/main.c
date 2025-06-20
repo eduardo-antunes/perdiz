@@ -18,7 +18,7 @@ static void section(const char *title) {
 }
 
 int main(int argc, char *argv[]) {
-    const char *filename = "entrada.rasc";
+    const char *filename = "entrada.prd";
     if(argc > 1) filename = argv[1];
     char *source = read_file(filename);
 

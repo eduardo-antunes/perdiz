@@ -132,7 +132,8 @@ Call parse_func(ParseState *p, ExprData *data, StringView name);
 // Processa um lvalue
 Lval *parse_lval(ParseState *p, ExprData *data);
 
-// Processa um lvalue dado o identificador com que ele começa
+// Processa um lvalue dado o identificador com que ele começa. NOTA o parâmetro
+// data teve ser dado com alguns campos preenchidos, referentes ao identificador
 Lval *parse_lval_with(ParseState *p, ExprData *data, StringView name);
 
 // Processa uma expressão primária

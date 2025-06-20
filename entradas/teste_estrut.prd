@@ -5,5 +5,6 @@ estrutura Ponto {
 }
 
 função início() inteiro {
-    seja p = Ponto{ y: 5, x: 0 }
+    seja p: Ponto = Ponto{ y: 5, x: 0 }
+    p.y = 7
 }

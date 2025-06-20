@@ -1,12 +1,18 @@
 #include "diag.h"
+#include "tipos.h"
 #include "parser.h"
 
 #include "def/tokens.h"
 #include "string/view.h"
 
 // Processa uma atribuição
-static Stmt *parse_atrib(ParseState *p, StringView name) {
-    ExprData lval_dat;
+static Stmt *parse_atrib(ParseState *p, StringView name,
+        Loc name_loc, bool is_const) {
+    ExprData lval_dat = {
+        .loc = name_loc,
+        .tipo = TIPO_INVAL,
+        .is_const = is_const
+    };
     Lval *lval = parse_lval_with(p, &lval_dat, name);
     if(!parse_advance_expect(p, TOK_equal))
         return NULL;
@@ -22,7 +28,9 @@ static Stmt *parse_atrib(ParseState *p, StringView name) {
 }
 
 Stmt *parse_atrib_func(ParseState *p) {
-    StringView name = parse_id_with(p, NULL,
+    bool is_const = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = parse_id_with(p, &is_const,
             "uma atribuição ou chamada de função");
     if(name.text == NULL) return NULL;
     /*
@@ -31,5 +39,5 @@ Stmt *parse_atrib_func(ParseState *p) {
         return stmt_func_call_new(&p->ast, call);
     }
     */
-    return parse_atrib(p, name);
+    return parse_atrib(p, name, name_loc, is_const);
 }

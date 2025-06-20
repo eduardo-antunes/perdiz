@@ -51,7 +51,6 @@ static Lval *arr_lval(ParseState *p, ExprData *data, Lval *base) {
     }
 
     loc_extend(&data->loc, index_dat.loc);
-    data->is_const = false; // não é constante
     data->tipo = tipo_interno(data->tipo);
     return lval_arr_new(&p->ast, base, index);
 }
@@ -80,13 +79,13 @@ static Lval *estrut_lval(ParseState *p, ExprData *data, Lval *base) {
     } else data->tipo = TIPO_INVAL;
 
     loc_extend(&data->loc, field_loc);
-    loc_extend(&data->loc, field_loc);
     return lval_estrut_new(&p->ast, base, campo);
 }
 
 Lval *parse_lval(ParseState *p, ExprData *data) {
+    data->tipo = TIPO_INVAL;
     data->loc = p->current_tok.loc;
-    StringView name = parse_id(p, NULL);
+    StringView name = parse_id(p, &data->is_const);
     if(name.text == NULL) return NULL;
     return parse_lval_with(p, data, name);
 }
