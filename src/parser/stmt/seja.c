@@ -19,7 +19,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     if(name.text == NULL) return NULL;
 
     if(!is_const && global)
-        diag_message_s(p->diags, p->current_tok.loc, SEV_warning,
+        diag_message_s(p->diags, name_loc, SEV_warning,
                 "variáveis globais são uma péssima prática",
                 "Prefira declarar somente constantes globais");
     CategoriaSym cat = is_const ? SYM_const : SYM_var;

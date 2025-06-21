@@ -41,7 +41,7 @@ void fields_print(const Fields *fs) {
     for(int i = 0; i < fs->count; ++i) {
         if(i != 0) printf(", ");
         FieldBind *bind = fields_vec_get(fs, i);
-        printf("%s ", SV_fmt(bind->name));
+        printf("%s: ", SV_fmt(bind->name));
         tipo_print(stdout, bind->tipo);
     }
 }

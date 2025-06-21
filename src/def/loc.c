@@ -19,3 +19,9 @@ void loc_extend(Loc *recv, Loc src) {
     if(recv->col > src.col) recv->col = src.col;
     recv->visual_length = (src.col - recv->col) + src.visual_length;
 }
+
+#define VEC_impl
+#define VEC_name   LocVec
+#define VEC_type   Loc
+#define VEC_(name) loc_vec_##name
+#include "data/vec.h"

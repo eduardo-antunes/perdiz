@@ -16,3 +16,9 @@ int loc_compare(Loc a, Loc b);
 // computar a localização de uma expressão a partir das localizações de suas
 // partes integrantes
 void loc_extend(Loc *recv, Loc src);
+
+#define VEC_decl
+#define VEC_name   LocVec
+#define VEC_type   Loc
+#define VEC_(name) loc_vec_##name
+#include "data/vec.h"

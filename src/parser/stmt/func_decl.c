@@ -1,95 +1,108 @@
-#include "def/expr_data.h"
+#include "sym.h"
+#include "tipos.h"
 #include "diag.h"
 #include "parser.h"
 
+#include "sym/env.h"
+#include "sym/params.h"
+
 #include "def/loc.h"
 #include "def/tokens.h"
+#include "def/expr_data.h"
 
 #include "string/vec.h"
 #include "string/view.h"
-#include "sym.h"
-#include "tipos.h"
 
+// Obtém um nome de parâmetro
 StringView get_param_name(ParseState *p) {
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id(p, &is_const);
-    if(is_const) diag_should_not_be_const(p->diags, 
+    if(is_const) diag_should_not_be_const(p->diags,
             name_loc, "parâmetro");
     return name;
 }
 
-// Processa uma única declaração de parâmetro e adiciona-o à lista
-static void param_decl(ParseState *p, Params *params) {
-    bool many = false;
-    StringView name = get_param_name(p);
-    if(name.text == NULL) return; // erro
+// Processa uma anotação de tipo com possibilidade de referência
+static Tipo get_param_tipo(ParseState *p, Loc *loc, bool *is_ref) {
+    if(!parse_advance_expect(p, TOK_colon)) return TIPO_INVAL;
+    *is_ref = parse_advance_if(p, TOK_ampersand);
+    return parse_apenas_tipo(p, loc);
+}
 
-    // Pode ser que hajam parâmetros de mesmo tipo aqui
+// Adiciona um novo parâmetro, na lista e no ambiente
+static void add_param(ParseState *p, Params *params, StringView name,
+        Loc name_loc, Tipo t, bool is_ref) {
+    Symbol sym = env_resolve_current(&p->env, name);
+    if(sym != NO_SYMBOL) {
+        diag_redeclaration(p->diags, name_loc, name,
+                env_get_categoria(&p->env, sym));
+        return; // apenas a primeira declaração é considerada
+    }
+    if(params != NULL) params_push(params, name, t, is_ref);
+    if(!is_ref) env_push_var(&p->env, name, t);
+    else env_push_ref(&p->env, name, t);
+}
+
+// -----------------------------------------------------------------------------
+
+// Processa uma declaração de parâmetro individual
+void *param_decl(ParseState *p, void *data_) {
+    Params *params = data_;
+
+    bool many = false;
+    Loc name_loc = p->current_tok.loc;
+    StringView name = get_param_name(p);
+    if(name.text == NULL) return NULL; // erro
+
+    // Pode ser que hajam múltiplos parâmetros de mesmo tipo aqui
     StringVec names;
+    LocVec name_locs;
+    loc_vec_init(&name_locs);
     string_vec_init(&names);
+
     if(parse_advance_if(p, TOK_comma)) {
         many = true;
         do {
+            Loc name_loc = p->current_tok.loc;
             StringView name = get_param_name(p);
-            if(name.text == NULL) return; // erro
+            if(name.text == NULL) return NULL; // erro
             string_vec_push(&names, name);
+            loc_vec_push(&name_locs, name_loc);
         } while(parse_advance_if(p, TOK_comma));
     }
 
-    parse_advance_if(p, TOK_colon);
-    Loc amper_loc = p->current_tok.loc;
-    bool ref = parse_advance_if(p, TOK_ampersand);
-
+    bool ref;
     Loc tipo_loc;
-    Tipo tipo = parse_apenas_tipo(p, &tipo_loc);
-    if(tipo_inval(tipo))
+    Tipo t = get_param_tipo(p, &tipo_loc, &ref);
+    if(tipo_inval(t))
         diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
-    if(ref && tipo_vetor(tipo)) {
-        diag_message_s(p->diags, amper_loc, SEV_hint,
+    if(ref && tipo_vetor(t)) {
+        diag_message_s(p->diags, tipo_loc, SEV_hint,
                 "operador '&' redundante",
                 "Vetores são sempre passados por referência");
+        ref = false; // vetores vão para a tabela como não referência
     }
-    // Vetores vão para a tabela como referência
-    ref = ref || tipo_vetor(tipo);
+    add_param(p, params, name, name_loc, t, ref);
+    if(!many) return p; // sem mais nomes
 
-    // Cada parâmetro é imediatamente declarado como uma variável no escopo da
-    // função, para que seu uso dentro do corpo da mesma seja reconhecido
-    if(params != NULL)
-        params_push(params, name, tipo, ref);
-    if(!ref) env_push_var(&p->env, name, tipo);
-    else env_push_ref(&p->env, name, tipo);
-    if(!many) return; // sem mais nomes
-
-    for(int i = 0; i < names.count; ++i) {
-        if(params != NULL)
-            params_push(params, names.contents[i], tipo, ref);
-        if(!ref) env_push_var(&p->env, names.contents[i], tipo);
-        else env_push_ref(&p->env, names.contents[i], tipo);
-    }
+    for(int i = 0; i < names.count; ++i)
+        add_param(p, params, names.contents[i],
+                name_locs.contents[i], t, ref);
+    loc_vec_free(&name_locs);
     string_vec_free(&names);
+    return p;
 }
 
-// Processa uma lista de parâmetros até encontrar um ')', adicionando cada um
-// à lista de parâmetros fornecida como argumento (desde que ela não seja nula)
-static void parse_params(ParseState *p, Params *params) {
-    bool first = true;
-    while(p->current_tok.tipo != TOK_close_paren
-            && p->current_tok.tipo != TOK_open_curly
-            && p->current_tok.tipo != TOK_end) {
-        if(!first) {
-            if(p->current_tok.tipo != TOK_comma) {
-                if(!p->panic) diag_unexpected_tok(p->diags,
-                        p->current_tok, TOK_comma);
-                p->panic = true;
-                return;
-            }
-            parse_advance_tok(p); // consome ','
-        } else first = false;
-        param_decl(p, params);
-    }
+// Processa os parâmetros de uma função
+void *parse_params(ParseState *p, void *data_) {
+    parse_list(p, TOK_comma, TOK_close_paren,
+            param_decl, data_, NULL);
+    return NULL; // não importa
 }
+
+// -----------------------------------------------------------------------------
 
 Stmt *parse_func_decl(ParseState *p) {
     parse_advance_tok(p); // consome 'função'
@@ -102,25 +115,21 @@ Stmt *parse_func_decl(ParseState *p) {
 
     Symbol sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
-        diag_redeclaration(p->diags, p->current_tok.loc,
-                name, SYM_func);
+        diag_redeclaration(p->diags, name_loc, name,
+                env_get_categoria(&p->env, sym));
         sym = NO_SYMBOL; // evita alterar a função que já existe
     } else sym = env_push_func(&p->env, name);
 
-    Loc open_paren = p->current_tok.loc;
-    parse_advance_expect(p, TOK_open_paren);
 
-    // Processamento da lista de parâmetros. Os parâmetros existem no mesmo
-    // escopo que o próprio corpo da função; portanto, esse escopo deve ser
-    // inicializado antes desse processsamento
-    Params *params = env_get_func_params(&p->env, sym);
+    // Processamento da lista de parâmetros
     env_enter_new_scope(&p->env);
-    parse_params(p, params);
-    if(!parse_advance_if(p, TOK_close_paren))
-        diag_message(p->diags, open_paren, SEV_error,
-                "parêntese aberto não foi fechado");
+    Params *params = env_get_func_params(&p->env, sym);
+    parse_delims(p,
+            TOK_open_paren, TOK_close_paren,
+            parse_params, params, NULL,
+            "parêntese aberto não foi fechado");
 
-    // Processamos o tipo de retorno aqui
+    // Processamento do tipo de retorno
     Loc retorno_loc;
     Tipo retorno = parse_opt_tipo(p, &retorno_loc);
     env_set_tipo(&p->env, sym, retorno);
@@ -133,6 +142,7 @@ Stmt *parse_func_decl(ParseState *p) {
     return stmt_func_decl_new(&p->ast, sym, body);
 }
 
+// -----------------------------------------------------------------------------
 
 Stmt *parse_retorne(ParseState *p) {
     Loc ret_loc = p->current_tok.loc;

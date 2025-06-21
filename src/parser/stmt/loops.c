@@ -162,6 +162,8 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     return stmt_para_pascal_new(&p->ast, controle, start, end, passo, body);
 }
 
+// -----------------------------------------------------------------------------
+
 Stmt *parse_para(ParseState *p) {
     parse_advance_tok(p); // consome 'para'
     if(p->current_tok.tipo == TOK_cada)

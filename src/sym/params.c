@@ -60,7 +60,7 @@ void params_print(const Params *params) {
     for(int i = 0; i < params->count; ++i) {
         if(i != 0) printf(", ");
         ParamBind *bind = params_vec_get(params, i);
-        printf("%s ", SV_fmt(bind->name));
+        printf("%s: ", SV_fmt(bind->name));
         if(bind->ref) printf("&");
         tipo_print(stdout, bind->tipo);
     }

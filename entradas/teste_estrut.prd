@@ -4,6 +4,13 @@ estrutura Ponto {
     x, y: real
 }
 
+estrutura Pessoa {
+    cpf: texto
+    saldo: real
+    latitude, longitude: real
+    solteira: lógico
+}
+
 função início() inteiro {
     seja p: Ponto = Ponto{ y: 5, x: 0 }
     p.y = 7

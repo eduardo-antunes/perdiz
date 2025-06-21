@@ -1,5 +1,6 @@
 #include "sym.h"
 #include "diag.h"
+#include "sym/env.h"
 #include "tipos.h"
 #include "parser.h"
 
@@ -10,7 +11,8 @@
 #include "string/vec.h"
 #include "string/view.h"
 
-StringView get_field_name(ParseState *p) {
+// Obtém o nome de um campo
+static StringView get_field_name(ParseState *p) {
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id(p, &is_const);
@@ -19,21 +21,39 @@ StringView get_field_name(ParseState *p) {
     return name;
 }
 
+// Adiciona um novo campo
+static void add_field(Fields *fs, DiagVec *diags,
+        StringView name, Loc name_loc, Tipo t) {
+    Field f = fields_resolve(fs, name);
+    if(f != NO_FIELD) {
+        diag_redeclaration(diags, name_loc, name, SYM_var);
+        return; // apenas a primeira declaração é considerada
+    }
+    fields_push(fs, name, t);
+}
+
+// -----------------------------------------------------------------------------
+
 // Processa uma declaração de campo
-void field_decl(ParseState *p, Fields *fs) {
+static bool estrut_field_decl(ParseState *p, Fields *fs) {
     bool many = false;
+    Loc name_loc = p->current_tok.loc;
     StringView name = get_field_name(p);
-    if(name.text == NULL) return; // erro
+    if(name.text == NULL) return false;
 
     // Podem haver múltiplos nomes com o mesmo tipo em uma declaração
     StringVec names;
+    LocVec name_locs;
     string_vec_init(&names);
+    loc_vec_init(&name_locs);
     if(parse_advance_if(p, TOK_comma)) {
         many = true;
         do {
+            Loc name_loc = p->current_tok.loc;
             StringView name = get_field_name(p);
-            if(name.text == NULL) return; // erro
+            if(name.text == NULL) return false;
             string_vec_push(&names, name);
+            loc_vec_push(&name_locs, name_loc);
         } while(parse_advance_if(p, TOK_comma));
     }
 
@@ -42,26 +62,30 @@ void field_decl(ParseState *p, Fields *fs) {
     if(tipo_inval(tipo) || tipo_vetor_dinamico(tipo))
         if(!p->panic) diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo válida e completa");
-    fields_push(fs, name, tipo);
-    if(!many) return; // não há mais campos
+    add_field(fs, p->diags, name, name_loc, tipo);
+    if(!many) return true; // não há mais campos
     for(int i = 0; i < names.count; ++i)
-        fields_push(fs, names.contents[i], tipo);
+        add_field(fs, p->diags, names.contents[i],
+                name_locs.contents[i], tipo);
     string_vec_free(&names);
+    loc_vec_free(&name_locs);
+    return true;
 }
 
-// Processa os campos da estrutura
-void parse_fields(ParseState *p, Fields *fs) {
+// Processa os conteúdos da declaração de uma estrutura
+void *estrut_decl_contents(ParseState *p, void *data_) {
+    Fields *fs = data_;
     while(p->current_tok.tipo != TOK_close_curly
-            && p->current_tok.tipo != TOK_end) {
-        field_decl(p, fs);
-        if(p->panic) return; // erro
-        // Vírgula opcional após cada declaração de campo
-        parse_advance_if(p, TOK_comma);
-    }
+            && p->current_tok.tipo != TOK_end
+            && estrut_field_decl(p, fs)) {}
+
+    return NULL; // não importa
 }
+
+// -----------------------------------------------------------------------------
 
 Stmt *parse_estrut_decl(ParseState *p) {
-    parse_advance_tok(p); // consome 'estrutura'
+    parse_advance_tok(p);
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id(p, &is_const);
@@ -70,21 +94,11 @@ Stmt *parse_estrut_decl(ParseState *p) {
             name_loc, "estrutura");
 
     Tipo tipo = tipo_estrutura_new(&p->tipos, name);
-    if(p->current_tok.tipo != TOK_open_curly) {
-        if(!p->panic) diag_unexpected_tok(p->diags,
-            p->current_tok, TOK_open_curly);
-        p->panic = true;
-        return NULL;
-    }
-    Loc open_curly = p->current_tok.loc;
-    parse_advance_tok(p); // consome '{'
-    parse_fields(p, tipo_estrutura_fields(tipo));
-    if(!p->panic && !parse_advance_if(p, TOK_close_curly)) {
-        diag_message(p->diags, open_curly, SEV_error,
-                "chave aberta não foi fechada");
-        p->panic = true;
-    }
-
+    Fields *fs = tipo_estrutura_fields(tipo);
+    parse_delims(p,
+            TOK_open_curly, TOK_close_curly,
+            estrut_decl_contents, fs, NULL,
+            "chave aberta não foi fechada");
     Symbol sym = env_push_tipo(&p->env, name, tipo);
     return stmt_estrut_new(&p->ast, sym);
 }
