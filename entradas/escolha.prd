@@ -1,0 +1,25 @@
+# escolha.prd: testes da estrutura escolha-caso
+
+função início() inteiro {
+    seja x = 10
+    escolha x {
+        # Teste de um caso simples
+        caso 1 { retorne 2 }
+
+        # Casos vazios tem fallthrough
+        caso 2
+        caso 3 { retorne 3 }
+
+        # Caso padrão
+        padrão { retorne 4}
+
+        # Isso deve emitir um erro, dois padrões não permitidos!
+        padrão { retorne 5 }
+    }
+
+    escolha {
+        caso x == 2 { retorne 6 }
+        padrão { retorne 0 }
+    }
+    retorne 0
+}

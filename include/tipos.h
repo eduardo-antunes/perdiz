@@ -91,6 +91,9 @@ Tipo tipo_interno_efetivo(Tipo tipo, int *depth);
 // seja dinâmico para que ele por inteiro seja considerado como tal
 bool tipo_vetor_dinamico(Tipo tipo);
 
+// Verifica se um vetor tem tipo interno efetivo inválido, i.e. é vazio
+bool tipo_vetor_vazio(Tipo tipo);
+
 // Fornece o tamanho de um vetor
 int tipo_vetor_tam(Tipo tipo);
 

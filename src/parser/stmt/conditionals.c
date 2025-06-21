@@ -1,4 +1,5 @@
 #include "ast.h"
+#include "def/expr_data.h"
 #include "diag.h"
 #include "tipos.h"
 #include "parser.h"
@@ -11,22 +12,23 @@
 
 Stmt *parse_se_senao(ParseState *p) {
     parse_advance_tok(p); // consome 'se'
-    ExprData cond_data;
-    Expr *cond = parse_expr(p, &cond_data);
-    if(!tipo_contains_s(TIPO_logico, cond_data.tipo))
+    ExprData cond_dat;
+    Expr *cond = parse_expr(p, &cond_dat);
+    if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
         // Espera-se que a condição seja do tipo lógico
-        diag_unexpected_type_sim(p->diags, cond_data, TIPO_logico);
+        diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
-    Stmt *then_do = parse_block(p), *else_do = NULL;
+    Stmt *se = parse_block(p), *senao = NULL;
     if(parse_advance_if(p, TOK_senao)) {
-        else_do = (p->current_tok.tipo == TOK_se) ?
+        senao = (p->current_tok.tipo == TOK_se) ?
             parse_se_senao(p) : parse_block(p);
     }
-    return stmt_se_senao_new(&p->ast, cond, then_do, else_do);
+    return stmt_se_senao_new(&p->ast, cond, se, senao);
 }
 
 // -----------------------------------------------------------------------------
 
+// Sincronização no bloco de escolha
 static void escolha_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
@@ -43,99 +45,104 @@ static void escolha_sync(ParseState *p) {
     }
 }
 
-static Stmt *escolha_stmt(ParseState *p, Tipo controle, bool *prev_padrao) {
-    bool has_cond = false;
-    Loc padrao_loc;
-    static TipoToken kw[] = { TOK_caso, TOK_padrao, TOK_open_curly };
+typedef struct {
+    Stmt *padrao;
+    PtrVec *casos;
+    Tipo t;           // tipo do lvalue sendo escolhido
+    bool const_conds; // condições devem ser constantes?
+} EscolhaUserdata;
+
+// Processa um único caso da estrutura escolha-caso, apesar do nome
+static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
+    bool ok = true;
+    bool padrao = false;
+    static TipoToken start[] = { TOK_caso, TOK_padrao };
     switch(p->current_tok.tipo) {
         case TOK_caso:
-            has_cond = true;
             parse_advance_tok(p); // consome 'caso'
             break;
         case TOK_padrao:
-            padrao_loc = p->current_tok.loc;
+            padrao = true;
+            if(data->padrao != NULL)
+                diag_message(p->diags, p->current_tok.loc, SEV_error,
+                        "mais de uma cláusula padrão no escolha");
             parse_advance_tok(p); // consome 'padrão'
             break;
         case TOK_open_curly:
-            // A palavra-chave 'padrão' pode ser omitida, pois, em termos
-            // práticos, ela nada agrega ao significado do código. No entanto,
-            // isso não me parece uma boa idea
-            padrao_loc = p->current_tok.loc;
-            diag_message(p->diags, padrao_loc, SEV_warning,
-                    "a palavra-chave 'padrão' foi omitida nessa posição");
+            // Isso é um erro, e possivelmente aconteceu por conta de uma
+            // sincronização mais cedo. Um bloco solto pode, apesar disso,
+            // ser ainda analisado
+            diag_unexpected_tok_var(p->diags, p->current_tok, start, 2);
+            ok = false;
             break;
         default:
             if(!p->panic) diag_unexpected_tok_var(p->diags,
-                    p->current_tok, kw, 3);
+                    p->current_tok, start, 2);
             p->panic = true;
-            return NULL;
+            return false;
     }
-    Expr *cond = NULL;
-    if(has_cond) {
-        ExprData cond_dat;
-        cond = parse_expr(p, &cond_dat);
-        if(cond == NULL) escolha_sync(p); // recuperação
-        else if(!tipo_contains(controle, cond_dat.tipo))
-            diag_unexpected_type(p->diags, cond_dat, controle);
-        else if(!cond_dat.is_const)
+    ExprData cond_dat;
+    Expr *cond = parse_optexpr(p, &cond_dat);
+    if(cond != NULL) {
+        if(padrao) diag_message(p->diags, cond_dat.loc, SEV_error,
+                "condição na cláusula padrão");
+        if(!tipo_contains(data->t, cond_dat.tipo))
+            diag_unexpected_type(p->diags, cond_dat, data->t);
+        else if(data->const_conds && !cond_dat.is_const)
             diag_message(p->diags, cond_dat.loc, SEV_error,
                     "esperava uma expressão constante");
     } else {
-        if(*prev_padrao)
-            // Quando há mais de um caso padrão, apenas o primeiro é
-            // considerado. Isso provavelmente não é o que o usuário quer
-            diag_message_s(p->diags, padrao_loc, SEV_warning,
-                    "já havia um caso padrão nesse escolha antes dessa posição",
-                    "Apenas o primeiro caso padrão será considerado");
-        *prev_padrao = true;
+        if(!padrao && ok) diag_unexpected_tok_msg(p->diags,
+                p->current_tok, "uma expressão");
+        escolha_sync(p); // caso um erro tenha ocorrido
     }
-    Stmt *then_do = (p->current_tok.tipo == TOK_open_curly) ?
+
+    Stmt *body = (p->current_tok.tipo == TOK_open_curly) ?
         parse_block(p) : NULL;
-    return stmt_caso_new(&p->ast, cond, then_do);
+    if(padrao) data->padrao = body;
+    else ptr_vec_push(data->casos, stmt_caso_new(&p->ast, cond, body));
+    return true;
 }
 
-static PtrVec *escolha_block(ParseState *p, Tipo controle) {
-    Loc open_curly;
-    bool had_open_curly = false;
+// Conteúdos do bloco de escolha
+static void *escolha_contents(ParseState *p, void *data_) {
+    EscolhaUserdata *data = data_;
     escolha_sync(p); // saímos do modo de pânico
-    if(p->current_tok.tipo == TOK_open_curly) {
-        had_open_curly = true;
-        open_curly = p->current_tok.loc;
-        parse_advance_tok(p); // consome '{'
-    } else {
-        if(!p->panic) diag_unexpected_tok(p->diags, p->current_tok,
-                TOK_open_curly);
-        p->panic = true;
-    }
-    // Processamos a lista de casos até que o bloco feche
-    bool prev_padrao = false;
-    PtrVec *casos = ast_vec_new(&p->ast);
-    while(p->current_tok.tipo != TOK_end
-            && p->current_tok.tipo != TOK_close_curly) {
-        Stmt *caso = escolha_stmt(p, controle, &prev_padrao);
-        if(caso == NULL) {
+    while(p->current_tok.tipo != TOK_close_curly
+            && p->current_tok.tipo != TOK_end) {
+        if(!escolha_caso(p, data)) {
             escolha_sync(p);
             continue;
         }
-        ptr_vec_push(casos, caso);
         escolha_sync(p);
     }
-    if(p->current_tok.tipo != TOK_close_curly) {
-        if(!p->panic) {
-            if(had_open_curly) diag_message(p->diags, open_curly,
-                    SEV_error, "chave aberta não foi fechada");
-            else diag_unexpected_tok(p->diags, p->current_tok,
-                    TOK_close_curly);
-        }
-        p->panic = true;
-    } else parse_advance_tok(p); // consome '}'
-    return casos;
+    return data->casos;
 }
+
+// -----------------------------------------------------------------------------
 
 Stmt *parse_escolha(ParseState *p) {
     parse_advance_tok(p); // consome 'escolha'
-    ExprData controle_dat;
-    Lval *controle = parse_lval(p, &controle_dat);
-    PtrVec *casos = escolha_block(p, controle_dat.tipo);
-    return stmt_escolha_new(&p->ast, controle, casos, NULL /* temp */);
+    // O lvalue sendo escolhido poder omitido. Isso transforma a estrutura de
+    // escolha em uma sintaxe alternativa para uma cadeia de se-senão,
+    // eliminando a exigência de que as condições sejam constantes
+    Lval *lval = NULL;
+    bool const_conds = false;
+    Tipo t = tipo_simples_new(TIPO_logico);
+    if(p->current_tok.tipo != TOK_open_curly) {
+        ExprData lval_dat;
+        lval = parse_lval(p, &lval_dat);
+        t = lval_dat.tipo;
+        const_conds = true;
+    }
+    EscolhaUserdata u = {
+        .t = t, .const_conds = const_conds,
+        .casos = ast_vec_new(&p->ast),
+        .padrao = NULL
+    };
+    PtrVec *casos = parse_delims(p,
+            TOK_open_curly, TOK_close_curly,
+            escolha_contents, &u, NULL,
+            "chave aberta não foi fechada");
+    return stmt_escolha_new(&p->ast, lval, casos, u.padrao);
 }

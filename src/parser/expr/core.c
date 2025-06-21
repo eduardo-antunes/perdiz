@@ -26,7 +26,7 @@ static void check_s(DiagVec *diags, const ExprData *data,
 // Usado especificamente na verificação de operadores de igualdade
 static void check_not_vec(DiagVec *diags, const ExprData *data,
         bool *ok) {
-    if(tipo_vetor(data->tipo)) return;
+    if(!tipo_vetor(data->tipo)) return;
     diag_unexpected_type_msg(diags, *data, "um valor de tipo primitivo");
     *ok = false;
 }

@@ -40,6 +40,7 @@ expressão ->
 | expressão bin expressão
 | '(' expressão ')'
 | expressão '->' apenas_tipo
+| literal_estrutura
 
 rval ->
   INTEIRO
@@ -108,7 +109,6 @@ seja_decl -> ID [tipo] ['=' inicializador]
 inicializador ->
   expressão
 | literal_vetor
-| literal_estrutura
 
 campo -> ID '=' expressão
 literal_vetor     -> '[' [expressão {',' expressão} [',']] ']'

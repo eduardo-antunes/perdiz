@@ -7,5 +7,4 @@ função soma(a, b: inteiro) inteiro {
 função início() inteiro {
     seja a = 3
     seja x = soma(a + 1, 5)
-    # soma(1, 2)
 }

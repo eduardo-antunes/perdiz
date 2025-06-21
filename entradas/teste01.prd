@@ -2,7 +2,16 @@
 
 estrutura Ponto { x, y: real }
 
+função fatorial(n: inteiro) inteiro {
+    escolha {
+        caso n == 0
+        caso n == 1 { retorne 1 }
+        padrão { retorne n * fatorial(n - 1) }
+    }
+}
+
 função início() inteiro {
-    seja x = verdadeiro
-    seja y: inteiro = x + 1
+    seja n: inteiro = 0
+    seja f = fatorial(n)
+    seja v: [5]inteiro = []
 }

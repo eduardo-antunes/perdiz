@@ -165,11 +165,8 @@ static void stmt_se_senao_print(const Stmt *stmt, int n) {
 }
 
 static void stmt_caso_print(const Stmt *stmt, int n) {
-    bool padrao = (stmt->as.caso.cond == NULL);
-    const char *name = padrao ? "padrão" : "caso";
-    printf(COLOR_ast "%s:\n" COLOR_reset, name);
-
-    if(!padrao) expr_print(stmt->as.caso.cond, n + 1);
+    printf(COLOR_ast "caso:\n" COLOR_reset);
+    expr_print(stmt->as.caso.cond, n + 1);
     stmt_print(stmt->as.caso.body, n + 1);
 }
 
@@ -179,6 +176,11 @@ static void stmt_escolha_print(const Stmt *stmt, int n) {
     PtrVec *vec = stmt->as.escolha.casos;
     for(int i = 0; i < vec->count; ++i)
         stmt_print((Stmt *) vec->contents[i], n + 1);
+    if(stmt->as.escolha.padrao != NULL) {
+        print_indent(n + 1);
+        printf(COLOR_ast "padrão:\n" COLOR_reset);
+        stmt_print(stmt->as.escolha.padrao, n + 2);
+    }
 }
 
 static void stmt_enquanto_print(const Stmt *stmt, int n) {

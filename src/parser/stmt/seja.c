@@ -27,11 +27,13 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diags, name_loc, name, cat);
 
+    // Se o que se segue não é uma anotação de tipo nem um igual seguido por
+    // uma expressão inicializadora, então temos uma declaração inválida
     if(p->current_tok.tipo != TOK_colon
             && p->current_tok.tipo != TOK_equal) {
         static TipoToken toks[] = { TOK_colon, TOK_equal };
-        if(!p->panic) diag_unexpected_tok_var(p->diags, p->current_tok,
-                toks, 2);
+        if(!p->panic) diag_unexpected_tok_var(p->diags,
+                p->current_tok, toks, 2);
         p->panic = true;
         env_push_var(&p->env, name, TIPO_INVAL); // evita cascatas
         return NULL;
@@ -40,7 +42,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     Loc tipo_loc;
     Tipo tipo = parse_tipo(p, &tipo_loc);
     // É possível omitir a expressão inicializadora, desde que se respeitem
-    // certas condições
+    // certas condições. O tipo da variável deve ser ainda conhecido
     if(!parse_advance_if(p, TOK_equal)) {
         if(is_const) diag_message(p->diags, name_loc, SEV_error,
                     "constantes devem ser inicializadas quando declaradas");
@@ -50,6 +52,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
         Symbol sym = env_push_var(&p->env, name, tipo);
         return stmt_seja_new(&p->ast, sym, NULL);
     }
+
     ExprData expr_dat;
     Expr *expr = parse_expr(p, &expr_dat);
     // Checamos se o tipo da expressão é compatível com o tipo anotado
@@ -60,6 +63,12 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     // Anotações parciais vetoriais devem ter seu tipo completado
     else if(tipo_vetor_dinamico(tipo))
         tipo_vetor_cpy(&tipo, expr_dat.tipo);
+    // Resta ainda um caso a checar: se o vetor tiver conteúdo inválido e o tipo
+    // não tiver sido especificado
+    if(tipo_inval(tipo) && tipo_vetor_vazio(expr_dat.tipo)) {
+        diag_unknown_type(p->diags, name_loc, name, cat);
+        expr_dat.tipo = TIPO_INVAL; // para indicar o erro
+    }
 
     tipo = tipo_inval(tipo) ? expr_dat.tipo : tipo;
     Valor val = VALOR_NULO;
@@ -78,9 +87,9 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     return stmt_seja_new(&p->ast, sym, expr);
 }
 
-Stmt *parse_seja(ParseState *p, bool allow_var) {
+Stmt *parse_seja(ParseState *p, bool global) {
     parse_advance_tok(p); // consome 'seja'
-    Stmt *declara = seja_decl(p, allow_var);
+    Stmt *declara = seja_decl(p, global);
     if(declara == NULL || !parse_advance_if(p, TOK_comma))
         return declara; // declaração seja simples
 
@@ -88,7 +97,7 @@ Stmt *parse_seja(ParseState *p, bool allow_var) {
     PtrVec *decls = ast_vec_new(&p->ast);
     ptr_vec_push(decls, declara);
     do {
-        declara = seja_decl(p, allow_var);
+        declara = seja_decl(p, global);
         if(declara == NULL) return NULL;
         ptr_vec_push(decls, declara);
     } while(parse_advance_if(p, TOK_comma));

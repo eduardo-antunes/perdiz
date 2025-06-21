@@ -56,10 +56,10 @@ bool parse_advance_expect(ParseState *p, TipoToken tok) {
 }
 
 StringView parse_id(ParseState *p, bool *is_const) {
-    return parse_id_with(p, is_const, "um identificador");
+    return parse_id_msg(p, is_const, "um identificador");
 }
 
-StringView parse_id_with(ParseState *p, bool *is_const, const char *err_msg) {
+StringView parse_id_msg(ParseState *p, bool *is_const, const char *err_msg) {
     if(p->current_tok.tipo != TOK_ident
             && p->current_tok.tipo != TOK_const) {
         if(!p->panic) diag_unexpected_tok_msg(p->diags,

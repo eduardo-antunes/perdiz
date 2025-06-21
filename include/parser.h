@@ -59,7 +59,7 @@ bool parse_advance_expect(ParseState *p, TipoToken tok);
 StringView parse_id(ParseState *p, bool *is_const);
 
 // Idêntico a parse_id, mas usa a mensagem de erro dada
-StringView parse_id_with(ParseState *p, bool *is_const, const char *err_msg);
+StringView parse_id_msg(ParseState *p, bool *is_const, const char *err_msg);
 
 // Processa código entre delimitadores, invocando parse_contents em seu
 // conteúdo. O ponteiro userdata é passado para parse_contents, e seu valor

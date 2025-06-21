@@ -179,6 +179,10 @@ bool tipo_vetor_dinamico(Tipo tipo) {
     }
 }
 
+bool tipo_vetor_vazio(Tipo tipo) {
+    return tipo_inval(tipo_interno_efetivo(tipo, NULL));
+}
+
 int tipo_vetor_tam(Tipo tipo) {
     switch(tipo.cat) {
         case CAT_vetor: return tipo.as.vetor->tam;
