@@ -6,9 +6,9 @@
 #include "sym/env.h"
 #include "sym/params.h"
 
+#include "def/attr.h"
 #include "def/loc.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 #include "string/vec.h"
 #include "string/view.h"
@@ -104,7 +104,8 @@ void *parse_params(ParseState *p, void *data_) {
 
 // -----------------------------------------------------------------------------
 
-Stmt *parse_func_decl(ParseState *p) {
+Stmt *parse_func_decl(ParseState *p, StmtData *data) {
+    data->returns = false;
     parse_advance_tok(p); // consome 'função'
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
@@ -134,9 +135,14 @@ Stmt *parse_func_decl(ParseState *p) {
     Tipo retorno = parse_opt_tipo(p, &retorno_loc);
     env_set_tipo(&p->env, sym, retorno);
 
-    // Finalmente, processamos o corpo da função
+    // Finalmente, processamos o corpo da função. Verificamos aqui se ela tem
+    // ou não retorno, utilizando o atributo sintetizado returns
     p->func = sym; // permite validar o tipo do retorno
-    Stmt *body = parse_block_noscope(p);
+    StmtData body_dat;
+    Stmt *body = parse_block_noscope(p, &body_dat);
+    if(!body_dat.returns)
+        diag_missing_return(p->diags, name_loc, name);
+
     env_exit_current_scope(&p->env);
     p->func = NO_SYMBOL;
     return stmt_func_decl_new(&p->ast, sym, body);
@@ -144,7 +150,8 @@ Stmt *parse_func_decl(ParseState *p) {
 
 // -----------------------------------------------------------------------------
 
-Stmt *parse_retorne(ParseState *p) {
+Stmt *parse_retorne(ParseState *p, StmtData *data) {
+    data->returns = true;
     Loc ret_loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'retorne'
     Tipo esperado = env_get_tipo(&p->env, p->func);

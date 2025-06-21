@@ -3,6 +3,7 @@
 #include "tipos.h"
 #include "parser.h"
 
+#include "def/attr.h"
 #include "def/valor.h"
 #include "def/tokens.h"
 
@@ -10,7 +11,8 @@
 #include "ast/stmt.h"
 #include "string/view.h"
 
-Stmt *parse_pare(ParseState *p) {
+Stmt *parse_pare(ParseState *p, StmtData *data) {
+    data->returns = false;
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'pare'
     if(p->loop_depth == 0) {
@@ -21,7 +23,8 @@ Stmt *parse_pare(ParseState *p) {
     return stmt_pare_new(&p->ast);
 }
 
-Stmt *parse_continue(ParseState *p) {
+Stmt *parse_continue(ParseState *p, StmtData *data) {
+    data->returns = false;
     Loc loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'continue'
     if(p->loop_depth == 0) {
@@ -32,7 +35,8 @@ Stmt *parse_continue(ParseState *p) {
     return stmt_continue_new(&p->ast);
 }
 
-Stmt *parse_enquanto(ParseState *p) {
+Stmt *parse_enquanto(ParseState *p, StmtData *data) {
+    data->returns = false;
     parse_advance_tok(p); // consome 'enquanto'
     ExprData cond_dat;
     Expr *cond = parse_expr(p, &cond_dat);
@@ -41,7 +45,8 @@ Stmt *parse_enquanto(ParseState *p) {
         diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
     p->loop_depth += 1;
-    Stmt *body = parse_block(p);
+    StmtData body_dat; // não é usado
+    Stmt *body = parse_block(p, &body_dat);
     p->loop_depth -= 1;
     return stmt_enquanto_new(&p->ast, cond, body);
 }
@@ -52,7 +57,8 @@ Stmt *parse_enquanto(ParseState *p) {
 // a profundidade de laço corretamente
 static Stmt *para_block(ParseState *p) {
     p->loop_depth += 1;
-    Stmt *body = parse_block_noscope(p);
+    StmtData body_dat; // não é usado
+    Stmt *body = parse_block_noscope(p, &body_dat);
     p->loop_depth -= 1;
     return body;
 }
@@ -117,7 +123,8 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
-    Stmt *post_instruction = parse_atrib_func(p);
+    StmtData post_dat; // não é usado
+    Stmt *post_instruction = parse_atrib_func(p, &post_dat);
     if(post_instruction == NULL) {
         env_exit_current_scope(&p->env);
         return NULL;
@@ -164,7 +171,8 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
 
 // -----------------------------------------------------------------------------
 
-Stmt *parse_para(ParseState *p) {
+Stmt *parse_para(ParseState *p, StmtData *data) {
+    data->returns = false;
     parse_advance_tok(p); // consome 'para'
     if(p->current_tok.tipo == TOK_cada)
         return para_cada(p);

@@ -12,9 +12,9 @@
 #include "string/repo.h"
 #include "string/view.h"
 
+#include "def/attr.h"
 #include "def/tokens.h"
 #include "def/prog_desc.h"
-#include "def/expr_data.h"
 
 // Estado da análise sintática
 typedef struct {
@@ -79,44 +79,46 @@ bool parse_list(ParseState *p, TipoToken sep, TipoToken end,
 // -----------------------------------------------------------------------------
 
 // Processa um bloco local entre chaves
-Stmt *parse_block(ParseState *p);
+Stmt *parse_block(ParseState *p, StmtData *data);
 
 // Processa um bloco local sem um escopo associado
-Stmt *parse_block_noscope(ParseState *p);
+Stmt *parse_block_noscope(ParseState *p, StmtData *data);
 
 // Processa uma declaração seja, de variável ou constante
-Stmt *parse_seja(ParseState *p, bool global);
+Stmt *parse_seja(ParseState *p, bool global, StmtData *data);
 
 // Processa uma atribuição ou chamada de função
 // Ambos começam com um identificador, por isso a junção
-Stmt *parse_atrib_func(ParseState *p);
+Stmt *parse_atrib_func(ParseState *p, StmtData *data);
 
 // Processa uma cadeia condicional se-senão
-Stmt *parse_se_senao(ParseState *p);
+Stmt *parse_se_senao(ParseState *p, StmtData *data);
 
 // Processa uma estrutura condicional escolha-caso
-Stmt *parse_escolha(ParseState *p);
+Stmt *parse_escolha(ParseState *p, StmtData *data);
 
 // Processa um laço enquanto
-Stmt *parse_enquanto(ParseState *p);
+Stmt *parse_enquanto(ParseState *p, StmtData *data);
 
 // Processa um laço para (qualquer variante)
-Stmt *parse_para(ParseState *p);
+Stmt *parse_para(ParseState *p, StmtData *data);
 
-// Processam as instruções pare e continue (válidas em laços)
-Stmt *parse_pare(ParseState *p);
-Stmt *parse_continue(ParseState *p);
+// Processa uma instrução pare
+Stmt *parse_pare(ParseState *p, StmtData *data);
+
+// Processa uma instrução continue
+Stmt *parse_continue(ParseState *p, StmtData *data);
 
 // -----------------------------------------------------------------------------
 
 // Processa um retorno de função
-Stmt *parse_retorne(ParseState *p);
+Stmt *parse_retorne(ParseState *p, StmtData *data);
 
 // Processa uma declaração de função
-Stmt *parse_func_decl(ParseState *p);
+Stmt *parse_func_decl(ParseState *p, StmtData *data);
 
 // Processa uma declaração de estrutura
-Stmt *parse_estrut_decl(ParseState *p);
+Stmt *parse_estrut_decl(ParseState *p, StmtData *data);
 
 // -----------------------------------------------------------------------------
 

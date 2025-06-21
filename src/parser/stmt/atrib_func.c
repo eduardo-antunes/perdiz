@@ -2,9 +2,9 @@
 #include "tipos.h"
 #include "parser.h"
 
+#include "def/attr.h"
 #include "def/tokens.h"
 #include "string/view.h"
-#include "def/expr_data.h"
 
 // Processa uma atribuição apenas
 static Stmt *parse_atrib(ParseState *p, StringView name,
@@ -33,7 +33,8 @@ static Stmt *parse_atrib(ParseState *p, StringView name,
     return stmt_atrib_new(&p->ast, lval, rval);
 }
 
-Stmt *parse_atrib_func(ParseState *p) {
+Stmt *parse_atrib_func(ParseState *p, StmtData *data) {
+    data->returns = false;
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id_msg(p, &is_const,

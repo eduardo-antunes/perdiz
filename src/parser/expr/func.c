@@ -17,8 +17,8 @@
 #include "ast/expr.h"
 
 #include "def/loc.h"
+#include "def/attr.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 typedef struct {
     StringView name; // nome da função

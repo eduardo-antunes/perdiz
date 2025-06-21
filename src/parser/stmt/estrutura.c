@@ -1,3 +1,4 @@
+#include "def/attr.h"
 #include "sym.h"
 #include "diag.h"
 #include "sym/env.h"
@@ -84,8 +85,9 @@ void *estrut_decl_contents(ParseState *p, void *data_) {
 
 // -----------------------------------------------------------------------------
 
-Stmt *parse_estrut_decl(ParseState *p) {
-    parse_advance_tok(p);
+Stmt *parse_estrut_decl(ParseState *p, StmtData *data) {
+    data->returns = false;
+    parse_advance_tok(p); // consome 'estrutura'
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id(p, &is_const);

@@ -17,6 +17,7 @@
     X(out_of_bounds)       \
     X(wrong_arg_count)     \
     X(wrong_return)        \
+    X(missing_return)      \
     X(unexpected_type)     \
     X(unexpected_type_msg) \
     X(invalid_type_conv)

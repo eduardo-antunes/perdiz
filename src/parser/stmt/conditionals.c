@@ -1,5 +1,5 @@
 #include "ast.h"
-#include "def/expr_data.h"
+#include "def/loc.h"
 #include "diag.h"
 #include "tipos.h"
 #include "parser.h"
@@ -7,10 +7,12 @@
 #include "ast/lval.h"
 #include "ast/stmt.h"
 
+#include "def/attr.h"
 #include "def/tokens.h"
 #include "utils/ptr_vec.h"
 
-Stmt *parse_se_senao(ParseState *p) {
+Stmt *parse_se_senao(ParseState *p, StmtData *data) {
+    data->returns = false;
     parse_advance_tok(p); // consome 'se'
     ExprData cond_dat;
     Expr *cond = parse_expr(p, &cond_dat);
@@ -18,10 +20,16 @@ Stmt *parse_se_senao(ParseState *p) {
         // Espera-se que a condição seja do tipo lógico
         diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
-    Stmt *se = parse_block(p), *senao = NULL;
+    StmtData se_dat, senao_dat;
+    Stmt *se = parse_block(p, &se_dat), *senao = NULL;
     if(parse_advance_if(p, TOK_senao)) {
-        senao = (p->current_tok.tipo == TOK_se) ?
-            parse_se_senao(p) : parse_block(p);
+        senao = (p->current_tok.tipo == TOK_se)
+            ? parse_se_senao(p, &senao_dat)
+            : parse_block(p, &senao_dat);
+
+        // Um se-senão será um retorno lógico se possuir ambos os caminhos
+        // e ambos corresponderem a retornos lógicos
+        data->returns = se_dat.returns && senao_dat.returns;
     }
     return stmt_se_senao_new(&p->ast, cond, se, senao);
 }
@@ -49,13 +57,18 @@ typedef struct {
     Stmt *padrao;
     PtrVec *casos;
     Tipo t;           // tipo do lvalue sendo escolhido
+    bool has_padrao;  // possui um caso padrão?
+    bool returns;     // pode ser um retorno lógico?
     bool const_conds; // condições devem ser constantes?
+    bool empty_case;  // algum caso vazio sem fallthrough?
+    Loc empty_case_loc; // localização do caso vazio
 } EscolhaUserdata;
 
 // Processa um único caso da estrutura escolha-caso, apesar do nome
 static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
     bool ok = true;
     bool padrao = false;
+    Loc caso_loc = p->current_tok.loc;
     static TipoToken start[] = { TOK_caso, TOK_padrao };
     switch(p->current_tok.tipo) {
         case TOK_caso:
@@ -63,9 +76,10 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
             break;
         case TOK_padrao:
             padrao = true;
+            data->has_padrao = true;
             if(data->padrao != NULL)
-                diag_message(p->diags, p->current_tok.loc, SEV_error,
-                        "mais de uma cláusula padrão no escolha");
+                diag_message(p->diags, caso_loc, SEV_error,
+                        "mais de um caso padrão no escolha");
             parse_advance_tok(p); // consome 'padrão'
             break;
         case TOK_open_curly:
@@ -84,8 +98,9 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
     ExprData cond_dat;
     Expr *cond = parse_optexpr(p, &cond_dat);
     if(cond != NULL) {
+        loc_extend(&caso_loc, cond_dat.loc);
         if(padrao) diag_message(p->diags, cond_dat.loc, SEV_error,
-                "condição na cláusula padrão");
+                "condição no caso padrão");
         if(!tipo_contains(data->t, cond_dat.tipo))
             diag_unexpected_type(p->diags, cond_dat, data->t);
         else if(data->const_conds && !cond_dat.is_const)
@@ -97,8 +112,20 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
         escolha_sync(p); // caso um erro tenha ocorrido
     }
 
-    Stmt *body = (p->current_tok.tipo == TOK_open_curly) ?
-        parse_block(p) : NULL;
+    Stmt *body = NULL;
+    if(p->current_tok.tipo == TOK_open_curly) {
+        StmtData body_dat;
+        body = parse_block(p, &body_dat);
+        data->empty_case = false;
+        if(!body_dat.returns)
+            // O escolha somente será um retorno lógico se todos os seus casos
+            // forem retornos lógicos
+            data->returns = false;
+    } else {
+        data->empty_case = true;
+        data->empty_case_loc = caso_loc;
+    }
+
     if(padrao) data->padrao = body;
     else ptr_vec_push(data->casos, stmt_caso_new(&p->ast, cond, body));
     return true;
@@ -121,7 +148,8 @@ static void *escolha_contents(ParseState *p, void *data_) {
 
 // -----------------------------------------------------------------------------
 
-Stmt *parse_escolha(ParseState *p) {
+Stmt *parse_escolha(ParseState *p, StmtData *data) {
+    Loc escolha_loc = p->current_tok.loc;
     parse_advance_tok(p); // consome 'escolha'
     // O lvalue sendo escolhido poder omitido. Isso transforma a estrutura de
     // escolha em uma sintaxe alternativa para uma cadeia de se-senão,
@@ -132,17 +160,33 @@ Stmt *parse_escolha(ParseState *p) {
     if(p->current_tok.tipo != TOK_open_curly) {
         ExprData lval_dat;
         lval = parse_lval(p, &lval_dat);
+        loc_extend(&escolha_loc, lval_dat.loc);
         t = lval_dat.tipo;
         const_conds = true;
     }
     EscolhaUserdata u = {
-        .t = t, .const_conds = const_conds,
-        .casos = ast_vec_new(&p->ast),
-        .padrao = NULL
+        .casos = ast_vec_new(&p->ast), .padrao = NULL,
+        .t = t,
+        .has_padrao = false,
+        .returns = true, // inicialmente assume que é um retorno
+        .const_conds = const_conds,
+        .empty_case = true,
+        .empty_case_loc = escolha_loc,
     };
     PtrVec *casos = parse_delims(p,
             TOK_open_curly, TOK_close_curly,
             escolha_contents, &u, NULL,
             "chave aberta não foi fechada");
+    // Alguns avisos sobre o escolha-caso
+    if(!u.has_padrao)
+        diag_message(p->diags, escolha_loc, SEV_warning,
+                "escolha não possui um caso padrão");
+    if(u.empty_case)
+        diag_message(p->diags, u.empty_case_loc, SEV_warning,
+                "caso sem nenhum corpo associado");
+
+    // Um caso realmente vazio previne que o escolha seja um retorno lógico;
+    // também é necessário que haja um caso padrão
+    data->returns = u.returns && !u.empty_case && u.has_padrao;
     return stmt_escolha_new(&p->ast, lval, casos, u.padrao);
 }

@@ -72,6 +72,10 @@ void diag_wrong_return_suggest(const Diagnostic *d) {
     tipo_print(stderr, d->as.wrong_return.expected);
 }
 
+void diag_missing_return_suggest(const Diagnostic *d) {
+    eprintf("Adicione uma instrução retorne ao final do corpo da função");
+}
+
 // -----------------------------------------------------------------------------
 
 void diag_unexpected_type_suggest(const Diagnostic *d) {

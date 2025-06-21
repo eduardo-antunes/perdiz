@@ -7,9 +7,9 @@
 #include "sym.h"
 #include "tipos.h"
 
+#include "def/attr.h"
 #include "def/loc.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 #include "string/view.h"
 #include "utils/unicode.h"
@@ -46,6 +46,7 @@ typedef enum {
     X(not_func)             \
     X(wrong_arg_count)      \
     X(wrong_return)         \
+    X(missing_return)       \
     X(no_such_arg)
 
 typedef enum {
@@ -192,6 +193,8 @@ void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
 
 void diag_wrong_return(DiagVec *vec, Loc loc, StringView name,
         Tipo obtained, Tipo expected);
+
+void diag_missing_return(DiagVec *vec, Loc loc, StringView name);
 
 void diag_no_such_arg(DiagVec *vec, Loc loc, StringView func_name,
         StringView param_name);

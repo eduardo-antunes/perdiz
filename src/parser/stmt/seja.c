@@ -3,9 +3,9 @@
 #include "tipos.h"
 #include "parser.h"
 
+#include "def/attr.h"
 #include "def/valor.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 #include "sym/env.h"
 #include "ast/stmt.h"
@@ -87,7 +87,8 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     return stmt_seja_new(&p->ast, sym, expr);
 }
 
-Stmt *parse_seja(ParseState *p, bool global) {
+Stmt *parse_seja(ParseState *p, bool global, StmtData *data) {
+    data->returns = false;
     parse_advance_tok(p); // consome 'seja'
     Stmt *declara = seja_decl(p, global);
     if(declara == NULL || !parse_advance_if(p, TOK_comma))

@@ -2,21 +2,23 @@
 #include "parser.h"
 
 #include "sym/env.h"
+#include "def/attr.h"
 #include "def/tokens.h"
 #include "def/prog_desc.h"
 
 // Processa uma instrução do bloco global
 static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
+    StmtData data; // não é usado
     switch(p->current_tok.tipo) {
-        case TOK_seja      : stmt = parse_seja(p, true);  break;
-        case TOK_funcao    : stmt = parse_func_decl(p);   break;
-        case TOK_estrutura : stmt = parse_estrut_decl(p); break;
+        case TOK_seja      : stmt = parse_seja(p, true, &data);  break;
+        case TOK_funcao    : stmt = parse_func_decl(p, &data);   break;
+        case TOK_estrutura : stmt = parse_estrut_decl(p, &data); break;
         case TOK_open_curly:
             // Um bloco solto no código é um erro, mas pode ser analisado
             diag_unexpected_tok_msg(p->diags, p->current_tok,
                     "uma declaração qualquer");
-            stmt = parse_block(p);
+            stmt = parse_block(p, &data);
             break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diags,

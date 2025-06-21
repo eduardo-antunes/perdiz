@@ -5,9 +5,9 @@
 #include "tipos.h"
 #include "parser.h"
 
+#include "def/attr.h"
 #include "def/loc.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 #include "sym/env.h"
 #include "string/view.h"

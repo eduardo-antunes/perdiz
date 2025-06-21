@@ -14,4 +14,5 @@ função início() inteiro {
     seja n: inteiro = 0
     seja f = fatorial(n)
     seja v: [5]inteiro = []
+    retorne 0
 }

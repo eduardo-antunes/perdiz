@@ -1,8 +1,8 @@
-#include "def/expr_data.h"
-#include "def/loc.h"
 #include "diag.h"
 #include "parser.h"
 
+#include "def/attr.h"
+#include "def/loc.h"
 #include "utils/ptr_vec.h"
 
 typedef struct {

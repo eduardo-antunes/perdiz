@@ -157,6 +157,12 @@ void diag_wrong_return_print(const Diagnostic *d) {
     }
 }
 
+void diag_missing_return_print(const Diagnostic *d) {
+    eprintf("%s %s não possui um retorno",
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_fmt(d->as.sym_err.name));
+}
+
 void diag_no_such_arg_print(const Diagnostic *d) {
     eprintf("a função %s"
             " não possui nenhum parâmetro chamado %s",

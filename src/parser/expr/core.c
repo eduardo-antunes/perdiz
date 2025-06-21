@@ -1,12 +1,12 @@
 #include <assert.h>
 
-#include "def/expr_data.h"
 #include "diag.h"
 #include "tipos.h"
 #include "parser.h"
 #include "ast/expr.h"
 
 #include "def/loc.h"
+#include "def/attr.h"
 #include "def/tokens.h"
 #include "def/operators.h"
 

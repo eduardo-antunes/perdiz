@@ -1,10 +1,11 @@
 #include "ast.h"
 #include "diag.h"
 #include "parser.h"
-
 #include "ast/expr.h"
+
+#include "def/loc.h"
+#include "def/attr.h"
 #include "def/tokens.h"
-#include "def/expr_data.h"
 
 #include "sym.h"
 #include "sym/env.h"
@@ -12,7 +13,6 @@
 #include "tipos.h"
 #include "tipos/fields.h"
 
-#include "def/loc.h"
 #include "string/view.h"
 #include "utils/ptr_vec.h"
 

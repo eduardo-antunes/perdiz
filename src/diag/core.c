@@ -169,6 +169,12 @@ void diag_wrong_return(DiagVec *vec, Loc loc, StringView name, Tipo obtained,
     d->as.wrong_return.expected = expected;
 }
 
+void diag_missing_return(DiagVec *vec, Loc loc, StringView name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_missing_return);
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = SYM_func;
+}
+
 void diag_no_such_arg(DiagVec *vec, Loc loc, StringView func_name,
         StringView param_name) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_no_such_arg);
