@@ -1,8 +1,8 @@
-#include "ast/expr.h"
 #include <inttypes.h>
 
 #include "code.h"
 #include "tipos.h"
+#include "ast/expr.h"
 #include "def/operators.h"
 
 static const char *unop_codegen_text[NUM_UNOP] = {
@@ -16,6 +16,7 @@ static const char *binop_codegen_text[NUM_BINOP] = {
     [ BINOP_sub        ] = "-"  ,
     [ BINOP_mul        ] = "*"  ,
     [ BINOP_div        ] = "/"  ,
+    [ BINOP_idiv       ] = "/"  ,
     [ BINOP_mod        ] = "%"  ,
     [ BINOP_less       ] = "<"  ,
     [ BINOP_less_eq    ] = "<=" ,
@@ -25,7 +26,6 @@ static const char *binop_codegen_text[NUM_BINOP] = {
     [ BINOP_ne         ] = "!=" ,
     [ BINOP_disj       ] = "||" ,
     [ BINOP_conj       ] = "&&" ,
-    [ BINOP_idiv       ] = NULL ,
 };
 
 static void code_expr_inteiro(CodeContext *ctx, Expr *expr) {
@@ -58,28 +58,24 @@ static void code_expr_unaria(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
-    const char *op = binop_codegen_text[expr->as.binaria.op];
-    if(op != NULL) {
+    if(expr->as.binaria.op == BINOP_idiv) {
+        // Divisão inteira é um caso particular
+        code_emit(ctx, "(int)");
         code_expr(ctx, expr->as.binaria.lhs);
-        code_emit(ctx, "%s", op);
+        code_emit(ctx, "/(int)");
         code_expr(ctx, expr->as.binaria.rhs);
         return;
     }
-    switch(expr->as.binaria.op) {
-        case BINOP_idiv:
-            code_emit(ctx, "(int)");
-            code_expr(ctx, expr->as.binaria.lhs);
-            code_emit(ctx, "/(int)");
-            code_expr(ctx, expr->as.binaria.rhs);
-            break;
-        default:
-            __builtin_unreachable();
-    }
+    const char *op = binop_codegen_text[expr->as.binaria.op];
+    code_expr(ctx, expr->as.binaria.lhs);
+    code_emit(ctx, "%s", op);
+    code_expr(ctx, expr->as.binaria.rhs);
+    return;
 }
 
 static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {
     Tipo tipo = expr->as.tipo_conv.tipo;
-    code_emit(ctx, "("); code_tipo_s(ctx, tipo); code_emit(ctx, ")");
+    code_tipo_cast(ctx, tipo);
     code_expr(ctx, expr->as.tipo_conv.lhs);
 }
 
@@ -119,7 +115,6 @@ static const CodegenExprFn code_expr_tipo[NUM_EXPR] = {
     LIST_exprs
 # undef X
 };
-
 
 void code_expr(CodeContext *ctx, Expr *expr) {
     if(expr == NULL) return; // não deveria acontecer

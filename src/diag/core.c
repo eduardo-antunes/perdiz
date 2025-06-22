@@ -1,6 +1,7 @@
+#include <stdlib.h>
+
 #include "sym.h"
 #include "diag.h"
-#include <stdlib.h>
 
 #include "def/loc.h"
 #include "string/view.h"
@@ -18,6 +19,13 @@ static int diag_cmp(const void *ptr1, const void *ptr2) {
 
 void diag_vec_sort(const DiagVec *vec) {
     qsort(vec->contents, vec->count, sizeof(Diagnostic), diag_cmp);
+}
+
+bool diag_vec_has_error(const DiagVec *vec) {
+    for(int i = 0; i < vec->count; ++i)
+        if(vec->contents[i].sev == SEV_error)
+            return true;
+    return false;
 }
 
 // -----------------------------------------------------------------------------

@@ -133,8 +133,7 @@ Expr *parse_primary_expr(ParseState *p, ExprData *data) {
                     tipo, data->tipo);
             // Não é constante porque não deu certo
             data->is_const = false;
-        }
-        else data->tipo = tipo; // conversão deu certo!
+        } else data->tipo = tipo; // conversão deu certo!
         // Será constante se a expressão sendo convertida o for, a não ser que
         // o tipo ao qual seja seja convertida não possa ser constante
         if(!tipo_const(tipo)) data->is_const = false;

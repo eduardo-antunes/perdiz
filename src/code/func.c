@@ -1,9 +1,7 @@
 #include "sym.h"
 #include "code.h"
 
-#include "ast/expr.h"
 #include "ast/call.h"
-
 #include "string/view.h"
 
 static void code_args(CodeContext *ctx, Args *args) {
@@ -11,10 +9,9 @@ static void code_args(CodeContext *ctx, Args *args) {
     for(int i = 0; i < args->count; ++i) {
         if(!first) code_emit(ctx, ", ");
         else first = false;
-        if(args->contents[i].ref) {
+        if(args->contents[i].ref)
             code_lval(ctx, args->contents[i].as.ref);
-            // Vetores podem precisar de argumentos extras auxiliares
-        } else code_expr(ctx, args->contents[i].as.val);
+        else code_expr(ctx, args->contents[i].as.val);
     }
 }
 

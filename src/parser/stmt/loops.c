@@ -11,30 +11,6 @@
 #include "ast/stmt.h"
 #include "string/view.h"
 
-Stmt *parse_pare(ParseState *p, StmtData *data) {
-    data->returns = false;
-    Loc loc = p->current_tok.loc;
-    parse_advance_tok(p); // consome 'pare'
-    if(p->loop_depth == 0) {
-        diag_message(p->diags, loc, SEV_warning,
-                "instrução pare não faz nada fora de um laço");
-        return NULL;
-    }
-    return stmt_pare_new(&p->ast);
-}
-
-Stmt *parse_continue(ParseState *p, StmtData *data) {
-    data->returns = false;
-    Loc loc = p->current_tok.loc;
-    parse_advance_tok(p); // consome 'continue'
-    if(p->loop_depth == 0) {
-        diag_message(p->diags, loc, SEV_warning,
-                "instrução continue não faz nada fora de um laço");
-        return NULL;
-    }
-    return stmt_continue_new(&p->ast);
-}
-
 Stmt *parse_enquanto(ParseState *p, StmtData *data) {
     data->returns = false;
     parse_advance_tok(p); // consome 'enquanto'
@@ -198,4 +174,30 @@ Stmt *parse_para(ParseState *p, StmtData *data) {
             p->panic = true;
             return NULL;
     }
+}
+
+// -----------------------------------------------------------------------------
+
+Stmt *parse_pare(ParseState *p, StmtData *data) {
+    data->returns = false;
+    Loc loc = p->current_tok.loc;
+    parse_advance_tok(p); // consome 'pare'
+    if(p->loop_depth == 0) {
+        diag_message(p->diags, loc, SEV_warning,
+                "instrução pare não faz nada fora de um laço");
+        return NULL;
+    }
+    return stmt_pare_new(&p->ast);
+}
+
+Stmt *parse_continue(ParseState *p, StmtData *data) {
+    data->returns = false;
+    Loc loc = p->current_tok.loc;
+    parse_advance_tok(p); // consome 'continue'
+    if(p->loop_depth == 0) {
+        diag_message(p->diags, loc, SEV_warning,
+                "instrução continue não faz nada fora de um laço");
+        return NULL;
+    }
+    return stmt_continue_new(&p->ast);
 }

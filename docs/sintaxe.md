@@ -20,7 +20,7 @@ Os seguintes tokens são reconhecidos:
 * `REAL`: números reais;
 * `LOGICO`: verdadeiro ou falso;
 * `TEXTO`: _strings_;
-* `CARAC`: caracteres literais;
+* `CARAC`: caracteres literais.
 
 Os demais tokens correspondem a um único lexema cada um.
 

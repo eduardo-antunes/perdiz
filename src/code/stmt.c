@@ -13,14 +13,11 @@
 // Declarações e atribuições ---------------------------------------------------
 
 static void code_stmt_seja(CodeContext *ctx, Stmt *stmt) {
-    Symbol sym = stmt->as.seja.sym;
-    if(st_get_categoria(&ctx->prog.syms, sym) == SYM_const)
-        return; // não há necessidade de emitir essa instrução
 
+    Symbol sym = stmt->as.seja.sym;
     Tipo t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
     code_tipo(ctx, t, name);
-
     if(stmt->as.seja.expr != NULL) {
         code_emit(ctx, " = ");
         code_expr(ctx, stmt->as.seja.expr);
@@ -103,8 +100,10 @@ static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
     PtrVec *casos = stmt->as.escolha.casos;
     for(int i = 0; i < casos->count; ++i)
         code_stmt(ctx, casos->contents[i]);
-    code_emit(ctx, "default:\n");
-    code_stmt(ctx, stmt->as.escolha.padrao);
+    if(stmt->as.escolha.padrao != NULL) {
+        code_emit(ctx, "default:\n");
+        code_stmt(ctx, stmt->as.escolha.padrao);
+    }
     code_emit(ctx, "}");
 }
 
@@ -128,8 +127,8 @@ static void code_stmt_enquanto(CodeContext *ctx, Stmt *stmt) {
 
 static void code_stmt_para(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
-    Symbol controle = stmt->as.para.i;
-    StringView name = st_get_name(&ctx->prog.syms, controle);
+    Symbol i = stmt->as.para.i;
+    StringView name = st_get_name(&ctx->prog.syms, i);
     code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para.init);
     code_emit(ctx, ";");
@@ -147,8 +146,8 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
     // A semântica do para estilo Pascal pode ser resumida por:
     // 'para i de a até b passo b' = 'para i = a; i < b; i = i + p'
 
-    Symbol controle = stmt->as.para_pascal.i;
-    StringView name = st_get_name(&ctx->prog.syms, controle);
+    Symbol i = stmt->as.para_pascal.i;
+    StringView name = st_get_name(&ctx->prog.syms, i);
     code_emit(ctx, "for(int %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.start);
 
@@ -163,27 +162,22 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
 // Laço para-cada --------------------------------------------------------------
 
-static void code_tipo_aux(CodeContext *ctx, Tipo t, StringView name) {
-    if(tipo_vetor(t)) code_tipo_ptr(ctx, t, name);
-    else code_tipo(ctx, t, name);
-}
-
+// TODO deixar isso correto, porque não está no momento
 static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
-    code_emit(ctx, "for(size_t " CODE_prefix "i%d = 0; "
-            CODE_prefix "i%d < ", ctx->loop_depth, ctx->loop_depth);
-    code_emit(ctx, "; ++" CODE_prefix "i%d) {\n", ctx->loop_depth);
-
     Symbol sym = stmt->as.para_cada.i;
     Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
-    code_tipo_aux(ctx, iter_t, name);
-    code_emit(ctx, " = (");
-    code_tipo_s(ctx, iter_t);
-    code_emit(ctx, ")");
+
+    code_emit(ctx, "for(size_t P(i%d) = 0; P(i%d) < ",
+            ctx->loop_depth, ctx->loop_depth);
     code_lval(ctx, stmt->as.para_cada.lval);
-    code_emit(ctx, "[" CODE_prefix "i%d]", ctx->loop_depth);
-    code_emit(ctx, ";\n"); // para finalizar as declarações
+    code_emit(ctx, ".len; ++P(i%d)) {\n", ctx->loop_depth);
+
+    code_tipo(ctx, iter_t, name);
+    code_emit(ctx, " = ");
+    code_lval(ctx, stmt->as.para_cada.lval);
+    code_emit(ctx, ".text[P(i%d)];\n", ctx->loop_depth);
 
     code_stmt(ctx, stmt->as.para_cada.body);
     code_emit(ctx, "}\n");

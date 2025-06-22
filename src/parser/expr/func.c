@@ -121,7 +121,7 @@ static Loc named_arg(ParseState *p, ArgsUserdata *data, StringView name,
     }
     Loc arg_loc = name_loc;
     loc_extend(&arg_loc, p->current_tok.loc);
-    parse_advance_tok(p); // consome ':'
+    parse_advance_tok(p); // consome '='
 
     data->named_arg = false; // evita que positional_arg reclame
     Loc loc = positional_arg(p, data);
@@ -142,7 +142,7 @@ static void *parse_arg(ParseState *p, void *data_) {
         Loc name_loc = p->current_tok.loc;
         StringView name = parse_id(p, &is_const);
 
-        arg_loc = (p->current_tok.tipo == TOK_colon)
+        arg_loc = (p->current_tok.tipo == TOK_equal)
             // Possibilidade #1: argumento nomeado => named_arg
             ? named_arg(p, data, name, name_loc)
             // Possibilidade #2: argumento posicional que simplesmente começou

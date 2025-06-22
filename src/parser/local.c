@@ -15,11 +15,11 @@
 // o da última, como queríamos.
 
 // Processa uma instrução de um bloco local
-static Stmt *local_stmt(ParseState *p, bool *retorne, StmtData *data) {
-    if(*retorne)
-        diag_message_s(p->diags, p->current_tok.loc, SEV_error,
-                "instruções após um retorno não são permitidas",
-                "Mesmo que fossem, não teriam nenhum efeito");
+static Stmt *local_stmt(ParseState *p, StmtData *data) {
+    if(data->returns)
+        diag_message_s(p->diags, p->current_tok.loc,
+                SEV_warning, "código inalcançável",
+                "A função sempre retornará antes de chegar a ele");
     Stmt *stmt;
     switch(p->current_tok.tipo) {
         case TOK_seja       : stmt = parse_seja(p, false, data); break;
@@ -32,10 +32,7 @@ static Stmt *local_stmt(ParseState *p, bool *retorne, StmtData *data) {
         case TOK_open_curly : stmt = parse_block(p, data);       break;
         case TOK_pare       : stmt = parse_pare(p, data);        break;
         case TOK_continue   : stmt = parse_continue(p, data);    break;
-        case TOK_retorne:
-            *retorne = true;
-            stmt = parse_retorne(p, data);
-            break;
+        case TOK_retorne    : stmt = parse_retorne(p, data);     break;
         default:
             if(!p->panic) diag_unexpected_tok_msg(p->diags,
                     p->current_tok, "uma instrução qualquer");
@@ -69,11 +66,10 @@ static void local_sync(ParseState *p) {
 // Processa os conteúdos de um bloco local
 void *local_contents(ParseState *p, void *data_) {
     StmtData *data = data_;
-    bool retorne = false;
     PtrVec *statements = ast_vec_new(&p->ast);
     while(p->current_tok.tipo != TOK_close_curly
             && p->current_tok.tipo != TOK_end) {
-        Stmt *stmt = local_stmt(p, &retorne, data);
+        Stmt *stmt = local_stmt(p, data);
         if(stmt == NULL) {
             local_sync(p);
             continue;

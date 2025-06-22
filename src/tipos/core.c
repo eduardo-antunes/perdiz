@@ -109,8 +109,8 @@ bool tipo_valid_conv(Tipo a, Tipo b) {
     // * Nenhuma conversão a partir do tipo texto. O usuário deve usar funções
     //   específicas de processamento de texto;
     // * Nenhuma conversão para o tipo lógico. O usuário deve usar operadores de
-    // * Nenhuma conversão do tipo lógico. O usuário deve usar condicionais;
     //   comparação, pois isso é muito mais claro e óbvio;
+    // * Nenhuma conversão do tipo lógico. O usuário deve usar condicionais;
     // * Nenhuma conversão de nem para tipo vazio.
     TipoSimples dst = a.as.simples, src = b.as.simples;
     return src != TIPO_logico

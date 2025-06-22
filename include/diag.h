@@ -127,6 +127,9 @@ typedef struct {
 // Ordena os diagnósticos do vetor pela sua localização
 void diag_vec_sort(const DiagVec *vec);
 
+// Verifica se há algum diagnóstico com severidade de erro
+bool diag_vec_has_error(const DiagVec *vec);
+
 // -----------------------------------------------------------------------------
 
 void diag_message(DiagVec *vec, Loc loc, Severity sev, const char *message);

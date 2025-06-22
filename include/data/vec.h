@@ -68,6 +68,7 @@ void VEC_(clear)(VEC_name *vec);
 #endif
 
 #include <assert.h>
+#include <string.h>
 #include "utils/memory.h"
 
 void VEC_(init)(VEC_name *vec) {
@@ -136,6 +137,15 @@ void VEC_(resize)(VEC_name *vec, int capacity) {
     vec->capacity = capacity;
     if(vec->count > vec->capacity)
         vec->count = vec->capacity;
+    for(int i = vec->count; i < vec->capacity; ++i) {
+# ifdef VEC_elem_init
+        VEC_elem_init(&vec->contents[i]);
+# else
+        // Isso é necessário para garantir que não haja lixo de memória
+        // em nenhuma parte do vetor dinamicamente aumentado
+        memset(&vec->contents[i], 0, sizeof(VEC_type));
+# endif
+    }
 }
 
 void VEC_(clear)(VEC_name *vec) {
