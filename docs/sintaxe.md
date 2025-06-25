@@ -146,6 +146,8 @@ para       -> 'para' regra_para
 atualiza   -> atribuição | função
 regra_para ->
   IDENT 'de' expressão 'até' expressão ['passo'] expressão
-| IDENT '='  expressão ';'   expressão ';' atualiza
-| 'cada' ID '<-' lval
+| IDENT '='  expressão ','   expressão ',' atualiza
+| 'cada' regra_para_cada {',' regra_para_cada} [',']
+
+regra_para_cada -> ['reverso'] ID '<-' lval
 ```

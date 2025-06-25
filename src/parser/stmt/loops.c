@@ -86,7 +86,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     Symbol controle = env_push_var(&p->env, name,
             erro_tipo ? TIPO_INVAL : init_dat.tipo);
 
-    if(!parse_advance_expect(p, TOK_semi)) {
+    if(!parse_advance_expect(p, TOK_comma)) {
         env_exit_current_scope(&p->env);
         return NULL;
     }
@@ -95,7 +95,7 @@ static Stmt *para_estilo_c(ParseState *p, StringView name) {
     if(!tipo_contains_s(TIPO_logico, cond_dat.tipo))
         diag_unexpected_type_sim(p->diags, cond_dat, TIPO_logico);
 
-    if(!parse_advance_expect(p, TOK_semi)) {
+    if(!parse_advance_expect(p, TOK_comma)) {
         env_exit_current_scope(&p->env);
         return NULL;
     }

@@ -84,6 +84,7 @@ void *local_contents(ParseState *p, void *data_) {
 
 Stmt *parse_block_noscope(ParseState *p, StmtData *data) {
     local_sync(p); // saímos do modo de pânico
+    data->returns = false; // inicialmente assumimos que não retorna
     return parse_delims(p,
             TOK_open_curly, TOK_close_curly,
             local_contents, data, NULL,
