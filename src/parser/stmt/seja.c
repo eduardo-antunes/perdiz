@@ -31,10 +31,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     // uma expressão inicializadora, então temos uma declaração inválida
     if(p->current_tok.tipo != TOK_colon
             && p->current_tok.tipo != TOK_equal) {
-        static TipoToken toks[] = { TOK_colon, TOK_equal };
-        if(!p->panic) diag_unexpected_tok_var(p->diags,
-                p->current_tok, toks, 2);
-        p->panic = true;
+        diag_unknown_type(p->diags, name_loc, name, cat);
         env_push_var(&p->env, name, TIPO_INVAL); // evita cascatas
         return NULL;
     }
@@ -65,7 +62,8 @@ static Stmt *seja_decl(ParseState *p, bool global) {
         tipo_vetor_cpy(&tipo, expr_dat.tipo);
     // Resta ainda um caso a checar: se o vetor tiver conteúdo inválido e o tipo
     // não tiver sido especificado
-    if(tipo_inval(tipo) && tipo_vetor_vazio(expr_dat.tipo)) {
+    if(tipo_inval(tipo) && (tipo_inval(expr_dat.tipo)
+                || tipo_vetor_vazio(expr_dat.tipo))) {
         diag_unknown_type(p->diags, name_loc, name, cat);
         expr_dat.tipo = TIPO_INVAL; // para indicar o erro
     }

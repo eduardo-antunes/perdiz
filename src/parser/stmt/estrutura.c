@@ -60,9 +60,11 @@ static bool estrut_field_decl(ParseState *p, Fields *fs) {
 
     Loc tipo_loc;
     Tipo tipo = parse_tipo(p, &tipo_loc);
-    if(tipo_inval(tipo) || tipo_vetor_dinamico(tipo))
+    if(tipo_inval(tipo) || tipo_vetor_dinamico(tipo)) {
         if(!p->panic) diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo válida e completa");
+        p->panic = true;
+    }
     add_field(fs, p->diags, name, name_loc, tipo);
     if(!many) return true; // não há mais campos
     for(int i = 0; i < names.count; ++i)
@@ -78,8 +80,21 @@ void *estrut_decl_contents(ParseState *p, void *data_) {
     Fields *fs = data_;
     while(p->current_tok.tipo != TOK_close_curly
             && p->current_tok.tipo != TOK_end
-            && estrut_field_decl(p, fs)) {}
-
+            && estrut_field_decl(p, fs)) {
+        // Sincronização simples em caso de erro
+        while(p->panic) {
+            switch(p->current_tok.tipo) {
+                case TOK_ident:
+                case TOK_const:
+                case TOK_close_curly:
+                case TOK_end:
+                    p->panic = false;
+                    break;
+                default:
+                    parse_advance_tok(p);
+            }
+        }
+    }
     return NULL; // não importa
 }
 

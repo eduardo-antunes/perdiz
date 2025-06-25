@@ -241,7 +241,7 @@ const char *tipo_simples_text [] = {
     [ TIPO_texto    ] = "texto"      ,
     [ TIPO_carac    ] = "caractere"  ,
     [ TIPO_vazio    ] = "vazio"      ,
-    [ TIPO_invalido ] = "<qualquer>" ,
+    [ TIPO_invalido ] = "<inválido>" ,
 };
 
 void tipo_print(FILE *out, Tipo t) {

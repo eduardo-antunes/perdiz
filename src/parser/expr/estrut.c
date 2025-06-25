@@ -31,7 +31,7 @@ static void *estrut_init(ParseState *p, void *data_) {
     if(name.text == NULL) return NULL;
     loc_extend(data->loc, name_loc);
 
-    if(!parse_advance_expect(p, TOK_colon)) return NULL;
+    if(!parse_advance_expect(p, TOK_equal)) return NULL;
     ExprData expr_dat;
     Expr *expr = parse_expr(p, &expr_dat);
     loc_extend(data->loc, expr_dat.loc);

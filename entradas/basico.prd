@@ -1,0 +1,47 @@
+# basico.prd: demonstração e teste de alguns recursos básicos
+
+estrutura Ponto {
+    x, y: real
+}
+
+seja N = 12 # constante global => ok
+seja n = 12 # variável global => aviso
+
+função início() inteiro {
+    # Na declaração de variáveis, o tipo é inferido
+    seja x = (1 + 2) * 3 - 4 // 5 # inteiro
+    seja y: inteiro # também é possível declarar apenas o tipo, sem iniciar
+    seja z # mas não é permitido omitir ambos
+
+    # É possível declarar múltiplas variáveis e constantes em uma mesma
+    # instrução seja
+    seja mensagem = "Olá, mundo!\n", # texto
+         PI = 3.14159, # real e constante, devido ao uso de maiúsculas
+         condição: lógico = verdadeiro, # lógico (sem inferência)
+         letra = 'ç' # caractere
+
+    # A declaração de vetores permite que um vetor menor que o tipo
+    # especificado seja fornecido para inicializar
+    seja preços: [10]real = [ 1.50, 2.99, 156.40 ]
+    seja condições: [N]lógico # pode-se usar constante como tamanho
+    seja v = [] # impossível saber o tipo => erro
+
+    # Inicialização de estruturas; campos podem ser dados em qualquer ordem,
+    # e também podem ser omitidos
+    seja origem = Ponto{ x = 0, y = 0 },
+         a = Ponto{ y = 1, x = 2 },
+         b = Ponto{}
+
+    # --------------------------------------------------------------------------
+
+    x = 7 # atribuição simples
+    PI = 5.0 # atribuição a constante => erro
+    preços[0] = -1.5 # atribuição à posição de um vetor
+    a.x = 2 # atribuição a um campo de uma estrutura
+
+    x = preços[-1] # indíce inválido
+    condição = condições[N] # outro índice inválido
+    seja coordenada = a.z # campo inválido
+
+    retorne 0 # código de saída do programa
+}
