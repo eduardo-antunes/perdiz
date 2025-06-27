@@ -140,7 +140,7 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
     p->func = sym; // permite validar o tipo do retorno
     StmtData body_dat;
     Stmt *body = parse_block_noscope(p, &body_dat);
-    if(!body_dat.returns)
+    if(!body_dat.returns && !tipo_contains_s(TIPO_vazio, retorno))
         diag_missing_return(p->diags, name_loc, name);
 
     env_exit_current_scope(&p->env);

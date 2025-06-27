@@ -9,9 +9,9 @@ seja n = 12 # variável global => aviso
 
 função início() inteiro {
     # Na declaração de variáveis, o tipo é inferido
-    seja x = (1 + 2) * 3 - 4 // 5 # inteiro
-    seja y: inteiro # também é possível declarar apenas o tipo, sem iniciar
-    seja z # mas não é permitido omitir ambos
+    seja x = (1 + 2) * 3 - 4 // 5
+    seja y: inteiro
+    seja z
 
     # É possível declarar múltiplas variáveis e constantes em uma mesma
     # instrução seja
