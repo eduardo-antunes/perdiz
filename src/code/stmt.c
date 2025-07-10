@@ -93,7 +93,30 @@ static void code_stmt_se_senao(CodeContext *ctx, Stmt *stmt) {
     code_stmt(ctx, stmt->as.se_senao.senao);
 }
 
+// Impressão de cada caso em um escolha-caso simples (condição vazia)
+static void code_caso_simples(CodeContext *ctx, Stmt *stmt) {
+    code_emit(ctx, "if");
+    code_expr(ctx, stmt->as.caso.cond);
+    code_stmt(ctx, stmt->as.caso.body);
+}
+
 static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
+    if(stmt->as.escolha.lval == NULL) {
+        // Escolha caso vazio é compilado como uma cadeia se-senão
+        bool first = true;
+        PtrVec *casos = stmt->as.escolha.casos;
+        for(int i = 0; i < casos->count; ++i) {
+            if(!first) code_emit(ctx, "else ");
+            else first = false;
+            code_caso_simples(ctx, casos->contents[i]);
+        }
+        if(stmt->as.escolha.padrao != NULL) {
+            code_emit(ctx, "else");
+            code_stmt(ctx, stmt->as.escolha.padrao);
+        }
+        return;
+    }
+
     code_emit(ctx, "switch(");
     code_lval(ctx, stmt->as.escolha.lval);
     code_emit(ctx, "){\n");
