@@ -1,10 +1,11 @@
+#include "ast/stmt.h"
 #include "sym.h"
+#include "parser.h"
 #include "tipos.h"
 #include "diag.h"
-#include "parser.h"
 
 #include "sym/env.h"
-#include "sym/params.h"
+#include "sym/func.h"
 
 #include "def/attr.h"
 #include "def/loc.h"
@@ -44,11 +45,28 @@ static void add_param(ParseState *p, Params *params, StringView name,
     else env_push_ref(&p->env, name, t);
 }
 
+// Checa se um parâmetro bate com a lista previamente declarada
+static bool check_param(ParseState *p, Params *params,
+        int pos, StringView name, Tipo t, bool is_ref) {
+    if(params == NULL) return true;
+    return pos == params_get_pos(params, name)
+        && tipo_contains(params_get_tipo(params, pos), t)
+        && params_is_ref(params, pos) == is_ref;
+}
+
 // -----------------------------------------------------------------------------
+
+typedef struct {
+    Params *params;
+    int pos; // posição do parâmetro atual
+    bool check, ok; // apenas checando ou modificando? checagem deu certo?
+} ParamsData;
 
 // Processa uma declaração de parâmetro individual
 void *param_decl(ParseState *p, void *data_) {
-    Params *params = data_;
+    ParamsData *data = data_;
+    Params *params = data->params;
+    bool check = data->check, ok = data->ok;
 
     bool many = false;
     Loc name_loc = p->current_tok.loc;
@@ -84,12 +102,20 @@ void *param_decl(ParseState *p, void *data_) {
                 "Vetores são sempre passados por referência");
         ref = false; // vetores vão para a tabela como não referência
     }
-    add_param(p, params, name, name_loc, t, ref);
+    if(!check) add_param(p, params, name, name_loc, t, ref);
+    else if(check && ok)
+        data->ok = check_param(p, params, data->pos, name, t, ref);
+    data->pos += 1;
     if(!many) return p; // sem mais nomes
 
-    for(int i = 0; i < names.count; ++i)
-        add_param(p, params, names.contents[i],
+    for(int i = 0; i < names.count; ++i) {
+        if(!check) add_param(p, params, names.contents[i],
                 name_locs.contents[i], t, ref);
+        else if(check && ok)
+            data->ok = check_param(p, params, data->pos,
+                    names.contents[i], t, ref);
+        data->pos += 1;
+    }
     loc_vec_free(&name_locs);
     string_vec_free(&names);
     return p;
@@ -107,6 +133,8 @@ void *parse_params(ParseState *p, void *data_) {
 Stmt *parse_func_decl(ParseState *p, StmtData *data) {
     data->returns = false;
     parse_advance_tok(p); // consome 'função'
+    bool externa = parse_advance_if(p, TOK_externa);
+
     bool is_const = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = parse_id(p, &is_const);
@@ -114,26 +142,51 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
     if(is_const) diag_should_not_be_const(p->diags,
             name_loc, "função");
 
+    bool check = false, ok = true;
     Symbol sym = env_resolve(&p->env, name);
     if(sym != NO_SYMBOL) {
-        diag_redeclaration(p->diags, name_loc, name,
-                env_get_categoria(&p->env, sym));
-        sym = NO_SYMBOL; // evita alterar a função que já existe
-    } else sym = env_push_func(&p->env, name);
+        CategoriaSym cat = env_get_categoria(&p->env, sym);
+        if(cat != SYM_func) {
+            diag_redeclaration(p->diags, name_loc, name,
+                    env_get_categoria(&p->env, sym));
+            sym = NO_SYMBOL; // evita alterar o símbolo pré-existente
+        } else check = true;
+    } else sym = env_push_func(&p->env, name, name_loc);
 
 
     // Processamento da lista de parâmetros
     env_enter_new_scope(&p->env);
     Params *params = env_get_func_params(&p->env, sym);
+    ParamsData aux = {
+        .params = params,
+        .pos = 0,
+        .check = check,
+        .ok = true,
+    };
     parse_delims(p,
             TOK_open_paren, TOK_close_paren,
-            parse_params, params, NULL,
+            parse_params, &aux, NULL,
             "parêntese aberto não foi fechado");
+    ok = aux.ok;
+    if(check) {
+        int n = params->count;
+        if(n != aux.pos) ok = false;
+    }
 
     // Processamento do tipo de retorno
     Loc retorno_loc;
     Tipo retorno = parse_opt_tipo(p, &retorno_loc);
-    env_set_tipo(&p->env, sym, retorno);
+    if(!check) env_set_tipo(&p->env, sym, retorno);
+    else if(!tipo_contains(env_get_tipo(&p->env, sym), retorno)) ok = false;
+
+    if(check && !ok) diag_incomp_redecl(p->diags, name_loc, name);
+
+    // Pode ser que tenhamos apenas uma declaração, em vez de uma definição de
+    // função. Isso é indicado pela omissão do corpo
+    if(p->current_tok.tipo != TOK_open_curly) {
+        if(externa) env_func_set_impl(&p->env, sym);
+        return stmt_func_decl_new(&p->ast, sym, NULL);
+    }
 
     // Finalmente, processamos o corpo da função. Verificamos aqui se ela tem
     // ou não retorno, utilizando o atributo sintetizado returns
@@ -142,6 +195,11 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
     Stmt *body = parse_block_noscope(p, &body_dat);
     if(!body_dat.returns && !tipo_contains_s(TIPO_vazio, retorno))
         diag_missing_return(p->diags, name_loc, name);
+
+    // É um erro associar um novo corpo a uma função que já possui um
+    if(externa || env_func_is_impl(&p->env, sym))
+        diag_incomp_redecl(p->diags, name_loc, name);
+    else env_func_set_impl(&p->env, sym);
 
     env_exit_current_scope(&p->env);
     p->func = NO_SYMBOL;

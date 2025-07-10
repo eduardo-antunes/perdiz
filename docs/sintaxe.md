@@ -116,7 +116,7 @@ literal_estrutura -> ID '{' [campo {',' campo} [',']] '}'
 
 ids -> ID {',' ID}
 parâmetros     -> ids tipo {',' ids tipo} [',']
-declara_função -> 'função' IDENT '(' parâmetros ')' apenas_tipo bloco
+declara_função -> 'função' ['externa'] IDENT '(' parâmetros ')' apenas_tipo [bloco]
 
 estrutura -> 'estrutura' IDENT '{' atributos '}'
 atributos -> {ids tipo}

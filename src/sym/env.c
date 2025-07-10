@@ -1,6 +1,6 @@
 #include "sym.h"
 #include "sym/env.h"
-#include "sym/params.h"
+#include "sym/func.h"
 #include "sym/scope.h"
 #include "string/view.h"
 
@@ -83,9 +83,9 @@ Symbol env_push_const(Env *env, StringView name, Tipo tipo, Valor val) {
     return id;
 }
 
-Symbol env_push_func(Env *env, StringView name) {
+Symbol env_push_func(Env *env, StringView name, Loc decl_loc) {
     Symbol id = env_push(env, name);
-    st_push_func(&env->table, name);
+    st_push_func(&env->table, name, decl_loc);
     return id;
 }
 
@@ -117,4 +117,12 @@ Valor env_get_const(const Env *env, Symbol sym) {
 
 Params *env_get_func_params(Env *env, Symbol sym) {
     return st_get_func_params(&env->table, sym);
+}
+
+bool env_func_is_impl(Env *env, Symbol func_sym) {
+    return st_func_is_impl(&env->table, func_sym);
+}
+
+void env_func_set_impl(Env *env, Symbol func_sym) {
+    st_func_set_impl(&env->table, func_sym);
 }

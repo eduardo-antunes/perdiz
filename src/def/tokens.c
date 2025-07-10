@@ -59,6 +59,7 @@ const char *token_text [ NUM_TOKENS ] = {
     [ TOK_continue  ] = "continue"  ,
     [ TOK_retorne   ] = "retorne"   ,
     [ TOK_funcao    ] = "função"    ,
+    [ TOK_externa   ] = "externa"   ,
 
     // Não são de fato usados em mensagens
     [ TOK_tipo_inteiro ] = "tipo inteiro"   ,

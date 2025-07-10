@@ -1,5 +1,5 @@
 #include <assert.h>
-#include <stdio.h>
+#include <stdio.h> // IWYU pragma: keep
 
 #include "diag.h"
 #include "tipos.h"

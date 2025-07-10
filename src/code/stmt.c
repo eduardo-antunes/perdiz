@@ -3,8 +3,8 @@
 #include "code.h"
 #include "tipos.h"
 
+#include "sym/func.h"
 #include "ast/stmt.h"
-#include "sym/params.h"
 
 #include "string/view.h"
 #include "string/core.h"

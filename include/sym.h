@@ -9,7 +9,8 @@
 
 #include "tipos.h"
 #include "def/valor.h"
-#include "sym/params.h"
+
+#include "sym/func.h"
 #include "string/view.h"
 
 typedef int Symbol; // symbol ID
@@ -32,8 +33,8 @@ typedef enum {
 #include "data/vec.h"
 
 typedef struct {
-    SymbolVec symbols;  // conteúdo de fato
-    ParamsArena params; // arena para alocação de parâmetros de funções
+    SymbolVec symbols; // conteúdo de fato
+    FuncDataVec func_vec; // dados associados a funções
 } SymTable;
 
 void st_init(SymTable *st);
@@ -49,14 +50,17 @@ Symbol st_push_ref(SymTable *st, StringView name, Tipo tipo);
 // Insere uma nova constante na tabela
 Symbol st_push_const(SymTable *st, StringView name, Tipo tipo, Valor val);
 
-// Insere uma nova função (com retorno e parâmetros vazios) na tabela
-Symbol st_push_func(SymTable *st, StringView name);
+// Insere uma nova função (com retorno, parâmetros e corpo vazios) na tabela
+Symbol st_push_func(SymTable *st, StringView name, Loc decl_loc);
 
 // Insere uma nova declaração de tipo na tabela
 Symbol st_push_tipo(SymTable *st, StringView name, Tipo tipo);
 
 // Retorna a categoria do símbolo
 CategoriaSym st_get_categoria(const SymTable *st, Symbol sym);
+
+// Checa se todas as funções declaradas possuem um corpo
+void st_check_functions(const SymTable *st, void /* DiagVec */ *diags);
 
 // -----------------------------------------------------------------------------
 
@@ -69,3 +73,7 @@ void st_set_tipo(SymTable *st, Symbol sym, Tipo tipo);
 Valor st_get_const(const SymTable *st, Symbol sym);
 
 Params *st_get_func_params(SymTable *st, Symbol sym);
+
+bool st_func_is_impl(SymTable *st, Symbol sym);
+
+void st_func_set_impl(SymTable *st, Symbol sym);

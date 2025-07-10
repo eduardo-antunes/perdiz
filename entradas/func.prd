@@ -1,0 +1,30 @@
+# func.prd: testes de declarações e chamadas de função
+
+função externa leia_inteiro() inteiro
+função externa escreva(msg: texto)
+
+função abs(n: inteiro) inteiro {
+    escolha {
+        caso n <= 0 { retorne n }
+        padrão { retorne -n }
+    }
+}
+
+função ímpar(n: inteiro) lógico
+
+função par(n: inteiro) lógico {
+    se n == 0 { retorne verdadeiro }
+    retorne ímpar(abs(n) - 1)
+}
+
+função ímpar(n: inteiro) lógico {
+    se n == 0 { retorne falso }
+    retorne par(abs(n) - 1)
+}
+
+função início() inteiro {
+    seja n = leia_inteiro()
+    se par(n) { escreva("É par\n") }
+    senão     { escreva("É ímpar\n") }
+    retorne 0
+}

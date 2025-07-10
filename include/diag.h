@@ -44,6 +44,7 @@ typedef enum {
     X(no_such_field)        \
                             \
     X(not_func)             \
+    X(incomp_redecl)        \
     X(wrong_arg_count)      \
     X(wrong_return)         \
     X(missing_return)       \
@@ -190,6 +191,8 @@ void diag_no_such_field(DiagVec *vec, Loc loc, StringView tipo_name,
 
 void diag_not_func(DiagVec *vec, Loc loc, StringView name,
         CategoriaSym categoria);
+
+void diag_incomp_redecl(DiagVec *vec, Loc loc, StringView name);
 
 void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
         int obtained, int expected);

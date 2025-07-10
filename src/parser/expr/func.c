@@ -10,7 +10,7 @@
 #include "parser.h"
 
 #include "sym/env.h"
-#include "sym/params.h"
+#include "sym/func.h"
 #include "string/view.h"
 
 #include "ast/call.h"

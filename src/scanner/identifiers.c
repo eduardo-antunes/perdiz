@@ -106,6 +106,7 @@ static Token starts_with_e(ScanState *s) {
     switch(scan_peek(s)) {
         case 's': scan_advance(s); /* mais possibilidades */ break;
         case 'n': scan_advance(s); return reserved(s, "quanto", TOK_enquanto );
+        case 'x': scan_advance(s); return reserved(s, "terna", TOK_externa);
         default: return lower_ident(s);
     }
     switch(scan_peek(s)) {

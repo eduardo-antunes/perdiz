@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 #include "tipos.h"
-#include "sym/params.h"
+#include "sym/func.h"
 #include "string/repo.h"
 #include "string/view.h"
 
@@ -18,14 +18,6 @@ typedef struct param_bind {
 #define VEC_type   struct param_bind
 #define VEC_(name) params_vec_##name
 #include "data/vec.h"
-
-#define ARENA_impl
-#define ARENA_name      ParamsArena
-#define ARENA_type      Params
-#define ARENA_elem_init params_vec_init
-#define ARENA_elem_free params_vec_free
-#define ARENA_(name)    params_arena_##name
-#include "data/arena.h"
 
 void params_push(Params *params, StringView name, Tipo tipo, bool ref) {
     ParamBind bind = { .name = name, .tipo = tipo, .ref = ref };
@@ -65,3 +57,23 @@ void params_print(const Params *params) {
         tipo_print(stdout, bind->tipo);
     }
 }
+
+// -----------------------------------------------------------------------------
+
+void func_data_init(FuncData *f) {
+    params_vec_init(&f->params);
+    f->impl = false;
+}
+
+void func_data_free(FuncData *f) {
+    params_vec_free(&f->params);
+    func_data_init(f);
+}
+
+#define VEC_impl
+#define VEC_name      FuncDataVec
+#define VEC_type      FuncData
+#define VEC_(name)    func_vec_##name
+#define VEC_elem_init func_data_init
+#define VEC_elem_free func_data_free
+#include "data/vec.h"

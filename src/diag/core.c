@@ -161,6 +161,12 @@ void diag_not_func(DiagVec *vec, Loc loc, StringView name,
     d->as.sym_err.cat = categoria;
 }
 
+void diag_incomp_redecl(DiagVec *vec, Loc loc, StringView name) {
+    Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_incomp_redecl);
+    d->as.sym_err.name = name;
+    d->as.sym_err.cat = SYM_func;
+}
+
 void diag_wrong_arg_count(DiagVec *vec, Loc loc, StringView name,
         int obtained, int expected) {
     Diagnostic *d = diag_push(vec, loc, SEV_error, DIAG_wrong_arg_count);

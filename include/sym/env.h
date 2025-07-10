@@ -9,8 +9,8 @@
 #include "sym.h"
 #include "tipos.h"
 
+#include "sym/func.h"
 #include "def/valor.h"
-#include "sym/params.h"
 #include "string/view.h"
 
 #define VEC_decl
@@ -56,7 +56,7 @@ Symbol env_push_ref(Env *env, StringView name, Tipo tipo);
 
 Symbol env_push_const(Env *env, StringView name, Tipo tipo, Valor val);
 
-Symbol env_push_func(Env *env, StringView name);
+Symbol env_push_func(Env *env, StringView name, Loc decl_loc);
 
 Symbol env_push_tipo(Env *env, StringView name, Tipo tipo);
 
@@ -71,3 +71,7 @@ CategoriaSym env_get_categoria(const Env *env, Symbol sym);
 Valor env_get_const(const Env *env, Symbol sym);
 
 Params *env_get_func_params(Env *env, Symbol func_sym);
+
+bool env_func_is_impl(Env *env, Symbol func_sym);
+
+void env_func_set_impl(Env *env, Symbol func_sym);

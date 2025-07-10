@@ -1,9 +1,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "def/loc.h"
+#include "diag.h"
 #include "sym.h"
 #include "tipos.h"
-#include "sym/params.h"
+#include "sym/func.h"
 
 #include "def/valor.h"
 #include "string/view.h"
@@ -16,7 +18,7 @@ typedef struct sym_data {
     Tipo tipo;
     union {
         Valor constant;
-        Params *func;
+        int func; // índice em func_vec
     } as;
 } SymData;
 
@@ -30,18 +32,18 @@ typedef struct sym_data {
 
 void st_init(SymTable *st) {
     sym_vec_init(&st->symbols);
-    params_arena_init(&st->params);
+    func_vec_init(&st->func_vec);
 }
 
 void st_free(SymTable *st) {
     sym_vec_free(&st->symbols);
-    params_arena_free(&st->params);
+    func_vec_free(&st->func_vec);
 }
 
 void st_print(const SymTable *st) {
     SymbolVec vec = st->symbols;
     for(Symbol i = 0; i < vec.count; ++i) {
-        SymData *sym_data = &vec.contents[i];
+        SymData *sym_data = sym_vec_get(&vec, i);
         printf("%2d | %s: ", i, SV_fmt(sym_data->name));
 
         switch(sym_data->cat) {
@@ -54,8 +56,8 @@ void st_print(const SymTable *st) {
                 break;
             case SYM_func:
                 printf("função(");
-                if(sym_data->as.func != NULL)
-                    params_print(sym_data->as.func);
+                FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+                params_print(&f->params);
                 printf(") ");
                 tipo_print(stdout, sym_data->tipo);
                 break;
@@ -95,9 +97,12 @@ Symbol st_push_const(SymTable *st, StringView name, Tipo tipo,
     return id;
 }
 
-Symbol st_push_func(SymTable *st, StringView name) {
+Symbol st_push_func(SymTable *st, StringView name, Loc decl_loc) {
     Symbol id = st_push(st, SYM_func, name, tipo_simples_new(TIPO_vazio));
-    sym_vec_get(&st->symbols, id)->as.func = NULL;
+    SymData *data = sym_vec_get(&st->symbols, id);
+    data->as.func = st->func_vec.count;
+    func_vec_push(&st->func_vec);
+    func_vec_get(&st->func_vec, data->as.func)->loc = decl_loc;
     return id;
 }
 
@@ -108,6 +113,18 @@ Symbol st_push_tipo(SymTable *st, StringView name, Tipo tipo) {
 CategoriaSym st_get_categoria(const SymTable *st, Symbol sym) {
     if(!sym_vec_exists(&st->symbols, sym)) return SYM_var; // erro
     return sym_vec_get(&st->symbols, sym)->cat;
+}
+
+void st_check_functions(const SymTable *st, void *diags_) {
+    DiagVec *diags = diags_;
+    for(int i = 0; i < st->func_vec.count; ++i) {
+        FuncData *f = func_vec_get(&st->func_vec, i);
+        if(!f->impl) {
+            diag_message_s(diags, f->loc, SEV_error,
+                    "função não foi implementada",
+                    "Adicione um corpo a alguma de suas declarações");
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -136,13 +153,25 @@ Valor st_get_const(const SymTable *st, Symbol sym) {
 }
 
 Params *st_get_func_params(SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym))
-        return NULL;
+    if(!sym_vec_exists(&st->symbols, sym)) return NULL;
     SymData *sym_data = sym_vec_get(&st->symbols, sym);
     if(sym_data->cat != SYM_func) return NULL;
+    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    return &f->params;
+}
 
-    // Alocamos uma nova lista de parâmetros caso a atual esteja vazia
-    Params **p = &sym_data->as.func;
-    if(*p == NULL) *p = params_arena_new(&st->params);
-    return *p;
+bool st_func_is_impl(SymTable *st, Symbol sym) {
+    if(!sym_vec_exists(&st->symbols, sym)) return false;
+    SymData *sym_data = sym_vec_get(&st->symbols, sym);
+    if(sym_data->cat != SYM_func) return false;
+    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    return f->impl;
+}
+
+void st_func_set_impl(SymTable *st, Symbol sym) {
+    if(!sym_vec_exists(&st->symbols, sym)) return;
+    SymData *sym_data = sym_vec_get(&st->symbols, sym);
+    if(sym_data->cat != SYM_func) return;
+    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    f->impl = true;
 }

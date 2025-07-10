@@ -66,6 +66,7 @@ typedef enum {
     TOK_continue,  // continue
     TOK_retorne,   // retorne
     TOK_funcao,    // função
+    TOK_externa,   // externa
 
     TOK_tipo_inteiro, // 'inteiro'
     TOK_tipo_real,    // 'real'

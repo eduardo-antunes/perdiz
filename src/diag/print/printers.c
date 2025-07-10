@@ -139,6 +139,12 @@ void diag_not_func_print(const Diagnostic *d) {
             SV_fmt(d->as.sym_err.name));
 }
 
+void diag_incomp_redecl_print(const Diagnostic *d) {
+    eprintf("redeclaração incompatível da %s %s",
+            categoria_sym_text[d->as.sym_err.cat],
+            SV_fmt(d->as.sym_err.name));
+}
+
 void diag_wrong_arg_count_print(const Diagnostic *d) {
     eprintf("número incorreto de argumentos para a função %s",
             SV_fmt(d->as.wrong_arg_count.name));

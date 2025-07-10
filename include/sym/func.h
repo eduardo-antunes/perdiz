@@ -1,12 +1,12 @@
 #pragma once
 
-// Define uma lista dinâmica de parâmetros, bem como uma arena de tais listas,
-// para uso na representação de funções dentro da tabela de símbolos
+// Define os dados associados a cada função na tabela de símbolos
 
 #include <stddef.h>
 #include <stdbool.h>
 
 #include "tipos.h"
+#include "def/loc.h"
 #include "string/view.h"
 
 #define VEC_decl
@@ -14,12 +14,6 @@
 #define VEC_type   struct param_bind
 #define VEC_(name) params_vec_##name
 #include "data/vec.h"
-
-#define ARENA_decl
-#define ARENA_name   ParamsArena
-#define ARENA_type   Params
-#define ARENA_(name) params_arena_##name
-#include "data/arena.h"
 
 // Cada parâmetro em uma função é definido por seu nome, tipo, forma de passagem
 // (valor ou referência) e posição (definida implicitamente)
@@ -39,3 +33,22 @@ int params_get_pos(const Params *params, StringView name);
 
 // Imprime a lista de parâmetros de forma legível
 void params_print(const Params *params);
+
+// -----------------------------------------------------------------------------
+
+typedef struct {
+    Params params; // parâmetros da função
+    bool impl;     // foi implementada?
+    Loc loc;       // localização de sua primeira declaração
+} FuncData;
+
+void func_data_init(FuncData *f);
+void func_data_free(FuncData *f);
+
+#define VEC_decl
+#define VEC_name      FuncDataVec
+#define VEC_type      FuncData
+#define VEC_(name)    func_vec_##name
+#define VEC_elem_init func_data_init
+#define VEC_elem_free func_data_free
+#include "data/vec.h"

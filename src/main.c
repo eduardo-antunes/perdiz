@@ -38,12 +38,14 @@ int main(int argc, char *argv[]) {
     ast_print(&prog.ast);
     section("\nTabela de símbolos");
     st_print(&prog.syms);
+    st_check_functions(&prog.syms, &diags);
 
     bool has_error = false;
     if(diags.count > 0) {
         section("\nDiagnósticos");
         diag_vec_print(&diags, filename, source);
-    } else has_error = diag_vec_has_error(&diags);
+        has_error = diag_vec_has_error(&diags);
+    }
     diag_vec_free(&diags);
     free_mem(source);
 
