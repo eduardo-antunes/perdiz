@@ -29,7 +29,6 @@ typedef struct {
 } Env;
 
 void env_init(Env *env);
-
 void env_free(Env *env);
 
 // Fornece a tabela de símbolos inerente ao ambiente. Essa é uma operação

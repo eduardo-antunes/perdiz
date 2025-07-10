@@ -20,6 +20,13 @@ static void section(const char *title) {
 }
 
 int main(int argc, char *argv[]) {
+    /*
+    const char *prelude_filename = "lib/prelude.prd";
+    char *prelude = read_file(prelude_filename);
+    */
+
+    // -------------------------------------------------------------------------
+
     const char *filename = "entrada.prd";
     if(argc > 1) filename = argv[1];
     char *source = read_file(filename);

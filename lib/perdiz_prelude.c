@@ -1,14 +1,45 @@
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+#include <string.h>
 #include <utf8proc.h>
 #include "perdiz_prelude.h"
 
-#define ESC "\033"
-#define COLOR_reset ESC "[0m"
-#define COLOR_red ESC "[0;31m"
+struct string_arena __perdiz_string_arena;
+
+void __perdiz_prelude_init() {
+    __perdiz_string_arena_init(&__perdiz_string_arena);
+}
+
+void __perdiz_prelude_free() {
+    __perdiz_string_arena_free(&__perdiz_string_arena);
+}
+
+// -----------------------------------------------------------------------------
 
 void __perdiz_erro(const char *msg) {
+# define ESC "\033"
+# define COLOR_reset ESC "[0m"
+# define COLOR_red ESC "[0;31m"
     fprintf(stderr, COLOR_red "[!] Erro de execução: " COLOR_reset "%s\n", msg);
     exit(64);
+# undef ESC
+# undef COLOR_reset
+# undef COLOR_red
+}
+
+void *__perdiz_realloc(void *ptr, size_t n, size_t size) {
+    if(n == 0 || size == 0) {
+        if(ptr != NULL) free(ptr);
+        return NULL;
+    }
+    void *new_ptr = realloc(ptr, n * size);
+    if(new_ptr == NULL)
+        __perdiz_erro("sem memória suficiente");
+    return new_ptr;
 }
 
 // -----------------------------------------------------------------------------
@@ -26,6 +57,102 @@ __perdiz_carac __perdiz_getch32(__perdiz_texto texto, size_t i) {
     return ch;
 }
 
-#undef ESC
-#undef COLOR_reset
-#undef COLOR_red
+void __perdiz_encode_utf8(__perdiz_carac ch, char enc[5]) {
+    int n = utf8proc_encode_char(ch, (utf8proc_uint8_t *) enc);
+    enc[n] = '\0';
+}
+
+// -----------------------------------------------------------------------------
+
+struct string_region {
+    struct string_region *next;
+    size_t count, capacity;
+    char contents[];
+};
+
+static struct string_region *__perdiz_string_region_new(size_t cap) {
+    struct string_region *r = __perdiz_realloc(NULL, 1,
+            sizeof(struct string_region) + cap * sizeof(char));
+    r->count = 0;
+    r->capacity = cap;
+    r->next = NULL;
+    return r;
+}
+
+void __perdiz_string_arena_init(struct string_arena *ar) {
+    ar->first = ar->last = NULL;
+    ar->capacity = 0;
+}
+
+void __perdiz_string_arena_free(struct string_arena *ar) {
+    struct string_region *ptr = ar->first, *aux;
+    while(ptr != NULL) {
+        aux = ptr->next;
+        __perdiz_realloc(ptr, 0, 0);
+        ptr = aux;
+    }
+    __perdiz_string_arena_init(ar);
+}
+
+__perdiz_texto __perdiz_string_arena_copy(struct string_arena *ar,
+        __perdiz_texto buf) {
+    size_t n = buf.len;
+    __perdiz_texto val = __perdiz_string_arena_new(ar, n);
+    memcpy(val.text, buf.text, n);
+    val.text[n] = '\0';
+    return val;
+}
+
+__perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
+        size_t size) {
+    struct string_region *region = ar->first;
+    while(region != NULL) {
+        if(region->count + size + 1 <= region->capacity)
+            break;
+        region = region->next;
+    }
+    if(region == NULL) {
+        size_t cap = (ar->capacity == 0) ? 1024 : ar->capacity;
+        if(cap < size + 1) cap = size + 1;
+        region = __perdiz_string_region_new(cap);
+
+        if(ar->last != NULL) {
+            ar->last->next = region;
+            ar->last = region;
+        } else ar->first = ar->last = region;
+        ar->capacity += cap;
+    }
+    char *ptr = &region->contents[region->count];
+    return (__perdiz_texto){ .text = ptr, .len = size };
+}
+
+// -----------------------------------------------------------------------------
+
+int32_t leia_inteiro() {
+    int32_t x;
+    scanf("%" SCNd32, &x);
+    return x;
+}
+
+double leia_real() {
+    double x;
+    scanf("%lf", &x);
+    return x;
+}
+
+__perdiz_carac leia_caractere() {
+    __perdiz_texto linha = leia_linha();
+    return __perdiz_getch32(linha, 0);
+}
+
+__perdiz_texto leia_linha() {
+# define N 1024
+    char buf[N];
+    fgets(buf, N, stdin);
+    size_t i = strcspn(buf, "\r\n");
+    buf[i] = '\0';
+
+    __perdiz_texto texto = { .text = buf, .len = i - 1 };
+    return __perdiz_string_arena_copy(&__perdiz_string_arena, texto);
+# undef N
+}
