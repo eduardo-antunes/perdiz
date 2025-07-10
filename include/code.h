@@ -10,6 +10,9 @@
 // pouco de indentação torna o código gerado mais legível
 #define CODE_indent "    "
 
+// Prefixo para identificadores de uso reservado
+#define CODE_pre "__perdiz_"
+
 // Contexto da geração
 typedef struct {
     FILE *out;
@@ -34,7 +37,6 @@ void code_tipo_cast(CodeContext *ctx, Tipo tipo);
 void code_tipo(CodeContext *ctx, Tipo tipo, StringView name);
 
 // Igual a code_tipo, mas emite o tipo como ponteiro
-// NOTA: não deve ser usado para vetores
 void code_tipo_ptr(CodeContext *ctx, Tipo tipo, StringView name);
 
 // -----------------------------------------------------------------------------

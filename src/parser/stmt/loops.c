@@ -55,10 +55,9 @@ static Stmt *para_cada(ParseState *p) {
 
     ExprData col_dat;
     Lval *collection = parse_lval(p, &col_dat);
-    if(!tipo_vetor(col_dat.tipo)
-            && !tipo_contains_s(TIPO_texto, col_dat.tipo)) {
-        diag_unexpected_type_msg(p->diags, col_dat,
-                "um vetor ou valor do tipo texto");
+    if(!tipo_contains_s(TIPO_texto, col_dat.tipo)) {
+        // Pode ser que mude no futuro, para suportar mais tipos
+        diag_unexpected_type_msg(p->diags, col_dat, "um valor do tipo texto");
         err = true;
     }
 

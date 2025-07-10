@@ -53,7 +53,7 @@ void st_print(const SymTable *st) {
                 tipo_print(stdout, sym_data->tipo);
                 break;
             case SYM_func:
-                printf("função (");
+                printf("função(");
                 if(sym_data->as.func != NULL)
                     params_print(sym_data->as.func);
                 printf(") ");

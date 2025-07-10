@@ -45,6 +45,7 @@ int main(int argc, char *argv[]) {
         diag_vec_print(&diags, filename, source);
     } else has_error = diag_vec_has_error(&diags);
     diag_vec_free(&diags);
+    free_mem(source);
 
     // Geração de código C
     if(!has_error) {
@@ -58,7 +59,6 @@ int main(int argc, char *argv[]) {
 
     string_repo_free(&strings);
     program_desc_free(&prog);
-    free_mem(source);
     return 0;
 }
 

@@ -7,13 +7,13 @@
 
 // Representações em C dos tipos primitivos
 static const char *tipo_lower [NUM_TIPOS] = {
-    [ TIPO_inteiro  ] = "int32_t"  ,
-    [ TIPO_real     ] = "double"   ,
-    [ TIPO_logico   ] = "bool"     ,
-    [ TIPO_vazio    ] = "void"     ,
-    [ TIPO_texto    ] = "P(texto)" ,
-    [ TIPO_carac    ] = "P(carac)" ,
-    [ TIPO_invalido ] = NULL       ,
+    [ TIPO_inteiro  ] = "int32_t"        ,
+    [ TIPO_real     ] = "double"         ,
+    [ TIPO_logico   ] = "bool"           ,
+    [ TIPO_vazio    ] = "void"           ,
+    [ TIPO_texto    ] = CODE_pre "texto" ,
+    [ TIPO_carac    ] = CODE_pre "carac" ,
+    [ TIPO_invalido ] = NULL             ,
 };
 
 void code_tipo_cast(CodeContext *ctx, Tipo tipo) {
@@ -21,8 +21,6 @@ void code_tipo_cast(CodeContext *ctx, Tipo tipo) {
             && "[?] Tentativa de emitir uma conversão inválida");
     code_emit(ctx, "(%s)", tipo_lower[tipo.as.simples]);
 }
-
-// -----------------------------------------------------------------------------
 
 // Retorna o nome do tipo interno efetivo do tipo
 static const char *get_interno_name(Tipo t) {
@@ -36,6 +34,7 @@ static const char *get_interno_name(Tipo t) {
         case CAT_vetor:
             return get_interno_name(tipo_interno_efetivo(t, NULL));
     }
+    __builtin_unreachable();
 }
 
 // Emite um par de nome e tipo para um tipo vetorial

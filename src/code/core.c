@@ -17,11 +17,8 @@ void code_emit(CodeContext *ctx, const char *fmt, ...) {
     va_end(args);
 }
 
-// -----------------------------------------------------------------------------
-
 void code_gen(CodeContext *ctx) {
-    // Inclui o prelúdio da linguagem. Ele define os tipos de base e também a
-    // macro P, cujo objetivo é prefixar todos os nomes de uso interno
-    code_emit(ctx, "#include <perdiz_prelude.h>\n\n");
+    code_emit(ctx, "#include \"perdiz_prelude.h\"\n\n");
     code_stmt(ctx, program_desc_root(&ctx->prog));
+    code_emit(ctx, "\nint main() { return início(); }\n");
 }

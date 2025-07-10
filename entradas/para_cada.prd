@@ -1,0 +1,15 @@
+# para_cada.prd: testes do laço para cada
+
+função soma_caracteres(msg: texto) inteiro {
+    seja acc = 0
+    para cada letra <- msg {
+        acc = acc + letra -> inteiro
+    }
+    retorne acc
+}
+
+função início() inteiro {
+    seja mensagem = "Olá, mundo!"
+    seja acc: inteiro = soma_caracteres(mensagem)
+    retorne 0
+}

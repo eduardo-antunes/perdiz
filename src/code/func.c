@@ -9,9 +9,10 @@ static void code_args(CodeContext *ctx, Args *args) {
     for(int i = 0; i < args->count; ++i) {
         if(!first) code_emit(ctx, ", ");
         else first = false;
-        if(args->contents[i].ref)
+        if(args->contents[i].ref) {
+            code_emit(ctx, "&");
             code_lval(ctx, args->contents[i].as.ref);
-        else code_expr(ctx, args->contents[i].as.val);
+        } else code_expr(ctx, args->contents[i].as.val);
     }
 }
 

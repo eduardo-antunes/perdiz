@@ -1,3 +1,4 @@
+#include "ast/lval.h"
 #include "sym.h"
 #include "code.h"
 #include "tipos.h"
@@ -162,27 +163,34 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
 // Laço para-cada --------------------------------------------------------------
 
-// TODO deixar isso correto, porque não está no momento
+#define CTRL CODE_pre "i%d"
+
 static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
     Symbol sym = stmt->as.para_cada.i;
     Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
+    Lval *lval = stmt->as.para_cada.lval;
 
-    code_emit(ctx, "for(size_t P(i%d) = 0; P(i%d) < ",
+    code_emit(ctx, "for(size_t " CTRL " = 0; " CTRL " < ",
             ctx->loop_depth, ctx->loop_depth);
-    code_lval(ctx, stmt->as.para_cada.lval);
-    code_emit(ctx, ".len; ++P(i%d)) {\n", ctx->loop_depth);
+    code_lval(ctx, lval);
+    code_emit(ctx, ".len; " CTRL " += " CODE_pre "len_utf8(", ctx->loop_depth);
+    code_lval(ctx, lval);
+    code_emit(ctx, ", " CTRL ")) {\n", ctx->loop_depth);
 
     code_tipo(ctx, iter_t, name);
     code_emit(ctx, " = ");
-    code_lval(ctx, stmt->as.para_cada.lval);
-    code_emit(ctx, ".text[P(i%d)];\n", ctx->loop_depth);
+    code_emit(ctx, CODE_pre "getch32(");
+    code_lval(ctx, lval);
+    code_emit(ctx, ", " CTRL ");\n", ctx->loop_depth);
 
     code_stmt(ctx, stmt->as.para_cada.body);
     code_emit(ctx, "}\n");
     ctx->loop_depth -= 1;
 }
+
+#undef CTRL
 
 // Outras instruções -----------------------------------------------------------
 

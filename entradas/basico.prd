@@ -9,22 +9,25 @@ seja n = 12 # variável global => aviso
 
 função início() inteiro {
     # Na declaração de variáveis, o tipo é inferido
+    # Se o tipo for especificado, a expressão inicializadora pode ser omitida
+    # Mas não é permitido omitir ambos
     seja x = (1 + 2) * 3 - 4 // 5
     seja y: inteiro
     seja z
 
-    # É possível declarar múltiplas variáveis e constantes em uma mesma
-    # instrução seja
-    seja mensagem = "Olá, mundo!\n", # texto
-         PI = 3.14159, # real e constante, devido ao uso de maiúsculas
-         condição: lógico = verdadeiro, # lógico (sem inferência)
-         letra = 'ç' # caractere
+    # Múltiplas declarações em uma mesma instrução
+    seja mensagem = "Olá, mundo!\n",
+         PI = 3.14159,
+         condição: lógico = verdadeiro,
+         letra = 'ç'
 
     # A declaração de vetores permite que um vetor menor que o tipo
-    # especificado seja fornecido para inicializar
+    # especificado seja fornecido para inicializar. O vetor usado deve
+    # ao menos permitido que o tipo seja inferido, caso não haja uma
+    # anotação
     seja preços: [10]real = [ 1.50, 2.99, 156.40 ]
-    seja condições: [N]lógico # pode-se usar constante como tamanho
-    seja v = [] # impossível saber o tipo => erro
+    seja condições: [N]lógico
+    seja v = []
 
     # Inicialização de estruturas; campos podem ser dados em qualquer ordem,
     # e também podem ser omitidos
@@ -34,14 +37,16 @@ função início() inteiro {
 
     # --------------------------------------------------------------------------
 
-    x = 7 # atribuição simples
-    PI = 5.0 # atribuição a constante => erro
-    preços[0] = -1.5 # atribuição à posição de um vetor
-    a.x = 2 # atribuição a um campo de uma estrutura
+    # Atribuições
+    x = 7
+    PI = 5.0
+    preços[0] = -1.5
+    a.x = 2
 
-    x = preços[-1] # indíce inválido
-    condição = condições[N] # outro índice inválido
-    seja coordenada = a.z # campo inválido
+    # Índices e campos são checados
+    x = preços[-1]
+    condição = condições[N]
+    seja coordenada = a.z
 
     retorne 0 # código de saída do programa
 }
