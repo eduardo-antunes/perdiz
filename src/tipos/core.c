@@ -120,6 +120,23 @@ bool tipo_valid_conv(Tipo a, Tipo b) {
         && dst != TIPO_vazio;
 }
 
+bool tipo_eq(Tipo tipo, Tipo sub) {
+    if(tipo.cat != sub.cat) return false;
+    switch(tipo.cat) {
+        case CAT_simples:
+            return tipo.as.simples == sub.as.simples;
+        case CAT_estrut:
+            return tipo_contains(tipo, sub);
+        case CAT_vs:
+            return tipo.as.vs.tam == sub.as.vs.tam
+                && tipo.as.vs.interno == sub.as.vs.interno;
+        case CAT_vetor:
+            return tipo.as.vetor->tam == sub.as.vetor->tam
+                && tipo_eq(tipo.as.vetor->interno, sub.as.vetor->interno);
+    }
+    __builtin_unreachable();
+}
+
 // -----------------------------------------------------------------------------
 
 Tipo tipo_interno(Tipo t) {

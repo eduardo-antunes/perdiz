@@ -22,6 +22,7 @@ void code_gen(CodeContext *ctx) {
     code_stmt(ctx, program_desc_root(&ctx->prog));
     code_emit(ctx, "\nint main() {\n"
             CODE_pre "prelude_init();\n"
-            "return início();\n"
-            CODE_pre "prelude_free();\n}\n");
+            "int32_t ret = início();\n"
+            CODE_pre "prelude_free();\n"
+            "return ret;\n}\n");
 }

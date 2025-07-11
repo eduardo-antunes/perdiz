@@ -48,7 +48,7 @@ static bool check_param(ParseState *p, Params *params,
         int pos, StringView name, Tipo t, bool is_ref) {
     if(params == NULL) return true;
     return pos == params_get_pos(params, name)
-        && tipo_contains(params_get_tipo(params, pos), t)
+        && tipo_eq(params_get_tipo(params, pos), t)
         && params_is_ref(params, pos) == is_ref;
 }
 

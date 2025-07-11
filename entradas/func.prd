@@ -21,7 +21,7 @@ função ímpar(n: inteiro) lógico {
 
 função início() inteiro {
     seja n = leia_inteiro()
-    # se par(n) { escreva("É par") }
-    # senão     { escreva("É ímpar") }
+    #se par(n) { escreva("É par") }
+    #senão     { escreva("É ímpar") }
     retorne 0
 }
