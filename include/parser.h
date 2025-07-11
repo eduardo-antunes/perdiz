@@ -37,6 +37,9 @@ void parse_init(ParseState *p, StringRepo *str,
         DiagVec *diags, const char *source);
 void parse_free(ParseState *p);
 
+// Importa os símbolos públicos de uma tabela de símbolos dada
+void parse_include(ParseState *p, const SymTable *tab);
+
 // Processa o programa dado na inicialização por completo
 ProgramDesc parse_prog(ParseState *p);
 

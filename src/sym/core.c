@@ -23,27 +23,35 @@ typedef struct sym_data {
 } SymData;
 
 #define VEC_impl
-#define VEC_name   SymbolVec
+#define VEC_name   SymDataVec
 #define VEC_type   struct sym_data
+#define VEC_(name) sym_data_vec_##name
+#include "data/vec.h"
+
+#define VEC_impl
+#define VEC_name   SymVec
+#define VEC_type   Symbol
 #define VEC_(name) sym_vec_##name
 #include "data/vec.h"
 
 // -----------------------------------------------------------------------------
 
 void st_init(SymTable *st) {
-    sym_vec_init(&st->symbols);
-    func_vec_init(&st->func_vec);
+    sym_data_vec_init(&st->symbols);
+    func_vec_init(&st->functions);
+    sym_vec_init(&st->public);
 }
 
 void st_free(SymTable *st) {
-    sym_vec_free(&st->symbols);
-    func_vec_free(&st->func_vec);
+    sym_data_vec_free(&st->symbols);
+    func_vec_free(&st->functions);
+    sym_vec_free(&st->public);
 }
 
 void st_print(const SymTable *st) {
-    SymbolVec vec = st->symbols;
+    SymDataVec vec = st->symbols;
     for(Symbol i = 0; i < vec.count; ++i) {
-        SymData *sym_data = sym_vec_get(&vec, i);
+        SymData *sym_data = sym_data_vec_get(&vec, i);
         printf("%2d | %s: ", i, SV_fmt(sym_data->name));
 
         switch(sym_data->cat) {
@@ -56,7 +64,7 @@ void st_print(const SymTable *st) {
                 break;
             case SYM_func:
                 printf("função(");
-                FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+                FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
                 params_print(&f->params);
                 printf(") ");
                 tipo_print(stdout, sym_data->tipo);
@@ -79,7 +87,7 @@ void st_print(const SymTable *st) {
 static Symbol st_push(SymTable *st, CategoriaSym cat, StringView name,
         Tipo tipo) {
     SymData bind = { .cat = cat, .name = name, .tipo = tipo };
-    return sym_vec_push(&st->symbols, bind);
+    return sym_data_vec_push(&st->symbols, bind);
 }
 
 Symbol st_push_var(SymTable *st, StringView name, Tipo tipo) {
@@ -93,16 +101,16 @@ Symbol st_push_ref(SymTable *st, StringView name, Tipo tipo) {
 Symbol st_push_const(SymTable *st, StringView name, Tipo tipo,
         Valor val) {
     Symbol id = st_push(st, SYM_const, name, tipo);
-    sym_vec_get(&st->symbols, id)->as.constant = val;
+    sym_data_vec_get(&st->symbols, id)->as.constant = val;
     return id;
 }
 
 Symbol st_push_func(SymTable *st, StringView name, Loc decl_loc) {
     Symbol id = st_push(st, SYM_func, name, tipo_simples_new(TIPO_vazio));
-    SymData *data = sym_vec_get(&st->symbols, id);
-    data->as.func = st->func_vec.count;
-    func_vec_push(&st->func_vec);
-    func_vec_get(&st->func_vec, data->as.func)->loc = decl_loc;
+    SymData *data = sym_data_vec_get(&st->symbols, id);
+    data->as.func = st->functions.count;
+    func_vec_push(&st->functions);
+    func_vec_get(&st->functions, data->as.func)->loc = decl_loc;
     return id;
 }
 
@@ -110,15 +118,40 @@ Symbol st_push_tipo(SymTable *st, StringView name, Tipo tipo) {
     return st_push(st, SYM_tipo, name, tipo);
 }
 
+void st_copy_from(SymTable *dst, const SymTable *src, Symbol sym) {
+    SymData *data = &src->symbols.contents[sym];
+    Symbol new_sym = st_push(dst, data->cat, data->name, data->tipo);
+    SymData *new_data = &dst->symbols.contents[new_sym];
+    switch(data->cat) {
+        case SYM_const:
+            new_data->as.constant = data->as.constant;
+            break;
+        case SYM_func:
+            new_data->as.func = dst->functions.count;
+            func_vec_push(&dst->functions);
+            func_data_clone(&dst->functions.contents[new_data->as.func],
+                    &src->functions.contents[data->as.func]);
+            break;
+        default: break;
+    }
+}
+
+// -----------------------------------------------------------------------------
+
 CategoriaSym st_get_categoria(const SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym)) return SYM_var; // erro
-    return sym_vec_get(&st->symbols, sym)->cat;
+    if(!sym_data_vec_exists(&st->symbols, sym)) return SYM_var; // erro
+    return sym_data_vec_get(&st->symbols, sym)->cat;
+}
+
+void st_make_public(SymTable *st, Symbol sym) {
+    if(!sym_data_vec_exists(&st->symbols, sym)) return;
+    sym_vec_push(&st->public, sym);
 }
 
 void st_check_functions(const SymTable *st, void *diags_) {
     DiagVec *diags = diags_;
-    for(int i = 0; i < st->func_vec.count; ++i) {
-        FuncData *f = func_vec_get(&st->func_vec, i);
+    for(int i = 0; i < st->functions.count; ++i) {
+        FuncData *f = func_vec_get(&st->functions, i);
         if(!f->impl) {
             diag_message_s(diags, f->loc, SEV_error,
                     "função não foi implementada",
@@ -130,48 +163,48 @@ void st_check_functions(const SymTable *st, void *diags_) {
 // -----------------------------------------------------------------------------
 
 StringView st_get_name(const SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym))
+    if(!sym_data_vec_exists(&st->symbols, sym))
         return sv_init(NULL, 0);
-    return sym_vec_get(&st->symbols, sym)->name;
+    return sym_data_vec_get(&st->symbols, sym)->name;
 }
 
 Tipo st_get_tipo(const SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym))
+    if(!sym_data_vec_exists(&st->symbols, sym))
         return TIPO_INVAL;
-    return sym_vec_get(&st->symbols, sym)->tipo;
+    return sym_data_vec_get(&st->symbols, sym)->tipo;
 }
 
 void st_set_tipo(SymTable *st, Symbol sym, Tipo tipo) {
-    if(!sym_vec_exists(&st->symbols, sym)) return;
-    sym_vec_get(&st->symbols, sym)->tipo = tipo;
+    if(!sym_data_vec_exists(&st->symbols, sym)) return;
+    sym_data_vec_get(&st->symbols, sym)->tipo = tipo;
 }
 
 Valor st_get_const(const SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym))
+    if(!sym_data_vec_exists(&st->symbols, sym))
         return VALOR_NULO;
-    return sym_vec_get(&st->symbols, sym)->as.constant;
+    return sym_data_vec_get(&st->symbols, sym)->as.constant;
 }
 
 Params *st_get_func_params(SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym)) return NULL;
-    SymData *sym_data = sym_vec_get(&st->symbols, sym);
+    if(!sym_data_vec_exists(&st->symbols, sym)) return NULL;
+    SymData *sym_data = sym_data_vec_get(&st->symbols, sym);
     if(sym_data->cat != SYM_func) return NULL;
-    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
     return &f->params;
 }
 
 bool st_func_is_impl(SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym)) return false;
-    SymData *sym_data = sym_vec_get(&st->symbols, sym);
+    if(!sym_data_vec_exists(&st->symbols, sym)) return false;
+    SymData *sym_data = sym_data_vec_get(&st->symbols, sym);
     if(sym_data->cat != SYM_func) return false;
-    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
     return f->impl;
 }
 
 void st_func_set_impl(SymTable *st, Symbol sym) {
-    if(!sym_vec_exists(&st->symbols, sym)) return;
-    SymData *sym_data = sym_vec_get(&st->symbols, sym);
+    if(!sym_data_vec_exists(&st->symbols, sym)) return;
+    SymData *sym_data = sym_data_vec_get(&st->symbols, sym);
     if(sym_data->cat != SYM_func) return;
-    FuncData *f = func_vec_get(&st->func_vec, sym_data->as.func);
+    FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
     f->impl = true;
 }

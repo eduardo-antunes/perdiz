@@ -20,10 +20,20 @@ static void section(const char *title) {
 }
 
 int main(int argc, char *argv[]) {
-    /*
+    DiagVec diags;
+    StringRepo strings;
+    diag_vec_init(&diags);
+    string_repo_init(&strings);
+
     const char *prelude_filename = "lib/prelude.prd";
     char *prelude = read_file(prelude_filename);
-    */
+
+    ParseState prelude_parse;
+    parse_init(&prelude_parse, &strings, &diags, prelude);
+    ProgramDesc prelude_prog = parse_prog(&prelude_parse);
+
+    parse_free(&prelude_parse);
+    free_mem(prelude);
 
     // -------------------------------------------------------------------------
 
@@ -32,11 +42,9 @@ int main(int argc, char *argv[]) {
     char *source = read_file(filename);
 
     ParseState parse;
-    StringRepo strings;
-    DiagVec diags;
-    diag_vec_init(&diags);
-    string_repo_init(&strings);
     parse_init(&parse, &strings, &diags, source);
+    parse_include(&parse, &prelude_prog.syms);
+    program_desc_free(&prelude_prog);
 
     ProgramDesc prog = parse_prog(&parse);
     parse_free(&parse);

@@ -70,6 +70,19 @@ void func_data_free(FuncData *f) {
     func_data_init(f);
 }
 
+void func_data_clone(FuncData *dst, const FuncData *src) {
+    func_data_init(dst);
+    dst->impl = src->impl;
+    for(int i = 0; i < src->params.count; ++i) {
+        ParamBind bind = {
+            .name = src->params.contents[i].name,
+            .tipo = src->params.contents[i].tipo,
+            .ref = src->params.contents[i].ref,
+        };
+        params_vec_push(&dst->params, bind);
+    }
+}
+
 #define VEC_impl
 #define VEC_name      FuncDataVec
 #define VEC_type      FuncData

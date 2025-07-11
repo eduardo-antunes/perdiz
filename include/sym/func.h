@@ -45,6 +45,9 @@ typedef struct {
 void func_data_init(FuncData *f);
 void func_data_free(FuncData *f);
 
+// Faz uma cópia profunda dos dados de uma função
+void func_data_clone(FuncData *dst, const FuncData *src);
+
 #define VEC_decl
 #define VEC_name      FuncDataVec
 #define VEC_type      FuncData

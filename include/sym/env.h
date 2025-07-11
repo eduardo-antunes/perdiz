@@ -31,6 +31,9 @@ typedef struct {
 void env_init(Env *env);
 void env_free(Env *env);
 
+// Carrega os símbolos públicos de uma tabela externa no escopo global
+void env_include(Env *env, const SymTable *tab);
+
 // Fornece a tabela de símbolos inerente ao ambiente. Essa é uma operação
 // que consome o ambiente, i.e. ele se desaloca e reinicializa
 SymTable env_move_symbols(Env *env);

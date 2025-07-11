@@ -24,6 +24,22 @@ void env_free(Env *env) {
     env_init(env);
 }
 
+static Symbol env_push(Env *env, StringView name) {
+    if(env->scope_stack.count == 0) env_enter_new_scope(env);
+    Scope *current = scope_vec_top(&env->scope_stack);
+    scope_insert(current, name, env->next_sym);
+    return env->next_sym++;
+}
+
+void env_include(Env *env, const SymTable *src) {
+    for(int i = 0; i < src->public.count; ++i) {
+        Symbol sym = src->public.contents[i];
+        StringView name = st_get_name(src, sym);
+        st_copy_from(&env->table, src, sym);
+        env_push(env, name);
+    }
+}
+
 SymTable env_move_symbols(Env *env) {
     SymTable table = env->table;
     st_init(&env->table);
@@ -58,13 +74,6 @@ Symbol env_resolve_current(const Env *env, StringView name) {
 
 // -----------------------------------------------------------------------------
 
-static Symbol env_push(Env *env, StringView name) {
-    if(env->scope_stack.count == 0) env_enter_new_scope(env);
-    Scope *current = scope_vec_top(&env->scope_stack);
-    scope_insert(current, name, env->next_sym);
-    return env->next_sym++;
-}
-
 Symbol env_push_var(Env *env, StringView name, Tipo tipo) {
     Symbol id = env_push(env, name);
     st_push_var(&env->table, name, tipo);
@@ -80,12 +89,16 @@ Symbol env_push_ref(Env *env, StringView name, Tipo tipo) {
 Symbol env_push_const(Env *env, StringView name, Tipo tipo, Valor val) {
     Symbol id = env_push(env, name);
     st_push_const(&env->table, name, tipo, val);
+    if(env->scope_stack.count == 1)
+        st_make_public(&env->table, id);
     return id;
 }
 
 Symbol env_push_func(Env *env, StringView name, Loc decl_loc) {
     Symbol id = env_push(env, name);
     st_push_func(&env->table, name, decl_loc);
+    if(env->scope_stack.count == 1)
+        st_make_public(&env->table, id);
     return id;
 }
 

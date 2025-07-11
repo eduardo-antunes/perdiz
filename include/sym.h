@@ -27,19 +27,29 @@ typedef enum {
 } CategoriaSym;
 
 #define VEC_decl
-#define VEC_name   SymbolVec
+#define VEC_name   SymDataVec
 #define VEC_type   struct sym_data
+#define VEC_(name) sym_data_vec_##name
+#include "data/vec.h"
+
+#define VEC_decl
+#define VEC_name   SymVec
+#define VEC_type   Symbol
 #define VEC_(name) sym_vec_##name
 #include "data/vec.h"
 
 typedef struct {
-    SymbolVec symbols; // conteúdo de fato
-    FuncDataVec func_vec; // dados associados a funções
+    SymDataVec symbols;    // dados sobre os símbolos
+    FuncDataVec functions; // dados extras associados a funções
+    SymVec public;         // lista de símbolos públicos
 } SymTable;
 
 void st_init(SymTable *st);
 void st_free(SymTable *st);
 void st_print(const SymTable *st);
+
+// Insere todos os dados de um símbolo vindo de uma tabela externa
+void st_copy_from(SymTable *dst, const SymTable *src, Symbol sym);
 
 // Insere uma nova variável na tabela
 Symbol st_push_var(SymTable *st, StringView name, Tipo tipo);
@@ -58,6 +68,9 @@ Symbol st_push_tipo(SymTable *st, StringView name, Tipo tipo);
 
 // Retorna a categoria do símbolo
 CategoriaSym st_get_categoria(const SymTable *st, Symbol sym);
+
+// Torna um símbolo público (assumindo que ele é atualmente privado)
+void st_make_public(SymTable *st, Symbol sym);
 
 // Checa se todas as funções declaradas possuem um corpo
 void st_check_functions(const SymTable *st, void /* DiagVec */ *diags);

@@ -1,4 +1,4 @@
-# prelude.prd: declarações externas de todas as funções qe estão imediatemente
+# prelude.prd: declarações externas de todas as funções que estão imediatemente
 # disponíveis no escopo global de todo programa, i.e. o prelúdio da linguagem
 
 função externa leia_inteiro() inteiro

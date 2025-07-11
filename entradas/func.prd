@@ -1,8 +1,5 @@
 # func.prd: testes de declarações e chamadas de função
 
-função externa leia_inteiro() inteiro
-função externa escreva(msg: texto)
-
 função abs(n: inteiro) inteiro {
     escolha {
         caso n <= 0 { retorne n }

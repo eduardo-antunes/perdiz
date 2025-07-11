@@ -184,6 +184,7 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
     // Pode ser que tenhamos apenas uma declaração, em vez de uma definição de
     // função. Isso é indicado pela omissão do corpo
     if(p->current_tok.tipo != TOK_open_curly) {
+        env_exit_current_scope(&p->env);
         if(externa) env_func_set_impl(&p->env, sym);
         return stmt_func_decl_new(&p->ast, sym, NULL);
     }

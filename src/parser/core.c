@@ -31,6 +31,10 @@ void parse_free(ParseState *p) {
     ast_free(&p->ast);
 }
 
+void parse_include(ParseState *p, const SymTable *tab) {
+    env_include(&p->env, tab);
+}
+
 // -----------------------------------------------------------------------------
 
 void parse_advance_tok(ParseState *p) {
