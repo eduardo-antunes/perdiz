@@ -170,18 +170,20 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
     // A semântica do para estilo Pascal pode ser resumida por:
     // 'para i de a até b passo b' = 'para i = a; i < b; i = i + p'
+    ParaPascal para = stmt->as.para_pascal;
 
-    Symbol i = stmt->as.para_pascal.i;
-    StringView name = st_get_name(&ctx->prog.syms, i);
+    StringView name = st_get_name(&ctx->prog.syms, para.i);
     code_emit(ctx, "for(int32_t %s = ", SV_fmt(name));
-    code_expr(ctx, stmt->as.para_pascal.start);
+    code_expr(ctx, para.start);
 
     code_emit(ctx, "; %s < ", SV_fmt(name));
-    code_expr(ctx, stmt->as.para_pascal.end);
+    code_expr(ctx, para.end);
 
     code_emit(ctx, "; %s += ", SV_fmt(name));
-    code_expr(ctx, stmt->as.para_pascal.passo);
-    code_stmt(ctx, stmt->as.para_pascal.body);
+    if(para.passo != NULL) code_expr(ctx, para.passo);
+    else code_emit(ctx, "1"); // passo padrão
+    code_emit(ctx, ") ");
+    code_stmt(ctx, para.body);
     ctx->loop_depth -= 1;
 }
 

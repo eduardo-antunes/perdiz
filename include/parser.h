@@ -128,8 +128,8 @@ Stmt *parse_estrut_decl(ParseState *p, StmtData *data);
 // Processa um literal vetorial
 Expr *parse_vetor(ParseState *p, ExprData *data);
 
-// Processa um literal de estrutura
-Expr *parse_estrut(ParseState *p, ExprData *data, StringView name);
+// Processa um literal de estrutura. O símbolo dado deve referir-se ao tipo
+Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym);
 
 // Processa um lvalue
 Lval *parse_lval(ParseState *p, ExprData *data);

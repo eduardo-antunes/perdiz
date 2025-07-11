@@ -1,4 +1,6 @@
 #include "diag.h"
+#include "sym.h"
+#include "sym/env.h"
 #include "tipos.h"
 #include "parser.h"
 
@@ -20,16 +22,22 @@ static Expr *const_expr(ParseState *p, ExprData *data, StringView name) {
 }
 
 Expr *parse_primary_expr_with(ParseState *p, ExprData *data, StringView name) {
+    Symbol sym;
     Lval *lval = NULL;
     switch(p->current_tok.tipo) {
         case TOK_open_paren:
             return expr_func_new(&p->ast, parse_func(p, data, name));
-        case TOK_open_curly:
-            return parse_estrut(p, data, name);
         case TOK_dot:
         case TOK_open_square:
             lval = parse_lval_with(p, data, name);
             return expr_lval_new(&p->ast, lval);
+        case TOK_open_curly:
+            // A expressão só é interpretada como uma estrutura quando o
+            // identificador refere-se a um tipo de estrutura
+            if((sym = env_resolve(&p->env, name)) != NO_SYMBOL
+                    && env_get_categoria(&p->env, sym) == SYM_tipo)
+                return parse_estrut(p, data, sym);
+            // fallthrough
         default:
             // Propagação de constantes significa substituir o valor de constantes
             // previamente declaradas nos pontos onde elas são usadas como expressões.

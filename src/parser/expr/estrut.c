@@ -61,13 +61,9 @@ static void *estrut_init_list(ParseState *p, void *data_) {
     return data->vec;
 }
 
-Expr *parse_estrut(ParseState *p, ExprData *data, StringView name) {
+Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym) {
     Tipo t = TIPO_INVAL;
-    Symbol sym = env_resolve(&p->env, name);
-    if(sym == NO_SYMBOL || env_get_categoria(&p->env, sym) != SYM_tipo)
-        diag_message(p->diags, data->loc, SEV_error,
-                "não é o nome de uma estrutura");
-    else t = env_get_tipo(&p->env, sym);
+    env_get_tipo(&p->env, sym);
 
     EstrutInitUserdata u = {
         .t = t,
