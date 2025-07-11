@@ -85,12 +85,13 @@ static void code_stmt_func_decl(CodeContext *ctx, Stmt *stmt) {
 // Estruturas condicionais -----------------------------------------------------
 
 static void code_stmt_se_senao(CodeContext *ctx, Stmt *stmt) {
+    SeSenao s = stmt->as.se_senao;
     code_emit(ctx, "if");
-    code_expr(ctx, stmt->as.se_senao.cond); // já inclui os parênteses
-    code_stmt(ctx, stmt->as.se_senao.se);
-    if(stmt->as.se_senao.senao == NULL) return;
+    code_expr(ctx, s.cond); // já inclui os parênteses
+    code_stmt(ctx, s.se);
+    if(s.senao == NULL) return;
     code_emit(ctx, " else ");
-    code_stmt(ctx, stmt->as.se_senao.senao);
+    code_stmt(ctx, s.senao);
 }
 
 // Impressão de cada caso em um escolha-caso simples (condição vazia)
@@ -153,7 +154,7 @@ static void code_stmt_para(CodeContext *ctx, Stmt *stmt) {
     ctx->loop_depth += 1;
     Symbol i = stmt->as.para.i;
     StringView name = st_get_name(&ctx->prog.syms, i);
-    code_emit(ctx, "for(int %s = ", SV_fmt(name));
+    code_emit(ctx, "for(int32_t %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para.init);
     code_emit(ctx, ";");
 
@@ -172,7 +173,7 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
     Symbol i = stmt->as.para_pascal.i;
     StringView name = st_get_name(&ctx->prog.syms, i);
-    code_emit(ctx, "for(int %s = ", SV_fmt(name));
+    code_emit(ctx, "for(int32_t %s = ", SV_fmt(name));
     code_expr(ctx, stmt->as.para_pascal.start);
 
     code_emit(ctx, "; %s < ", SV_fmt(name));

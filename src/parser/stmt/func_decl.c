@@ -31,7 +31,7 @@ static Tipo get_param_tipo(ParseState *p, Loc *loc, bool *is_ref) {
     return parse_apenas_tipo(p, loc);
 }
 
-// Adiciona um novo parâmetro, na lista e no ambiente
+// Adiciona um novo parâmetro na lista
 static void add_param(ParseState *p, Params *params, StringView name,
         Loc name_loc, Tipo t, bool is_ref) {
     Symbol sym = env_resolve_current(&p->env, name);
@@ -41,8 +41,6 @@ static void add_param(ParseState *p, Params *params, StringView name,
         return; // apenas a primeira declaração é considerada
     }
     if(params != NULL) params_push(params, name, t, is_ref);
-    if(!is_ref) env_push_var(&p->env, name, t);
-    else env_push_ref(&p->env, name, t);
 }
 
 // Checa se um parâmetro bate com a lista previamente declarada
@@ -52,6 +50,12 @@ static bool check_param(ParseState *p, Params *params,
     return pos == params_get_pos(params, name)
         && tipo_contains(params_get_tipo(params, pos), t)
         && params_is_ref(params, pos) == is_ref;
+}
+
+// Adiciona um parâmetro no ambiente
+static void declare_param(ParseState *p, StringView name, Tipo t, bool is_ref) {
+    if(!is_ref) env_push_var(&p->env, name, t);
+    else env_push_ref(&p->env, name, t);
 }
 
 // -----------------------------------------------------------------------------
@@ -105,6 +109,7 @@ void *param_decl(ParseState *p, void *data_) {
     if(!check) add_param(p, params, name, name_loc, t, ref);
     else if(check && ok)
         data->ok = check_param(p, params, data->pos, name, t, ref);
+    declare_param(p, name, t, ref);
     data->pos += 1;
     if(!many) return p; // sem mais nomes
 
@@ -114,6 +119,7 @@ void *param_decl(ParseState *p, void *data_) {
         else if(check && ok)
             data->ok = check_param(p, params, data->pos,
                     names.contents[i], t, ref);
+        declare_param(p, names.contents[i], t, ref);
         data->pos += 1;
     }
     loc_vec_free(&name_locs);

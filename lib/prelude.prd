@@ -1,7 +1,11 @@
 # prelude.prd: declarações externas de todas as funções que estão imediatemente
 # disponíveis no escopo global de todo programa, i.e. o prelúdio da linguagem
 
+# Funções de leitura de dados
 função externa leia_inteiro() inteiro
 função externa leia_real() real
 função externa leia_caractere() caractere
 função externa leia_linha() texto
+
+# Função principal do programa C gerado
+função externa main() inteiro

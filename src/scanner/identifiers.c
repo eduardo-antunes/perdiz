@@ -163,7 +163,7 @@ static Token starts_with_s(ScanState *s) {
 }
 
 // Processa identificadores que começam com _
-static Token starts_with_underscore(ScanState *s) {
+static Token starts_with_underline(ScanState *s) {
     // Underlines são um caso especial, pois identificadores que consistam
     // apenas deles devem ser tratados como variáveis e não como constantes
     while(scan_peek(s) == '_') scan_advance(s);
@@ -197,7 +197,7 @@ Token scan_identifier(ScanState *s, ch32 start) {
         case 'p': tok = starts_with_p(s); break;
         case 'r': tok = starts_with_r(s); break;
         case 's': tok = starts_with_s(s); break;
-        case '_': tok = starts_with_underscore(s); break;
+        case '_': tok = starts_with_underline(s); break;
 
         // Aqui não há nenhuma possibilidade de que o identificador seja uma
         // palavra reservada. Trata-se portante de um identificador comum

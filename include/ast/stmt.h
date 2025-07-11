@@ -35,24 +35,39 @@ typedef enum {
 } TipoStmt;
 
 typedef struct stmt Stmt;
+
+typedef struct { PtrVec *stmts; bool scope; } Block;
+
+typedef struct { Expr *expr; Symbol sym; } Seja;
+typedef struct { Lval *lval; Expr *expr; } Atrib;
+
+typedef struct { Expr *cond; Stmt *se, *senao; } SeSenao;
+typedef struct { Lval *lval; PtrVec *casos; Stmt *padrao; } Escolha;
+typedef struct { Expr *cond; Stmt *body; } Caso;
+
+typedef struct { Expr *cond; Stmt *body; } Enquanto;
+typedef struct { Expr *init, *cond; Stmt *post, *body; Symbol i; } Para;
+typedef struct { Expr *start, *end, *passo; Stmt *body; Symbol i; } ParaPascal;
+
+typedef struct { Lval *lval; Stmt *body; Symbol i; } ParaCada;
+typedef struct { Stmt *body; Symbol sym; } FuncDecl;
+
+// -----------------------------------------------------------------------------
+
 struct stmt {
     union {
-        struct { PtrVec *stmts; bool scope; } block;
-
-        struct { Expr *expr; Symbol sym; } seja;
-        struct { Lval *lval; Expr *expr; } atrib;
-
-        struct { Expr *cond; Stmt *se, *senao; } se_senao;
-        struct { Lval *lval; PtrVec *casos; Stmt *padrao; } escolha;
-        struct { Expr *cond; Stmt *body; } caso;
-
-        struct { Expr *cond; Stmt *body; } enquanto;
-        struct { Expr *init, *cond; Stmt *post, *body; Symbol i; } para;
-        struct { Expr *start, *end, *passo; Stmt *body; Symbol i; } para_pascal;
-        struct { Lval *lval; Stmt *body; Symbol i; } para_cada;
-
+        Block block;
+        Seja seja;
+        Atrib atrib;
+        SeSenao se_senao;
+        Escolha escolha;
+        Caso caso;
+        Enquanto enquanto;
+        Para para;
+        ParaPascal para_pascal;
+        ParaCada para_cada;
         Expr *retorne;
-        struct { Stmt *body; Symbol sym; } func_decl;
+        FuncDecl func_decl;
         Symbol estrut;
         Call func;
     } as;
