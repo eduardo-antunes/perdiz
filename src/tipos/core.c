@@ -260,6 +260,7 @@ const char *tipo_simples_text [] = {
     [ TIPO_texto    ] = "texto"      ,
     [ TIPO_carac    ] = "caractere"  ,
     [ TIPO_vazio    ] = "vazio"      ,
+    [ TIPO_qualquer ] = "qualquer"   ,
     [ TIPO_invalido ] = "<inválido>" ,
 };
 

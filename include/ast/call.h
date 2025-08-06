@@ -36,6 +36,9 @@ typedef struct {
 
 // -----------------------------------------------------------------------------
 
+// Aloca espaço para mais um argumento
+void args_increase(Args *args);
+
 // Adiciona um argumento passado por valor
 void args_push_val(Args *args, Expr *expr);
 

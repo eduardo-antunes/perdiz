@@ -58,6 +58,10 @@ struct expr {
         PtrVec *estrut;
     } as;
     TipoExpr tipo;
+    // Se o tipo da expressão é simples, armazenamos o tipo aqui. Isso é
+    // necessário para implementar chamadas de funções variádicas no backend;
+    // é uma pequena gambiarra, mas funciona
+    TipoSimples dt;
 };
 
 #define ARENA_decl
@@ -80,15 +84,15 @@ Expr *expr_carac_new(Ast *ast, ch32 ch);
 
 Expr *expr_texto_new(Ast *ast, StringView text);
 
-Expr *expr_lval_new(Ast *ast, Lval *lval);
+Expr *expr_lval_new(Ast *ast, Lval *lval, Tipo dt);
 
-Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs);
+Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs, TipoSimples dt);
 
-Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
+Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs, TipoSimples dt);
 
 Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo);
 
-Expr *expr_func_new(Ast *ast, Call call);
+Expr *expr_func_new(Ast *ast, Call call, Tipo tipo);
 
 Expr *expr_vetor_new(Ast *ast, PtrVec *elems);
 

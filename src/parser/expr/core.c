@@ -64,7 +64,7 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     data->is_const = rhs_dat.is_const;
     data->tipo = ok ? rhs_dat.tipo : TIPO_INVAL;
     loc_extend(&data->loc, rhs_dat.loc);
-    return expr_unaria_new(&p->ast, op, rhs);
+    return expr_unaria_new(&p->ast, op, rhs, data->tipo.as.simples);
 }
 
 // -----------------------------------------------------------------------------
@@ -200,7 +200,7 @@ static Expr *binary_rhs(ParseState *p, Expr *lhs, ExprData *lhs_dat,
         lhs_dat->tipo = merge_types(lhs_dat, binop_class[op], &rhs_dat,
                 p->diags);
         lhs_dat->is_const = (lhs_dat->is_const && rhs_dat.is_const);
-        lhs = expr_binaria_new(&p->ast, lhs, op, rhs);
+        lhs = expr_binaria_new(&p->ast, lhs, op, rhs, lhs_dat->tipo.as.simples);
         loc_extend(&loc, rhs_dat.loc);
         loc_extend(&lhs_dat->loc, loc);
     }

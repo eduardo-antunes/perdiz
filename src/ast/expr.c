@@ -15,9 +15,10 @@
 #define ARENA_(name) expr_arena_##name
 #include "data/arena.h"
 
-static Expr *expr_new(Ast *ast, TipoExpr tipo) {
+static Expr *expr_new(Ast *ast, TipoExpr tipo, TipoSimples dt) {
     Expr *e = expr_arena_new(&ast->exprs);
     e->tipo = tipo;
+    e->dt = dt;
     return e;
 }
 
@@ -28,74 +29,78 @@ static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs);
 static Expr *expr_conv_calcula(Ast *ast, Expr *expr, Tipo tipo);
 
 Expr *expr_inteiro_new(Ast *ast, int32_t inteiro) {
-    Expr *e = expr_new(ast, EXPR_inteiro);
+    Expr *e = expr_new(ast, EXPR_inteiro, TIPO_inteiro);
     e->as.inteiro = inteiro;
     return e;
 }
 
 Expr *expr_real_new(Ast *ast, double real) {
-    Expr *e = expr_new(ast, EXPR_real);
+    Expr *e = expr_new(ast, EXPR_real, TIPO_real);
     e->as.real = real;
     return e;
 }
 
 Expr *expr_logico_new(Ast *ast, bool logico) {
-    Expr *e = expr_new(ast, EXPR_logico);
+    Expr *e = expr_new(ast, EXPR_logico, TIPO_logico);
     e->as.logico = logico;
     return e;
 }
 
 Expr *expr_carac_new(Ast *ast, ch32 ch) {
-    Expr *e = expr_new(ast, EXPR_carac);
+    Expr *e = expr_new(ast, EXPR_carac, TIPO_carac);
     e->as.carac = ch;
     return e;
 }
 
 Expr *expr_texto_new(Ast *ast, StringView texto) {
-    Expr *e = expr_new(ast, EXPR_texto);
+    Expr *e = expr_new(ast, EXPR_texto, TIPO_texto);
     e->as.texto = texto;
     return e;
 }
 
-Expr *expr_lval_new(Ast *ast, Lval *lval) {
-    Expr *e = expr_new(ast, EXPR_lval);
+Expr *expr_lval_new(Ast *ast, Lval *lval, Tipo tipo) {
+    TipoSimples dt = (tipo.cat == CAT_simples)
+        ? tipo.as.simples : TIPO_invalido;
+    Expr *e = expr_new(ast, EXPR_lval, dt);
     e->as.lval = lval;
     return e;
 }
 
-Expr *expr_func_new(Ast *ast, Call call) {
-    Expr *e = expr_new(ast, EXPR_func);
+Expr *expr_func_new(Ast *ast, Call call, Tipo tipo) {
+    TipoSimples dt = (tipo.cat == CAT_simples)
+        ? tipo.as.simples : TIPO_invalido;
+    Expr *e = expr_new(ast, EXPR_func, dt);
     e->as.func = call;
     return e;
 }
 
 Expr *expr_vetor_new(Ast *ast, PtrVec *elems) {
-    Expr *e = expr_new(ast, EXPR_vetor);
+    Expr *e = expr_new(ast, EXPR_vetor, TIPO_invalido);
     e->as.vetor = elems;
     return e;
 }
 
 Expr *expr_estrut_new(Ast *ast, PtrVec *field_exprs) {
-    Expr *e = expr_new(ast, EXPR_estrut);
+    Expr *e = expr_new(ast, EXPR_estrut, TIPO_invalido);
     e->as.estrut = field_exprs;
     return e;
 }
 
-Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs) {
+Expr *expr_unaria_new(Ast *ast, UnOp op, Expr *rhs, TipoSimples dt) {
     Expr *e = expr_unaria_calcula(ast, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_new(ast, EXPR_unaria);
+    e = expr_new(ast, EXPR_unaria, dt);
     e->as.unaria.rhs = rhs;
     e->as.unaria.op = op;
     return e;
 }
 
-Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
+Expr *expr_binaria_new(Ast *ast, Expr *lhs, BinOp op, Expr *rhs, TipoSimples dt) {
     Expr *e = expr_binaria_calcula(ast, lhs, op, rhs);
     if(e != NULL) return e;
 
-    e = expr_new(ast, EXPR_binaria);
+    e = expr_new(ast, EXPR_binaria, dt);
     e->as.binaria.lhs = lhs;
     e->as.binaria.rhs = rhs;
     e->as.binaria.op = op;
@@ -106,7 +111,9 @@ Expr *expr_tipo_conv_new(Ast *ast, Expr *expr, Tipo tipo) {
     Expr *e = expr_conv_calcula(ast, expr, tipo);
     if(e != NULL) return e;
 
-    e = expr_new(ast, EXPR_tipo_conv);
+    TipoSimples dt = (tipo.cat == CAT_simples) ?
+        tipo.as.simples : TIPO_invalido;
+    e = expr_new(ast, EXPR_tipo_conv, dt);
     e->as.tipo_conv.lhs = expr;
     e->as.tipo_conv.tipo = tipo;
     return e;

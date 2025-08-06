@@ -22,6 +22,10 @@ static Arg *args_push(Args *args, bool ref) {
     return args_vec_get(args, i);
 }
 
+void args_increase(Args *args) {
+    args_push(args, false);
+}
+
 void args_push_val(Args *args, Expr *expr) {
     Arg *arg = args_push(args, false);
     arg->as.val = expr;

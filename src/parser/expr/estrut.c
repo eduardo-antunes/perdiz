@@ -62,9 +62,7 @@ static void *estrut_init_list(ParseState *p, void *data_) {
 }
 
 Expr *parse_estrut(ParseState *p, ExprData *data, Symbol sym) {
-    Tipo t = TIPO_INVAL;
-    env_get_tipo(&p->env, sym);
-
+    Tipo t = env_get_tipo(&p->env, sym);
     EstrutInitUserdata u = {
         .t = t,
         .loc = &data->loc,

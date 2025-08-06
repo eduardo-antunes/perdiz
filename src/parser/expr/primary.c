@@ -22,15 +22,17 @@ static Expr *const_expr(ParseState *p, ExprData *data, StringView name) {
 }
 
 Expr *parse_primary_expr_with(ParseState *p, ExprData *data, StringView name) {
+    Call call;
     Symbol sym;
     Lval *lval = NULL;
     switch(p->current_tok.tipo) {
         case TOK_open_paren:
-            return expr_func_new(&p->ast, parse_func(p, data, name));
+            call = parse_func(p, data, name);
+            return expr_func_new(&p->ast, call, data->tipo);
         case TOK_dot:
         case TOK_open_square:
             lval = parse_lval_with(p, data, name);
-            return expr_lval_new(&p->ast, lval);
+            return expr_lval_new(&p->ast, lval, data->tipo);
         case TOK_open_curly:
             // A expressão só é interpretada como uma estrutura quando o
             // identificador refere-se a um tipo de estrutura
@@ -47,7 +49,7 @@ Expr *parse_primary_expr_with(ParseState *p, ExprData *data, StringView name) {
                 if(prop != NULL) return prop;
             }
             lval = parse_lval_with(p, data, name);
-            return expr_lval_new(&p->ast, lval);
+            return expr_lval_new(&p->ast, lval, data->tipo);
     }
 }
 

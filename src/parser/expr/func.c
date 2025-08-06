@@ -34,6 +34,7 @@ typedef struct {
     // das funções abaixo
     bool ok;
     bool named_arg; // um argumento nomeado já apareceu?
+    bool variadic;
 } ArgsUserdata;
 
 // -----------------------------------------------------------------------------
@@ -64,6 +65,7 @@ static void finish_positional_arg(ParseState *p, ArgsUserdata *data,
         diag_unexpected_type(p->diags, arg_dat, t);
 
     // Inserção do argumento processado na lista final
+    if(data->variadic) args_increase(data->args);
     if(is_ref) args_set_ref(data->args, data->i, arg);
     else args_set_val(data->args, data->i, arg);
     data->i += 1; // para o próximo pos. arg.
@@ -193,6 +195,7 @@ Call parse_func(ParseState *p, ExprData *data, StringView name) {
         .i = 0, .num_args = 0,
         .ok = ok, .named_arg = false,
     };
+    u.variadic = ok ? params_is_variadic(u.params) : false;
     Args *args = parse_delims(p,
             TOK_open_paren, TOK_close_paren,
             parse_args, &u, &data->loc,
@@ -200,7 +203,10 @@ Call parse_func(ParseState *p, ExprData *data, StringView name) {
     if(ok) {
         int num_args = u.num_args;
         int expected_args = params_get_count(u.params);
-        if(num_args != expected_args)
+        if(!u.variadic && num_args != expected_args)
+            diag_wrong_arg_count(p->diags, data->loc, name,
+                    num_args, expected_args);
+        if(u.variadic && num_args < expected_args)
             diag_wrong_arg_count(p->diags, data->loc, name,
                     num_args, expected_args);
     }
