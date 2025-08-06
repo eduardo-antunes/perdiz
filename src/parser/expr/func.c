@@ -47,7 +47,9 @@ static void finish_positional_arg(ParseState *p, ArgsUserdata *data,
                 "Não há como saber a posição certa para ele");
         data->ok = false;
     }
-    if(data->ok && data->i >= data->params->count) data->ok = false;
+    if(data->ok && !params_is_variadic(data->params)
+            && data->i >= params_get_count(data->params))
+        data->ok = false;
     if(!data->ok) return;
     Tipo t = params_get_tipo(data->params, data->i);
     bool should_be_ref = params_is_ref(data->params, data->i);
@@ -163,7 +165,7 @@ static void *parse_args(ParseState *p, void *data_) {
     if(data->ok)
         // Vetor de argumentos deve ter o tamanho adequado para comportar
         // todos os parâmetros da função, por razões óbvias
-        args_vec_resize(data->args, data->params->count);
+        args_vec_resize(data->args, params_get_count(data->params));
     parse_list(p, TOK_comma, TOK_close_paren,
             parse_arg, data_, data->loc);
     return data->args;
@@ -197,7 +199,7 @@ Call parse_func(ParseState *p, ExprData *data, StringView name) {
             "parêntese aberto não foi fechado");
     if(ok) {
         int num_args = u.num_args;
-        int expected_args = u.params->count;
+        int expected_args = params_get_count(u.params);
         if(num_args != expected_args)
             diag_wrong_arg_count(p->diags, data->loc, name,
                     num_args, expected_args);

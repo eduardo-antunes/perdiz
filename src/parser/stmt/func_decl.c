@@ -64,6 +64,7 @@ typedef struct {
     Params *params;
     int pos; // posição do parâmetro atual
     bool check, ok; // apenas checando ou modificando? checagem deu certo?
+    bool variadic;
 } ParamsData;
 
 // Processa uma declaração de parâmetro individual
@@ -72,10 +73,26 @@ void *param_decl(ParseState *p, void *data_) {
     Params *params = data->params;
     bool check = data->check, ok = data->ok;
 
+    if(p->current_tok.tipo == TOK_star) {
+        if(data->pos == 0)
+            diag_message(p->diags, p->current_tok.loc, SEV_error,
+                    "deve haver pelo menos um argumento antes de '*'");
+        data->variadic = true;
+        params_set_variadic(params);
+        parse_advance_tok(p); // consome '*'
+        return p;
+    }
+
     bool many = false;
+    bool err_var = false;
     Loc name_loc = p->current_tok.loc;
     StringView name = get_param_name(p);
     if(name.text == NULL) return NULL; // erro
+    if(data->variadic) {
+        diag_message(p->diags, name_loc, SEV_error,
+                "não pode haver nenhum argumento após '*'");
+        err_var = true;
+    }
 
     // Pode ser que hajam múltiplos parâmetros de mesmo tipo aqui
     StringVec names;
@@ -89,6 +106,12 @@ void *param_decl(ParseState *p, void *data_) {
             Loc name_loc = p->current_tok.loc;
             StringView name = get_param_name(p);
             if(name.text == NULL) return NULL; // erro
+            if(!err_var && data->variadic) {
+                diag_message(p->diags, name_loc, SEV_error,
+                        "não pode haver nenhum argumento após '*'");
+                err_var = true;
+            }
+
             string_vec_push(&names, name);
             loc_vec_push(&name_locs, name_loc);
         } while(parse_advance_if(p, TOK_comma));
@@ -168,6 +191,7 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
         .pos = 0,
         .check = check,
         .ok = true,
+        .variadic = false,
     };
     parse_delims(p,
             TOK_open_paren, TOK_close_paren,
@@ -175,7 +199,7 @@ Stmt *parse_func_decl(ParseState *p, StmtData *data) {
             "parêntese aberto não foi fechado");
     ok = aux.ok;
     if(check) {
-        int n = params->count;
+        int n = params_get_count(params);
         if(n != aux.pos) ok = false;
     }
 

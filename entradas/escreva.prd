@@ -1,0 +1,6 @@
+# escreva.prd: teste da função escreva
+
+função início() inteiro {
+    escreva("Olá, mundo!")
+    retorne 0
+}

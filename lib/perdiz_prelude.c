@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <inttypes.h>
 
+#include <stdarg.h>
 #include <string.h>
 #include <utf8proc.h>
 #include "perdiz_prelude.h"
@@ -155,4 +156,38 @@ __perdiz_texto leia_linha() {
     __perdiz_texto texto = { .text = buf, .len = i - 1 };
     return __perdiz_string_arena_copy(&__perdiz_string_arena, texto);
 # undef N
+}
+
+void escreva(__perdiz_texto fmt, ...) {
+    char enc[5];
+    va_list args;
+    va_start(args, fmt);
+    for(size_t i = 0; i < fmt.len; ++i) {
+        if(i < fmt.len - 1 && fmt.text[i] == '{' && fmt.text[i + 1] == '}') {
+            __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
+            switch(val.tipo) {
+                case __perdiz_TIPO_inteiro:
+                    printf("%d", val.as.inteiro);
+                    break;
+                case __perdiz_TIPO_real:
+                    printf("%g", val.as.real);
+                    break;
+                case __perdiz_TIPO_lógico:
+                    printf("%s", val.as.lógico ? "verdadeiro" : "falso");
+                    break;
+                case __perdiz_TIPO_caractere:
+                    __perdiz_encode_utf8(val.as.caractere, enc);
+                    printf("%s", enc);
+                    break;
+                case __perdiz_TIPO_texto:
+                    printf("%s", val.as.texto.text);
+                    break;
+            }
+            i += 1; // pula '}'
+            continue;
+        }
+        putchar(fmt.text[i]);
+    }
+
+    va_end(args);
 }

@@ -1,6 +1,8 @@
 #include <inttypes.h>
 
 #include "code.h"
+#include "sym.h"
+#include "sym/func.h"
 #include "tipos.h"
 #include "ast/expr.h"
 #include "def/operators.h"
@@ -80,7 +82,10 @@ static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_func(CodeContext *ctx, Expr *expr) {
-    code_call(ctx, expr->as.func);
+    const Params *p = st_get_func_params(&ctx->prog.syms, expr->as.func.sym);
+    int pos_var = params_is_variadic(p)
+        ? params_get_count(p) : -1;
+    code_call(ctx, expr->as.func, pos_var);
 }
 
 static void code_expr_vetor(CodeContext *ctx, Expr *expr) {

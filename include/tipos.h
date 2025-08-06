@@ -18,6 +18,7 @@ typedef enum {
     TIPO_texto,
     TIPO_carac,
     TIPO_vazio,
+    TIPO_qualquer, // usado apenas para funções variádicas
     TIPO_invalido, // sinaliza erros de tipagem
     NUM_TIPOS,
 } TipoSimples;

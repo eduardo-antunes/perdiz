@@ -7,5 +7,8 @@ função externa leia_real() real
 função externa leia_caractere() caractere
 função externa leia_linha() texto
 
+# Função geral para escrita de dados
+função externa escreva(fmt: texto, *)
+
 # Função principal do programa C gerado
 função externa main() inteiro

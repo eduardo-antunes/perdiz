@@ -61,7 +61,7 @@ static void code_stmt_func_decl(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "\n"); // estético
     code_tipo(ctx, retorno, name);
     code_emit(ctx, "(\n");
-    for(int i = 0; i < params->count; ++i) {
+    for(int i = 0; i < params_get_count(params); ++i) {
         if(!first) code_emit(ctx, ",\n");
         else first = false;
         Tipo t          = params_get_tipo(params, i);
@@ -243,7 +243,10 @@ static void code_stmt_retorne(CodeContext *ctx, Stmt *stmt) {
 }
 
 static void code_stmt_func(CodeContext *ctx, Stmt *stmt) {
-    code_call(ctx, stmt->as.func);
+    const Params *p = st_get_func_params(&ctx->prog.syms, stmt->as.func.sym);
+    int pos_var = params_is_variadic(p)
+        ? params_get_count(p) : -1;
+    code_call(ctx, stmt->as.func, pos_var);
 }
 
 // -----------------------------------------------------------------------------

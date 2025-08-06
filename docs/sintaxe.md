@@ -115,7 +115,7 @@ literal_vetor     -> '[' [expressão {',' expressão} [',']] ']'
 literal_estrutura -> ID '{' [campo {',' campo} [',']] '}'
 
 ids -> ID {',' ID}
-parâmetros     -> ids tipo {',' ids tipo} [',']
+parâmetros     -> ids tipo {',' ids tipo} [',' '*'] [',']
 declara_função -> 'função' ['externa'] IDENT '(' parâmetros ')' apenas_tipo [bloco]
 
 estrutura -> 'estrutura' IDENT '{' atributos '}'

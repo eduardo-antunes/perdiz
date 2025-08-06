@@ -10,7 +10,8 @@ bool tipo_num(Tipo tipo) {
     if(tipo.cat != CAT_simples) return false;
     return tipo.as.simples == TIPO_inteiro
         || tipo.as.simples == TIPO_real
-        || tipo.as.simples == TIPO_invalido;
+        || tipo.as.simples == TIPO_invalido
+        || tipo.as.simples == TIPO_qualquer;
 }
 
 bool tipo_inval(Tipo tipo) {
@@ -39,7 +40,8 @@ bool tipo_const(Tipo tipo) {
 // -----------------------------------------------------------------------------
 
 static bool contains(TipoSimples tipo, TipoSimples sub) {
-    if(tipo == TIPO_invalido || sub == TIPO_invalido) return true;
+    if(tipo == TIPO_invalido || tipo == TIPO_qualquer
+            || sub == TIPO_invalido) return true;
     if(tipo == TIPO_real && sub == TIPO_inteiro) return true;
     return tipo == sub;
 }

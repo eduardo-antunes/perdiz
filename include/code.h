@@ -42,7 +42,7 @@ void code_tipo_ptr(CodeContext *ctx, Tipo tipo, StringView name);
 // -----------------------------------------------------------------------------
 
 // Funções para emissão de cada tipo de elemento no programa de entrada
-void code_call(CodeContext *ctx, Call call);
+void code_call(CodeContext *ctx, Call call, int pos_var);
 void code_expr(CodeContext *ctx, Expr *expr);
 void code_lval(CodeContext *ctx, Lval *lval);
 void code_stmt(CodeContext *ctx, Stmt *stmt);

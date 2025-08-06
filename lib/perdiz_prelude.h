@@ -1,6 +1,7 @@
 #ifndef __perdiz_PRELUDE_H
 #define __perdiz_PRELUDE_H
 
+#include <stdint.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
@@ -60,14 +61,49 @@ __perdiz_texto __perdiz_string_arena_copy(struct string_arena *ar,
 __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
         size_t size);
 
+// Valores dinamicamente tipados -----------------------------------------------
+
+typedef enum {
+    __perdiz_TIPO_inteiro,
+    __perdiz_TIPO_real,
+    __perdiz_TIPO_lógico,
+    __perdiz_TIPO_caractere,
+    __perdiz_TIPO_texto,
+} __perdiz_tipo;
+
+typedef struct {
+    __perdiz_tipo tipo;
+    union {
+        int32_t inteiro;
+        double real;
+        bool lógico;
+        __perdiz_carac caractere;
+        __perdiz_texto texto;
+    } as;
+} __perdiz_qualquer;
+
+#define __perdiz_qualquer_from_inteiro(x) \
+    (__perdiz_qualquer){ .tipo = __perdiz_TIPO_inteiro, .as.inteiro = (x) }
+
+#define __perdiz_qualquer_from_real(x) \
+    (__perdiz_qualquer){ .tipo = __perdiz_TIPO_real, .as.real = (x) }
+
+#define __perdiz_qualquer_from_lógico(x) \
+    (__perdiz_qualquer){ .tipo = __perdiz_TIPO_lógico, .as.lógico = (x) }
+
+#define __perdiz_qualquer_from_caractere(x) \
+    (__perdiz_qualquer){ .tipo = __perdiz_TIPO_caractere, .as.caractere = (x) }
+
+#define __perdiz_qualquer_from_texto(x) \
+    (__perdiz_qualquer){ .tipo = __perdiz_TIPO_texto, .as.texto = (x) }
+
 // Entrada e saída -------------------------------------------------------------
 
 int32_t leia_inteiro();
-
 double leia_real();
-
 __perdiz_carac leia_caractere();
-
 __perdiz_texto leia_linha();
+
+void escreva(__perdiz_texto fmt, ...);
 
 #endif // __perdiz_PRELUDE_H
