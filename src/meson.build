@@ -1,5 +1,7 @@
 sources = files(
-  'main.c'   ,
+  'main.c'     ,
+  'config.c'   ,
+  'compiler.c' ,
 )
 
 subdir('ast')

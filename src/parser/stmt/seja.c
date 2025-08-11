@@ -27,8 +27,6 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     if(sym != NO_SYMBOL)
         diag_redeclaration(p->diags, name_loc, name, cat);
 
-    // Se o que se segue não é uma anotação de tipo nem um igual seguido por
-    // uma expressão inicializadora, então temos uma declaração inválida
     if(p->current_tok.tipo != TOK_colon
             && p->current_tok.tipo != TOK_equal) {
         diag_unknown_type(p->diags, name_loc, name, cat);
@@ -52,7 +50,6 @@ static Stmt *seja_decl(ParseState *p, bool global) {
 
     ExprData expr_dat;
     Expr *expr = parse_expr(p, &expr_dat);
-    // Checamos se o tipo da expressão é compatível com o tipo anotado
     if(!tipo_contains(tipo, expr_dat.tipo)) {
         diag_unexpected_type(p->diags, expr_dat, tipo);
         expr_dat.tipo = TIPO_INVAL; // para indicar o erro
@@ -61,11 +58,11 @@ static Stmt *seja_decl(ParseState *p, bool global) {
     else if(tipo_vetor_dinamico(tipo))
         tipo_vetor_cpy(&tipo, expr_dat.tipo);
     // Resta ainda um caso a checar: se o vetor tiver conteúdo inválido e o tipo
-    // não tiver sido especificado
+    // não tiver sido especificado. Exemplo: seja v = []
     if(tipo_inval(tipo) && (tipo_inval(expr_dat.tipo)
                 || tipo_vetor_vazio(expr_dat.tipo))) {
         diag_unknown_type(p->diags, name_loc, name, cat);
-        expr_dat.tipo = TIPO_INVAL; // para indicar o erro
+        expr_dat.tipo = TIPO_INVAL;
     }
 
     tipo = tipo_inval(tipo) ? expr_dat.tipo : tipo;

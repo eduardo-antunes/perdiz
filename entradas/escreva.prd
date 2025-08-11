@@ -8,18 +8,9 @@ função fatorial(n: inteiro) inteiro {
     retorne acc
 }
 
-estrutura coiso {
-    ok: lógico
-}
-
 função início() inteiro {
-    escreva("Olá, mundo! Digite n: ")
-    seja n = leia_inteiro();
-
-    escreva("O fatorial de {} é {}", n, fatorial(n))
-
-    seja c = coiso{ ok = falso }
-    seja preços: [5]real = [ 1.5, 4.2 ]
-    escreva(" Mais testes: {} {} {} {}", preços[0], c.ok, "trem", 'ç')
+    escreva("Digite n: ")
+    seja n = leia_inteiro(), f = fatorial(n);
+    escreva("O fatorial de {} é {}", n, f)
     retorne 0
 }

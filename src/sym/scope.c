@@ -3,9 +3,9 @@
 #include "sym.h"
 #include "sym/scope.h"
 
-#include "utils/memory.h"
 #include "string/view.h"
 #include "string/repo.h"
+#include "utils/memory.h"
 
 typedef struct scope_bind {
     StringView name; // internalizado
@@ -31,12 +31,9 @@ static void alloc(Scope *s) {
 
 // Encontra o índice apropriado para a inserção da string view
 static int find_index(ScopeBind *bindings, int capacity, StringView name) {
-    // A linha abaixo só funciona porque a capacidade é uma potência de 2. Como
-    // descrito no cabeçalho, usamos o próprio ponteiro como "hash"
     int index = (int)((size_t)(name.text) & (capacity - 1));
     // Endereçamento aberto com prova linear
     while(bindings[index].name.text != NULL) {
-        // Testamos a igualdade (aproveitando a internalização)
         if(sv_interned_equals(name, bindings[index].name))
             return index;
         index += 1;
@@ -53,7 +50,6 @@ static void expand(Scope *s) {
     // Reinserção de chaves com a nova capacidade
     for(int i = 0; i < s->capacity; ++i) {
         if(s->bindings[i].name.text == NULL) continue; // vazio
-        // Novo índice para a antiga amarração
         int index = find_index(new_bindings, cap, s->bindings[i].name);
         new_bindings[index] = s->bindings[i];
     }
@@ -86,16 +82,14 @@ Symbol scope_get(Scope *s, StringView name) {
 
 void scope_insert(Scope *s, StringView name, Symbol sym) {
     if(s->capacity == 0) alloc(s);
-    // Se por acaso o nome já existir, sobrescrevemos o símbolo
     int index = find_index(s->bindings, s->capacity, name);
     if(sv_interned_equals(name, s->bindings[index].name)) {
         s->bindings[index].sym = sym;
         return;
     }
-    // Amarração ainda não existe; checamos se há memória suficiente
+
     if(s->count + 1 >= s->capacity / 2) {
         expand(s);
-        // Precisamos recalcular o índice nesse caso
         index = find_index(s->bindings, s->capacity, name);
     }
     s->count += 1;

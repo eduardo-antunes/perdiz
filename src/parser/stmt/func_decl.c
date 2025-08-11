@@ -1,8 +1,7 @@
-#include "ast/stmt.h"
 #include "sym.h"
+#include "diag.h"
 #include "parser.h"
 #include "tipos.h"
-#include "diag.h"
 
 #include "sym/env.h"
 #include "sym/func.h"
@@ -11,8 +10,10 @@
 #include "def/loc.h"
 #include "def/tokens.h"
 
+#include "ast/stmt.h"
 #include "string/vec.h"
 #include "string/view.h"
+#include <stdio.h>
 
 // Obtém um nome de parâmetro
 StringView get_param_name(ParseState *p) {

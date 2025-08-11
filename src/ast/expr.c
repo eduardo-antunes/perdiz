@@ -1,13 +1,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "tipos.h"
 #include "def/operators.h"
 #include "utils/ptr_vec.h"
 
 #include "ast.h"
 #include "ast/expr.h"
 #include "ast/lval.h"
-#include "tipos.h"
 
 #define ARENA_impl
 #define ARENA_name   ExprArena
