@@ -9,7 +9,7 @@ int main(int argc, char *argv[]) {
     config_init(&config, argc, argv);
 
     Compiler c;
-    compiler_init(&c, config);
+    compiler_init(&c, &config);
     compiler_load_prelude(&c);
     compiler_run(&c, filename);
     return 0;

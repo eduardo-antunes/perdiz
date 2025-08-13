@@ -77,6 +77,9 @@ bool tipo_contains(Tipo tipo, Tipo sub);
 // Igual à função anterior, mas o primeiro tipo é simples. Conveniência
 bool tipo_contains_s(TipoSimples tipo, Tipo sub);
 
+// Especialização da função tipo_contains para parâmetros de função
+bool tipo_contains_param(Tipo tipo, Tipo sub);
+
 // Checa se um tipo src pode ser explicitamente convertido em um tipo dst
 bool tipo_valid_conv(Tipo dst, Tipo src);
 

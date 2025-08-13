@@ -96,6 +96,32 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
     __builtin_unreachable();
 }
 
+bool tipo_contains_param(Tipo tipo, Tipo sub) {
+    if(tipo_inval(tipo) || tipo_inval(sub)) return true;
+    if(tipo.cat != sub.cat) return tipo_contains(tipo, sub);
+
+    switch(tipo.cat) {
+        // Em parâmetros, exige-se igualdade estrita no tipo interno. Isso
+        // corresponde à semântica da linguagem C
+        case CAT_vetor:
+            if(tipo_inval(tipo.as.vetor->interno)
+                    || tipo_inval(tipo.as.vetor->interno))
+                return true; // inválido contém e é contido em tudo
+            if(!tipo_eq(tipo.as.vetor->interno, sub.as.vetor->interno))
+                return false;
+            return tipo_contains_param(tipo.as.vetor->interno,
+                    sub.as.vetor->interno);
+        case CAT_vs:
+            if(tipo.as.vs.interno == TIPO_invalido
+                    || sub.as.vs.interno == TIPO_invalido)
+                return true;
+            return tipo.as.vs.interno == sub.as.vs.interno;
+
+        default: return tipo_contains(tipo, sub);
+    }
+    __builtin_unreachable();
+}
+
 bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
     if(sub.cat != CAT_simples) return false;
     return contains(tipo, sub.as.simples);
@@ -130,9 +156,11 @@ bool tipo_eq(Tipo tipo, Tipo sub) {
         case CAT_estrut:
             return tipo_contains(tipo, sub);
         case CAT_vs:
+            if(tipo.as.vs.tam < 0) return true;
             return tipo.as.vs.tam == sub.as.vs.tam
                 && tipo.as.vs.interno == sub.as.vs.interno;
         case CAT_vetor:
+            if(tipo.as.vetor->tam < 0) return true;
             return tipo.as.vetor->tam == sub.as.vetor->tam
                 && tipo_eq(tipo.as.vetor->interno, sub.as.vetor->interno);
     }

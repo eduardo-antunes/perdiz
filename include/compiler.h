@@ -8,14 +8,14 @@
 
 // Representação de uma instância do compilador
 typedef struct {
-    Config conf;
+    const Config *conf;
     StringRepo strings;
 
     bool prelude_loaded;
     ProgramDesc prelude;
 } Compiler;
 
-void compiler_init(Compiler *c, Config conf);
+void compiler_init(Compiler *c, const Config *conf);
 void compiler_free(Compiler *c);
 
 // Carrega o prelúdio da linguagem. Ele é automaticamente importado em
