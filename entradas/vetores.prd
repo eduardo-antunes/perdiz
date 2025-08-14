@@ -20,10 +20,10 @@ função traço(matriz: [][]real, n, m: inteiro) real {
 }
 
 função início() inteiro {
-    seja notas = [1.0, 2, 3, 4, 5]
+    seja notas = [1, 2, 3, 4, 5]
     seja nota_média = média(notas, 5)
 
-    # seja dados: [2][2]real = [ [1, 2], [3, 4] ]
-    # seja res = traço(dados, 2, 2) # dando erro no momento
+    seja dados = [ [1, 2], [3, 4] ]
+    seja res = traço(dados, 2, 2)
     retorne 0
 }

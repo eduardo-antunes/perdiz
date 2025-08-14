@@ -15,7 +15,7 @@
 #include "utils/ansi.h"
 #include "utils/memory.h"
 
-void compiler_init(Compiler *c, const Config *conf) {
+void compiler_init(Compiler *c, Config conf) {
     c->conf = conf;
     string_repo_init(&c->strings);
 }
@@ -52,7 +52,6 @@ void compiler_load_prelude(Compiler *c) {
     diag_vec_init(&diags);
     parse_init(&p, &c->strings, &diags, prelude);
     c->prelude = parse_prog(&p);
-    program_desc_free_ast(&c->prelude);
     c->prelude_loaded = true;
 
     parse_free(&p);
@@ -76,7 +75,7 @@ void compiler_run(Compiler *c, const char *filename) {
     ProgramDesc prog = parse_prog(&parser);
     parse_free(&parser);
 
-    if(c->conf->verbose) {
+    if(c->conf.verbose) {
         printf("Árvore sintática abstrata:\n");
         ast_print(&prog.ast);
         printf("\nTabela de símbolos:\n");

@@ -16,10 +16,7 @@ void program_desc_free(ProgramDesc *prog) {
     tipo_arena_free(&prog->tipos);
 }
 
+// Fornece a raiz da AST do programa
 Stmt *program_desc_root(const ProgramDesc *prog) {
     return prog->ast.root;
-}
-
-void program_desc_free_ast(ProgramDesc *prog) {
-    ast_free(&prog->ast);
 }

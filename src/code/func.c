@@ -8,7 +8,6 @@
 static void code_args(CodeContext *ctx, Args *args, int pos_var) {
     bool first = true;
     for(int i = 0; i < args->count; ++i) {
-        // TODO emitir um typecast quando o parâmetro tem um tipo vetorial
         if(!first) code_emit(ctx, ", ");
         else first = false;
         if(args->contents[i].ref) {

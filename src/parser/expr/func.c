@@ -61,7 +61,7 @@ static void finish_positional_arg(ParseState *p, ArgsUserdata *data,
     else if(!is_ref && should_be_ref) diag_message_s(p->diags, arg_loc,
             SEV_error, "esperava uma referência nessa posição",
             "Utilize o operador '&' para criar referências");
-    if(!tipo_contains_param(t, arg_dat.tipo))
+    if(!tipo_contains(t, arg_dat.tipo))
         diag_unexpected_type(p->diags, arg_dat, t);
 
     // Inserção do argumento processado na lista final
