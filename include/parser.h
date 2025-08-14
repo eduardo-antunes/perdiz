@@ -178,3 +178,7 @@ Tipo parse_opt_tipo(ParseState *p, Loc *loc);
 // Processa uma anotação de tipo opcional, precedida por :
 Tipo parse_tipo(ParseState *p, Loc *loc);
 
+// Processa uma anotação de tipo de parâmetro de função. O operador de
+// referência é aceito e variáveis podem ser usadas para especificar o
+// tamanho de vetores
+Tipo parse_tipo_param(ParseState *p, Loc *loc, bool *is_ref);

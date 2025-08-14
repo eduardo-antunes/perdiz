@@ -25,13 +25,6 @@ StringView get_param_name(ParseState *p) {
     return name;
 }
 
-// Processa uma anotação de tipo com possibilidade de referência
-static Tipo get_param_tipo(ParseState *p, Loc *loc, bool *is_ref) {
-    if(!parse_advance_expect(p, TOK_colon)) return TIPO_INVAL;
-    *is_ref = parse_advance_if(p, TOK_ampersand);
-    return parse_apenas_tipo(p, loc);
-}
-
 // Adiciona um novo parâmetro na lista
 static void add_param(ParseState *p, Params *params, StringView name,
         Loc name_loc, Tipo t, bool is_ref) {
@@ -120,7 +113,7 @@ void *param_decl(ParseState *p, void *data_) {
 
     bool ref;
     Loc tipo_loc;
-    Tipo t = get_param_tipo(p, &tipo_loc, &ref);
+    Tipo t = parse_tipo_param(p, &tipo_loc, &ref);
     if(tipo_inval(t))
         diag_unexpected_tok_msg(p->diags, p->current_tok,
                 "uma anotação de tipo parcial ou completa");
