@@ -1,6 +1,6 @@
-#include "sym/func.h"
 #include "sym.h"
 #include "code.h"
+#include "sym/func.h"
 
 #include "tipos.h"
 #include "ast/call.h"
@@ -12,15 +12,13 @@ static void code_args(CodeContext *ctx, Args *args, const Params *p) {
         if(!first) code_emit(ctx, ", ");
         else first = false;
 
-        // Um typecast pode ser necessário
-        Tipo t = params_get_tipo(p, i);
-        if(params_is_ref(p, i) || tipo_vetor_dinamico(t))
-            code_tipo_cast(ctx, t);
         if(args->contents[i].ref) {
             code_emit(ctx, "&");
             code_lval(ctx, args->contents[i].as.ref);
             continue;
         }
+
+        Tipo t = params_get_tipo(p, i);
         if(tipo_eq(tipo_simples_new(TIPO_qualquer), t))
             code_emit(ctx, "__perdiz_qualquer_from_%s",
                     tipo_simples_text[args->contents[i].as.val->dt]);

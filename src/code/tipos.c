@@ -63,21 +63,20 @@ static const char *get_interno_name(Tipo t) {
 
 // Emite um par de nome e tipo para um tipo vetorial
 static void code_tipo_vetor(CodeContext *ctx, Tipo tipo, StringView name) {
-    bool dyn = tipo_vetor_dinamico(tipo), done = false;
-    if(!dyn)
-        code_emit(ctx, "%s[%d]", SV_fmt(name), tipo.as.vetor->tam);
-    else code_emit(ctx, "*");
+    if(tipo.as.vetor->tam < 0)
+        code_emit(ctx, "%s[]", SV_fmt(name));
+    else code_emit(ctx, "%s[%d]", SV_fmt(name), tipo.as.vetor->tam);
+
+    bool done = false;
     Tipo t = tipo.as.vetor->interno;
     while(!done) {
         switch(t.cat) {
             case CAT_vetor:
-                if(dyn) code_emit(ctx, "*");
-                else code_emit(ctx, "[%d]", t.as.vetor->tam);
+                code_emit(ctx, "[%d]", t.as.vetor->tam);
                 t = t.as.vetor->interno;
                 break;
             case CAT_vs:
-                if(dyn) code_emit(ctx, "*");
-                else code_emit(ctx, "[%d]", t.as.vs.tam);
+                code_emit(ctx, "[%d]", t.as.vs.tam);
                 // fallthrough
             case CAT_simples:
             case CAT_estrut:
@@ -85,7 +84,6 @@ static void code_tipo_vetor(CodeContext *ctx, Tipo tipo, StringView name) {
                 break;
         }
     }
-    if(dyn) code_emit(ctx, "%s", SV_fmt(name));
 }
 
 void code_tipo(CodeContext *ctx, Tipo tipo, StringView name) {
@@ -97,7 +95,7 @@ void code_tipo(CodeContext *ctx, Tipo tipo, StringView name) {
             code_emit(ctx, "%s", SV_fmt(name));
             break;
         case CAT_vs:
-            if(tipo.as.vs.tam < 0) code_emit(ctx, "*%s", SV_fmt(name));
+            if(tipo.as.vs.tam < 0) code_emit(ctx, "%s[]", SV_fmt(name));
             else code_emit(ctx, "%s[%d]", SV_fmt(name), tipo.as.vs.tam);
             break;
         case CAT_vetor:

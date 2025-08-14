@@ -26,16 +26,20 @@ static void valida_tam(DiagVec *diags, Loc tam_loc, int tam, bool *ok) {
     }
 }
 
+static Tipo parse_apenas_tipo_p(ParseState *p, Loc *loc, int *d);
+
 // Processa um tipo vetorial
-static Tipo vetorial(ParseState *p, Loc *loc) {
+static Tipo vetorial(ParseState *p, Loc *loc, int *d) {
     int n = -1;
     bool ok = true;
     ExprData tam_dat;
+    Loc square_loc = p->current_tok.loc;
     Expr *tam = parse_delims(p,
             TOK_open_square, TOK_close_square,
             (ParseFn)parse_optexpr, &tam_dat, loc,
             "colchete aberto não foi fechado");
     if(p->panic) return TIPO_INVAL;
+    loc_extend(&square_loc, p->current_tok.loc);
 
     if(tam != NULL) {
         // Tamanho do vetor foi especificado => ele é estático
@@ -48,9 +52,16 @@ static Tipo vetorial(ParseState *p, Loc *loc) {
             valida_tam(p->diags, tam_dat.loc, n, &ok);
         }
         loc_extend(loc, tam_dat.loc);
-    }
+    } else if(*d > 0)
+        // Não especificar o tamanho para qualquer dimensão após a primeira é
+        // um erro
+        diag_message_s(p->diags, square_loc, SEV_error,
+                "apenas o tamanho da primeira dimensão pode ser omitido",
+                "Especifique o tamanho entre os colchetes");
+
+    *d += 1;
     Loc interno_loc;
-    Tipo interno = parse_apenas_tipo(p, &interno_loc);
+    Tipo interno = parse_apenas_tipo_p(p, &interno_loc, d);
     if(!ok || tipo_inval(interno)) return TIPO_INVAL;
     loc_extend(loc, interno_loc);
 
@@ -68,7 +79,9 @@ static Tipo estrut(ParseState *p, Loc *loc) {
     return env_get_tipo(&p->env, sym);
 }
 
-Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
+// Versão base da função parse_apenas_tipo com um parâmetro extra que permite
+// saber o nível de aninhamento caso o tipo seja vetorial
+static Tipo parse_apenas_tipo_p(ParseState *p, Loc *loc, int *d) {
 # define X(t) parse_advance_tok(p); return tipo_simples_new(t)
     *loc = p->current_tok.loc;
     switch(p->current_tok.tipo) {
@@ -78,7 +91,7 @@ Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
         case TOK_tipo_texto  : X(TIPO_texto);
         case TOK_tipo_carac  : X(TIPO_carac);
 
-        case TOK_open_square: return vetorial(p, loc);
+        case TOK_open_square: return vetorial(p, loc, d);
         case TOK_ident: return estrut(p, loc);
         case TOK_const: return estrut(p, loc);
 
@@ -89,6 +102,11 @@ Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
             return TIPO_INVAL;
     }
 # undef X
+}
+
+Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
+    int d = 0; // aninhamento inicial
+    return parse_apenas_tipo_p(p, loc, &d);
 }
 
 // Checa se um token pode ser o início de um tipo (sem :)

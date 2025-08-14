@@ -8,13 +8,10 @@ função média(notas: []real, n: inteiro) real {
     retorne soma / n
 }
 
-# Problema: ao compilar isso para C de maneira análoga ao que é feito para
-# a função acima, temos um erro de segmentação. Solução: introduzir uma sintaxe
-# do tipo (matriz: [n][m]real)
-função traço(matriz: [][]real, n, m: inteiro) real {
+função traço(matriz: [][2]real, n: inteiro) real {
     seja soma: real = 0
     para i de 0 até n {
-        para j de 0 até m {
+        para j de 0 até 2 {
             se i != j { continue }
             soma = soma + matriz[i][j]
         }
@@ -28,6 +25,7 @@ função início() inteiro {
     escreva("A média das notas é: {}", nota_média)
 
     seja dados: [2][2]real = [ [1, 2], [3, 4] ]
-    seja res = traço(dados, 2, 2)
+    seja res = traço(dados, 2)
+    escreva("Traço da matriz: {}", res)
     retorne 0
 }
