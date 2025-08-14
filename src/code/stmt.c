@@ -244,9 +244,7 @@ static void code_stmt_retorne(CodeContext *ctx, Stmt *stmt) {
 
 static void code_stmt_func(CodeContext *ctx, Stmt *stmt) {
     const Params *p = st_get_func_params(&ctx->prog.syms, stmt->as.func.sym);
-    int pos_var = params_is_variadic(p)
-        ? params_get_count(p) : -1;
-    code_call(ctx, stmt->as.func, pos_var);
+    code_call(ctx, stmt->as.func, p);
 }
 
 // -----------------------------------------------------------------------------

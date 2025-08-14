@@ -17,9 +17,33 @@ static const char *tipo_lower [NUM_TIPOS] = {
 };
 
 void code_tipo_cast(CodeContext *ctx, Tipo tipo) {
-    assert(tipo.cat == CAT_simples
-            && "[?] Tentativa de emitir uma conversão inválida");
-    code_emit(ctx, "(%s)", tipo_lower[tipo.as.simples]);
+    int d;
+    Tipo interno;
+    switch(tipo.cat) {
+        case CAT_simples:
+            code_emit(ctx, "(%s)", tipo_lower[tipo.as.simples]);
+            break;
+        case CAT_vs:
+            assert(tipo.as.vs.tam < 0 && "[?] Cast para vetor não dinâmico");
+            code_emit(ctx, "(%s*)", tipo_lower[tipo.as.vs.interno]);
+            break;
+        case CAT_vetor:
+            assert(tipo_vetor_dinamico(tipo)
+                    && "[?] Cast para vetor não dinâmico");
+            interno = tipo_interno_efetivo(tipo, &d);
+            if(interno.cat == CAT_simples)
+                code_emit(ctx, "(%s", tipo_lower[interno.as.simples]);
+            else if(interno.cat == CAT_estrut)
+                code_emit(ctx, "(%s", SV_fmt(interno.as.estrut->name));
+
+            for(int i = 0; i < d; ++i)
+                code_emit(ctx, "*");
+            code_emit(ctx, ")");
+            break;
+        case CAT_estrut:
+            assert(false && "[?] Cast para estrutura");
+            break;
+    }
 }
 
 // Retorna o nome do tipo interno efetivo do tipo

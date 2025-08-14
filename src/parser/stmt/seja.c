@@ -50,7 +50,7 @@ static Stmt *seja_decl(ParseState *p, bool global) {
 
     ExprData expr_dat;
     Expr *expr = parse_expr(p, &expr_dat);
-    if(!tipo_contains(tipo, expr_dat.tipo)) {
+    if(!tipo_contains_init(tipo, expr_dat.tipo)) {
         diag_unexpected_type(p->diags, expr_dat, tipo);
         expr_dat.tipo = TIPO_INVAL; // para indicar o erro
     }

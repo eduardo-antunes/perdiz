@@ -2,7 +2,7 @@
 # compilador, e não ao compilador em si.
 
 LDFLAGS=`pkg-config --libs libutf8proc`
-CFLAGS=-Ilib `pkg-config --cflags libutf8proc`
+CFLAGS=-Ilib -ggdb `pkg-config --cflags libutf8proc`
 
 a.out: out.o perdiz_prelude.o
 	$(CC) $(LDFLAGS) -o $@ $^

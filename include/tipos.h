@@ -77,11 +77,15 @@ bool tipo_contains(Tipo tipo, Tipo sub);
 // Igual à função anterior, mas o primeiro tipo é simples. Conveniência
 bool tipo_contains_s(TipoSimples tipo, Tipo sub);
 
+// Caso especial de tipo_contains para expressões inicializadoras. A principal
+// diferença em relação à função base é o tratamento de vetores
+bool tipo_contains_init(Tipo tipo, Tipo sub);
+
+// Igualdade estrita de tipos
+bool tipo_eq(Tipo tipo, Tipo sub);
+
 // Checa se um tipo src pode ser explicitamente convertido em um tipo dst
 bool tipo_valid_conv(Tipo dst, Tipo src);
-
-// Igualdade estrita entre tipos
-bool tipo_eq(Tipo tipo, Tipo sub);
 
 // Obtém o tipo interno de outro, aplicável a vetores e textos
 Tipo tipo_interno(Tipo tipo);

@@ -46,21 +46,24 @@ static bool contains(TipoSimples tipo, TipoSimples sub) {
     return tipo == sub;
 }
 
-static bool vetor_inval(Tipo tipo) {
-    return tipo.cat == CAT_vs && tipo.as.simples == TIPO_invalido;
+static bool vs_inval(Tipo tipo) {
+    return tipo.cat == CAT_vs && tipo.as.vs.interno == TIPO_invalido;
 }
 
-bool tipo_contains(Tipo tipo, Tipo sub) {
+// O parâmetro extra eq define se igualdade estrita é exigida para os tipos
+// internos de vetores. Assim, se eq for verdadeiro, []real não conterá
+// []inteiro, o que faz sentido em parâmetros de funções, por exemplo
+static bool tipo_contains_ext(Tipo tipo, Tipo sub, bool eq) {
     if(tipo_inval(tipo) || tipo_inval(sub)) return true;
     if(tipo.cat != sub.cat) {
         // Aqui, em geral, o resultado deve ser false, mas a diferenciação entre
         // vetores simples e comuns gera um caso especial: um vetor simples
         // invalido contém e está contido em vetores comuns, desde que o
         // tamanho seja adequado
-        if(vetor_inval(tipo) && sub.cat == CAT_vetor)
+        if(vs_inval(tipo) && sub.cat == CAT_vetor)
             return tipo.as.vs.tam < 0
                 || tipo.as.vs.tam >= sub.as.vetor->tam;
-        else if(vetor_inval(sub) && tipo.cat == CAT_vetor)
+        else if(vs_inval(sub) && tipo.cat == CAT_vetor)
             return tipo.as.vetor->tam < 0
                 || tipo.as.vetor->tam >= sub.as.vs.tam;
         return false; // caso mais comum
@@ -68,6 +71,7 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
 
     switch(tipo.cat) {
         case CAT_simples:
+            if(eq) return tipo.as.simples == sub.as.simples;
             return contains(tipo.as.simples, sub.as.simples);
 
         // Para vetores (simples ou não), as regras são:
@@ -76,12 +80,15 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
         // * Se T for dinâmico, T contém S;
         // * Se T for maior que S, T contém S.
         case CAT_vetor:
-            if(!tipo_contains(tipo.as.vetor->interno, sub.as.vetor->interno))
+            if(!tipo_contains_ext(tipo.as.vetor->interno,
+                        sub.as.vetor->interno, eq))
                 return false;
             if(tipo.as.vetor->tam < 0) return true;
             return tipo.as.vetor->tam >= sub.as.vetor->tam;
         case CAT_vs:
-            if(!contains(tipo.as.vs.interno, sub.as.vs.interno))
+            if(eq && tipo.as.vs.interno != sub.as.vs.interno)
+                return false;
+            if(!eq && !contains(tipo.as.vs.interno, sub.as.vs.interno))
                 return false;
             if(tipo.as.vs.tam < 0) return true;
             return tipo.as.vs.tam >= sub.as.vs.tam;
@@ -94,6 +101,16 @@ bool tipo_contains(Tipo tipo, Tipo sub) {
                     sub.as.estrut->name);
     }
     __builtin_unreachable();
+}
+
+bool tipo_contains(Tipo tipo, Tipo sub) {
+    if(tipo.cat == CAT_simples)
+        return tipo_contains_ext(tipo, sub, false);
+    return tipo_contains_ext(tipo, sub, true);
+}
+
+bool tipo_contains_init(Tipo tipo, Tipo sub) {
+    return tipo_contains_ext(tipo, sub, false);
 }
 
 bool tipo_contains_s(TipoSimples tipo, Tipo sub) {
@@ -213,7 +230,7 @@ int tipo_vetor_tam(Tipo tipo) {
 void tipo_vetor_cpy(Tipo *recv, Tipo src) {
     if(recv->cat != src.cat) {
         // Novamente, há um caso especial revolvendo em torno do vetor inválido
-        if(vetor_inval(*recv) && src.cat == CAT_vetor) {
+        if(vs_inval(*recv) && src.cat == CAT_vetor) {
             if(src.as.vetor->tam < recv->as.vs.tam)
                 src.as.vetor->tam = recv->as.vs.tam;
             *recv = src;

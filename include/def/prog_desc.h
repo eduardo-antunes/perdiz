@@ -20,3 +20,7 @@ void program_desc_free(ProgramDesc *prog);
 
 // Fornece a raiz da AST do programa
 Stmt *program_desc_root(const ProgramDesc *prog);
+
+// Descarta a AST do programa. Útil quando, após o processamento inicial,
+// apenas as informações semânticas do programa são necessárias
+void program_desc_discard_ast(ProgramDesc *prog);

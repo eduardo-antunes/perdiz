@@ -83,9 +83,7 @@ static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {
 
 static void code_expr_func(CodeContext *ctx, Expr *expr) {
     const Params *p = st_get_func_params(&ctx->prog.syms, expr->as.func.sym);
-    int pos_var = params_is_variadic(p)
-        ? params_get_count(p) : -1;
-    code_call(ctx, expr->as.func, pos_var);
+    code_call(ctx, expr->as.func, p);
 }
 
 static void code_expr_vetor(CodeContext *ctx, Expr *expr) {
