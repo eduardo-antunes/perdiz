@@ -1,7 +1,7 @@
 #include "config.h"
 
 // Inicializa configuração com valores padrão
-static void config_default(Config *conf) {
+void config_default(Config *conf) {
     conf->out_filename = "a.out";
     conf->backend = BACKEND_C;
     conf->verbose = false;

@@ -8,7 +8,7 @@
 
 // Representação de uma instância do compilador
 typedef struct {
-    const Config *cfg;
+    const Config *config;
     StringRepo strings;
 
     bool prelude_loaded;

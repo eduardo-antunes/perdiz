@@ -16,7 +16,7 @@
 #include "utils/memory.h"
 
 void compiler_init(Compiler *c, const Config *cfg) {
-    c->cfg = cfg;
+    c->config = cfg;
     string_repo_init(&c->strings);
 }
 
@@ -50,7 +50,7 @@ void compiler_load_prelude(Compiler *c) {
     ParseState p;
     DiagVec diags;
     diag_vec_init(&diags);
-    parse_init(&p, &c->strings, &diags, prelude);
+    parse_init(&p, c->config, &c->strings, &diags, prelude);
     c->prelude = parse_prog(&p);
     c->prelude_loaded = true;
     program_desc_discard_ast(&c->prelude);
@@ -70,13 +70,13 @@ void compiler_run(Compiler *c, const char *filename) {
     DiagVec diags;
     diag_vec_init(&diags);
     ParseState parser;
-    parse_init(&parser, &c->strings, &diags, source);
+    parse_init(&parser, c->config, &c->strings, &diags, source);
     if(c->prelude_loaded)
         parse_include(&parser, &c->prelude.syms);
     ProgramDesc prog = parse_prog(&parser);
     parse_free(&parser);
 
-    if(c->cfg->verbose) {
+    if(c->config->verbose) {
         printf("Árvore sintática abstrata:\n");
         ast_print(&prog.ast);
         printf("\nTabela de símbolos:\n");

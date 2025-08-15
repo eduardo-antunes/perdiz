@@ -3,6 +3,7 @@
 #include <stdbool.h>
 
 #include "ast.h"
+#include "config.h"
 #include "sym.h"
 #include "diag.h"
 #include "tipos.h"
@@ -18,6 +19,7 @@
 
 // Estado da análise sintática
 typedef struct {
+    const Config *config;
     StringRepo *strings;
     DiagVec *diags;
 
@@ -33,7 +35,7 @@ typedef struct {
     Token current_tok; // cache do token atual (para lookahead)
 } ParseState;
 
-void parse_init(ParseState *p, StringRepo *str,
+void parse_init(ParseState *p, const Config *config, StringRepo *str,
         DiagVec *diags, const char *source);
 void parse_free(ParseState *p);
 

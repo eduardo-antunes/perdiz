@@ -10,10 +10,12 @@
 #include "sym/env.h"
 #include "def/tokens.h"
 
-void parse_init(ParseState *p, StringRepo *str,
+void parse_init(ParseState *p, const Config *config, StringRepo *str,
         DiagVec *diags, const char *source_code) {
+    p->config = config;
     p->strings = str;
     p->diags = diags;
+
     p->func = NO_SYMBOL;
     p->loop_depth = 0;
     p->panic = false;
@@ -21,7 +23,7 @@ void parse_init(ParseState *p, StringRepo *str,
     tipo_arena_init(&p->tipos);
     env_init(&p->env);
     ast_init(&p->ast);
-    scan_init(&p->scan, str, diags, source_code);
+    scan_init(&p->scan, config, str, diags, source_code);
     p->current_tok.tipo = TOK_end;
 }
 

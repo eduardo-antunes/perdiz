@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "config.h"
 #include "diag.h"
 #include "def/loc.h"
 #include "def/tokens.h"
@@ -14,6 +15,7 @@
 
 // Estado da análise léxica
 typedef struct {
+    const Config *config;
     StringRepo *strings; // strings internalizadas
     DiagVec *diags;      // para emissão de diagnósticos
     const char *start;   // aponta para o primeiro caracte do token
@@ -23,7 +25,7 @@ typedef struct {
     TokValue val;        // valor do último token emitido
 } ScanState;
 
-void scan_init(ScanState *s, StringRepo *str,
+void scan_init(ScanState *s, const Config *config, StringRepo *str,
         DiagVec *diags, const char *source_code);
 
 // Analisa o código a partir da posição atual e produz um único token,

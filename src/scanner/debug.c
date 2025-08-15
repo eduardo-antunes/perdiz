@@ -2,17 +2,23 @@
 #include <inttypes.h>
 
 #include "diag.h"
+#include "config.h"
 #include "scanner.h"
 #include "def/tokens.h"
 
 void tokenize(const char *source_code) {
     DiagVec diags;
     diag_vec_init(&diags);
+
     StringRepo strings;
     string_repo_init(&strings);
 
+    Config config;
+    config_default(&config);
+    config.backend = BACKEND_C;
+
     ScanState scan;
-    scan_init(&scan, &strings, &diags, source_code);
+    scan_init(&scan, &config, &strings, &diags, source_code);
 
     StringView sv;
     bool first = true;

@@ -9,8 +9,8 @@ função fatorial(n: inteiro) inteiro {
 }
 
 função início() inteiro {
-    escreva("Digite n: ")
+    escreva("Olá, mundo!\nDigite n: ")
     seja n = leia_inteiro(), f = fatorial(n);
-    escreva("O fatorial de {} é {}", n, f)
+    escreva("O fatorial de {} é {}\n", n, f)
     retorne 0
 }

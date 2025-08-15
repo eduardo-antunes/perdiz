@@ -10,8 +10,9 @@
 #include "string/view.h"
 #include "utils/unicode.h"
 
-void scan_init(ScanState *s, StringRepo *str,
+void scan_init(ScanState *s, const Config *config, StringRepo *str,
         DiagVec *diags, const char *source_code) {
+    s->config = config;
     s->strings = str;
     s->diags = diags;
     s->start = source_code;

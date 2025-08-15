@@ -1,5 +1,6 @@
 #include <stdbool.h>
 
+#include "config.h"
 #include "diag.h"
 #include "scanner.h"
 #include "def/tokens.h"
@@ -64,7 +65,7 @@ static int text_lexeme(ScanState *s, String *str) {
     char ch;
     scan_advance(s); // consome aspa aberta
     while(!end_text(ch = scan_peek(s))) {
-        if(ch == '\\') {
+        if(s->config->backend != BACKEND_C && ch == '\\') {
             ch = interpret_escape(s);
             if(ch != 0) {
                 // Escape válido
