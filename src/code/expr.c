@@ -60,19 +60,26 @@ static void code_expr_unaria(CodeContext *ctx, Expr *expr) {
 }
 
 static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
-    if(expr->as.binaria.op == BINOP_idiv) {
-        // Divisão inteira é um caso particular
+    const char *op = binop_codegen_text[expr->as.binaria.op];
+    switch(expr->as.binaria.op) {
+    case BINOP_div:
+        code_emit(ctx, "(double)");
+        code_expr(ctx, expr->as.binaria.lhs);
+        code_emit(ctx, "/(double)");
+        code_expr(ctx, expr->as.binaria.rhs);
+        break;
+    case BINOP_idiv:
         code_emit(ctx, "(int)");
         code_expr(ctx, expr->as.binaria.lhs);
         code_emit(ctx, "/(int)");
         code_expr(ctx, expr->as.binaria.rhs);
-        return;
+        break;
+    default:
+        code_expr(ctx, expr->as.binaria.lhs);
+        code_emit(ctx, "%s", op);
+        code_expr(ctx, expr->as.binaria.rhs);
+        break;
     }
-    const char *op = binop_codegen_text[expr->as.binaria.op];
-    code_expr(ctx, expr->as.binaria.lhs);
-    code_emit(ctx, "%s", op);
-    code_expr(ctx, expr->as.binaria.rhs);
-    return;
 }
 
 static void code_expr_tipo_conv(CodeContext *ctx, Expr *expr) {

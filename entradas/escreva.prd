@@ -8,9 +8,14 @@ função fatorial(n: inteiro) inteiro {
     retorne acc
 }
 
+estrutura pessoa { x: inteiro }
+
 função início() inteiro {
     escreva("Olá, mundo!\nDigite n: ")
     seja n = leia_inteiro(), f = fatorial(n);
-    escreva("O fatorial de {} é {}\n", n, f)
+    escreva("O fatorial de {} é {} {}\n", n, f, 'ç')
+
+    # seja p: pessoa
+    # escreva("{}", p) # erro
     retorne 0
 }
