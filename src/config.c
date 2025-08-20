@@ -5,6 +5,7 @@ void config_default(Config *conf) {
     conf->out_filename = "a.out";
     conf->backend = BACKEND_C;
     conf->verbose = false;
+    conf->cg = true;
 }
 
 void config_init(Config *conf, int argc, char *argv[]) {

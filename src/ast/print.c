@@ -208,10 +208,18 @@ static void stmt_para_pascal_print(const Stmt *stmt, int n) {
     stmt_print(stmt->as.para_pascal.body,  n + 1);
 }
 
+static void stmt_para_cada_r_print(const Stmt *stmt, int n) {
+    bool rev = stmt->as.para_cada_r.reverso;
+    if(!rev) printf("$%d <-\n", stmt->as.para_cada_r.i);
+    else printf("reverso $%d <-\n", stmt->as.para_cada_r.i);
+    lval_print(stmt->as.para_cada_r.lval, n + 1);
+}
+
 static void stmt_para_cada_print(const Stmt *stmt, int n) {
-    printf(COLOR_ast "para_cada " COLOR_reset "$%d"
-            COLOR_ast ":\n" COLOR_reset, stmt->as.para_cada.i);
-    lval_print(stmt->as.para_cada.lval, n + 1);
+    printf(COLOR_ast "para_cada:\n" COLOR_reset);
+    PtrVec *regras = stmt->as.para_cada.regras;
+    for(int i = 0; i < regras->count; ++i)
+        stmt_print(regras->contents[i], n + 1);
     stmt_print(stmt->as.para_cada.body, n + 1);
 }
 

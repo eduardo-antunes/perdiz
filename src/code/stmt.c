@@ -191,7 +191,12 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
 #define CTRL CODE_pre "i%d"
 
+static void code_stmt_para_cada_r(CodeContext *ctx, Stmt *stmt) {
+    // TODO
+}
+
 static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
+    /*
     ctx->loop_depth += 1;
     Symbol sym = stmt->as.para_cada.i;
     Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
@@ -214,6 +219,7 @@ static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
     code_stmt(ctx, stmt->as.para_cada.body);
     code_emit(ctx, "}\n");
     ctx->loop_depth -= 1;
+    */
 }
 
 #undef CTRL

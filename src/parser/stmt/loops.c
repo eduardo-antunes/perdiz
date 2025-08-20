@@ -1,3 +1,4 @@
+#include "ast.h"
 #include "sym.h"
 #include "tipos.h"
 #include "tipos.h"
@@ -10,6 +11,7 @@
 #include "sym/env.h"
 #include "ast/stmt.h"
 #include "string/view.h"
+#include "utils/ptr_vec.h"
 
 Stmt *parse_enquanto(ParseState *p, StmtData *data) {
     data->returns = false;
@@ -37,38 +39,6 @@ static Stmt *para_block(ParseState *p) {
     Stmt *body = parse_block_noscope(p, &body_dat);
     p->loop_depth -= 1;
     return body;
-}
-
-static Stmt *para_cada(ParseState *p) {
-    parse_advance_tok(p); // consome 'cada'
-
-    bool err = false;
-    if(p->current_tok.tipo == TOK_const) {
-        diag_message(p->diags, p->current_tok.loc, SEV_error,
-                "a variável de iteração em um laço 'para cada' não pode ser "
-                "constante, pois muda a cada iteração");
-        err = true;
-    }
-    StringView name = parse_id(p, NULL);
-    if(name.text == NULL) return NULL;
-    if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
-
-    ExprData col_dat;
-    Lval *collection = parse_lval(p, &col_dat);
-    if(!tipo_contains_s(TIPO_texto, col_dat.tipo)) {
-        // Pode ser que mude no futuro, para suportar mais tipos
-        diag_unexpected_type_msg(p->diags, col_dat, "um valor do tipo texto");
-        err = true;
-    }
-
-    env_enter_new_scope(&p->env);
-    // A variável de iteração é declarada dentro do escopo do próprio laço
-    Tipo iter_t = err ? TIPO_INVAL : tipo_interno(col_dat.tipo);
-    Symbol sym = env_push_var(&p->env, name, iter_t);
-
-    Stmt *body = para_block(p);
-    env_exit_current_scope(&p->env);
-    return stmt_para_cada_new(&p->ast, sym, collection, body);
 }
 
 static Stmt *para_estilo_c(ParseState *p, StringView name) {
@@ -142,6 +112,53 @@ static Stmt *para_estilo_pascal(ParseState *p, StringView name) {
     Stmt *body = para_block(p);
     env_exit_current_scope(&p->env); // fecha escopo do laço
     return stmt_para_pascal_new(&p->ast, controle, start, end, passo, body);
+}
+
+// -----------------------------------------------------------------------------
+
+// Processa uma regra de iteração de para cada: ['reverso'] ID '<-' lval
+static Stmt *regra_para_cada(ParseState *p, void *u) {
+    bool err = false;
+    bool reverso = parse_advance_if(p, TOK_reverso);
+    PtrVec *regras = u;
+
+    bool is_const;
+    StringView name = parse_id(p, &is_const);
+    if(name.text == NULL) return NULL;
+    if(is_const)
+        diag_message(p->diags, p->current_tok.loc, SEV_error,
+                "a variável de iteração em um laço 'para cada' não pode ser "
+                "constante, pois muda a cada iteração");
+
+    if(!parse_advance_expect(p, TOK_left_arrow)) return NULL;
+    ExprData col_dat;
+    Lval *collection = parse_lval(p, &col_dat);
+    if(!tipo_contains_s(TIPO_texto, col_dat.tipo)) {
+        diag_unexpected_type_msg(p->diags, col_dat, "um valor do tipo texto");
+        err = true;
+    }
+    Tipo iter_t = err ? TIPO_INVAL : tipo_interno(col_dat.tipo);
+    Symbol sym = env_push_var(&p->env, name, iter_t);
+
+    Stmt *regra = stmt_regra_para_cada_new(&p->ast, sym, collection, reverso);
+    ptr_vec_push(regras, regra);
+    return regra;
+}
+
+static Stmt *para_cada(ParseState *p) {
+    parse_advance_tok(p); // consome 'cada'
+    env_enter_new_scope(&p->env);
+
+    PtrVec *regras = ast_vec_new(&p->ast);
+    bool ok = parse_list(p, TOK_comma, TOK_open_curly,
+            (ParseFn)regra_para_cada, regras, NULL);
+    if(!ok) {
+        env_exit_current_scope(&p->env);
+        return NULL;
+    }
+    Stmt *body = para_block(p);
+    env_exit_current_scope(&p->env);
+    return stmt_para_cada_new(&p->ast, regras, body);
 }
 
 // -----------------------------------------------------------------------------

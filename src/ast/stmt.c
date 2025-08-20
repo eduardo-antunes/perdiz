@@ -96,10 +96,17 @@ Stmt *stmt_para_pascal_new(Ast *ast, Symbol i, Expr *start,
     return s;
 }
 
-Stmt *stmt_para_cada_new(Ast *ast, Symbol i, Lval *lval, Stmt *body) {
+Stmt *stmt_regra_para_cada_new(Ast *ast, Symbol i, Lval *lval, bool rev) {
+    Stmt *s = stmt_new(ast, STMT_para_cada_r);
+    s->as.para_cada_r.lval = lval;
+    s->as.para_cada_r.i = i;
+    s->as.para_cada_r.reverso = rev;
+    return s;
+}
+
+Stmt *stmt_para_cada_new(Ast *ast, PtrVec *regras, Stmt *body) {
     Stmt *s = stmt_new(ast, STMT_para_cada);
-    s->as.para_cada.i = i;
-    s->as.para_cada.lval = lval;
+    s->as.para_cada.regras = regras;
     s->as.para_cada.body = body;
     return s;
 }

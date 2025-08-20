@@ -9,7 +9,7 @@ typedef enum {
 typedef struct {
     const char *out_filename;
     Backend backend;
-    bool verbose;
+    bool verbose, cg;
 } Config;
 
 // Inicializa configuração padrão

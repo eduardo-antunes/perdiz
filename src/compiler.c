@@ -90,7 +90,7 @@ void compiler_run(Compiler *c, const char *filename) {
 
     bool has_error = diag_vec_has_error(&diags);
     diag_vec_free(&diags);
-    if(!has_error) {
+    if(c->config->cg && !has_error) {
         CodeContext code;
         FILE *out = fopen("out.c", "w");
         if(out == NULL) {

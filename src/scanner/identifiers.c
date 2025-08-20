@@ -147,6 +147,7 @@ static Token starts_with_r(ScanState *s) {
     switch(scan_peek(s)) {
         case 'a': scan_advance(s); return reserved(s, "l", TOK_tipo_real);
         case 't': scan_advance(s); return reserved(s, "orne", TOK_retorne);
+        case 'v': scan_advance(s); return reserved(s, "erso", TOK_reverso);
     }
     return lower_ident(s);
 }

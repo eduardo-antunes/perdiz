@@ -20,6 +20,7 @@
     X(para)        \
     X(para_pascal) \
     X(para_cada)   \
+    X(para_cada_r) \
     X(pare)        \
     X(continue)    \
     X(retorne)     \
@@ -37,6 +38,7 @@ typedef enum {
 typedef struct stmt Stmt;
 
 typedef struct { PtrVec *stmts; bool scope; } Block;
+typedef struct { Stmt *body; Symbol sym; } FuncDecl;
 
 typedef struct { Expr *expr; Symbol sym; } Seja;
 typedef struct { Lval *lval; Expr *expr; } Atrib;
@@ -49,8 +51,8 @@ typedef struct { Expr *cond; Stmt *body; } Enquanto;
 typedef struct { Expr *init, *cond; Stmt *post, *body; Symbol i; } Para;
 typedef struct { Expr *start, *end, *passo; Stmt *body; Symbol i; } ParaPascal;
 
-typedef struct { Lval *lval; Stmt *body; Symbol i; } ParaCada;
-typedef struct { Stmt *body; Symbol sym; } FuncDecl;
+typedef struct { Lval *lval; Symbol i; bool reverso; } ParaCada_r;
+typedef struct { PtrVec *regras /* ParaCada_r */; Stmt *body; } ParaCada;
 
 // -----------------------------------------------------------------------------
 
@@ -65,6 +67,7 @@ struct stmt {
         Enquanto enquanto;
         Para para;
         ParaPascal para_pascal;
+        ParaCada_r para_cada_r;
         ParaCada para_cada;
         Expr *retorne;
         FuncDecl func_decl;
@@ -106,7 +109,8 @@ Stmt *stmt_para_new(Ast *ast, Symbol i, Expr *init,
 Stmt *stmt_para_pascal_new(Ast *ast, Symbol i, Expr *start,
         Expr *end, Expr *passo, Stmt *body);
 
-Stmt *stmt_para_cada_new(Ast *ast, Symbol i, Lval *lval, Stmt *body);
+Stmt *stmt_regra_para_cada_new(Ast *ast, Symbol i, Lval *lval, bool reverso);
+Stmt *stmt_para_cada_new(Ast *ast, PtrVec *regras, Stmt *body);
 
 Stmt *stmt_pare_new(Ast *ast);
 Stmt *stmt_continue_new(Ast *ast);

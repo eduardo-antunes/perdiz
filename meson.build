@@ -2,7 +2,6 @@ project('perdiz', 'c',
   default_options : [
     'c_std=c11', # C11
     'unity=on' , # compilações mais rápidas
-    'warning_level=everything' # -Wall
   ]
 )
 
