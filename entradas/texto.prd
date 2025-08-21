@@ -1,0 +1,29 @@
+# texto.prd: testes de manipulação de strings
+
+função palíndromo(t: texto) lógico {
+    para cada letra_início <- t, reverso letra_final <- t {
+        se letra_início != letra_final {
+            retorne falso
+        }
+    }
+    retorne verdadeiro
+}
+
+função início() inteiro {
+    seja olá      = "Olá, ",
+         mundo    = "mundo!",
+         final    = " Hoje está um dia lindo",
+         aux      = concatena(olá, mundo),
+         mensagem = concatena(aux, final)
+    escreva("Mensagem: {}\n", mensagem)
+
+    seja palavra = leia_linha()
+    seja len = tam(palavra)
+    escreva("Lida a palavra {} de tamanho {}\n", palavra, len)
+    se palíndromo(palavra) {
+        escreva("É um palíndromo\n")
+    } senão {
+        escreva("Não é um palíndromo\n")
+    }
+    retorne 0
+}

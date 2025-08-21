@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <inttypes.h>
 
-typedef ptrdiff_t __perdiz_size;
+typedef int32_t __perdiz_size;
 
 // Estado global de todo programa ----------------------------------------------
 // Utilizando essencialmente para controle de alocações dinâmicas e recursos
@@ -111,5 +111,10 @@ __perdiz_carac leia_caractere();
 __perdiz_texto leia_linha();
 
 void escreva(__perdiz_texto fmt, ...);
+
+// Manipulação de strings ------------------------------------------------------
+
+int32_t tam(__perdiz_texto t);
+__perdiz_texto concatena(__perdiz_texto t1, __perdiz_texto t2);
 
 #endif // __perdiz_PRELUDE_H

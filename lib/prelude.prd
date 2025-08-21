@@ -10,5 +10,9 @@ função externa leia_linha() texto
 # Função geral para escrita de dados
 função externa escreva(fmt: texto, *)
 
+# Manipulação de strings
+função externa tam(t: texto) inteiro
+função externa concatena(t1, t2: texto) texto
+
 # Função principal do programa C gerado
 função externa main() inteiro

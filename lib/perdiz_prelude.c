@@ -136,6 +136,9 @@ __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
         ar->capacity += cap;
     }
     char *ptr = &region->contents[region->count];
+    region->count += size + 1;
+    ptr[0] = '\0';
+    ptr[size] = '\0';
     return (__perdiz_texto){ .text = ptr, .len = size };
 }
 
@@ -165,7 +168,7 @@ __perdiz_texto leia_linha() {
     __perdiz_size i = strcspn(buf, "\r\n");
     buf[i] = '\0';
 
-    __perdiz_texto texto = { .text = buf, .len = i - 1 };
+    __perdiz_texto texto = { .text = buf, .len = i };
     return __perdiz_string_arena_copy(&__perdiz_string_arena, texto);
 # undef N
 }
@@ -202,4 +205,20 @@ void escreva(__perdiz_texto fmt, ...) {
     }
 
     va_end(args);
+}
+
+// -----------------------------------------------------------------------------
+
+int32_t tam(__perdiz_texto t) {
+    return t.len;
+}
+
+__perdiz_texto concatena(__perdiz_texto t1, __perdiz_texto t2) {
+    if(t1.len <= 0) return t2;
+    if(t2.len <= 0) return t1;
+    __perdiz_texto res = __perdiz_string_arena_new(&__perdiz_string_arena, 
+            t1.len + t2.len);
+    memcpy(res.text, t1.text, t1.len);
+    memcpy(&res.text[t1.len], t2.text, t2.len);
+    return res;
 }
