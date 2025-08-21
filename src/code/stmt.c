@@ -1,3 +1,5 @@
+#include <assert.h>
+
 #include "ast/lval.h"
 #include "sym.h"
 #include "code.h"
@@ -189,37 +191,109 @@ static void code_stmt_para_pascal(CodeContext *ctx, Stmt *stmt) {
 
 // Laço para-cada --------------------------------------------------------------
 
-#define CTRL CODE_pre "i%d"
+#define CTRL CODE_pre "i%d_%d"
 
 static void code_stmt_para_cada_r(CodeContext *ctx, Stmt *stmt) {
-    // TODO
+    /* Essa não é exatamente uma instrução por si só; a geração de cada regra
+     * não se dá de forma independente no código de saída. Por isso, essa
+     * função não deveria ser invocada em nenhum momento
+     */
+    assert(false && "[?] Regra de para cada fora de um para cada");
 }
 
-static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
-    /*
-    ctx->loop_depth += 1;
-    Symbol sym = stmt->as.para_cada.i;
+static void regra_decl(CodeContext *ctx, Stmt *s, int i) {
+    assert(s->tipo == STMT_para_cada_r);
+
+    bool rev = s->as.para_cada_r.reverso;
+    code_emit(ctx, CTRL " = ", ctx->loop_depth, i);
+    if(rev) {
+        code_lval(ctx, s->as.para_cada_r.lval);
+        code_emit(ctx, ".len");
+    } else code_emit(ctx, "0");
+}
+
+static void regra_cond(CodeContext *ctx, Stmt *s, int i) {
+    assert(s->tipo == STMT_para_cada_r);
+
+    bool rev = s->as.para_cada_r.reverso;
+    if(!rev) {
+        code_emit(ctx, CTRL, ctx->loop_depth, i);
+        code_emit(ctx, " < ");
+        code_lval(ctx, s->as.para_cada_r.lval);
+        code_emit(ctx, ".len");
+    } else {
+        code_emit(ctx, "(" CTRL " = " CODE_pre "prevch32(",
+                ctx->loop_depth, i);
+        code_lval(ctx, s->as.para_cada_r.lval);
+        code_emit(ctx, ", " CTRL ")) >= 0",
+                ctx->loop_depth, i);
+    }
+}
+
+static void regra_post(CodeContext *ctx, Stmt *s, int i, bool *first) {
+    assert(s->tipo == STMT_para_cada_r);
+
+    bool rev = s->as.para_cada_r.reverso;
+    if(rev) return; // sem pós-instrução
+    if(!*first) code_emit(ctx, ", ");
+    else *first = true;
+    code_emit(ctx, CTRL " += " CODE_pre "len_utf8(", ctx->loop_depth, i);
+    code_lval(ctx, s->as.para_cada_r.lval);
+    code_emit(ctx, ", " CTRL ")", ctx->loop_depth, i);
+}
+
+static void regra_iter_decl(CodeContext *ctx, Stmt *s, int i) {
+    assert(s->tipo == STMT_para_cada_r);
+
+    Symbol sym = s->as.para_cada_r.i;
     Tipo iter_t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
-    Lval *lval = stmt->as.para_cada.lval;
-
-    code_emit(ctx, "for(size_t " CTRL " = 0; " CTRL " < ",
-            ctx->loop_depth, ctx->loop_depth);
-    code_lval(ctx, lval);
-    code_emit(ctx, ".len; " CTRL " += " CODE_pre "len_utf8(", ctx->loop_depth);
-    code_lval(ctx, lval);
-    code_emit(ctx, ", " CTRL ")) {\n", ctx->loop_depth);
+    Lval *lval = s->as.para_cada_r.lval;
 
     code_tipo(ctx, iter_t, name);
     code_emit(ctx, " = ");
     code_emit(ctx, CODE_pre "getch32(");
     code_lval(ctx, lval);
-    code_emit(ctx, ", " CTRL ");\n", ctx->loop_depth);
+    code_emit(ctx, ", " CTRL ");\n", ctx->loop_depth, i);
+}
 
+static void code_stmt_para_cada(CodeContext *ctx, Stmt *stmt) {
+    ctx->loop_depth += 1;
+    code_emit(ctx, "for(__perdiz_size ");
+    PtrVec *regras = stmt->as.para_cada.regras;
+
+    // Declaração das variáveis de controle
+    bool first = true;
+    for(int i = 0; i < regras->count; ++i) {
+        if(!first) code_emit(ctx, ", ");
+        else first = false;
+        regra_decl(ctx, regras->contents[i], i);
+    }
+
+    // Condições de parada
+    first = true;
+    code_emit(ctx, "; ");
+    for(int i = 0; i < regras->count; ++i) {
+        if(!first) code_emit(ctx, " && ");
+        else first = false;
+        regra_cond(ctx, regras->contents[i], i);
+    }
+
+    // Pós-instruções
+    first = true;
+    code_emit(ctx, "; ");
+    for(int i = 0; i < regras->count; ++i)
+        regra_post(ctx, regras->contents[i], i, &first);
+
+    // Declaração das variáveis de iteração
+    code_emit(ctx, ") {\n");
+    for(int i = 0; i < regras->count; ++i)
+        regra_iter_decl(ctx, regras->contents[i], i);
+
+    // Corpo do laço
     code_stmt(ctx, stmt->as.para_cada.body);
     code_emit(ctx, "}\n");
     ctx->loop_depth -= 1;
-    */
 }
 
 #undef CTRL

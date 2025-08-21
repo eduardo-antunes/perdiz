@@ -1,11 +1,13 @@
 #ifndef __perdiz_PRELUDE_H
 #define __perdiz_PRELUDE_H
 
+#include <string.h> // IWYU pragma: keep
 #include <stdint.h>
-#include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
 #include <inttypes.h>
+
+typedef ptrdiff_t __perdiz_size;
 
 // Estado global de todo programa ----------------------------------------------
 // Utilizando essencialmente para controle de alocações dinâmicas e recursos
@@ -22,24 +24,28 @@ void __perdiz_prelude_free();
 void __perdiz_erro(const char *msg);
 
 // Aloca memória dinamicamente
-void *__perdiz_realloc(void *ptr, size_t n, size_t size);
+void *__perdiz_realloc(void *ptr, __perdiz_size n, __perdiz_size size);
 
 // Valores textuais ------------------------------------------------------------
 
 typedef int32_t __perdiz_carac;
 typedef struct {
     char *text;
-    size_t len;
+    __perdiz_size len;
 } __perdiz_texto;
 
 #define __perdiz_make_texto(texto) \
     (__perdiz_texto){ .text = texto, .len = strlen(texto) }
 
 // Calcula o tamanho em bytes do codepoint que começa no i-ésimo byte
-size_t __perdiz_len_utf8(__perdiz_texto texto, size_t i);
+__perdiz_size __perdiz_len_utf8(__perdiz_texto texto, __perdiz_size i);
+
+// Encontra a posição do codepoint anterior à posição dada; usado para
+// iteração reversa
+__perdiz_size __perdiz_prevch32(__perdiz_texto texto, __perdiz_size i);
 
 // Retorna o codepoint que começa no i-ésimo byte
-__perdiz_carac __perdiz_getch32(__perdiz_texto texto, size_t i);
+__perdiz_carac __perdiz_getch32(__perdiz_texto texto, __perdiz_size i);
 
 // Codifica um codepoint em um buffer como UTF-8
 void __perdiz_encode_utf8(__perdiz_carac ch, char enc[5]);
@@ -47,7 +53,7 @@ void __perdiz_encode_utf8(__perdiz_carac ch, char enc[5]);
 // Arena de strings dinamicamente alocadas
 struct string_arena {
     struct string_region *first, *last;
-    size_t capacity;
+    __perdiz_size capacity;
 };
 
 void __perdiz_string_arena_init(struct string_arena *ar);
@@ -59,7 +65,7 @@ __perdiz_texto __perdiz_string_arena_copy(struct string_arena *ar,
 
 // Aloca um buffer de tamanho específico na arena (deixa espaço para o '\0')
 __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
-        size_t size);
+        __perdiz_size size);
 
 // Valores dinamicamente tipados -----------------------------------------------
 

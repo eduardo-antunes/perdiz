@@ -8,7 +8,6 @@ int main(int argc, char *argv[]) {
     Config config;
     config_init(&config, argc, argv);
     config.verbose = true;
-    config.cg = false;
 
     Compiler c;
     compiler_init(&c, &config);

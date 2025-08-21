@@ -8,8 +8,21 @@ função soma_caracteres(msg: texto) inteiro {
     retorne acc
 }
 
+função checa_palíndromo(palavra: texto) lógico {
+    para cada letra <- palavra, reverso r_letra <- palavra {
+        se letra != r_letra {
+            retorne falso
+        }
+    }
+    retorne verdadeiro
+}
+
 função início() inteiro {
-    seja mensagem = "Olá, mundo!"
-    seja acc: inteiro = soma_caracteres(mensagem)
+    seja mensagem = "arara"
+    se checa_palíndromo(mensagem) {
+        escreva("É palíndromo!\n");
+    } senão {
+        escreva("Não é palíndromo!\n");
+    }
     retorne 0
 }

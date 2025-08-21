@@ -32,7 +32,7 @@ void __perdiz_erro(const char *msg) {
 # undef COLOR_red
 }
 
-void *__perdiz_realloc(void *ptr, size_t n, size_t size) {
+void *__perdiz_realloc(void *ptr, __perdiz_size n, __perdiz_size size) {
     if(n == 0 || size == 0) {
         if(ptr != NULL) free(ptr);
         return NULL;
@@ -45,12 +45,24 @@ void *__perdiz_realloc(void *ptr, size_t n, size_t size) {
 
 // -----------------------------------------------------------------------------
 
-size_t __perdiz_len_utf8(__perdiz_texto texto, size_t i) {
+__perdiz_size __perdiz_len_utf8(__perdiz_texto texto, __perdiz_size i) {
     char ch = texto.text[i];
     return utf8proc_utf8class[(utf8proc_uint8_t) ch];
 }
 
-__perdiz_carac __perdiz_getch32(__perdiz_texto texto, size_t i) {
+#define utf8_trail(ch) (((ch) & 0xc0) == 0x80)
+
+__perdiz_size __perdiz_prevch32(__perdiz_texto texto, __perdiz_size i) {
+    if(i <= 0) return -1;
+    i -= 1;
+    while(i >= 0 && utf8_trail(texto.text[i]))
+        i -= 1;
+    return i;
+}
+
+#undef utf8_trail
+
+__perdiz_carac __perdiz_getch32(__perdiz_texto texto, __perdiz_size i) {
     __perdiz_carac ch;
     const char *ptr = &texto.text[i];
     utf8proc_ssize_t err = utf8proc_iterate((utf8proc_uint8_t*) ptr, -1, &ch);
@@ -67,11 +79,11 @@ void __perdiz_encode_utf8(__perdiz_carac ch, char enc[5]) {
 
 struct string_region {
     struct string_region *next;
-    size_t count, capacity;
+    __perdiz_size count, capacity;
     char contents[];
 };
 
-static struct string_region *__perdiz_string_region_new(size_t cap) {
+static struct string_region *__perdiz_string_region_new(__perdiz_size cap) {
     struct string_region *r = __perdiz_realloc(NULL, 1,
             sizeof(struct string_region) + cap * sizeof(char));
     r->count = 0;
@@ -97,7 +109,7 @@ void __perdiz_string_arena_free(struct string_arena *ar) {
 
 __perdiz_texto __perdiz_string_arena_copy(struct string_arena *ar,
         __perdiz_texto buf) {
-    size_t n = buf.len;
+    __perdiz_size n = buf.len;
     __perdiz_texto val = __perdiz_string_arena_new(ar, n);
     memcpy(val.text, buf.text, n);
     val.text[n] = '\0';
@@ -105,7 +117,7 @@ __perdiz_texto __perdiz_string_arena_copy(struct string_arena *ar,
 }
 
 __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
-        size_t size) {
+        __perdiz_size size) {
     struct string_region *region = ar->first;
     while(region != NULL) {
         if(region->count + size + 1 <= region->capacity)
@@ -113,7 +125,7 @@ __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
         region = region->next;
     }
     if(region == NULL) {
-        size_t cap = (ar->capacity == 0) ? 1024 : ar->capacity;
+        __perdiz_size cap = (ar->capacity == 0) ? 1024 : ar->capacity;
         if(cap < size + 1) cap = size + 1;
         region = __perdiz_string_region_new(cap);
 
@@ -150,7 +162,7 @@ __perdiz_texto leia_linha() {
 # define N 1024
     char buf[N];
     fgets(buf, N, stdin);
-    size_t i = strcspn(buf, "\r\n");
+    __perdiz_size i = strcspn(buf, "\r\n");
     buf[i] = '\0';
 
     __perdiz_texto texto = { .text = buf, .len = i - 1 };
@@ -162,7 +174,7 @@ void escreva(__perdiz_texto fmt, ...) {
     char enc[5];
     va_list args;
     va_start(args, fmt);
-    for(size_t i = 0; i < fmt.len; ++i) {
+    for(__perdiz_size i = 0; i < fmt.len; ++i) {
         if(i < fmt.len - 1 && fmt.text[i] == '{' && fmt.text[i + 1] == '}') {
             __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
             switch(val.tipo) {
