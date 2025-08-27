@@ -2,14 +2,18 @@
 
 #include <stdbool.h>
 
+// Aos que virão depois de mim:
+// TODO adicionar LLVM
 typedef enum {
     BACKEND_C = 0,
 } Backend;
 
 typedef struct {
-    const char *out_filename;
+    char *out_filename;
+
     Backend backend;
-    bool verbose, cg;
+    bool verbose;   // imprime estruturas internas do compilador
+    bool invoke_cc; // invoca o compilador de C de maneira automática
 } Config;
 
 // Inicializa configuração padrão

@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
+#include "config.h"
 #include "sym.h"
 #include "ast.h"
 #include "code.h"
@@ -60,6 +62,18 @@ void compiler_load_prelude(Compiler *c) {
     free_mem(prelude);
 }
 
+// -----------------------------------------------------------------------------
+
+#ifdef _WIN32
+# define TEMP_C_FILE "out.c"
+#else
+# define TEMP_C_FILE "/tmp/perdiz_out.c"
+#endif // _WIN32
+
+// Invoca o compilador de C sobre o arquivo de C gerado, fazendo a ligação
+// apropriada com o prelúdio e as dependências da linguagem
+static void invoke_cc(char *out_filename);
+
 void compiler_run(Compiler *c, const char *filename) {
     char *source = read_file(filename);
     if(source == NULL) {
@@ -90,9 +104,9 @@ void compiler_run(Compiler *c, const char *filename) {
 
     bool has_error = diag_vec_has_error(&diags);
     diag_vec_free(&diags);
-    if(c->config->cg && !has_error) {
+    if(!has_error) {
         CodeContext code;
-        FILE *out = fopen("out.c", "w");
+        FILE *out = fopen(TEMP_C_FILE, "w");
         if(out == NULL) {
             fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
                     "não foi possível abrir para emissão do código C\n");
@@ -103,4 +117,46 @@ void compiler_run(Compiler *c, const char *filename) {
         fclose(out);
     }
     program_desc_free(&prog);
+
+    if(!has_error && c->config == BACKEND_C && c->config->invoke_cc)
+        invoke_cc(c->config->out_filename);
 }
+
+// -----------------------------------------------------------------------------
+
+static void invoke_cc(char *out_filename) {
+# ifdef _WIN32
+    fprintf(stderr, "Invocar automaticamente o compilador de C não é suportado"
+            " no Windows.\nÉ necessário compilar manualmente. "
+            "Consulte a documentação\n");
+    return;
+# else
+#include <errno.h>
+#include <unistd.h>
+#include <sys/wait.h>
+    const char *err_msg = "A invocação automática do compilador C falhou\n"
+        "O arquivo C gerado encontra-se em" TEMP_C_FILE "\n";
+    char *const argv[] = {
+        "cc",
+        TEMP_C_FILE,
+        "-o", out_filename,
+        "-I", "lib",
+        "-L", "lib",
+        "-l:prelude.so",
+        "-lutf8proc",
+        NULL,
+    };
+    pid_t pid = fork();
+    if(pid == 0) {
+        execvp("cc", argv);
+        exit(0);
+    } else if(pid > 0) {
+        int status;
+        waitpid(pid, &status, 0);
+        if(status != 0) {
+            fprintf(stderr, "%s", err_msg);
+        }
+    } else fprintf(stderr, "fork: %s\n%s", strerror(errno), err_msg);
+# endif // _WIN32
+}
+
