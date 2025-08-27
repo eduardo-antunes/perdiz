@@ -1,0 +1,150 @@
+# grafos.prd: um teste um pouco mais elaborado de vários dos recursos da
+# linguagem. Estruturas, referências e funções (com recursividade, inclusive)
+
+# Capacidade máxima da fila
+seja Q = 100
+
+estrutura Fila {
+    início: inteiro
+    final: inteiro
+    conteúdo: [Q]inteiro
+}
+
+função fila_inicia(f: &Fila) {
+    f.início = 0
+    f.final = 0
+}
+
+função fila_insere(f: &Fila, n: inteiro) {
+    f.conteúdo[f.final] = n
+    f.final = (f.final + 1) % Q
+}
+
+função fila_retira(f: &Fila) inteiro {
+    seja n = f.conteúdo[f.início]
+    f.início = (f.início + 1) % Q
+    retorne n
+}
+
+função fila_vazia(f: Fila) lógico {
+    retorne f.início == f.final
+}
+
+# ------------------------------------------------------------------------------
+
+# Quantidade máxima de nós no grafo
+seja N = 100
+
+estrutura Grafo {
+    n: inteiro      # quantidade real de nós
+    adj: [N][N]real # matriz de adjacência
+}
+
+função sim_ou_não() lógico {
+    seja resp = leia_caractere()
+    retorne resp == 's' ou resp == 'S'
+}
+
+função leia_grafo() Grafo {
+    seja g: Grafo
+    enquanto verdadeiro {
+        escreva("Quantidade de nós: ")
+        g.n = leia_inteiro()
+        se g.n > N {
+            escreva("Quantidade de nós não pode ultrapassar {}\n", N)
+            continue
+        }
+        pare
+    }
+    escreva("Grafo direcionado? ")
+    seja dir = sim_ou_não()
+
+    escreva("Escreva as arestas no formato origem destino peso\n"
+            "Quanto terminar, digite 0 0 0\n")
+    seja ok = falso
+    enquanto não ok {
+        seja a = leia_inteiro(),
+             b = leia_inteiro(),
+             peso = leia_real()
+        se a == 0 e b == 0 e peso == 0 {
+            pare
+        }
+        se a < 0 ou a >= g.n {
+            escreva("Nó inválido {}, tente novamente\n", a)
+            continue
+        }
+        se b < 0 ou b >= g.n {
+            escreva("Nó inválido {}, tente novamente\n", b)
+            continue
+        }
+        g.adj[a][b] = peso
+        se dir {
+            g.adj[b][a] = peso
+        }
+    }
+    escreva("Leitura do grafo finalizada\n")
+    retorne g
+}
+
+função escreva_grafo(g: Grafo) {
+    escreva("Quantidade de nós: {}\n", g.n)
+    para i de 0 até g.n {
+        para j de 0 até g.n {
+            escreva("{} ", g.adj[i][j])
+        }
+        escreva("\n")
+    }
+}
+
+# ------------------------------------------------------------------------------
+
+função bfs(g: Grafo) {
+    seja q: Fila
+    fila_inicia(&q)
+    fila_insere(&q, 0)
+
+    seja visitado: [N]lógico
+    para i de 0 até N {
+        visitado[i] = falso
+    }
+
+    enquanto não fila_vazia(q) {
+        seja n = fila_retira(&q)
+        visitado[n] = verdadeiro
+        escreva("(BFS) Visitado: {}\n", n)
+        para v de 0 até g.n {
+             se g.adj[n][v] != 0 e não visitado[v] {
+                fila_insere(&q, v)
+             }
+        }
+    }
+}
+
+função dfs(g: Grafo, visitado: [N]lógico, n: inteiro) {
+    se visitado[n] {
+        retorne
+    }
+    visitado[n] = verdadeiro
+    escreva("(DFS) Visitado: {}\n", n)
+    para v de 0 até g.n {
+        se g.adj[n][v] != 0 {
+            dfs(g, visitado, v)
+        }
+    }
+}
+
+função início() inteiro {
+    seja g = leia_grafo()
+    escreva("\n")
+    escreva_grafo(g)
+
+    bfs(g)
+    escreva("\n")
+
+    seja visitado: [N]lógico
+    para i de 0 até N {
+        visitado[i] = falso
+    }
+    dfs(g, visitado, 0)
+    retorne 0
+}

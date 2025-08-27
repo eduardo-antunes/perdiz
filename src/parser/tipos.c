@@ -165,6 +165,6 @@ Tipo parse_tipo_param(ParseState *p, Loc *loc, bool *is_ref) {
     if(!parse_advance_if(p, TOK_colon))
         return TIPO_INVAL;
     int d = 0;
-    *is_ref = parse_advance_if(p, TOK_colon);
+    *is_ref = parse_advance_if(p, TOK_ampersand);
     return parse_apenas_tipo_ext(p, loc, &d, true);
 }

@@ -1,4 +1,6 @@
 # func.prd: testes de declarações e chamadas de função
+# Contém uma implementação genuinamente terrível de verificação de paridade,
+# como um exemplo simples de funções mutuamente recursivas
 
 função abs(n: inteiro) inteiro {
     escolha {
@@ -21,7 +23,10 @@ função ímpar(n: inteiro) lógico {
 
 função início() inteiro {
     seja n = leia_inteiro()
-    #se par(n) { escreva("É par") }
-    #senão     { escreva("É ímpar") }
+    se par(n) {
+        escreva("É par\n")
+    } senão {
+        escreva("É ímpar\n")
+    }
     retorne 0
 }

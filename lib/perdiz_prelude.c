@@ -157,6 +157,8 @@ double leia_real() {
 }
 
 __perdiz_carac leia_caractere() {
+    // Qualquer quebra de linha antes da entrada é consumida
+    scanf("\n");
     __perdiz_texto linha = leia_linha();
     return __perdiz_getch32(linha, 0);
 }
@@ -216,7 +218,7 @@ int32_t tam(__perdiz_texto t) {
 __perdiz_texto concatena(__perdiz_texto t1, __perdiz_texto t2) {
     if(t1.len <= 0) return t2;
     if(t2.len <= 0) return t1;
-    __perdiz_texto res = __perdiz_string_arena_new(&__perdiz_string_arena, 
+    __perdiz_texto res = __perdiz_string_arena_new(&__perdiz_string_arena,
             t1.len + t2.len);
     memcpy(res.text, t1.text, t1.len);
     memcpy(&res.text[t1.len], t2.text, t2.len);
