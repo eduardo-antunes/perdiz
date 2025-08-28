@@ -9,11 +9,12 @@ typedef enum {
 } Backend;
 
 typedef struct {
-    char *out_filename;
+    char out_filename[1024]; // nome do binário final
+    char c_filename[1024];   // nome de arquivo C intermediário
 
-    Backend backend;
-    bool verbose;   // imprime estruturas internas do compilador
-    bool invoke_cc; // invoca o compilador de C de maneira automática
+    Backend backend; // backend de geração de código de máquina
+    bool verbose;    // imprime estruturas internas do compilador
+    bool invoke_cc;  // invoca o compilador de C de maneira automática
 } Config;
 
 // Inicializa configuração padrão

@@ -42,8 +42,12 @@ static char *read_file(const char *filename) {
     return buffer;
 }
 
+#ifndef PRELUDE_PATH
+#define PRELUDE_PATH "lib/"
+#endif // PRELUDE_PATH
+
 void compiler_load_prelude(Compiler *c) {
-    char *prelude = read_file("lib/prelude.prd");
+    char *prelude = read_file(PRELUDE_PATH "prelude.prd");
     if(prelude == NULL) {
         fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
                 "não foi possível carregar o prelúdio");
@@ -64,15 +68,7 @@ void compiler_load_prelude(Compiler *c) {
 
 // -----------------------------------------------------------------------------
 
-#ifdef _WIN32
-# define TEMP_C_FILE "out.c"
-#else
-# define TEMP_C_FILE "/tmp/perdiz_out.c"
-#endif // _WIN32
-
-// Invoca o compilador de C sobre o arquivo de C gerado, fazendo a ligação
-// apropriada com o prelúdio e as dependências da linguagem
-static void invoke_cc(char *out_filename);
+static void invoke_cc(const Config *conf);
 
 void compiler_run(Compiler *c, const char *filename) {
     char *source = read_file(filename);
@@ -106,7 +102,7 @@ void compiler_run(Compiler *c, const char *filename) {
     diag_vec_free(&diags);
     if(!has_error) {
         CodeContext code;
-        FILE *out = fopen(TEMP_C_FILE, "w");
+        FILE *out = fopen(c->config->c_filename, "w");
         if(out == NULL) {
             fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
                     "não foi possível abrir para emissão do código C\n");
@@ -118,45 +114,50 @@ void compiler_run(Compiler *c, const char *filename) {
     }
     program_desc_free(&prog);
 
-    if(!has_error && c->config == BACKEND_C && c->config->invoke_cc)
-        invoke_cc(c->config->out_filename);
+    if(!has_error && c->config->backend == BACKEND_C
+            && c->config->invoke_cc)
+        invoke_cc(c->config);
 }
 
 // -----------------------------------------------------------------------------
 
-static void invoke_cc(char *out_filename) {
+static void could_not_compile(const Config *conf) {
+    fprintf(stderr, "[?] Impossível executar o compilador C de forma"
+            " automática\n-> Compile manualmente o arquivo %s\n",
+            conf->c_filename);
+}
+
+static void invoke_cc(const Config *conf) {
 # ifdef _WIN32
-    fprintf(stderr, "Invocar automaticamente o compilador de C não é suportado"
-            " no Windows.\nÉ necessário compilar manualmente. "
-            "Consulte a documentação\n");
+    fprintf(stderr, "[?] Sem invocação do compilador C no Windows\n");
     return;
 # else
 #include <errno.h>
 #include <unistd.h>
 #include <sys/wait.h>
-    const char *err_msg = "A invocação automática do compilador C falhou\n"
-        "O arquivo C gerado encontra-se em" TEMP_C_FILE "\n";
     char *const argv[] = {
         "cc",
-        TEMP_C_FILE,
-        "-o", out_filename,
-        "-I", "lib",
-        "-L", "lib",
-        "-l:prelude.so",
+        (char*)conf->c_filename,
+        "-o", (char*)conf->out_filename,
+# ifndef INSTALL_BUILD
+        "-Ilib", "-Llib",
+# endif // INSTALL_BUILD
+        "-lperdiz_prelude",
         "-lutf8proc",
         NULL,
     };
     pid_t pid = fork();
+    if(pid < 0) {
+        fprintf(stderr, "fork: %s\n", strerror(errno));
+        could_not_compile(conf);
+        return;
+    }
     if(pid == 0) {
         execvp("cc", argv);
         exit(0);
-    } else if(pid > 0) {
-        int status;
-        waitpid(pid, &status, 0);
-        if(status != 0) {
-            fprintf(stderr, "%s", err_msg);
-        }
-    } else fprintf(stderr, "fork: %s\n%s", strerror(errno), err_msg);
+    }
+    int status;
+    waitpid(pid, &status, 0);
+    if(status != 0) could_not_compile(conf);
 # endif // _WIN32
 }
-

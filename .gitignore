@@ -3,3 +3,5 @@ build/
 *.o
 a.out
 out.c
+lib/*.a
+lib/*.so
