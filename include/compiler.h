@@ -18,9 +18,5 @@ typedef struct {
 void compiler_init(Compiler *c, const Config *cfg);
 void compiler_free(Compiler *c);
 
-// Carrega o prelúdio da linguagem. Ele é automaticamente importado em
-// todos os arquivos processados a partir da chamada
-void compiler_load_prelude(Compiler *c);
-
-// Executa o compilador para um arquivo dado
-void compiler_run(Compiler *c, const char *filename);
+// Executa o compilador, retornando um código de saída
+int compiler_exec(Compiler *c);

@@ -46,12 +46,12 @@ static char *read_file(const char *filename) {
 #define PRELUDE_PATH "lib/"
 #endif // PRELUDE_PATH
 
-void compiler_load_prelude(Compiler *c) {
+static int load_prelude(Compiler *c) {
     char *prelude = read_file(PRELUDE_PATH "prelude.prd");
     if(prelude == NULL) {
         fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
                 "não foi possível carregar o prelúdio");
-        return;
+        return 1;
     }
     ParseState p;
     DiagVec diags;
@@ -64,18 +64,23 @@ void compiler_load_prelude(Compiler *c) {
     parse_free(&p);
     diag_vec_free(&diags);
     free_mem(prelude);
+    return 0;
 }
 
 // -----------------------------------------------------------------------------
 
 static void invoke_cc(const Config *conf);
 
-void compiler_run(Compiler *c, const char *filename) {
-    char *source = read_file(filename);
+int compiler_exec(Compiler *c) {
+    int status = load_prelude(c);
+    if(status != 0) return status;
+
+    char *source = read_file(c->config->in_filename);
     if(source == NULL) {
         fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
-                "não foi possível abrir o arquivo %s\n", filename);
-        return;
+                "não foi possível abrir o arquivo %s\n",
+                c->config->in_filename);
+        return 1;
     }
     DiagVec diags;
     diag_vec_init(&diags);
@@ -86,7 +91,7 @@ void compiler_run(Compiler *c, const char *filename) {
     ProgramDesc prog = parse_prog(&parser);
     parse_free(&parser);
 
-    if(c->config->verbose) {
+    if(c->config->debug) {
         printf("Árvore sintática abstrata:\n");
         ast_print(&prog.ast);
         printf("\nTabela de símbolos:\n");
@@ -95,7 +100,7 @@ void compiler_run(Compiler *c, const char *filename) {
 
     st_check_functions(&prog.syms, &diags);
     if(diags.count > 0)
-        diag_vec_print(&diags, filename, source);
+        diag_vec_print(&diags, c->config->in_filename, source);
     free_mem(source);
 
     bool has_error = diag_vec_has_error(&diags);
@@ -106,7 +111,7 @@ void compiler_run(Compiler *c, const char *filename) {
         if(out == NULL) {
             fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
                     "não foi possível abrir para emissão do código C\n");
-            return;
+            return 1;
         }
         code_ctx_init(&code, prog, out);
         code_gen(&code);
@@ -117,9 +122,15 @@ void compiler_run(Compiler *c, const char *filename) {
     if(!has_error && c->config->backend == BACKEND_C
             && c->config->invoke_cc)
         invoke_cc(c->config);
+    return 0;
 }
 
 // -----------------------------------------------------------------------------
+
+// Adeus, portabilidade
+#include <errno.h>
+#include <unistd.h>
+#include <sys/wait.h>
 
 static void could_not_compile(const Config *conf) {
     fprintf(stderr, "[?] Impossível executar o compilador C de forma"
@@ -128,20 +139,11 @@ static void could_not_compile(const Config *conf) {
 }
 
 static void invoke_cc(const Config *conf) {
-# ifdef _WIN32
-    fprintf(stderr, "[?] Sem invocação do compilador C no Windows\n");
-    return;
-# else
-#include <errno.h>
-#include <unistd.h>
-#include <sys/wait.h>
     char *const argv[] = {
         "cc",
-        (char*)conf->c_filename,
-        "-o", (char*)conf->out_filename,
-# ifndef INSTALL_BUILD
-        "-Ilib", "-Llib",
-# endif // INSTALL_BUILD
+        (char*) conf->c_filename,
+        "-o", (char*) conf->out_filename,
+        "-Ilib", "-Lbuild/lib",
         "-lperdiz_prelude",
         "-lutf8proc",
         NULL,
@@ -159,5 +161,4 @@ static void invoke_cc(const Config *conf) {
     int status;
     waitpid(pid, &status, 0);
     if(status != 0) could_not_compile(conf);
-# endif // _WIN32
 }

@@ -2,6 +2,8 @@
 
 #include <stdbool.h>
 
+#define BUF_SIZE 1024
+
 // Aos que virão depois de mim:
 // TODO adicionar LLVM
 typedef enum {
@@ -9,16 +11,19 @@ typedef enum {
 } Backend;
 
 typedef struct {
-    char out_filename[1024]; // nome do binário final
-    char c_filename[1024];   // nome de arquivo C intermediário
+    char in_filename[BUF_SIZE];  // nome do arquivo de entrada
+    char out_filename[BUF_SIZE]; // nome do binário final
+    char c_filename[BUF_SIZE];   // nome do arquivo C intermediário
 
     Backend backend; // backend de geração de código de máquina
-    bool verbose;    // imprime estruturas internas do compilador
+    bool debug;      // imprime estruturas internas do compilador
     bool invoke_cc;  // invoca o compilador de C de maneira automática
 } Config;
 
-// Inicializa configuração padrão
+// Inicializa configuração padrão. Usado como base em config_parse e também
+// como uma configuração "mock" em depuração
 void config_default(Config *conf);
 
-// Inicializa configuração do compilador, processando linha de comando
-void config_init(Config *conf, int argc, char *argv[]);
+// Processa a configuração dada na linha de comando. Caso seu retorno seja
+// diferente de 0, o programa deve sair de imediato
+int config_parse(Config *conf, int argc, char *argv[]);

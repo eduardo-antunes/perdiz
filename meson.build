@@ -12,4 +12,7 @@ utf8proc = dependency('libutf8proc')
 executable('perdiz', sources,
   include_directories : include_dir,
   dependencies : utf8proc,
+  install : true,
 )
+
+subdir('lib') # compila bibliotecas

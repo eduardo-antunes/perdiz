@@ -2,15 +2,13 @@
 #include "compiler.h"
 
 int main(int argc, char *argv[]) {
-    const char *filename = "entrada.prd";
-    if(argc > 1) filename = argv[1];
-
     Config config;
-    config_init(&config, argc, argv);
+    if(config_parse(&config, argc, argv) != 0)
+        return 0;
 
-    Compiler c;
-    compiler_init(&c, &config);
-    compiler_load_prelude(&c);
-    compiler_run(&c, filename);
-    return 0;
+    Compiler perdiz;
+    compiler_init(&perdiz, &config);
+    int status = compiler_exec(&perdiz);
+    compiler_free(&perdiz);
+    return status;
 }
