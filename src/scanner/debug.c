@@ -38,20 +38,20 @@ void tokenize(const char *source_code) {
         if(tok.tipo >= TOK_end && tok.tipo <= TOK_const)
             printf("%s ", token_text[tok.tipo]);
         switch(tok.tipo) {
-            case TOK_inteiro:
-                printf("%" PRId32, scan.val.inteiro);
-                break;
-            case TOK_real:
-                printf("%g", scan.val.real);
-                break;
-            case TOK_texto:
-                if(scan.val.texto.text == NULL) printf("<string-nula>");
-                else printf("\"%s\"", SV_fmt(scan.val.texto));
-                break;
-            default:
-                sv = scan_text(&scan);
-                printf("'%s'", SV_fmt(sv));
-                break;
+        case TOK_inteiro:
+            printf("%" PRId32, scan.val.inteiro);
+            break;
+        case TOK_real:
+            printf("%g", scan.val.real);
+            break;
+        case TOK_texto:
+            if(scan.val.texto.text == NULL) printf("<string-nula>");
+            else printf("\"%s\"", SV_fmt(scan.val.texto));
+            break;
+        default:
+            sv = scan_text(&scan);
+            printf("'%s'", SV_fmt(sv));
+            break;
         }
         printf("\n");
     }

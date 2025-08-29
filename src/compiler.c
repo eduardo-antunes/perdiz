@@ -105,7 +105,7 @@ int compiler_exec(Compiler *c) {
 
     bool has_error = diag_vec_has_error(&diags);
     diag_vec_free(&diags);
-    if(!has_error) {
+    if(!c->config->debug && !has_error) {
         CodeContext code;
         FILE *out = fopen(c->config->c_filename, "w");
         if(out == NULL) {
@@ -118,6 +118,7 @@ int compiler_exec(Compiler *c) {
         fclose(out);
     }
     program_desc_free(&prog);
+    if(c->config->debug) return 0;
 
     if(!has_error && c->config->backend == BACKEND_C
             && c->config->invoke_cc)

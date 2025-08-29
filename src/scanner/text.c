@@ -21,14 +21,14 @@ static char interpret_escape(ScanState *s) {
     scan_advance(s); // consome '\'
     char ch = scan_peek(s), val = 0;
     switch(ch) {
-        // Flashbacks do clássico discurso do Ken Thompson
-        case 'n':  val = '\n'; break;
-        case 'r':  val = '\r'; break;
-        case 't':  val = '\t'; break;
-        case 'v':  val = '\v'; break;
-        case '\'': val = '\''; break;
-        case '\\': val = '\\'; break;
-        case '\"': val = '\"'; break;
+    // Flashbacks do clássico discurso do Ken Thompson
+    case 'n':  val = '\n'; break;
+    case 'r':  val = '\r'; break;
+    case 't':  val = '\t'; break;
+    case 'v':  val = '\v'; break;
+    case '\'': val = '\''; break;
+    case '\\': val = '\\'; break;
+    case '\"': val = '\"'; break;
     }
     if(val != 0) {
         scan_advance(s); // consome caractere do escape

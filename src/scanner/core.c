@@ -50,33 +50,33 @@ Token scan_token(ScanState *s) {
     scan_sync(s); // avançamos para o início do próximo token
     char ch = scan_peek(s);
     switch(ch) {
-        case '(': return tok1(s, TOK_open_paren);
-        case ')': return tok1(s, TOK_close_paren);
-        case '[': return tok1(s, TOK_open_square);
-        case ']': return tok1(s, TOK_close_square);
-        case '{': return tok1(s, TOK_open_curly);
-        case '}': return tok1(s, TOK_close_curly);
-        case '&': return tok1(s, TOK_ampersand);
-        case ';': return tok1(s, TOK_semi);
-        case ',': return tok1(s, TOK_comma);
-        case '.': return tok1(s, TOK_dot);
-        case ':': return tok1(s, TOK_colon);
-        case '+': return tok1(s, TOK_plus);
-        case '*': return tok1(s, TOK_star);
-        case '%': return tok1(s, TOK_percent);
+    case '(': return tok1(s, TOK_open_paren);
+    case ')': return tok1(s, TOK_close_paren);
+    case '[': return tok1(s, TOK_open_square);
+    case ']': return tok1(s, TOK_close_square);
+    case '{': return tok1(s, TOK_open_curly);
+    case '}': return tok1(s, TOK_close_curly);
+    case '&': return tok1(s, TOK_ampersand);
+    case ';': return tok1(s, TOK_semi);
+    case ',': return tok1(s, TOK_comma);
+    case '.': return tok1(s, TOK_dot);
+    case ':': return tok1(s, TOK_colon);
+    case '+': return tok1(s, TOK_plus);
+    case '*': return tok1(s, TOK_star);
+    case '%': return tok1(s, TOK_percent);
 
-        case '-': return tok2(s, TOK_minus,   '>', TOK_right_arrow);
-        case '/': return tok2(s, TOK_slash,   '/', TOK_dslash);
-        case '>': return tok2(s, TOK_greater, '=', TOK_greater_eq);
-        case '=': return tok2(s, TOK_equal,   '=', TOK_equal_eq);
-        case '!': return tok2(s, TOK_erro,    '=', TOK_bang_eq);
-        case '<': return tok3(s, TOK_less,
-                          '=', TOK_less_eq,
-                          '-', TOK_left_arrow);
+    case '-': return tok2(s, TOK_minus,   '>', TOK_right_arrow);
+    case '/': return tok2(s, TOK_slash,   '/', TOK_dslash);
+    case '>': return tok2(s, TOK_greater, '=', TOK_greater_eq);
+    case '=': return tok2(s, TOK_equal,   '=', TOK_equal_eq);
+    case '!': return tok2(s, TOK_erro,    '=', TOK_bang_eq);
+    case '<': return tok3(s, TOK_less,
+                      '=', TOK_less_eq,
+                      '-', TOK_left_arrow);
 
-        case '"' : return scan_text_literal(s);
-        case '\'': return scan_char_literal(s);
-        case END : return scan_mktok(s, TOK_end);
+    case '"' : return scan_text_literal(s);
+    case '\'': return scan_char_literal(s);
+    case END : return scan_mktok(s, TOK_end);
     }
     if(isdigit(ch)) return scan_number(s); // literais numéricos
 
@@ -140,31 +140,31 @@ int scan_sync(ScanState *s) {
     bool comment = false, dos = false, line_break = false;
     while(comment || isspace(ch) || ch == '#') {
         switch(ch) {
-            case '\n':
-                // Quebra de linha (UNIX) ou sufixo (DOS)
-                if(!dos) {
-                    s->line += 1;
-                    line_break = true;
-                }
-                s->end_col = 0;
-                comment = false;
-                dos = false;
-                break;
-            case '\r':
-                // Quebra de linha (MAC) ou prefixo (DOS)
+        case '\n':
+            // Quebra de linha (UNIX) ou sufixo (DOS)
+            if(!dos) {
                 s->line += 1;
                 line_break = true;
-                s->end_col = 0;
-                comment = false;
-                dos = true;
-                break;
-            case '#':
-                // Inicia comentário
-                comment = true;
-                dos = false;
-                break;
-            default:
-                dos = false;
+            }
+            s->end_col = 0;
+            comment = false;
+            dos = false;
+            break;
+        case '\r':
+            // Quebra de linha (MAC) ou prefixo (DOS)
+            s->line += 1;
+            line_break = true;
+            s->end_col = 0;
+            comment = false;
+            dos = true;
+            break;
+        case '#':
+            // Inicia comentário
+            comment = true;
+            dos = false;
+            break;
+        default:
+            dos = false;
         }
         if(!line_break) count += 1;
         scan_advance(s);

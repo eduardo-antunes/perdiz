@@ -131,17 +131,17 @@ static Expr *expr_unaria_calcula(Ast *ast, UnOp op, Expr *rhs) {
     Expr *res = NULL;
     TipoExpr tipo_rhs = rhs->tipo;
     switch(op) {
-        case UNOP_mais:
-            if(tipo_rhs == EXPR_inteiro || tipo_rhs == EXPR_real) res = rhs;
-            break;
-        case UNOP_menos:
-            F(-, inteiro)
-            else F(-, real);
-            break;
-        case UNOP_negacao:
-            F(!, logico);
-            break;
-        case NUM_UNOP: break;
+    case UNOP_mais:
+        if(tipo_rhs == EXPR_inteiro || tipo_rhs == EXPR_real) res = rhs;
+        break;
+    case UNOP_menos:
+        F(-, inteiro)
+        else F(-, real);
+        break;
+    case UNOP_negacao:
+        F(!, logico);
+        break;
+    case NUM_UNOP: break;
     }
     return res;
 }
@@ -188,54 +188,54 @@ static Expr *expr_binaria_calcula(Ast *ast, Expr *lhs, BinOp op, Expr *rhs) {
     Expr *res = NULL;
     TipoExpr tipo_lhs = lhs->tipo, tipo_rhs = rhs->tipo;
     switch(op) {
-        case BINOP_sum:
-            NUM(+);
-            break;
-        case BINOP_sub:
-            NUM(-);
-            break;
-        case BINOP_mul:
-            NUM(*);
-            break;
+    case BINOP_sum:
+        NUM(+);
+        break;
+    case BINOP_sub:
+        NUM(-);
+        break;
+    case BINOP_mul:
+        NUM(*);
+        break;
 
-        case BINOP_less:
-            RELATIONAL(<);
-            break;
-        case BINOP_less_eq:
-            RELATIONAL(<=);
-            break;
-        case BINOP_greater:
-            RELATIONAL(>);
-            break;
-        case BINOP_greater_eq:
-            RELATIONAL(>=);
-            break;
-        case BINOP_eq:
-            RELATIONAL(==)
-            else F(logico, ==, logico, logico)
-            else F(carac, ==, carac, logico);
-            break;
-        case BINOP_ne:
-            RELATIONAL(!=)
-            else F(logico, !=, logico, logico)
-            else F(carac, !=, carac, logico);
-            break;
-        case BINOP_div:
-            DIV(real, double);
-            break;
-        case BINOP_idiv:
-            DIV(inteiro, int32_t);
-            break;
-        case BINOP_mod:
-            F(inteiro, %, inteiro, inteiro);
-            break;
-        case BINOP_disj:
-            F(logico, ||, logico, logico);
-            break;
-        case BINOP_conj:
-            F(logico, &&, logico, logico);
-            break;
-        case NUM_BINOP: break;
+    case BINOP_less:
+        RELATIONAL(<);
+        break;
+    case BINOP_less_eq:
+        RELATIONAL(<=);
+        break;
+    case BINOP_greater:
+        RELATIONAL(>);
+        break;
+    case BINOP_greater_eq:
+        RELATIONAL(>=);
+        break;
+    case BINOP_eq:
+        RELATIONAL(==)
+        else F(logico, ==, logico, logico)
+        else F(carac, ==, carac, logico);
+        break;
+    case BINOP_ne:
+        RELATIONAL(!=)
+        else F(logico, !=, logico, logico)
+        else F(carac, !=, carac, logico);
+        break;
+    case BINOP_div:
+        DIV(real, double);
+        break;
+    case BINOP_idiv:
+        DIV(inteiro, int32_t);
+        break;
+    case BINOP_mod:
+        F(inteiro, %, inteiro, inteiro);
+        break;
+    case BINOP_disj:
+        F(logico, ||, logico, logico);
+        break;
+    case BINOP_conj:
+        F(logico, &&, logico, logico);
+        break;
+    case NUM_BINOP: break;
     }
     return res;
 }
@@ -258,23 +258,23 @@ static Expr *expr_conv_calcula(Ast *ast, Expr *expr, Tipo tipo) {
     Expr *res = NULL;
     TipoSimples t = tipo.as.simples;
     switch(t) {
-        case TIPO_inteiro:
-            if(expr->tipo == EXPR_inteiro) res = expr;
-            else F(inteiro, real)
-            else F(inteiro, carac);
-            break;
-        case TIPO_real:
-            if(expr->tipo == EXPR_real) res = expr;
-            else F(real, inteiro)
-            else F(real, carac);
-            break;
-        case TIPO_carac:
-            if(expr->tipo == EXPR_carac) res = expr;
-            else F(carac, inteiro)
-            else F(carac, real);
-            break;
-        default:
-            break; // conversão não é constante ou não é válida
+    case TIPO_inteiro:
+        if(expr->tipo == EXPR_inteiro) res = expr;
+        else F(inteiro, real)
+        else F(inteiro, carac);
+        break;
+    case TIPO_real:
+        if(expr->tipo == EXPR_real) res = expr;
+        else F(real, inteiro)
+        else F(real, carac);
+        break;
+    case TIPO_carac:
+        if(expr->tipo == EXPR_carac) res = expr;
+        else F(carac, inteiro)
+        else F(carac, real);
+        break;
+    default:
+        break; // conversão não é constante ou não é válida
     }
     return res;
 }

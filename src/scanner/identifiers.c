@@ -88,14 +88,14 @@ static Token logic_value(ScanState *s, bool val) {
 // Processa identificadores que começam com c
 static Token starts_with_c(ScanState *s) {
     switch(scan_peek(s)) {
-        case 'a': scan_advance(s); /* mais possibilidades */ break;
-        case 'o': scan_advance(s); return reserved(s, "ntinue", TOK_continue);
-        default: return lower_ident(s);
+    case 'a': scan_advance(s); /* mais possibilidades */ break;
+    case 'o': scan_advance(s); return reserved(s, "ntinue", TOK_continue);
+    default: return lower_ident(s);
     }
     switch(scan_peek(s)) {
-        case 'd': scan_advance(s); return reserved(s, "a", TOK_cada );
-        case 's': scan_advance(s); return reserved(s, "o", TOK_caso );
-        case 'r': scan_advance(s); return reserved(s, "actere", TOK_tipo_carac);
+    case 'd': scan_advance(s); return reserved(s, "a", TOK_cada );
+    case 's': scan_advance(s); return reserved(s, "o", TOK_caso );
+    case 'r': scan_advance(s); return reserved(s, "actere", TOK_tipo_carac);
     }
     return lower_ident(s);
 }
@@ -104,14 +104,14 @@ static Token starts_with_c(ScanState *s) {
 static Token starts_with_e(ScanState *s) {
     if(!peek_ident(s)) return scan_mktok(s, TOK_conj);
     switch(scan_peek(s)) {
-        case 's': scan_advance(s); /* mais possibilidades */ break;
-        case 'n': scan_advance(s); return reserved(s, "quanto", TOK_enquanto );
-        case 'x': scan_advance(s); return reserved(s, "terna", TOK_externa);
-        default: return lower_ident(s);
+    case 's': scan_advance(s); /* mais possibilidades */ break;
+    case 'n': scan_advance(s); return reserved(s, "quanto", TOK_enquanto );
+    case 'x': scan_advance(s); return reserved(s, "terna", TOK_externa);
+    default: return lower_ident(s);
     }
     switch(scan_peek(s)) {
-        case 'c': scan_advance(s); return reserved(s, "olha", TOK_escolha);
-        case 't': scan_advance(s); return reserved(s, "rutura", TOK_estrutura );
+    case 'c': scan_advance(s); return reserved(s, "olha", TOK_escolha);
+    case 't': scan_advance(s); return reserved(s, "rutura", TOK_estrutura );
     }
     return lower_ident(s);
 }
@@ -119,8 +119,8 @@ static Token starts_with_e(ScanState *s) {
 // Processa identificadores que começam com f
 static Token starts_with_f(ScanState *s) {
     switch(scan_peek(s)) {
-        case 'a': scan_advance(s); return logic_value(s, false);
-        case 'u': scan_advance(s); return reserved(s, "nção", TOK_funcao);
+    case 'a': scan_advance(s); return logic_value(s, false);
+    case 'u': scan_advance(s); return reserved(s, "nção", TOK_funcao);
     }
     return lower_ident(s);
 }
@@ -129,14 +129,14 @@ static Token starts_with_f(ScanState *s) {
 static Token starts_with_p(ScanState *s) {
     if(!match(s, 'a')) return lower_ident(s);
     switch(scan_peek(s)) {
-        case 'r': scan_advance(s); /* mais possibilidades */ break;
-        case 'd': scan_advance(s); return reserved(s, "rão", TOK_padrao);
-        case 's': scan_advance(s); return reserved(s, "so", TOK_passo);
-        default: return lower_ident(s);
+    case 'r': scan_advance(s); /* mais possibilidades */ break;
+    case 'd': scan_advance(s); return reserved(s, "rão", TOK_padrao);
+    case 's': scan_advance(s); return reserved(s, "so", TOK_passo);
+    default: return lower_ident(s);
     }
     switch(scan_peek(s)) {
-        case 'a': scan_advance(s); return scan_mktok(s, TOK_para);
-        case 'e': scan_advance(s); return scan_mktok(s, TOK_pare);
+    case 'a': scan_advance(s); return scan_mktok(s, TOK_para);
+    case 'e': scan_advance(s); return scan_mktok(s, TOK_pare);
     }
     return lower_ident(s);
 }
@@ -145,9 +145,9 @@ static Token starts_with_p(ScanState *s) {
 static Token starts_with_r(ScanState *s) {
     if(!match(s, 'e')) return lower_ident(s);
     switch(scan_peek(s)) {
-        case 'a': scan_advance(s); return reserved(s, "l", TOK_tipo_real);
-        case 't': scan_advance(s); return reserved(s, "orne", TOK_retorne);
-        case 'v': scan_advance(s); return reserved(s, "erso", TOK_reverso);
+    case 'a': scan_advance(s); return reserved(s, "l", TOK_tipo_real);
+    case 't': scan_advance(s); return reserved(s, "orne", TOK_retorne);
+    case 'v': scan_advance(s); return reserved(s, "erso", TOK_reverso);
     }
     return lower_ident(s);
 }
@@ -157,8 +157,8 @@ static Token starts_with_s(ScanState *s) {
     if(!match(s, 'e')) return lower_ident(s);
     if(!peek_ident(s)) return scan_mktok(s, TOK_se);
     switch(scan_peek(s)) {
-        case 'j': scan_advance(s); return reserved(s, "a", TOK_seja);
-        case 'n': scan_advance(s); return reserved(s, "ão", TOK_senao);
+    case 'j': scan_advance(s); return reserved(s, "a", TOK_seja);
+    case 'n': scan_advance(s); return reserved(s, "ão", TOK_senao);
     }
     return lower_ident(s);
 }
@@ -181,28 +181,28 @@ Token scan_identifier(ScanState *s, ch32 start) {
     // Para o reconhecimento de palavras reservadas, a estratégia utilizada é
     // a de trie. É a estratégia mais manual, mas que oferece melhor desempenho
     switch(start) {
-        // Casos simples: caracteres que só podem começar 1 palavra reservada
-        case 'a': tok = reserved(s, "té"    , TOK_ate          ); break;
-        case 'd': tok = reserved(s, "e"     , TOK_de           ); break;
-        case 'i': tok = reserved(s, "nteiro", TOK_tipo_inteiro ); break;
-        case 'l': tok = reserved(s, "ógico" , TOK_tipo_logico  ); break;
-        case 'n': tok = reserved(s, "ão"    , TOK_neg          ); break;
-        case 'o': tok = reserved(s, "u"     , TOK_disj         ); break;
-        case 't': tok = reserved(s, "exto"  , TOK_tipo_texto   ); break;
-        case 'v': tok = logic_value(s, true); break;
+    // Casos simples: caracteres que só podem começar 1 palavra reservada
+    case 'a': tok = reserved(s, "té"    , TOK_ate          ); break;
+    case 'd': tok = reserved(s, "e"     , TOK_de           ); break;
+    case 'i': tok = reserved(s, "nteiro", TOK_tipo_inteiro ); break;
+    case 'l': tok = reserved(s, "ógico" , TOK_tipo_logico  ); break;
+    case 'n': tok = reserved(s, "ão"    , TOK_neg          ); break;
+    case 'o': tok = reserved(s, "u"     , TOK_disj         ); break;
+    case 't': tok = reserved(s, "exto"  , TOK_tipo_texto   ); break;
+    case 'v': tok = logic_value(s, true); break;
 
-        // Casos mais complexos são delegados a funções separadas
-        case 'c': tok = starts_with_c(s); break;
-        case 'e': tok = starts_with_e(s); break;
-        case 'f': tok = starts_with_f(s); break;
-        case 'p': tok = starts_with_p(s); break;
-        case 'r': tok = starts_with_r(s); break;
-        case 's': tok = starts_with_s(s); break;
-        case '_': tok = starts_with_underline(s); break;
+    // Casos mais complexos são delegados a funções separadas
+    case 'c': tok = starts_with_c(s); break;
+    case 'e': tok = starts_with_e(s); break;
+    case 'f': tok = starts_with_f(s); break;
+    case 'p': tok = starts_with_p(s); break;
+    case 'r': tok = starts_with_r(s); break;
+    case 's': tok = starts_with_s(s); break;
+    case '_': tok = starts_with_underline(s); break;
 
-        // Aqui não há nenhuma possibilidade de que o identificador seja uma
-        // palavra reservada. Trata-se portante de um identificador comum
-        default: tok = ident(s, unicode_upper(start)); break;
+    // Aqui não há nenhuma possibilidade de que o identificador seja uma
+    // palavra reservada. Trata-se portante de um identificador comum
+    default: tok = ident(s, unicode_upper(start)); break;
     }
     return tok;
 }

@@ -70,35 +70,35 @@ static bool tipo_contains_ext(Tipo tipo, Tipo sub, bool eq) {
     }
 
     switch(tipo.cat) {
-        case CAT_simples:
-            if(eq) return tipo.as.simples == sub.as.simples;
-            return contains(tipo.as.simples, sub.as.simples);
+    case CAT_simples:
+        if(eq) return tipo.as.simples == sub.as.simples;
+        return contains(tipo.as.simples, sub.as.simples);
 
-        // Para vetores (simples ou não), as regras são:
-        // * Se S for o vetor vazio inválido, T contém S;
-        // * O tipo interno de T deve conter o de S;
-        // * Se T for dinâmico, T contém S;
-        // * Se T for maior que S, T contém S.
-        case CAT_vetor:
-            if(!tipo_contains_ext(tipo.as.vetor->interno,
-                        sub.as.vetor->interno, eq))
-                return false;
-            if(tipo.as.vetor->tam < 0) return true;
-            return tipo.as.vetor->tam >= sub.as.vetor->tam;
-        case CAT_vs:
-            if(eq && tipo.as.vs.interno != sub.as.vs.interno)
-                return false;
-            if(!eq && !contains(tipo.as.vs.interno, sub.as.vs.interno))
-                return false;
-            if(tipo.as.vs.tam < 0) return true;
-            return tipo.as.vs.tam >= sub.as.vs.tam;
+    // Para vetores (simples ou não), as regras são:
+    // * Se S for o vetor vazio inválido, T contém S;
+    // * O tipo interno de T deve conter o de S;
+    // * Se T for dinâmico, T contém S;
+    // * Se T for maior que S, T contém S.
+    case CAT_vetor:
+        if(!tipo_contains_ext(tipo.as.vetor->interno,
+                    sub.as.vetor->interno, eq))
+            return false;
+        if(tipo.as.vetor->tam < 0) return true;
+        return tipo.as.vetor->tam >= sub.as.vetor->tam;
+    case CAT_vs:
+        if(eq && tipo.as.vs.interno != sub.as.vs.interno)
+            return false;
+        if(!eq && !contains(tipo.as.vs.interno, sub.as.vs.interno))
+            return false;
+        if(tipo.as.vs.tam < 0) return true;
+        return tipo.as.vs.tam >= sub.as.vs.tam;
 
-        // Estruturas devem ter exatamente o mesmo nome. Os campos são
-        // irrelevantes nesse ponto - dois tipos X e Y com campos de mesmo
-        // nome e tipo são considerados distintos ainda assim
-        case CAT_estrut:
-            return sv_interned_equals(tipo.as.estrut->name,
-                    sub.as.estrut->name);
+    // Estruturas devem ter exatamente o mesmo nome. Os campos são
+    // irrelevantes nesse ponto - dois tipos X e Y com campos de mesmo
+    // nome e tipo são considerados distintos ainda assim
+    case CAT_estrut:
+        return sv_interned_equals(tipo.as.estrut->name,
+                sub.as.estrut->name);
     }
     __builtin_unreachable();
 }
@@ -142,16 +142,16 @@ bool tipo_valid_conv(Tipo a, Tipo b) {
 bool tipo_eq(Tipo tipo, Tipo sub) {
     if(tipo.cat != sub.cat) return false;
     switch(tipo.cat) {
-        case CAT_simples:
-            return tipo.as.simples == sub.as.simples;
-        case CAT_estrut:
-            return tipo_contains(tipo, sub);
-        case CAT_vs:
-            return tipo.as.vs.tam == sub.as.vs.tam
-                && tipo.as.vs.interno == sub.as.vs.interno;
-        case CAT_vetor:
-            return tipo.as.vetor->tam == sub.as.vetor->tam
-                && tipo_eq(tipo.as.vetor->interno, sub.as.vetor->interno);
+            case CAT_simples:
+                return tipo.as.simples == sub.as.simples;
+            case CAT_estrut:
+                return tipo_contains(tipo, sub);
+            case CAT_vs:
+                return tipo.as.vs.tam == sub.as.vs.tam
+                    && tipo.as.vs.interno == sub.as.vs.interno;
+            case CAT_vetor:
+                return tipo.as.vetor->tam == sub.as.vetor->tam
+                    && tipo_eq(tipo.as.vetor->interno, sub.as.vetor->interno);
     }
     __builtin_unreachable();
 }
@@ -160,44 +160,44 @@ bool tipo_eq(Tipo tipo, Tipo sub) {
 
 Tipo tipo_interno(Tipo t) {
     switch(t.cat) {
-        case CAT_simples:
-            if(t.as.simples == TIPO_texto)
-                return tipo_simples_new(TIPO_carac);
-            return TIPO_INVAL;
+    case CAT_simples:
+        if(t.as.simples == TIPO_texto)
+            return tipo_simples_new(TIPO_carac);
+        return TIPO_INVAL;
 
-        case CAT_vetor: return t.as.vetor->interno;
-        case CAT_vs: return tipo_simples_new(t.as.vs.interno);
-        case CAT_estrut: return TIPO_INVAL;
+    case CAT_vetor: return t.as.vetor->interno;
+    case CAT_vs: return tipo_simples_new(t.as.vs.interno);
+    case CAT_estrut: return TIPO_INVAL;
     }
     __builtin_unreachable();
 }
 
 Tipo tipo_interno_efetivo(Tipo tipo, int *depth) {
     switch(tipo.cat) {
-        case CAT_vetor:
-            if(depth != NULL) *depth = 1;
-            break; // continua abaixo
-        case CAT_vs:
-            if(depth != NULL) *depth = 1;
-            return tipo_simples_new(tipo.as.vs.interno);
-        default:
-            if(depth != NULL) *depth = 0;
-            return tipo;
+    case CAT_vetor:
+        if(depth != NULL) *depth = 1;
+        break; // continua abaixo
+    case CAT_vs:
+        if(depth != NULL) *depth = 1;
+        return tipo_simples_new(tipo.as.vs.interno);
+    default:
+        if(depth != NULL) *depth = 0;
+        return tipo;
     }
     bool done = false;
     Tipo res = tipo.as.vetor->interno;
     while(!done) {
         switch(res.cat) {
-            case CAT_vetor:
-                if(depth != NULL) *depth += 1;
-                res = res.as.vetor->interno;
-                break;
-            case CAT_vs:
-                if(depth != NULL) *depth += 1;
-                res = tipo_simples_new(res.as.vs.interno);
-                // fallthrough
-            default:
-                done = true;
+        case CAT_vetor:
+            if(depth != NULL) *depth += 1;
+            res = res.as.vetor->interno;
+            break;
+        case CAT_vs:
+            if(depth != NULL) *depth += 1;
+            res = tipo_simples_new(res.as.vs.interno);
+            // fallthrough
+        default:
+            done = true;
         }
     }
     return res;
@@ -205,13 +205,13 @@ Tipo tipo_interno_efetivo(Tipo tipo, int *depth) {
 
 bool tipo_vetor_dinamico(Tipo tipo) {
     switch(tipo.cat) {
-        case CAT_vetor:
-            if(tipo.as.vetor->tam < 0) return true;
-            return tipo_vetor_dinamico(tipo.as.vetor->interno);
-        case CAT_vs:
-            return tipo.as.vs.tam < 0;
-        default:
-            return false;
+    case CAT_vetor:
+        if(tipo.as.vetor->tam < 0) return true;
+        return tipo_vetor_dinamico(tipo.as.vetor->interno);
+    case CAT_vs:
+        return tipo.as.vs.tam < 0;
+    default:
+        return false;
     }
 }
 
@@ -221,9 +221,9 @@ bool tipo_vetor_vazio(Tipo tipo) {
 
 int tipo_vetor_tam(Tipo tipo) {
     switch(tipo.cat) {
-        case CAT_vetor: return tipo.as.vetor->tam;
-        case CAT_vs: return tipo.as.vs.tam;
-        default: return -1; // indefinido
+    case CAT_vetor: return tipo.as.vetor->tam;
+    case CAT_vs: return tipo.as.vs.tam;
+    default: return -1; // indefinido
     }
 }
 
@@ -238,22 +238,22 @@ void tipo_vetor_cpy(Tipo *recv, Tipo src) {
         return;
     }
     switch(recv->cat) {
-        case CAT_vetor:
-            if(src.as.vetor->tam >= 0)
-                recv->as.vetor->tam = src.as.vetor->tam;
-            if(tipo_inval(recv->as.vetor->interno)
-                    && !tipo_inval(src.as.vetor->interno))
-                recv->as.vetor->interno = src.as.vetor->interno;
-            break;
-        case CAT_vs:
-            if(src.as.vs.tam >= 0)
-                recv->as.vs.tam = src.as.vs.tam;
-            if(recv->as.vs.interno == TIPO_invalido
-                && src.as.vs.interno != TIPO_invalido)
-                recv->as.vs.interno = src.as.vs.interno;
-            break;
-        default:
-            break; // indefinido
+    case CAT_vetor:
+        if(src.as.vetor->tam >= 0)
+            recv->as.vetor->tam = src.as.vetor->tam;
+        if(tipo_inval(recv->as.vetor->interno)
+                && !tipo_inval(src.as.vetor->interno))
+            recv->as.vetor->interno = src.as.vetor->interno;
+        break;
+    case CAT_vs:
+        if(src.as.vs.tam >= 0)
+            recv->as.vs.tam = src.as.vs.tam;
+        if(recv->as.vs.interno == TIPO_invalido
+            && src.as.vs.interno != TIPO_invalido)
+            recv->as.vs.interno = src.as.vs.interno;
+        break;
+    default:
+        break; // indefinido
     }
 }
 
@@ -283,22 +283,22 @@ const char *tipo_simples_text [] = {
 
 void tipo_print(FILE *out, Tipo t) {
     switch(t.cat) {
-        case CAT_simples:
-            fprintf(out, "%s", tipo_simples_text[t.as.simples]);
-            break;
-        case CAT_vs:
-            if(t.as.vs.tam < 0) fprintf(out, "[]");
-            else fprintf(out, "[%d]", t.as.vs.tam);
-            fprintf(out, "%s", tipo_simples_text[t.as.vs.interno]);
-            break;
-        case CAT_vetor:
-            if(t.as.vetor->tam < 0) fprintf(out, "[]");
-            else fprintf(out, "[%d]", t.as.vetor->tam);
-            tipo_print(out, t.as.vetor->interno);
-            break;
-        case CAT_estrut:
-            fprintf(out, "%s", SV_fmt(t.as.estrut->name));
-            break;
+    case CAT_simples:
+        fprintf(out, "%s", tipo_simples_text[t.as.simples]);
+        break;
+    case CAT_vs:
+        if(t.as.vs.tam < 0) fprintf(out, "[]");
+        else fprintf(out, "[%d]", t.as.vs.tam);
+        fprintf(out, "%s", tipo_simples_text[t.as.vs.interno]);
+        break;
+    case CAT_vetor:
+        if(t.as.vetor->tam < 0) fprintf(out, "[]");
+        else fprintf(out, "[%d]", t.as.vetor->tam);
+        tipo_print(out, t.as.vetor->interno);
+        break;
+    case CAT_estrut:
+        fprintf(out, "%s", SV_fmt(t.as.estrut->name));
+        break;
     }
 }
 

@@ -11,20 +11,20 @@ static Stmt *global_stmt(ParseState *p) {
     Stmt *stmt;
     StmtData data; // não é usado
     switch(p->current_tok.tipo) {
-        case TOK_seja      : stmt = parse_seja(p, true, &data);  break;
-        case TOK_funcao    : stmt = parse_func_decl(p, &data);   break;
-        case TOK_estrutura : stmt = parse_estrut_decl(p, &data); break;
-        case TOK_open_curly:
-            // Um bloco solto no código é um erro, mas pode ser analisado
-            diag_unexpected_tok_msg(p->diags, p->current_tok,
-                    "uma declaração qualquer");
-            stmt = parse_block(p, &data);
-            break;
-        default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diags,
-                    p->current_tok, "uma declaração qualquer");
-            p->panic = true;
-            return NULL;
+    case TOK_seja      : stmt = parse_seja(p, true, &data);  break;
+    case TOK_funcao    : stmt = parse_func_decl(p, &data);   break;
+    case TOK_estrutura : stmt = parse_estrut_decl(p, &data); break;
+    case TOK_open_curly:
+        // Um bloco solto no código é um erro, mas pode ser analisado
+        diag_unexpected_tok_msg(p->diags, p->current_tok,
+                "uma declaração qualquer");
+        stmt = parse_block(p, &data);
+        break;
+    default:
+        if(!p->panic) diag_unexpected_tok_msg(p->diags,
+                p->current_tok, "uma declaração qualquer");
+        p->panic = true;
+        return NULL;
     }
     while(p->current_tok.tipo == TOK_semi) parse_advance_tok(p);
     return stmt;
@@ -34,14 +34,14 @@ static Stmt *global_stmt(ParseState *p) {
 static void global_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
-            case TOK_estrutura:
-            case TOK_open_curly:
-            case TOK_funcao:
-            case TOK_end:
-                p->panic = false;
-                break;
-            default:
-                parse_advance_tok(p);
+        case TOK_estrutura:
+        case TOK_open_curly:
+        case TOK_funcao:
+        case TOK_end:
+            p->panic = false;
+            break;
+        default:
+            parse_advance_tok(p);
         }
     }
 }

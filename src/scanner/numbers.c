@@ -30,14 +30,14 @@ Token scan_number(ScanState *s) {
     while(ok && scan_peek(s) != END) {
         char ch = scan_peek(s);
         switch(ch) {
-            case '.':
-                scan_advance(s);
-                s->val.real = (double) num + decimal_part(s);
-                return scan_mktok(s, TOK_real);
-            case '_': break; // underlines permitidos e ignorados
-            default:
-                if(isdigit(ch)) num = num * 10 + (ch - '0');
-                else ok = false;
+        case '.':
+            scan_advance(s);
+            s->val.real = (double) num + decimal_part(s);
+            return scan_mktok(s, TOK_real);
+        case '_': break; // underlines permitidos e ignorados
+        default:
+            if(isdigit(ch)) num = num * 10 + (ch - '0');
+            else ok = false;
         }
         if(ok) scan_advance(s);
     }

@@ -183,35 +183,39 @@ void escreva(__perdiz_texto fmt, ...) {
         if(i < fmt.len - 1 && fmt.text[i] == '{' && fmt.text[i + 1] == '}') {
             __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
             switch(val.tipo) {
-                case __perdiz_TIPO_inteiro:
-                    printf("%d", val.as.inteiro);
-                    break;
-                case __perdiz_TIPO_real:
-                    printf("%g", val.as.real);
-                    break;
-                case __perdiz_TIPO_lógico:
-                    printf("%s", val.as.lógico ? "verdadeiro" : "falso");
-                    break;
-                case __perdiz_TIPO_caractere:
-                    __perdiz_encode_utf8(val.as.caractere, enc);
-                    printf("%s", enc);
-                    break;
-                case __perdiz_TIPO_texto:
-                    printf("%s", val.as.texto.text);
-                    break;
+            case __perdiz_TIPO_inteiro:
+                printf("%d", val.as.inteiro);
+                break;
+            case __perdiz_TIPO_real:
+                printf("%g", val.as.real);
+                break;
+            case __perdiz_TIPO_lógico:
+                printf("%s", val.as.lógico ? "verdadeiro" : "falso");
+                break;
+            case __perdiz_TIPO_caractere:
+                __perdiz_encode_utf8(val.as.caractere, enc);
+                printf("%s", enc);
+                break;
+            case __perdiz_TIPO_texto:
+                printf("%s", val.as.texto.text);
+                break;
             }
             i += 1; // pula '}'
             continue;
         }
         putchar(fmt.text[i]);
     }
-
     va_end(args);
 }
 
 // -----------------------------------------------------------------------------
 
-int32_t tam(__perdiz_texto t) {
+bool __perdiz_texto_eq(__perdiz_texto t1, __perdiz_texto t2) {
+    if(t1.len != t2.len) return false;
+    return strncmp(t1.text, t2.text, t1.len) == 0;
+}
+
+int32_t tamanho(__perdiz_texto t) {
     return t.len;
 }
 

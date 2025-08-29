@@ -1,5 +1,6 @@
 #include "ast.h"
 #include "ast/stmt.h"
+#include "tipos.h"
 #include "utils/ptr_vec.h"
 
 #define ARENA_impl
@@ -59,9 +60,11 @@ Stmt *stmt_caso_new(Ast *ast, Expr *cond, Stmt *body) {
     return s;
 }
 
-Stmt *stmt_escolha_new(Ast *ast, Lval *lval, PtrVec *casos, Stmt *padrao) {
+Stmt *stmt_escolha_new(Ast *ast, Lval *lval, TipoSimples lval_dt,
+        PtrVec *casos, Stmt *padrao) {
     Stmt *s = stmt_new(ast, STMT_escolha);
     s->as.escolha.lval = lval;
+    s->as.escolha.lval_dt = lval_dt;
     s->as.escolha.casos = casos;
     s->as.escolha.padrao = padrao;
     return s;

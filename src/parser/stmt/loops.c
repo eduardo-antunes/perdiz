@@ -174,21 +174,21 @@ Stmt *parse_para(ParseState *p, StmtData *data) {
 
     static TipoToken para_inicio[] = { TOK_equal, TOK_de };
     switch(p->current_tok.tipo) {
-        case TOK_equal : return para_estilo_c(p, name);
-        case TOK_de    : return para_estilo_pascal(p, name);
-        case TOK_left_arrow:
-            // Nesse caso, a pessoa muito provavelmente esqueceu a
-            // palavra-chave 'cada'
-            if(!p->panic) diag_message_s(p->diags, p->current_tok.loc,
-                    SEV_error, "não esperava '<-' nessa posição",
-                    "Você queria usar um laço para cada?");
-            p->panic = true;
-            return NULL;
-        default:
-            if(!p->panic) diag_unexpected_tok_var(p->diags,
-                    p->current_tok, para_inicio, 2);
-            p->panic = true;
-            return NULL;
+    case TOK_equal : return para_estilo_c(p, name);
+    case TOK_de    : return para_estilo_pascal(p, name);
+    case TOK_left_arrow:
+        // Nesse caso, a pessoa muito provavelmente esqueceu a
+        // palavra-chave 'cada'
+        if(!p->panic) diag_message_s(p->diags, p->current_tok.loc,
+                SEV_error, "não esperava '<-' nessa posição",
+                "Você queria usar um laço para cada?");
+        p->panic = true;
+        return NULL;
+    default:
+        if(!p->panic) diag_unexpected_tok_var(p->diags,
+                p->current_tok, para_inicio, 2);
+        p->panic = true;
+        return NULL;
     }
 }
 

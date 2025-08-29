@@ -10,17 +10,17 @@ static void code_lval_sym(CodeContext *ctx, Lval *lval) {
     Tipo t = st_get_tipo(&ctx->prog.syms, sym);
     StringView name = st_get_name(&ctx->prog.syms, sym);
     switch(st_get_categoria(&ctx->prog.syms, sym)) {
-        case SYM_ref:
-            if(!tipo_vetor(t)) code_emit(ctx, "(*");
-            code_emit(ctx, "%s", SV_fmt(name));
-            if(!tipo_vetor(t)) code_emit(ctx, ")");
-            break;
-        case SYM_var:
-        case SYM_const:
-            code_emit(ctx, "%s", SV_fmt(name));
-            break;
-        default:
-            __builtin_unreachable();
+    case SYM_ref:
+        if(!tipo_vetor(t)) code_emit(ctx, "(*");
+        code_emit(ctx, "%s", SV_fmt(name));
+        if(!tipo_vetor(t)) code_emit(ctx, ")");
+        break;
+    case SYM_var:
+    case SYM_const:
+        code_emit(ctx, "%s", SV_fmt(name));
+        break;
+    default:
+        __builtin_unreachable();
     }
 }
 

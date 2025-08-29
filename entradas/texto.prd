@@ -1,6 +1,10 @@
-# texto.prd: testes de manipulação de strings
+# texto.prd: a manipulação de strings é um dos principais diferenciais da
+# linguagem perdiz, já que todas são armazenadas em UTF-8 e seguem a lógica
+# dessa codificação de uma maneira aparente para o aluno.
 
-função palíndromo(t: texto) lógico {
+função checa_palíndromo(t: texto) lógico {
+    # É possível iterar sobre strings tanto de frente pra trás (ordem normal)
+    # quanto de trás para frente (reverso), e ao mesmo tempo
     para cada letra_início <- t, reverso letra_final <- t {
         se letra_início != letra_final {
             retorne falso
@@ -10,6 +14,7 @@ função palíndromo(t: texto) lógico {
 }
 
 função início() inteiro {
+    # Concatenação
     seja olá      = "Olá, ",
          mundo    = "mundo!",
          final    = " Hoje está um dia lindo",
@@ -17,13 +22,26 @@ função início() inteiro {
          mensagem = concatena(aux, final)
     escreva("Mensagem: {}\n", mensagem)
 
+    # Leitura com leia_linha, função de tamanho
+    escreva("> ")
     seja palavra = leia_linha()
-    seja len = tam(palavra)
+    seja len = tamanho(palavra)
+
+    # Teste da checagem de palíndromos
     escreva("Lida a palavra {} de tamanho {}\n", palavra, len)
-    se palíndromo(palavra) {
+    se checa_palíndromo(palavra) {
         escreva("É um palíndromo\n")
     } senão {
         escreva("Não é um palíndromo\n")
+    }
+
+    # Decisão sobre strings
+    escolha palavra {
+        caso "arara" {
+            escreva("Esse é um palíndromo clássico\n")
+        } caso "aaa" {
+            escreva("Bom, isso é trapaça...\n")
+        } padrão {}
     }
     retorne 0
 }

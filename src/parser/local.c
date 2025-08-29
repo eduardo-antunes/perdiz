@@ -22,22 +22,22 @@ static Stmt *local_stmt(ParseState *p, StmtData *data) {
                 "A função sempre retornará antes de chegar a ele");
     Stmt *stmt;
     switch(p->current_tok.tipo) {
-        case TOK_seja       : stmt = parse_seja(p, false, data); break;
-        case TOK_ident      : stmt = parse_atrib_func(p, data);  break;
-        case TOK_const      : stmt = parse_atrib_func(p, data);  break;
-        case TOK_se         : stmt = parse_se_senao(p, data);    break;
-        case TOK_escolha    : stmt = parse_escolha(p, data);     break;
-        case TOK_enquanto   : stmt = parse_enquanto(p, data);    break;
-        case TOK_para       : stmt = parse_para(p, data);        break;
-        case TOK_open_curly : stmt = parse_block(p, data);       break;
-        case TOK_pare       : stmt = parse_pare(p, data);        break;
-        case TOK_continue   : stmt = parse_continue(p, data);    break;
-        case TOK_retorne    : stmt = parse_retorne(p, data);     break;
-        default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diags,
-                    p->current_tok, "uma instrução qualquer");
-            p->panic = true;
-            return NULL;
+    case TOK_seja       : stmt = parse_seja(p, false, data); break;
+    case TOK_ident      : stmt = parse_atrib_func(p, data);  break;
+    case TOK_const      : stmt = parse_atrib_func(p, data);  break;
+    case TOK_se         : stmt = parse_se_senao(p, data);    break;
+    case TOK_escolha    : stmt = parse_escolha(p, data);     break;
+    case TOK_enquanto   : stmt = parse_enquanto(p, data);    break;
+    case TOK_para       : stmt = parse_para(p, data);        break;
+    case TOK_open_curly : stmt = parse_block(p, data);       break;
+    case TOK_pare       : stmt = parse_pare(p, data);        break;
+    case TOK_continue   : stmt = parse_continue(p, data);    break;
+    case TOK_retorne    : stmt = parse_retorne(p, data);     break;
+    default:
+        if(!p->panic) diag_unexpected_tok_msg(p->diags,
+                p->current_tok, "uma instrução qualquer");
+        p->panic = true;
+        return NULL;
     }
     while(p->current_tok.tipo == TOK_semi) parse_advance_tok(p);
     return stmt;
@@ -47,18 +47,18 @@ static Stmt *local_stmt(ParseState *p, StmtData *data) {
 static void local_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
-            case TOK_open_curly:
-            case TOK_close_curly:
-            case TOK_seja:
-            case TOK_se:
-            case TOK_escolha:
-            case TOK_enquanto:
-            case TOK_para:
-            case TOK_end:
-                p->panic = false;
-                break;
-            default:
-                parse_advance_tok(p);
+        case TOK_open_curly:
+        case TOK_close_curly:
+        case TOK_seja:
+        case TOK_se:
+        case TOK_escolha:
+        case TOK_enquanto:
+        case TOK_para:
+        case TOK_end:
+            p->panic = false;
+            break;
+        default:
+            parse_advance_tok(p);
         }
     }
 }

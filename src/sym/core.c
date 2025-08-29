@@ -55,27 +55,27 @@ void st_print(const SymTable *st) {
         printf("%2d | %s: ", i, SV_fmt(sym_data->name));
 
         switch(sym_data->cat) {
-            case SYM_ref:
-                printf("&");
-                // fallthrough
-            case SYM_var:
-            case SYM_const:
-                tipo_print(stdout, sym_data->tipo);
-                break;
-            case SYM_func:
-                printf("função(");
-                FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
-                params_print(&f->params);
-                printf(") ");
-                tipo_print(stdout, sym_data->tipo);
-                break;
-            case SYM_tipo:
-                // Assume que é uma estrutura (porque é só o que pode ser
-                // nesse momento, e talvez para sempre)
-                printf("estrutura { ");
-                Fields *fs = tipo_estrutura_fields(sym_data->tipo);
-                fields_print(fs);
-                printf(" }");
+        case SYM_ref:
+            printf("&");
+            // fallthrough
+        case SYM_var:
+        case SYM_const:
+            tipo_print(stdout, sym_data->tipo);
+            break;
+        case SYM_func:
+            printf("função(");
+            FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
+            params_print(&f->params);
+            printf(") ");
+            tipo_print(stdout, sym_data->tipo);
+            break;
+        case SYM_tipo:
+            // Assume que é uma estrutura (porque é só o que pode ser
+            // nesse momento, e talvez para sempre)
+            printf("estrutura { ");
+            Fields *fs = tipo_estrutura_fields(sym_data->tipo);
+            fields_print(fs);
+            printf(" }");
         }
         printf("\n");
     }
@@ -123,16 +123,16 @@ void st_copy_from(SymTable *dst, const SymTable *src, Symbol sym) {
     Symbol new_sym = st_push(dst, data->cat, data->name, data->tipo);
     SymData *new_data = &dst->symbols.contents[new_sym];
     switch(data->cat) {
-        case SYM_const:
-            new_data->as.constant = data->as.constant;
-            break;
-        case SYM_func:
-            new_data->as.func = dst->functions.count;
-            func_vec_push(&dst->functions);
-            func_data_clone(&dst->functions.contents[new_data->as.func],
-                    &src->functions.contents[data->as.func]);
-            break;
-        default: break;
+    case SYM_const:
+        new_data->as.constant = data->as.constant;
+        break;
+    case SYM_func:
+        new_data->as.func = dst->functions.count;
+        func_vec_push(&dst->functions);
+        func_data_clone(&dst->functions.contents[new_data->as.func],
+                &src->functions.contents[data->as.func]);
+        break;
+    default: break;
     }
 }
 

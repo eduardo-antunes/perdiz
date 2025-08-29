@@ -97,9 +97,9 @@ Lval *parse_lval_with(ParseState *p, ExprData *data, StringView name) {
     Lval *base = sym_lval(p, data, name);
     while(!done) {
         switch(p->current_tok.tipo) {
-            case TOK_open_square: base = arr_lval(p, data, base); break;
-            case TOK_dot: base = estrut_lval(p, data, base); break;
-            default: done = true;
+        case TOK_open_square: base = arr_lval(p, data, base); break;
+        case TOK_dot: base = estrut_lval(p, data, base); break;
+        default: done = true;
         }
     }
     return base;

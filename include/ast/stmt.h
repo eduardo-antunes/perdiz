@@ -7,6 +7,7 @@
 #include "sym.h"
 #include "ast/expr.h"
 #include "ast/lval.h"
+#include "tipos.h"
 #include "utils/ptr_vec.h"
 
 #define LIST_stmts \
@@ -44,7 +45,7 @@ typedef struct { Expr *expr; Symbol sym; } Seja;
 typedef struct { Lval *lval; Expr *expr; } Atrib;
 
 typedef struct { Expr *cond; Stmt *se, *senao; } SeSenao;
-typedef struct { Lval *lval; PtrVec *casos; Stmt *padrao; } Escolha;
+typedef struct { Lval *lval; PtrVec *casos; Stmt *padrao; TipoSimples lval_dt; } Escolha;
 typedef struct { Expr *cond; Stmt *body; } Caso;
 
 typedef struct { Expr *cond; Stmt *body; } Enquanto;
@@ -99,7 +100,8 @@ Stmt *stmt_se_senao_new(Ast *ast, Expr *cond, Stmt *se, Stmt *senao);
 
 Stmt *stmt_caso_new(Ast *ast, Expr *cond, Stmt *body);
 
-Stmt *stmt_escolha_new(Ast *ast, Lval *controle, PtrVec *casos, Stmt *padrao);
+Stmt *stmt_escolha_new(Ast *ast, Lval *controle, TipoSimples lval_dt,
+        PtrVec *casos, Stmt *padrao);
 
 Stmt *stmt_enquanto_new(Ast *ast, Expr *cond, Stmt *body);
 

@@ -103,6 +103,16 @@ static void code_caso_simples(CodeContext *ctx, Stmt *stmt) {
     code_stmt(ctx, stmt->as.caso.body);
 }
 
+// Impressão de cada caso em um escolha-caso de texto
+static void code_caso_texto(CodeContext *ctx, Lval *lval, Stmt *stmt) {
+    code_emit(ctx, "if(__perdiz_texto_eq(");
+    code_lval(ctx, lval);
+    code_emit(ctx, ", ");
+    code_expr(ctx, stmt->as.caso.cond);
+    code_emit(ctx, "))");
+    code_stmt(ctx, stmt->as.caso.body);
+}
+
 static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
     if(stmt->as.escolha.lval == NULL) {
         // Escolha caso vazio é compilado como uma cadeia se-senão
@@ -112,6 +122,22 @@ static void code_stmt_escolha(CodeContext *ctx, Stmt *stmt) {
             if(!first) code_emit(ctx, "else ");
             else first = false;
             code_caso_simples(ctx, casos->contents[i]);
+        }
+        if(stmt->as.escolha.padrao != NULL) {
+            code_emit(ctx, "else");
+            code_stmt(ctx, stmt->as.escolha.padrao);
+        }
+        return;
+    }
+    if(stmt->as.escolha.lval_dt == TIPO_texto) {
+        // Cadeia se-senão empregando a função do prelúdio de comparação
+        // de strings
+        bool first = true;
+        PtrVec *casos = stmt->as.escolha.casos;
+        for(int i = 0; i < casos->count; ++i) {
+            if(!first) code_emit(ctx, "else ");
+            else first = false;
+            code_caso_texto(ctx, stmt->as.escolha.lval, casos->contents[i]);
         }
         if(stmt->as.escolha.padrao != NULL) {
             code_emit(ctx, "else");
@@ -346,16 +372,16 @@ void code_stmt(CodeContext *ctx, Stmt *stmt) {
     // poderia provocar erros. Por exemplo, 'if(0) {}; else {}' é um erro
     // Para fins estéticos, outras instruções também não levam ';'
     switch(stmt->tipo) {
-        case STMT_block:
-        case STMT_func_decl:
-        case STMT_enquanto:
-        case STMT_se_senao:
-        case STMT_escolha:
-        case STMT_para:
-        case STMT_para_pascal:
-        case STMT_para_cada:
-            break;
-        default:
-            code_emit(ctx, ";\n");
+    case STMT_block:
+    case STMT_func_decl:
+    case STMT_enquanto:
+    case STMT_se_senao:
+    case STMT_escolha:
+    case STMT_para:
+    case STMT_para_pascal:
+    case STMT_para_cada:
+        break;
+    default:
+        code_emit(ctx, ";\n");
     }
 }

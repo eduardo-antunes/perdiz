@@ -42,21 +42,21 @@ void diag_should_not_be_const_print(const Diagnostic *d) {
 
 void token_eprint(TipoToken tok) {
     switch(tok) {
-        case TOK_inteiro:
-        case TOK_real:
-        case TOK_logico:
-        case TOK_texto:
-        case TOK_ident:
-            eprintf("um %s", token_text[tok]);
-            break;
-        case TOK_const:
-            eprintf("uma %s", token_text[tok]);
-            break;
-        case TOK_end:
-            eprintf("%s", token_text[tok]);
-            break;
-        default:
-            eprintf("'%s'", token_text[tok]);
+    case TOK_inteiro:
+    case TOK_real:
+    case TOK_logico:
+    case TOK_texto:
+    case TOK_ident:
+        eprintf("um %s", token_text[tok]);
+        break;
+    case TOK_const:
+        eprintf("uma %s", token_text[tok]);
+        break;
+    case TOK_end:
+        eprintf("%s", token_text[tok]);
+        break;
+    default:
+        eprintf("'%s'", token_text[tok]);
     }
 }
 

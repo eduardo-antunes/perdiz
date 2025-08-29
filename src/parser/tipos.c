@@ -108,21 +108,21 @@ static Tipo parse_apenas_tipo_ext(ParseState *p, Loc *loc, int *d,
 # define X(t) parse_advance_tok(p); return tipo_simples_new(t)
     *loc = p->current_tok.loc;
     switch(p->current_tok.tipo) {
-        case TOK_tipo_inteiro: X(TIPO_inteiro);
-        case TOK_tipo_real   : X(TIPO_real);
-        case TOK_tipo_logico : X(TIPO_logico);
-        case TOK_tipo_texto  : X(TIPO_texto);
-        case TOK_tipo_carac  : X(TIPO_carac);
+    case TOK_tipo_inteiro: X(TIPO_inteiro);
+    case TOK_tipo_real   : X(TIPO_real);
+    case TOK_tipo_logico : X(TIPO_logico);
+    case TOK_tipo_texto  : X(TIPO_texto);
+    case TOK_tipo_carac  : X(TIPO_carac);
 
-        case TOK_open_square: return vetorial(p, loc, d, var_size);
-        case TOK_ident: return estrut(p, loc);
-        case TOK_const: return estrut(p, loc);
+    case TOK_open_square: return vetorial(p, loc, d, var_size);
+    case TOK_ident: return estrut(p, loc);
+    case TOK_const: return estrut(p, loc);
 
-        default:
-            if(!p->panic) diag_unexpected_tok_msg(p->diags,
-                    p->current_tok, "um tipo");
-            p->panic = true;
-            return TIPO_INVAL;
+    default:
+        if(!p->panic) diag_unexpected_tok_msg(p->diags,
+                p->current_tok, "um tipo");
+        p->panic = true;
+        return TIPO_INVAL;
     }
 # undef X
 }
@@ -135,17 +135,17 @@ Tipo parse_apenas_tipo(ParseState *p, Loc *loc) {
 // Checa se um token pode ser o início de um tipo (sem :)
 static bool begins_tipo(TipoToken tok) {
     switch(tok) {
-        case TOK_tipo_inteiro:
-        case TOK_tipo_real:
-        case TOK_tipo_logico:
-        case TOK_tipo_texto:
-        case TOK_tipo_carac:
-        case TOK_open_square:
-        case TOK_ident:
-        case TOK_const:
-            return true;
-        default:
-            return false;
+    case TOK_tipo_inteiro:
+    case TOK_tipo_real:
+    case TOK_tipo_logico:
+    case TOK_tipo_texto:
+    case TOK_tipo_carac:
+    case TOK_open_square:
+    case TOK_ident:
+    case TOK_const:
+        return true;
+    default:
+        return false;
     }
 }
 

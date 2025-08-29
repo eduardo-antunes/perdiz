@@ -74,6 +74,18 @@ static void code_expr_binaria(CodeContext *ctx, Expr *expr) {
         code_emit(ctx, "/(int)");
         code_expr(ctx, expr->as.binaria.rhs);
         break;
+
+    case BINOP_eq:
+        if(expr->as.binaria.lhs->dt == TIPO_texto
+                && expr->as.binaria.rhs->dt == TIPO_texto) {
+            code_emit(ctx, "__perdiz_texto_eq(");
+            code_expr(ctx, expr->as.binaria.lhs);
+            code_emit(ctx, ", ");
+            code_expr(ctx, expr->as.binaria.rhs);
+            code_emit(ctx, ")");
+            break;
+        }
+        // fallthrough
     default:
         code_expr(ctx, expr->as.binaria.lhs);
         code_emit(ctx, "%s", op);

@@ -58,37 +58,37 @@ int config_parse(Config *conf, int argc, char *argv[]) {
         int ch = getopt_long(argc, argv, ":ho:CB:", long_options, NULL);
         if(ch == -1) break;
         switch(ch) {
-            case '?':
-                fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
-                        "opção -%c não reconhecida\n", optopt);
-                config_help(argv[0]);
-                return 1;
-            case ':':
-                fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
-                        "opção -%c requer um argumento\n", optopt);
-                config_help(argv[0]);
-                return 1;
+        case '?':
+            fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
+                    "opção -%c não reconhecida\n", optopt);
+            config_help(argv[0]);
+            return 1;
+        case ':':
+            fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
+                    "opção -%c requer um argumento\n", optopt);
+            config_help(argv[0]);
+            return 1;
 
-            case 'h':
-                config_help(argv[0]);
+        case 'h':
+            config_help(argv[0]);
+            return 1;
+        case 'o':
+            set_out_name = true;
+            strncpy(conf->out_filename, optarg, BUF_SIZE - 1);
+            break;
+        case 'C':
+            conf->invoke_cc = false;
+            break;
+        case 'B':
+            if(strcmp(optarg, "c") != 0) {
+                fprintf(stderr, COLOR_bright_red "[!] Error: " COLOR_reset
+                        "backend não reconhecido. Backends suportados: c\n");
                 return 1;
-            case 'o':
-                set_out_name = true;
-                strncpy(conf->out_filename, optarg, BUF_SIZE - 1);
-                break;
-            case 'C':
-                conf->invoke_cc = false;
-                break;
-            case 'B':
-                if(strcmp(optarg, "c") != 0) {
-                    fprintf(stderr, COLOR_bright_red "[!] Error: " COLOR_reset
-                            "backend não reconhecido. Backends suportados: c\n");
-                    return 1;
-                }
-                break;
-            case 'd':
-                conf->debug = true;
-                break;
+            }
+            break;
+        case 'd':
+            conf->debug = true;
+            break;
         }
     }
     if(argv[optind] == NULL) {

@@ -40,15 +40,15 @@ Stmt *parse_se_senao(ParseState *p, StmtData *data) {
 static void escolha_sync(ParseState *p) {
     while(p->panic) {
         switch(p->current_tok.tipo) {
-            case TOK_caso:
-            case TOK_padrao:
-            case TOK_open_curly:
-            case TOK_close_curly:
-            case TOK_end:
-                p->panic = false;
-                break;
-            default:
-                parse_advance_tok(p);
+        case TOK_caso:
+        case TOK_padrao:
+        case TOK_open_curly:
+        case TOK_close_curly:
+        case TOK_end:
+            p->panic = false;
+            break;
+        default:
+            parse_advance_tok(p);
         }
     }
 }
@@ -56,7 +56,7 @@ static void escolha_sync(ParseState *p) {
 typedef struct {
     Stmt *padrao;
     PtrVec *casos;
-    Tipo t;           // tipo do lvalue sendo escolhido
+    TipoSimples t;    // tipo do lvalue sendo escolhido
     bool has_padrao;  // possui um caso padrão?
     bool returns;     // pode ser um retorno lógico?
     bool const_conds; // condições devem ser constantes?
@@ -71,29 +71,29 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
     Loc caso_loc = p->current_tok.loc;
     static TipoToken start[] = { TOK_caso, TOK_padrao };
     switch(p->current_tok.tipo) {
-        case TOK_caso:
-            parse_advance_tok(p); // consome 'caso'
-            break;
-        case TOK_padrao:
-            padrao = true;
-            data->has_padrao = true;
-            if(data->padrao != NULL)
-                diag_message(p->diags, caso_loc, SEV_error,
-                        "mais de um caso padrão no escolha");
-            parse_advance_tok(p); // consome 'padrão'
-            break;
-        case TOK_open_curly:
-            // Isso é um erro, e possivelmente aconteceu por conta de uma
-            // sincronização mais cedo. Um bloco solto pode, apesar disso,
-            // ser ainda analisado
-            diag_unexpected_tok_var(p->diags, p->current_tok, start, 2);
-            ok = false;
-            break;
-        default:
-            if(!p->panic) diag_unexpected_tok_var(p->diags,
-                    p->current_tok, start, 2);
-            p->panic = true;
-            return false;
+    case TOK_caso:
+        parse_advance_tok(p); // consome 'caso'
+        break;
+    case TOK_padrao:
+        padrao = true;
+        data->has_padrao = true;
+        if(data->padrao != NULL)
+            diag_message(p->diags, caso_loc, SEV_error,
+                    "mais de um caso padrão no escolha");
+        parse_advance_tok(p); // consome 'padrão'
+        break;
+    case TOK_open_curly:
+        // Isso é um erro, e possivelmente aconteceu por conta de uma
+        // sincronização mais cedo. Um bloco solto pode, apesar disso,
+        // ser ainda analisado
+        diag_unexpected_tok_var(p->diags, p->current_tok, start, 2);
+        ok = false;
+        break;
+    default:
+        if(!p->panic) diag_unexpected_tok_var(p->diags,
+                p->current_tok, start, 2);
+        p->panic = true;
+        return false;
     }
     ExprData cond_dat;
     Expr *cond = parse_optexpr(p, &cond_dat);
@@ -101,8 +101,8 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
         loc_extend(&caso_loc, cond_dat.loc);
         if(padrao) diag_message(p->diags, cond_dat.loc, SEV_error,
                 "condição no caso padrão");
-        if(!tipo_contains(data->t, cond_dat.tipo))
-            diag_unexpected_type(p->diags, cond_dat, data->t);
+        if(!tipo_contains_s(data->t, cond_dat.tipo))
+            diag_unexpected_type(p->diags, cond_dat, tipo_simples_new(data->t));
         else if(data->const_conds && !cond_dat.is_const)
             diag_message(p->diags, cond_dat.loc, SEV_error,
                     "esperava uma expressão constante");
@@ -156,13 +156,17 @@ Stmt *parse_escolha(ParseState *p, StmtData *data) {
     // eliminando a exigência de que as condições sejam constantes
     Lval *lval = NULL;
     bool const_conds = false;
-    Tipo t = tipo_simples_new(TIPO_logico);
+    TipoSimples t = TIPO_logico;
     if(p->current_tok.tipo != TOK_open_curly) {
         ExprData lval_dat;
         lval = parse_lval(p, &lval_dat);
         loc_extend(&escolha_loc, lval_dat.loc);
-        t = lval_dat.tipo;
-        const_conds = true;
+        if(lval_dat.tipo.cat != CAT_simples) {
+            diag_unexpected_type_msg(p->diags, lval_dat,
+                    "um valor de tipo simples");
+            t = TIPO_invalido;
+        } else t = lval_dat.tipo.as.simples;
+        if(t != TIPO_texto) const_conds = true;
     }
     EscolhaUserdata u = {
         .casos = ast_vec_new(&p->ast), .padrao = NULL,
@@ -188,5 +192,5 @@ Stmt *parse_escolha(ParseState *p, StmtData *data) {
     // Um caso realmente vazio previne que o escolha seja um retorno lógico;
     // também é necessário que haja um caso padrão
     data->returns = u.returns && !u.empty_case && u.has_padrao;
-    return stmt_escolha_new(&p->ast, lval, casos, u.padrao);
+    return stmt_escolha_new(&p->ast, lval, t, casos, u.padrao);
 }

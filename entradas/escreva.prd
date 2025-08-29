@@ -1,4 +1,4 @@
-# escreva.prd: teste da função escreva
+# escreva.prd: teste básico da função escreva
 
 função fatorial(n: inteiro) inteiro {
     seja acc = 1
@@ -11,10 +11,9 @@ função fatorial(n: inteiro) inteiro {
 estrutura pessoa { x: inteiro }
 
 função início() inteiro {
-    escreva("Olá, mundo!\nDigite n: ")
+    escreva("Olá, mundo! Digite n: ")
     seja n = leia_inteiro(), f = fatorial(n);
-    escreva("O fatorial de {} é {} {}\n", n, f, 'ç')
-
+    escreva("O fatorial de {} é {}\n", n, f)
     # seja p: pessoa
     # escreva("{}", p) # erro
     retorne 0

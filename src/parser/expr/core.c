@@ -38,10 +38,10 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     UnOp op;
     ExprData rhs_dat;
     switch(p->current_tok.tipo) {
-        case TOK_plus:  op = UNOP_mais;    break;
-        case TOK_minus: op = UNOP_menos;   break;
-        case TOK_neg:   op = UNOP_negacao; break;
-        default: return parse_primary_expr(p, data);
+    case TOK_plus:  op = UNOP_mais;    break;
+    case TOK_minus: op = UNOP_menos;   break;
+    case TOK_neg:   op = UNOP_negacao; break;
+    default: return parse_primary_expr(p, data);
     }
     data->loc = p->current_tok.loc;
     parse_advance_tok(p); // consome operador unário
@@ -53,13 +53,13 @@ static Expr *unary_expr(ParseState *p, ExprData *data) {
     // operação. Apenas operadores numéricos e lógicos são reconhecidos
     bool ok = true;
     switch(unop_class[op]) {
-        case OP_num:
-            check_num(p->diags, &rhs_dat, &ok);
-            break;
-        case OP_logico:
-            check_s(p->diags, &rhs_dat, &ok, TIPO_logico);
-            break;
-        default: assert(0);
+    case OP_num:
+        check_num(p->diags, &rhs_dat, &ok);
+        break;
+    case OP_logico:
+        check_s(p->diags, &rhs_dat, &ok, TIPO_logico);
+        break;
+    default: assert(0);
     }
     data->is_const = rhs_dat.is_const;
     data->tipo = ok ? rhs_dat.tipo : TIPO_INVAL;
@@ -93,21 +93,21 @@ static const int precedence_values[] = {
 static BinOp binop_from_token(TipoToken tok) {
 # define R(tok, binop) case tok: return binop;
     switch(tok) {
-        R( TOK_plus       , BINOP_sum        )
-        R( TOK_minus      , BINOP_sub        )
-        R( TOK_star       , BINOP_mul        )
-        R( TOK_slash      , BINOP_div        )
-        R( TOK_dslash     , BINOP_idiv       )
-        R( TOK_percent    , BINOP_mod        )
-        R( TOK_less       , BINOP_less       )
-        R( TOK_less_eq    , BINOP_less_eq    )
-        R( TOK_greater    , BINOP_greater    )
-        R( TOK_greater_eq , BINOP_greater_eq )
-        R( TOK_equal_eq   , BINOP_eq         )
-        R( TOK_bang_eq    , BINOP_ne         )
-        R( TOK_disj       , BINOP_disj       )
-        R( TOK_conj       , BINOP_conj       )
-        default: return (BinOp) -1;
+    R( TOK_plus       , BINOP_sum        )
+    R( TOK_minus      , BINOP_sub        )
+    R( TOK_star       , BINOP_mul        )
+    R( TOK_slash      , BINOP_div        )
+    R( TOK_dslash     , BINOP_idiv       )
+    R( TOK_percent    , BINOP_mod        )
+    R( TOK_less       , BINOP_less       )
+    R( TOK_less_eq    , BINOP_less_eq    )
+    R( TOK_greater    , BINOP_greater    )
+    R( TOK_greater_eq , BINOP_greater_eq )
+    R( TOK_equal_eq   , BINOP_eq         )
+    R( TOK_bang_eq    , BINOP_ne         )
+    R( TOK_disj       , BINOP_disj       )
+    R( TOK_conj       , BINOP_conj       )
+    default: return (BinOp) -1;
     }
 # undef R
 }
@@ -119,52 +119,52 @@ static Tipo merge_types(const ExprData *lhs, OperatorClass op,
         const ExprData *rhs, DiagVec *diagnostics) {
     bool ok = true;
     switch(op) {
-        case OP_num:
-        case OP_relacional:
-        case OP_num_real:
-        case OP_num_inteiro:
-            check_num(diagnostics, lhs, &ok);
-            check_num(diagnostics, rhs, &ok);
-            break;
-        case OP_inteiro:
-            check_s(diagnostics, lhs, &ok, TIPO_inteiro);
-            check_s(diagnostics, rhs, &ok, TIPO_inteiro);
-            break;
-        case OP_logico:
-            check_s(diagnostics, lhs, &ok, TIPO_logico);
-            check_s(diagnostics, rhs, &ok, TIPO_logico);
-            break;
-        case OP_eq:
-            // Operadores de igualdade não funcionam com vetores e esperam
-            // operandos com tipos devidamente compatíveis entre si
-            check_not_vec(diagnostics, lhs, &ok);
-            check_not_vec(diagnostics, rhs, &ok);
-            if(ok && !tipo_contains(lhs->tipo, rhs->tipo)
-                    && !tipo_contains(rhs->tipo, lhs->tipo)) {
-                diag_unexpected_type(diagnostics, *rhs, lhs->tipo);
-                ok = false;
-            }
+    case OP_num:
+    case OP_relacional:
+    case OP_num_real:
+    case OP_num_inteiro:
+        check_num(diagnostics, lhs, &ok);
+        check_num(diagnostics, rhs, &ok);
+        break;
+    case OP_inteiro:
+        check_s(diagnostics, lhs, &ok, TIPO_inteiro);
+        check_s(diagnostics, rhs, &ok, TIPO_inteiro);
+        break;
+    case OP_logico:
+        check_s(diagnostics, lhs, &ok, TIPO_logico);
+        check_s(diagnostics, rhs, &ok, TIPO_logico);
+        break;
+    case OP_eq:
+        // Operadores de igualdade não funcionam com vetores e esperam
+        // operandos com tipos devidamente compatíveis entre si
+        check_not_vec(diagnostics, lhs, &ok);
+        check_not_vec(diagnostics, rhs, &ok);
+        if(ok && !tipo_contains(lhs->tipo, rhs->tipo)
+                && !tipo_contains(rhs->tipo, lhs->tipo)) {
+            diag_unexpected_type(diagnostics, *rhs, lhs->tipo);
+            ok = false;
+        }
     }
     if(!ok) return TIPO_INVAL;
     Tipo t = { .cat = CAT_simples };
     switch(op) {
-        case OP_num:
-            // Aqui, sabemos pelas verificações anteriores que ambos os tipos
-            // envolvidos são simples e numéricos
-            t.as.simples = (lhs->tipo.as.simples == TIPO_real
-                    || rhs->tipo.as.simples == TIPO_real) ?
-                TIPO_real : TIPO_inteiro;
-            break;
-        case OP_inteiro:
-            t.as.simples = TIPO_inteiro;
-            break;
-        case OP_relacional:
-        case OP_logico:
-        case OP_eq:
-            t.as.simples = TIPO_logico;
-            break;
-        case OP_num_real : t.as.simples = TIPO_real; break;
-        case OP_num_inteiro: t.as.simples = TIPO_inteiro; break;
+    case OP_num:
+        // Aqui, sabemos pelas verificações anteriores que ambos os tipos
+        // envolvidos são simples e numéricos
+        t.as.simples = (lhs->tipo.as.simples == TIPO_real
+                || rhs->tipo.as.simples == TIPO_real) ?
+            TIPO_real : TIPO_inteiro;
+        break;
+    case OP_inteiro:
+        t.as.simples = TIPO_inteiro;
+        break;
+    case OP_relacional:
+    case OP_logico:
+    case OP_eq:
+        t.as.simples = TIPO_logico;
+        break;
+    case OP_num_real : t.as.simples = TIPO_real; break;
+    case OP_num_inteiro: t.as.simples = TIPO_inteiro; break;
     }
     return t;
 }
@@ -230,21 +230,21 @@ Expr *parse_expr_with(ParseState *p, ExprData *data, StringView name) {
 // Checa se um token pode iniciar uma expressão
 static bool begins_expr(TipoToken tok) {
     switch(tok) {
-        case TOK_open_paren:
-        case TOK_open_square:
-        case TOK_inteiro:
-        case TOK_real:
-        case TOK_logico:
-        case TOK_texto:
-        case TOK_carac:
-        case TOK_ident:
-        case TOK_const:
-        case TOK_plus:
-        case TOK_minus:
-        case TOK_neg:
-            return true;
-        default:
-            return false;
+    case TOK_open_paren:
+    case TOK_open_square:
+    case TOK_inteiro:
+    case TOK_real:
+    case TOK_logico:
+    case TOK_texto:
+    case TOK_carac:
+    case TOK_ident:
+    case TOK_const:
+    case TOK_plus:
+    case TOK_minus:
+    case TOK_neg:
+        return true;
+    default:
+        return false;
     }
 }
 

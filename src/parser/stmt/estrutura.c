@@ -84,14 +84,14 @@ void *estrut_decl_contents(ParseState *p, void *data_) {
         // Sincronização simples em caso de erro
         while(p->panic) {
             switch(p->current_tok.tipo) {
-                case TOK_ident:
-                case TOK_const:
-                case TOK_close_curly:
-                case TOK_end:
-                    p->panic = false;
-                    break;
-                default:
-                    parse_advance_tok(p);
+            case TOK_ident:
+            case TOK_const:
+            case TOK_close_curly:
+            case TOK_end:
+                p->panic = false;
+                break;
+            default:
+                parse_advance_tok(p);
             }
         }
     }
