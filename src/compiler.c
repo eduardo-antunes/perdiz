@@ -2,11 +2,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "config.h"
 #include "sym.h"
 #include "ast.h"
 #include "code.h"
 #include "diag.h"
+#include "config.h"
 #include "parser.h"
 #include "compiler.h"
 
@@ -16,6 +16,8 @@
 
 #include "utils/ansi.h"
 #include "utils/memory.h"
+
+#include "projconfig.h"
 
 void compiler_init(Compiler *c, const Config *cfg) {
     c->config = cfg;
@@ -42,15 +44,11 @@ static char *read_file(const char *filename) {
     return buffer;
 }
 
-#ifndef PRELUDE_PATH
-#define PRELUDE_PATH "lib/"
-#endif // PRELUDE_PATH
-
 static int load_prelude(Compiler *c) {
-    char *prelude = read_file(PRELUDE_PATH "prelude.prd");
+    char *prelude = read_file(PERDIZ_DATA_DIR "/preludio.prd");
     if(prelude == NULL) {
         fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
-                "não foi possível carregar o prelúdio");
+                "não foi possível carregar o prelúdio\n");
         return 1;
     }
     ParseState p;
@@ -144,7 +142,9 @@ static void invoke_cc(const Config *conf) {
         "cc",
         (char*) conf->c_filename,
         "-o", (char*) conf->out_filename,
+#if PERDIZ_DEV
         "-Ilib", "-Lbuild/lib",
+#endif // PERDIZ_DEV
         "-lperdiz_prelude",
         "-lutf8proc",
         NULL,

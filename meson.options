@@ -1,0 +1,6 @@
+option('perdiz_dev',
+  type : 'boolean',
+  value : true,
+  description : 'Build de desenvolvimento',
+  # Para instalar o programa, é essencial desligar essa opção
+)

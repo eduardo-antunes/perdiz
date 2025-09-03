@@ -1,0 +1,4 @@
+#pragma once
+
+#define PERDIZ_DEV @perdiz_dev@
+#define PERDIZ_DATA_DIR @perdiz_data_dir@

@@ -17,11 +17,11 @@ static struct option long_options[] = {
 static void config_help(const char *name) {
     printf("Modo de uso: %s [opções] <entrada>.prd\n", name);
     printf("Opções:\n"
-            "  -h, --help                 Imprime essa mensagem\n"
-            "  -o <saída>                 Nome do arquivo de saída. Padrão: <entrada>\n"
-            "  -C                         Emite arquivo C em vez de executável\n"
-            "  -B <back> --backend=<back> Backend usado para gerar código. Padrão: C\n"
-            "  --debug                    Imprime estruturas internas do compilador\n"
+            "  -h, --help       Imprime essa mensagem\n"
+            "  -o <saída>       Nome do arquivo de saída. Padrão: <entrada>\n"
+            "  -C               Emite arquivo C em vez de executável\n"
+            "  --backend=<back> Backend usado para gerar código. Padrão: C\n"
+            "  --debug          Imprime estruturas internas do compilador\n"
           );
 }
 
@@ -59,8 +59,11 @@ int config_parse(Config *conf, int argc, char *argv[]) {
         if(ch == -1) break;
         switch(ch) {
         case '?':
-            fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset
-                    "opção -%c não reconhecida\n", optopt);
+            fprintf(stderr, COLOR_bright_red "[!] Erro: " COLOR_reset);
+            if(optopt)
+                fprintf(stderr, "opção -%c não reconhecida\n", optopt);
+            else
+                fprintf(stderr, "opção %s não reconhecida\n", argv[optind - 1]);
             config_help(argv[0]);
             return 1;
         case ':':
