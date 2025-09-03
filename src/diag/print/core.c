@@ -1,5 +1,6 @@
 #include <assert.h>
 
+#include "def/loc.h"
 #include "utils/ansi.h"
 #include "string/view.h"
 #include "string/lines.h"
@@ -60,6 +61,10 @@ static void diag_print(const Diagnostic *d, const char *f, GetLines *src) {
     const char *color = color_sev[d->sev];
     eprintf("%s[!] %s: " COLOR_reset, color, title_sev[d->sev]);
     print_diag[d->tipo](d);
+    if(d->loc.col < 0 || d->loc.line < 0 || d->loc.visual_length < 0) {
+        eprintf("\n%s--> " COLOR_reset "No arquivo %s\n", color, f);
+        return;
+    }
 
     eprintf("\n%s--> " COLOR_reset "No arquivo %s, linha %d, coluna %d\n",
             color, f, d->loc.line, d->loc.col);

@@ -2,6 +2,7 @@ sources = files(
   'main.c'     ,
   'config.c'   ,
   'compiler.c' ,
+  'sem_check.c',
 )
 
 subdir('ast')

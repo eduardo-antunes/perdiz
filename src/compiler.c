@@ -9,6 +9,7 @@
 #include "config.h"
 #include "parser.h"
 #include "compiler.h"
+#include "sem_check.h"
 
 #include "diag/print.h"
 #include "string/repo.h"
@@ -96,7 +97,7 @@ int compiler_exec(Compiler *c) {
         st_print(&prog.syms);
     }
 
-    st_check_functions(&prog.syms, &diags);
+    sem_check_all(&prog, &diags); // verificações semânticas adicionais
     if(diags.count > 0)
         diag_vec_print(&diags, c->config->in_filename, source);
     free_mem(source);

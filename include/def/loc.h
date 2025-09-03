@@ -6,6 +6,8 @@ typedef struct {
     int visual_length; // tamanho da localização em colunas e não bytes
 } Loc;
 
+#define NO_LOC (Loc){ -1, -1, -1 }
+
 Loc loc_init(int line, int col, int visual_length);
 
 // Compara localizações. Usado, por exemplo, para ordenar diagnósticos na ordem

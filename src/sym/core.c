@@ -136,8 +136,6 @@ void st_copy_from(SymTable *dst, const SymTable *src, Symbol sym) {
     }
 }
 
-// -----------------------------------------------------------------------------
-
 CategoriaSym st_get_categoria(const SymTable *st, Symbol sym) {
     if(!sym_data_vec_exists(&st->symbols, sym)) return SYM_var; // erro
     return sym_data_vec_get(&st->symbols, sym)->cat;
@@ -146,18 +144,6 @@ CategoriaSym st_get_categoria(const SymTable *st, Symbol sym) {
 void st_make_public(SymTable *st, Symbol sym) {
     if(!sym_data_vec_exists(&st->symbols, sym)) return;
     sym_vec_push(&st->public, sym);
-}
-
-void st_check_functions(const SymTable *st, void *diags_) {
-    DiagVec *diags = diags_;
-    for(int i = 0; i < st->functions.count; ++i) {
-        FuncData *f = func_vec_get(&st->functions, i);
-        if(!f->impl) {
-            diag_message_s(diags, f->loc, SEV_error,
-                    "função não foi implementada",
-                    "Adicione um corpo a alguma de suas declarações");
-        }
-    }
 }
 
 // -----------------------------------------------------------------------------
@@ -191,6 +177,14 @@ Params *st_get_func_params(SymTable *st, Symbol sym) {
     if(sym_data->cat != SYM_func) return NULL;
     FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
     return &f->params;
+}
+
+Loc st_get_func_loc(SymTable *st, Symbol sym) {
+    if(!sym_data_vec_exists(&st->symbols, sym)) return NO_LOC;
+    SymData *sym_data = sym_data_vec_get(&st->symbols, sym);
+    if(sym_data->cat != SYM_func) return NO_LOC;
+    FuncData *f = func_vec_get(&st->functions, sym_data->as.func);
+    return f->loc;
 }
 
 bool st_func_is_impl(SymTable *st, Symbol sym) {

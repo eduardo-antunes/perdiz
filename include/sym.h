@@ -72,9 +72,6 @@ CategoriaSym st_get_categoria(const SymTable *st, Symbol sym);
 // Torna um símbolo público (assumindo que ele é atualmente privado)
 void st_make_public(SymTable *st, Symbol sym);
 
-// Checa se todas as funções declaradas possuem um corpo
-void st_check_functions(const SymTable *st, void /* DiagVec */ *diags);
-
 // -----------------------------------------------------------------------------
 
 StringView st_get_name(const SymTable *st, Symbol sym);
@@ -86,6 +83,8 @@ void st_set_tipo(SymTable *st, Symbol sym, Tipo tipo);
 Valor st_get_const(const SymTable *st, Symbol sym);
 
 Params *st_get_func_params(SymTable *st, Symbol sym);
+
+Loc st_get_func_loc(SymTable *st, Symbol sym);
 
 bool st_func_is_impl(SymTable *st, Symbol sym);
 

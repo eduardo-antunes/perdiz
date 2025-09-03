@@ -1,10 +1,16 @@
 #include "ast.h"
+#include "diag.h"
 #include "parser.h"
 
+#include "string/repo.h"
+#include "string/view.h"
+#include "sym.h"
 #include "sym/env.h"
 #include "def/attr.h"
 #include "def/tokens.h"
 #include "def/prog_desc.h"
+#include "sym/func.h"
+#include "tipos.h"
 
 // Processa uma instrução do bloco global
 static Stmt *global_stmt(ParseState *p) {
@@ -46,6 +52,25 @@ static void global_sync(ParseState *p) {
     }
 }
 
+// Verifica se a função início existe
+static void check_inicio(ParseState *p) {
+    StringView name = string_repo_get(p->strings, sv_from("início"));
+    Symbol sym = env_resolve(&p->env, name);
+    if(sym == NO_SYMBOL || env_get_categoria(&p->env, sym) != SYM_func) {
+        diag_message(p->diags, NO_LOC, SEV_error,
+                "não foi declarada uma função início");
+        return;
+    }
+
+    Params *params = env_get_func_params(&p->env, sym);
+    Loc inicio_loc = env_get_func_loc(&p->env, sym);
+    if(!tipo_contains_s(TIPO_inteiro, env_get_tipo(&p->env, sym))
+            || params_get_count(params) != 0)
+        diag_message_s(p->diags, inicio_loc, SEV_error,
+                "assinatura incorreta da função início",
+                "Ela deve ter retorno inteiro e não receber parâmetros");
+}
+
 ProgramDesc parse_prog(ParseState *p) {
     parse_advance_tok(p); // inicializa cache de token atual
     PtrVec *statements = ast_vec_new(&p->ast);
@@ -58,6 +83,7 @@ ProgramDesc parse_prog(ParseState *p) {
         ptr_vec_push(statements, s);
         global_sync(p);
     }
+    check_inicio(p);
     p->ast.root = stmt_block_noscope_new(&p->ast, statements);
 
     ProgramDesc prog;

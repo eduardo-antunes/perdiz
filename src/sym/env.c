@@ -132,6 +132,10 @@ Params *env_get_func_params(Env *env, Symbol sym) {
     return st_get_func_params(&env->table, sym);
 }
 
+Loc env_get_func_loc(Env *env, Symbol func_sym) {
+    return st_get_func_loc(&env->table, func_sym);
+}
+
 bool env_func_is_impl(Env *env, Symbol func_sym) {
     return st_func_is_impl(&env->table, func_sym);
 }

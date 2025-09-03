@@ -74,6 +74,8 @@ Valor env_get_const(const Env *env, Symbol sym);
 
 Params *env_get_func_params(Env *env, Symbol func_sym);
 
+Loc env_get_func_loc(Env *env, Symbol func_sym);
+
 bool env_func_is_impl(Env *env, Symbol func_sym);
 
 void env_func_set_impl(Env *env, Symbol func_sym);
