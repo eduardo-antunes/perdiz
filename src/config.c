@@ -1,7 +1,26 @@
+/*
+Esse arquivo é parte do compilador da linguagem perdiz.
+Copyright (C) 2025  Eduardo Antunes S. Vieira <eduardoantunes986@gmail.com>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
 #include <stdio.h>
 #include <string.h>
 
 #include "config.h"
+#include "projconfig.h"
 #include "utils/ansi.h"
 
 #define _GNU_SOURCE
@@ -9,6 +28,7 @@
 
 static struct option long_options[] = {
     { "help"   , no_argument      , 0, 'h' },
+    { "version", no_argument      , 0, 'V' },
     { "backend", required_argument, 0, 'B' },
     { "debug"  , no_argument      , 0, 'd' },
     { 0        , 0                , 0, 0   },
@@ -18,11 +38,20 @@ static void config_help(const char *name) {
     printf("Modo de uso: %s [opções] <entrada>.prd\n", name);
     printf("Opções:\n"
             "  -h, --help       Imprime essa mensagem\n"
+            "  -V, --version    Imprime a versão e informações de direitos autorais\n"
             "  -o <saída>       Nome do arquivo de saída. Padrão: <entrada>\n"
             "  -C               Emite arquivo C em vez de executável\n"
             "  --backend=<back> Backend usado para gerar código. Padrão: C\n"
             "  --debug          Imprime estruturas internas do compilador\n"
           );
+}
+
+static void config_version() {
+    printf("perdiz " VERSION "\n"
+           "Copyright (C) 2025  Eduardo Antunes S. Vieira <eduardoantunes986@gmail.com>\n"
+           "Esse programa é software livre (licença: GNU GPL v3); veja o código-fonte\n"
+           "para as condições de cópia. Ele é distribuído com a esperança de ser útil,\n"
+           "mas SEM NENHUMA GARANTIA de qualquer natureza.\n\n");
 }
 
 // Extrai o nome base de um caminho
@@ -74,6 +103,9 @@ int config_parse(Config *conf, int argc, char *argv[]) {
 
         case 'h':
             config_help(argv[0]);
+            return 1;
+        case 'V':
+            config_version();
             return 1;
         case 'o':
             set_out_name = true;

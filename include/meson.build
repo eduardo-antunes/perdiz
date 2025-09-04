@@ -1,4 +1,6 @@
 conf = configuration_data()
+conf.set_quoted('perdiz_version', meson.project_version())
+
 dev = get_option('perdiz_dev')
 conf.set10('perdiz_dev', dev)
 

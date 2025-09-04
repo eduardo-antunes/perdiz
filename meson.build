@@ -4,6 +4,7 @@ project('perdiz', 'c',
     'unity=on', # compilações mais rápidas
     'default_library=static', # para desenvolvimento
   ],
+  version : '1.0.0',
   meson_version : '>=1.1',
 )
 
