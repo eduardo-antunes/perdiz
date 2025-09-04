@@ -166,6 +166,7 @@ static void invoke_cc(const Config *conf) {
 #endif // PERDIZ_DEV
         "-lperdiz_prelude",
         "-lutf8proc",
+        "-ggdb",
         NULL,
     };
     pid_t pid = fork();

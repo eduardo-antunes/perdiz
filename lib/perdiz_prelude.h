@@ -117,6 +117,7 @@ void escreva(__perdiz_texto fmt, ...);
 bool __perdiz_texto_eq(__perdiz_texto t1, __perdiz_texto t2);
 
 int32_t tamanho(__perdiz_texto t);
+int32_t tamanho_bytes(__perdiz_texto t);
 __perdiz_texto concatena(__perdiz_texto t1, __perdiz_texto t2);
 
 #endif // __perdiz_PRELUDE_H

@@ -1,0 +1,53 @@
+# edit_dist.prd: distância de edição com programação dinâmica
+
+seja N = 1024, M = 1024
+
+função menor(a, b, c: inteiro) inteiro {
+    escolha {
+        caso a < b e a < c { retorne a }
+        caso b < a e b < c { retorne b }
+        padrão { retorne c }
+    }
+}
+
+função distância_edição(s1, s2: texto) inteiro {
+    seja dp: [M][N]inteiro
+    seja m = tamanho(s1), n = tamanho(s2)
+    se m > M ou n > N {
+        retorne -1 # erro
+    }
+    para i de 0 até m + 1 { dp[i][0] = i }
+    para j de 0 até n + 1 { dp[0][j] = j }
+
+    seja i = 1
+    para cada ch1 <- s1 {
+        seja j = 1
+        para cada ch2 <- s2 {
+            se ch1 == ch2 {
+                dp[i][j] = dp[i - 1][j - 1]
+                j = j + 1
+                continue
+            }
+            dp[i][j] = 1 + menor(
+                dp[i][j - 1],     # inserção
+                dp[i - 1][j],     # remoção
+                dp[i - 1][j - 1], # substituição
+            )
+            j = j + 1
+        }
+        i = i + 1
+    }
+    retorne dp[m][n]
+}
+
+função início() inteiro {
+    seja a = leia_linha()
+    seja b = leia_linha()
+    seja dist = distância_edição(a, b)
+    se dist == -1 {
+        escreva("Textos muito longos!\n")
+        retorne 1
+    }
+    escreva("A distância de edição entre os textos lidos é {}\n", dist)
+    retorne 0
+}

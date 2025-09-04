@@ -215,8 +215,15 @@ bool __perdiz_texto_eq(__perdiz_texto t1, __perdiz_texto t2) {
     return strncmp(t1.text, t2.text, t1.len) == 0;
 }
 
-int32_t tamanho(__perdiz_texto t) {
+int32_t tamanho_bytes(__perdiz_texto t) {
     return t.len;
+}
+
+int32_t tamanho(__perdiz_texto t) {
+    int32_t tam = 0;
+    for(int32_t i = 0; i < t.len; i += __perdiz_len_utf8(t, i))
+        tam += 1;
+    return tam;
 }
 
 __perdiz_texto concatena(__perdiz_texto t1, __perdiz_texto t2) {

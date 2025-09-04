@@ -84,7 +84,7 @@ int config_parse(Config *conf, int argc, char *argv[]) {
     config_default(conf);
     bool set_out_name = false;
     while(true) {
-        int ch = getopt_long(argc, argv, ":ho:CB:", long_options, NULL);
+        int ch = getopt_long(argc, argv, ":hVo:CB:", long_options, NULL);
         if(ch == -1) break;
         switch(ch) {
         case '?':

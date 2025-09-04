@@ -12,6 +12,7 @@ função externa escreva(fmt: texto, *)
 
 # Manipulação de strings
 função externa tamanho(t: texto) inteiro
+função externa tamanho_bytes(t: texto) inteiro
 função externa concatena(t1, t2: texto) texto
 
 # Função principal do programa C gerado
