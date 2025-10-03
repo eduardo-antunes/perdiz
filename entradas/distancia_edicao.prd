@@ -2,13 +2,7 @@
 
 seja N = 1024, M = 1024
 
-função menor(a, b, c: inteiro) inteiro {
-    escolha {
-        caso a < b e a < c { retorne a }
-        caso b < a e b < c { retorne b }
-        padrão { retorne c }
-    }
-}
+função menor(a, b, c: inteiro) inteiro
 
 função distância_edição(s1, s2: texto) inteiro {
     seja dp: [M][N]inteiro
@@ -50,4 +44,12 @@ função início() inteiro {
     }
     escreva("A distância de edição entre os textos lidos é {}\n", dist)
     retorne 0
+}
+
+função menor(a, b, c: inteiro) inteiro {
+    escolha {
+        caso a < b e a < c { retorne a }
+        caso b < a e b < c { retorne b }
+        padrão { retorne c }
+    }
 }

@@ -25,7 +25,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include "string/view.h"
 
 static void code_args(CodeContext *ctx, Args *args, const Params *p) {
-    bool first = true;
+    bool first = true, first_var = true;
     for(int i = 0; i < args->count; ++i) {
         if(!first) code_emit(ctx, ", ");
         else first = false;
@@ -37,10 +37,24 @@ static void code_args(CodeContext *ctx, Args *args, const Params *p) {
         }
 
         Tipo t = params_get_tipo(p, i);
-        if(tipo_eq(tipo_simples_new(TIPO_qualquer), t))
+        if(tipo_eq(tipo_simples_new(TIPO_qualquer), t)) {
+            if(first_var) {
+                // Antes de passar qualquer argumento variádico, passamos o
+                // número total de argumentos variádicos, a fim de poder
+                // verificar melhor que a chamada foi feita corretamente
+                int num_var = args->count - i;
+                code_emit(ctx, "%d", num_var);
+                if(num_var != 0) code_emit(ctx, ", ");
+                first_var = false;
+            }
             code_emit(ctx, "__perdiz_qualquer_from_%s",
                     tipo_simples_text[args->contents[i].as.val->dt]);
+        }
         code_expr(ctx, args->contents[i].as.val);
+    }
+    if(p->variadic && first_var) {
+        if(!first) code_emit(ctx, ", ");
+        code_emit(ctx, "0");
     }
 }
 

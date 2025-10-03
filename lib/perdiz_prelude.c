@@ -21,18 +21,27 @@ void __perdiz_prelude_free() {
 
 // -----------------------------------------------------------------------------
 
-void __perdiz_erro(const char *msg) {
-# define ESC "\033"
-# define COLOR_reset ESC "[0m"
-# define COLOR_red ESC "[0;31m"
-    fprintf(stderr, COLOR_red "[!] Erro de execução: " COLOR_reset "%s\n", msg);
+#define ESC "\033"
+#define COLOR_reset  ESC "[0m"
+#define COLOR_red    ESC "[0;31m"
+#define COLOR_yellow ESC "[0;33m"
+
+static void __perdiz_erro(const char *msg) {
+    fprintf(stderr, COLOR_red "[!] Erro: " COLOR_reset "%s\n", msg);
     exit(64);
-# undef ESC
-# undef COLOR_reset
-# undef COLOR_red
 }
 
-void *__perdiz_realloc(void *ptr, __perdiz_size n, __perdiz_size size) {
+static void __perdiz_aviso_args(const char *name, int expected, int got) {
+    fprintf(stderr, COLOR_yellow "[!] Aviso: " COLOR_reset "%s esperava"
+            " %d argumentos, recebeu %d\n", name, expected, got);
+}
+
+#undef ESC
+#undef COLOR_reset
+#undef COLOR_red
+#undef COLOR_yellow
+
+static void *__perdiz_realloc(void *ptr, __perdiz_size n, __perdiz_size size) {
     if(n == 0 || size == 0) {
         if(ptr != NULL) free(ptr);
         return NULL;
@@ -163,8 +172,9 @@ __perdiz_carac leia_caractere() {
     return __perdiz_getch32(linha, 0);
 }
 
+#define N 1024
+
 __perdiz_texto leia_linha() {
-# define N 1024
     char buf[N];
     fgets(buf, N, stdin);
     __perdiz_size i = strcspn(buf, "\r\n");
@@ -172,41 +182,65 @@ __perdiz_texto leia_linha() {
 
     __perdiz_texto texto = { .text = buf, .len = i };
     return __perdiz_string_arena_copy(&__perdiz_string_arena, texto);
-# undef N
 }
 
-void escreva(__perdiz_texto fmt, ...) {
+void escreva(__perdiz_texto fmt, int nargs, ...) {
     char enc[5];
+    char buf[N]; // buffer de saída
+    int n = 0;   // contagem do buffer de saída
+    int arg = 0; // contador de quantos argumentos são necessários de fato
+
     va_list args;
-    va_start(args, fmt);
+    va_start(args, nargs);
     for(__perdiz_size i = 0; i < fmt.len; ++i) {
         if(i < fmt.len - 1 && fmt.text[i] == '{' && fmt.text[i + 1] == '}') {
-            __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
-            switch(val.tipo) {
-            case __perdiz_TIPO_inteiro:
-                printf("%d", val.as.inteiro);
-                break;
-            case __perdiz_TIPO_real:
-                printf("%g", val.as.real);
-                break;
-            case __perdiz_TIPO_lógico:
-                printf("%s", val.as.lógico ? "verdadeiro" : "falso");
-                break;
-            case __perdiz_TIPO_caractere:
-                __perdiz_encode_utf8(val.as.caractere, enc);
-                printf("%s", enc);
-                break;
-            case __perdiz_TIPO_texto:
-                printf("%s", val.as.texto.text);
-                break;
+            // Antes de mais nada, damos um flush no buffer
+            if(n != 0) {
+                printf("%.*s", n, buf);
+                n = 0;
+            }
+            if(arg < nargs) {
+                __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
+                switch(val.tipo) {
+                case __perdiz_TIPO_inteiro:
+                    printf("%d", val.as.inteiro);
+                    break;
+                case __perdiz_TIPO_real:
+                    printf("%g", val.as.real);
+                    break;
+                case __perdiz_TIPO_lógico:
+                    printf("%s", val.as.lógico ? "verdadeiro" : "falso");
+                    break;
+                case __perdiz_TIPO_caractere:
+                    __perdiz_encode_utf8(val.as.caractere, enc);
+                    printf("%s", enc);
+                    break;
+                case __perdiz_TIPO_texto:
+                    printf("%s", val.as.texto.text);
+                    break;
+                }
             }
             i += 1; // pula '}'
+            arg += 1; // conta o argumento
             continue;
         }
-        putchar(fmt.text[i]);
+        // Se o buffer estiver basicamente cheio, damos flush
+        if(n + 1 > N) {
+            printf("%.*s", n, buf);
+            n = 0;
+        }
+        buf[n++] = fmt.text[i];
+    }
+    if(n != 0) {
+        printf("%.*s", n, buf);
+        n = 0;
     }
     va_end(args);
+    if(arg != nargs)
+        __perdiz_aviso_args("escreva", arg + 1, nargs + 1);
 }
+
+#undef N
 
 // -----------------------------------------------------------------------------
 

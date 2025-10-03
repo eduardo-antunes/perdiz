@@ -1,0 +1,12 @@
+# idades.prd: um exercício básico de conversão de idades
+
+função início() inteiro {
+    escreva("Digite sua idade em anos: ")
+    seja idade = leia_inteiro()
+
+    seja idade_meses = idade * 12,
+         idade_dias  = idade * 365
+    escreva("Sua idade em meses é: {}\n"
+        "E sua idade em dias é: {}\n", idade_meses, idade_dias)
+    retorne 0
+}

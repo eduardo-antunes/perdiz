@@ -18,14 +18,6 @@ extern struct string_arena __perdiz_string_arena;
 void __perdiz_prelude_init();
 void __perdiz_prelude_free();
 
-// Utilitários de uso interno --------------------------------------------------
-
-// Reporta um erro em tempo de execução
-void __perdiz_erro(const char *msg);
-
-// Aloca memória dinamicamente
-void *__perdiz_realloc(void *ptr, __perdiz_size n, __perdiz_size size);
-
 // Valores textuais ------------------------------------------------------------
 
 typedef int32_t __perdiz_carac;
@@ -110,7 +102,7 @@ double leia_real();
 __perdiz_carac leia_caractere();
 __perdiz_texto leia_linha();
 
-void escreva(__perdiz_texto fmt, ...);
+void escreva(__perdiz_texto fmt, int nargs, ...);
 
 // Manipulação e operadores de strings -----------------------------------------
 
