@@ -105,6 +105,7 @@ void *parse_delims(ParseState *p, TipoToken open_delim, TipoToken close_delim,
         const char *err_msg) {
     Loc open_loc = p->current_tok.loc;
     bool open = parse_advance_if(p, open_delim);
+    if(!open) diag_unexpected_tok(p->diags, p->current_tok, open_delim);
 
     void *contents = parse_contents(p, userdata);
     if(open && loc != NULL) loc_extend(loc, open_loc);
