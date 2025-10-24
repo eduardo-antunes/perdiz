@@ -134,7 +134,10 @@ se_senão -> 'se' expressão bloco
 escolha -> 'escolha' lval '{' {caso} '}'
 caso    ->
   'caso' expressão [bloco]
+| 'caso' expressão [bloco_escolha]
 | 'padrão' bloco
+
+bloco_escolha -> ':' {instrução {';'}} ( 'pare' | retorne )
 ```
 
 ## Estruturas de repetição

@@ -115,3 +115,52 @@ Stmt *parse_block(ParseState *p, StmtData *data) {
     env_exit_current_scope(&p->env);
     return block;
 }
+
+Stmt *parse_block_escolha(ParseState *p, StmtData *data, bool padrao) {
+    local_sync(p);
+    parse_advance_tok(p); // consome ':'
+    env_enter_new_scope(&p->env);
+    data->returns = false;
+
+    // Processa até um marcador definitivo de final
+    PtrVec *statements = ast_vec_new(&p->ast);
+    while(p->current_tok.tipo != TOK_pare
+            && p->current_tok.tipo != TOK_retorne
+            && p->current_tok.tipo != TOK_caso
+            && p->current_tok.tipo != TOK_padrao
+            && p->current_tok.tipo != TOK_close_curly
+            && p->current_tok.tipo != TOK_end) {
+        Stmt *stmt = local_stmt(p, data);
+        if(stmt == NULL) {
+            local_sync(p);
+            continue;
+        }
+        ptr_vec_push(statements, stmt);
+        local_sync(p);
+    }
+    // Mensagem de erro ou aceitação depende do token final
+    Stmt *ret;
+    static TipoToken esp[] = { TOK_pare, TOK_retorne };
+    switch(p->current_tok.tipo) {
+    case TOK_caso:
+    case TOK_padrao:
+    case TOK_close_curly:
+        if(padrao) break;
+        diag_message_s(p->diags, p->current_tok.loc, SEV_warning,
+                "esperava encontrar pare ou retorno nesse ponto",
+                "Todo caso estilo C não padrão deveria acabar desse modo");
+        break;
+    case TOK_retorne:
+        ret = local_stmt(p, data);
+        if(ret != NULL) ptr_vec_push(statements, ret);
+        break;
+    case TOK_pare:
+        parse_advance_tok(p); // consome 'pare'
+        break; // tudo certo
+    default:
+        diag_unexpected_tok_var(p->diags, p->current_tok, esp, 2);
+    }
+
+    env_exit_current_scope(&p->env);
+    return stmt_block_new(&p->ast, statements);
+}

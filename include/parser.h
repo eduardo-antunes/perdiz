@@ -107,6 +107,10 @@ Stmt *parse_block(ParseState *p, StmtData *data);
 // Processa um bloco local sem um escopo associado
 Stmt *parse_block_noscope(ParseState *p, StmtData *data);
 
+// Processa um bloco local na estrutura escolha com sintaxe especial,
+// isto é, delimitado por ':' e 'pare' (estilo C)
+Stmt *parse_block_escolha(ParseState *p, StmtData *data, bool padrao);
+
 // Processa uma declaração seja, de variável ou constante
 Stmt *parse_seja(ParseState *p, bool global, StmtData *data);
 

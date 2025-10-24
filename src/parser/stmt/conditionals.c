@@ -131,9 +131,12 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
     }
 
     Stmt *body = NULL;
-    if(p->current_tok.tipo == TOK_open_curly) {
+    if(p->current_tok.tipo == TOK_open_curly
+            || p->current_tok.tipo == TOK_colon) {
         StmtData body_dat;
-        body = parse_block(p, &body_dat);
+        body = (p->current_tok.tipo == TOK_open_curly)
+            ? parse_block(p, &body_dat)
+            : parse_block_escolha(p, &body_dat, padrao);
         data->empty_case = false;
         if(!body_dat.returns)
             // O escolha somente será um retorno lógico se todos os seus casos

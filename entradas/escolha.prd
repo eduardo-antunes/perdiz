@@ -1,0 +1,20 @@
+função início() inteiro {
+    seja com_vergonha = falso
+    enquanto não com_vergonha {
+        seja x = leia_inteiro()
+        escolha x {
+        caso 1:
+            escreva("Uno!\n")
+            pare
+        caso 2:
+            escreva("Dos!\n")
+        caso 3:
+            escreva("Tres!\n")
+            pare
+        padrão:
+            escreva("Só sei contar até três em espanhol... Que vergonha!\n")
+            com_vergonha = verdadeiro
+        }
+    }
+    retorne 0
+}
