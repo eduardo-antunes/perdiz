@@ -118,7 +118,6 @@ Stmt *parse_block(ParseState *p, StmtData *data) {
 
 Stmt *parse_block_escolha(ParseState *p, StmtData *data, bool padrao) {
     local_sync(p);
-    parse_advance_tok(p); // consome ':'
     env_enter_new_scope(&p->env);
     data->returns = false;
 

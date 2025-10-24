@@ -116,6 +116,7 @@ static void code_stmt_se_senao(CodeContext *ctx, Stmt *stmt) {
 
 // Impressão de cada caso em um escolha-caso simples (condição vazia)
 static void code_caso_simples(CodeContext *ctx, Stmt *stmt) {
+    // TODO casos vazios. Não acredito que isso me escapou
     code_emit(ctx, "if");
     code_expr(ctx, stmt->as.caso.cond);
     code_stmt(ctx, stmt->as.caso.body);
@@ -182,8 +183,10 @@ static void code_stmt_caso(CodeContext *ctx, Stmt *stmt) {
     code_emit(ctx, "case ");
     code_expr(ctx, stmt->as.caso.cond);
     code_emit(ctx, ": ");
-    code_stmt(ctx, stmt->as.caso.body);
-    code_emit(ctx, "break");
+    if(stmt->as.caso.body != NULL) {
+        code_stmt(ctx, stmt->as.caso.body);
+        code_emit(ctx, "break");
+    }
 }
 
 // Estruturas de repetição -----------------------------------------------------

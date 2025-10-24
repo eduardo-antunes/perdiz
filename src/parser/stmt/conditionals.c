@@ -130,10 +130,21 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
         escolha_sync(p); // caso um erro tenha ocorrido
     }
 
+    StmtData body_dat;
     Stmt *body = NULL;
-    if(p->current_tok.tipo == TOK_open_curly
-            || p->current_tok.tipo == TOK_colon) {
-        StmtData body_dat;
+    switch(p->current_tok.tipo) {
+    case TOK_colon:
+        parse_advance_tok(p); // consome ':'
+        if(p->current_tok.tipo == TOK_caso
+                || p->current_tok.tipo == TOK_padrao
+                || p->current_tok.tipo == TOK_close_curly
+                || p->current_tok.tipo == TOK_end) {
+            data->empty_case = true;
+            data->empty_case_loc = caso_loc;
+            break;
+        }
+        // fallthrough
+    case TOK_open_curly:
         body = (p->current_tok.tipo == TOK_open_curly)
             ? parse_block(p, &body_dat)
             : parse_block_escolha(p, &body_dat, padrao);
@@ -142,7 +153,8 @@ static bool escolha_caso(ParseState *p, EscolhaUserdata *data) {
             // O escolha somente será um retorno lógico se todos os seus casos
             // forem retornos lógicos
             data->returns = false;
-    } else {
+        break;
+    default:
         data->empty_case = true;
         data->empty_case_loc = caso_loc;
     }
