@@ -1,0 +1,17 @@
+{{ if eq .Section "docs" }}
+    <footer class="docs-footer">
+        {{- with .Next }}
+        <a href="{{ .RelPermalink }}" id="docs-prev">
+            &larr; {{ .Title }}
+        </a>
+        {{- end }}
+        {{- if or .Next .Prev }}
+        <a href="/{{ .Section }}" id="docs-inicio">&uarr;</a>
+        {{- end }}
+        {{- with .Prev }}
+        <a href="{{ .RelPermalink }}" id="docs-next">
+            {{ .Title }} &rarr;
+        </a>
+        {{- end }}
+    </footer>
+{{ end }}

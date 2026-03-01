@@ -107,7 +107,7 @@ função depósito(pessoa: &Pessoa, quantia: real) {
 O compilador conta com um sistema de diagnósticos bastante robusto para produção
 de mensagens de erro e avisos amigáveis e explicativos:
 
-![static/diags.png]
+![Diagnósticos do compilador](/static/diags.png)
 
 Para emissão de código de máquina, a linguagem C é utilizada como representação
 intermediária, e o compilador C padrão do sistema é invocado de maneira

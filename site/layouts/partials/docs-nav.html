@@ -1,0 +1,18 @@
+{{ if eq .Section "docs" }}
+    {{ $docsPages := where .Site.RegularPages "Section" "docs" }}
+	<nav class="docs-nav">
+		<a href="/{{ .Section }}">
+			<h4 id="docs-nav-header">Linguagem perdiz</h4>
+		</a>
+		<ul>
+			{{- range $docsPages.ByWeight }}
+			<li>
+				<a href="{{ .RelPermalink -}}"
+				{{- if eq .Permalink $.Permalink }} class="active"{{ end -}}>
+					{{ .Title }}
+				</a>
+			</li>
+			{{- end}}
+		</ul>
+	</nav>
+{{ end }}

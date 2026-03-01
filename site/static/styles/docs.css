@@ -1,0 +1,106 @@
+/* Barra de navegação lateral */
+
+.docs-nav {
+    margin: 0;
+    padding: 0;
+    width: 20%;
+    background-color: #e6e6e6;
+    /* Esses campos tornam a barra vertical */
+    height: 100%;
+    position: fixed;
+    overflow: auto;
+}
+
+#docs-nav-header {
+    margin: 3%;
+    padding: 0;
+}
+
+.docs-nav ul {
+    margin: 0;
+    padding: 0;
+}
+
+.docs-nav a {
+    display: block;
+    color: black;
+    padding: 8px 16px;
+    text-decoration: none;
+}
+
+.docs-nav a:hover {
+    background-color: #999999;
+}
+
+.docs-nav a.active {
+    background-color: #bbbbbb;
+}
+
+/* Blocos de código */
+
+code {
+    font-size: 12pt;
+    background-color: hsl(0, 0%, 90%);
+    font-family: monospace;
+    border-radius: 5px;
+}
+
+pre {
+    background-color: #272822;
+    border-radius: 5px;
+    padding: 15px;
+}
+
+pre code span {
+    font-size: 12pt;
+    font-family: monospace;
+}
+
+/* Conteúdo */
+
+body {
+    margin: 0;
+}
+
+#content {
+    margin-left: 20%;
+    padding: 1px 16px;
+}
+
+code {
+    text-wrap: wrap;
+}
+
+.docs-footer {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    margin-left: 20%;
+    padding: 1px 16px;
+    position: relative;
+}
+
+#docs-prev { margin-right: auto; }
+#docs-next { margin-left: auto; }
+
+/* Caso seja texto demais para a tela, abrevia */
+#docs-prev, #docs-next {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 45%;
+}
+
+#docs-inicio {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Responsividade */
+
+@media screen and (max-width: 900px) {
+    .docs-nav    { width: 0%; }
+    .docs-footer { margin: 0%; }
+    #content     { margin: 0%; }
+}

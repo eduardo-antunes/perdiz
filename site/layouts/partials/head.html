@@ -1,0 +1,13 @@
+<!--
+Tag head que aparece em toda página.
+-->
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .Site.Title }}</title>
+
+    <link rel="stylesheet" type="text/css" href="{{ relURL `styles/base.css` }}">
+    {{ if eq .Section "docs" }}
+        <link rel="stylesheet" type="text/css" href="{{ relURL `styles/docs.css` }}">
+    {{ end }}
+</head>

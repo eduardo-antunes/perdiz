@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!--
+Esse é o template base do site. Ele define blocos que os demais templates
+preenchem. A ideia é que aqui fique tudo aquilo que é mais básico, como
+definições de codificação e etc..
+-->
+
+<html>
+    {{- partial "head.html" . -}}
+    <body>
+        {{- partial "docs-nav.html" . -}}
+        <div id="content">
+        {{ block "main" . }}
+        {{ end }}
+        </div>
+        {{- partial "docs-footer.html" . -}}
+    </body>
+</html>

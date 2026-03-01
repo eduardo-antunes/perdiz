@@ -1,0 +1,6 @@
+baseURL = 'http://perdiz-lang.org/'
+languageCode = 'pt-br'
+title = 'Linguagem Perdiz'
+
+[markup.highlight]
+style = 'catppuccin-mocha'

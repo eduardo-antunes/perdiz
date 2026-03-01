@@ -1,0 +1,33 @@
+/* Fontes */
+
+#content {
+    background-color: hsl(0, 0%, 99%)
+}
+
+p {
+    text-align: justify;
+    margin-right: 5px;
+}
+
+/* Tabelas */
+
+table {
+    margin: auto;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-top: 1px solid #999999;
+    border-bottom: 1px solid #999999;
+}
+
+tfoot {
+  border-top: 1px solid #999999;
+}
+
+tbody tr:nth-child(odd) {
+  background-color: #dddddd;
+}
+
+th, td {
+    text-align: center;
+    padding: 0.6em;
+}
