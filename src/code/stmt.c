@@ -117,6 +117,11 @@ static void code_stmt_se_senao(CodeContext *ctx, Stmt *stmt) {
 // Impressão de cada caso em um escolha-caso simples (condição vazia)
 static void code_caso_simples(CodeContext *ctx, Stmt *stmt) {
     // TODO casos vazios. Não acredito que isso me escapou
+    // NOTE essa questão dos casos vazios é um tanto complicada de resolver.
+    // Uma lista de casos vazios com um único não vazio ao final deveria ser
+    // compilada como um único if com uma condição que seja um OR de todas.
+    // Posso revisitar isso no futuro, mas, por hora, vou deixar isso como
+    // um bug conhecido...
     code_emit(ctx, "if");
     code_expr(ctx, stmt->as.caso.cond);
     code_stmt(ctx, stmt->as.caso.body);

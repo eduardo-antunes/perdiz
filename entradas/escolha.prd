@@ -8,7 +8,7 @@ função início() inteiro {
             pare
         caso 2:
             escreva("Dos!\n")
-            pare
+            retorne 1
         caso 3:
             escreva("Tres!\n")
             pare
