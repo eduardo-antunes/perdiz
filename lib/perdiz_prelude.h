@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <inttypes.h>
 
+
 typedef int32_t __perdiz_size;
 
 // Estado global de todo programa ----------------------------------------------
@@ -94,15 +95,6 @@ typedef struct {
 
 #define __perdiz_qualquer_from_texto(x) \
     (__perdiz_qualquer){ .tipo = __perdiz_TIPO_texto, .as.texto = (x) }
-
-// Entrada e saída -------------------------------------------------------------
-
-int32_t leia_inteiro();
-double leia_real();
-__perdiz_carac leia_caractere();
-__perdiz_texto leia_linha();
-
-void escreva(__perdiz_texto fmt, int nargs, ...);
 
 // Manipulação e operadores de strings -----------------------------------------
 
