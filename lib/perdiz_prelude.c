@@ -26,12 +26,12 @@ void __perdiz_prelude_free() {
 #define COLOR_red    ESC "[0;31m"
 #define COLOR_yellow ESC "[0;33m"
 
-static void __perdiz_erro(const char *msg) {
+void __perdiz_erro(const char *msg) {
     fprintf(stderr, COLOR_red "[!] Erro: " COLOR_reset "%s\n", msg);
     exit(64);
 }
 
-static void __perdiz_aviso_args(const char *name, int expected, int got) {
+void __perdiz_aviso_args(const char *name, int expected, int got) {
     fprintf(stderr, COLOR_yellow "[!] Aviso: " COLOR_reset "%s esperava"
             " %d argumentos, recebeu %d\n", name, expected, got);
 }
@@ -152,96 +152,6 @@ __perdiz_texto __perdiz_string_arena_new(struct string_arena *ar,
 }
 
 // -----------------------------------------------------------------------------
-
-int32_t leia_inteiro() {
-    int32_t x;
-    scanf("%" SCNd32, &x);
-    return x;
-}
-
-double leia_real() {
-    double x;
-    scanf("%lf", &x);
-    return x;
-}
-
-__perdiz_carac leia_caractere() {
-    // Qualquer quebra de linha antes da entrada é consumida
-    scanf("\n");
-    __perdiz_texto linha = leia_linha();
-    return __perdiz_getch32(linha, 0);
-}
-
-#define N 1024
-
-__perdiz_texto leia_linha() {
-    char buf[N];
-    fgets(buf, N, stdin);
-    __perdiz_size i = strcspn(buf, "\r\n");
-    buf[i] = '\0';
-
-    __perdiz_texto texto = { .text = buf, .len = i };
-    return __perdiz_string_arena_copy(&__perdiz_string_arena, texto);
-}
-
-void escreva(__perdiz_texto fmt, int nargs, ...) {
-    char enc[5];
-    char buf[N]; // buffer de saída
-    int n = 0;   // contagem do buffer de saída
-    int arg = 0; // contador de quantos argumentos são necessários de fato
-
-    va_list args;
-    va_start(args, nargs);
-    for(__perdiz_size i = 0; i < fmt.len; ++i) {
-        if(i < fmt.len - 1 && fmt.text[i] == '{' && fmt.text[i + 1] == '}') {
-            // Antes de mais nada, damos um flush no buffer
-            if(n != 0) {
-                printf("%.*s", n, buf);
-                n = 0;
-            }
-            if(arg < nargs) {
-                __perdiz_qualquer val = va_arg(args, __perdiz_qualquer);
-                switch(val.tipo) {
-                case __perdiz_TIPO_inteiro:
-                    printf("%d", val.as.inteiro);
-                    break;
-                case __perdiz_TIPO_real:
-                    printf("%g", val.as.real);
-                    break;
-                case __perdiz_TIPO_lógico:
-                    printf("%s", val.as.lógico ? "verdadeiro" : "falso");
-                    break;
-                case __perdiz_TIPO_caractere:
-                    __perdiz_encode_utf8(val.as.caractere, enc);
-                    printf("%s", enc);
-                    break;
-                case __perdiz_TIPO_texto:
-                    printf("%s", val.as.texto.text);
-                    break;
-                }
-            }
-            i += 1; // pula '}'
-            arg += 1; // conta o argumento
-            continue;
-        }
-        // Se o buffer estiver basicamente cheio, damos flush
-        if(n + 1 > N) {
-            printf("%.*s", n, buf);
-            n = 0;
-        }
-        buf[n++] = fmt.text[i];
-    }
-    if(n != 0) {
-        printf("%.*s", n, buf);
-        n = 0;
-    }
-    va_end(args);
-    if(arg != nargs)
-        __perdiz_aviso_args("escreva", arg + 1, nargs + 1);
-}
-
-#undef N
-
 // -----------------------------------------------------------------------------
 
 bool __perdiz_texto_eq(__perdiz_texto t1, __perdiz_texto t2) {

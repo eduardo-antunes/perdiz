@@ -9,6 +9,7 @@ função externa leia_linha() texto
 
 # Função geral para escrita de dados
 função externa escreva(fmt: texto, *)
+função externa escreval(fmt: texto, *)
 
 # Manipulação de strings
 função externa tamanho(t: texto) inteiro
@@ -17,3 +18,20 @@ função externa concatena(t1, t2: texto) texto
 
 # Função principal do programa C gerado
 função externa main() inteiro
+
+# Partes de arquivo
+estrutura Arquivo {}
+constante LEITURA: inteiro = 0
+constante ESCRITA: inteiro = 1
+função externa arquivo_abra(caminho: texto, modo: inteiro) Arquivo
+função externa arquivo_feche(arquivo: Arquivo)
+
+# Funções de leitura de dados em arquivos
+função externa arquivo_leia_inteiro(arquivo: Aqruivo) inteiro
+função externa arquivo_leia_real(arquivo: Aqruivo) real
+função externa arquivo_leia_caractere(arquivo: Aqruivo) caractere
+função externa arquivo_leia_linha(arquivo: Aqruivo) texto
+
+# Função para escrita de dados em arquivos
+função externa arquivo_escreva(arquivo: Aqruivo, fmt: texto, *)
+função externa arquivo_escreval(arquivo: Aqruivo, fmt: texto, *)
